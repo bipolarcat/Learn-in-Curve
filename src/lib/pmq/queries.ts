@@ -23,7 +23,7 @@ import {
   PMQ_SECTION_COUNT,
   PMQ_SLUG,
 } from "./constants";
-import { PMQ_PAID_TIERS, toTier, type PmqTier } from "./tiers";
+import { PMQ_PAID_TIERS, tierAtLeast, toTier, type PmqTier } from "./tiers";
 import { SLY_UNLOCK_PRICE_CENTS } from "@/lib/tutor/constants";
 import { getLoReachedCountFromProgress, LO_STAGE_COUNT } from "./lo-stages";
 import {
@@ -222,19 +222,31 @@ export async function getAiTutorEntitlement(
   userId: string,
   courseId: string = PMQ_COURSE_ID,
 ): Promise<FeatureEntitlement | null> {
+  // Prefer the highest paid rung if more than one row somehow exists (e.g. a
+  // botched upgrade that left both `pro` and `ai_pro`). `.maybeSingle()` would
+  // error on two rows and fail the user closed to starter.
   const { data, error } = await supabase
     .from("feature_entitlements")
     .select("*")
     .eq("user_id", userId)
     .eq("course_id", courseId)
-    .in("feature", PMQ_PAID_TIERS)
-    .maybeSingle();
+    .in("feature", PMQ_PAID_TIERS);
 
   if (error) {
     console.error("feature_entitlements query failed:", error.message);
     return null;
   }
-  return (data as FeatureEntitlement | null) ?? null;
+
+  const rows = (data as FeatureEntitlement[] | null) ?? [];
+  if (rows.length === 0) return null;
+
+  let best = rows[0];
+  for (const row of rows.slice(1)) {
+    if (tierAtLeast(toTier(row.feature), toTier(best.feature))) {
+      best = row;
+    }
+  }
+  return best;
 }
 
 /**

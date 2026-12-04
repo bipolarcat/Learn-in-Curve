@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AiProUpgradeCta } from "@/components/pmq/AiProUpgradeCta";
 import { AiTutorUpgradeCta } from "@/components/pmq/AiTutorUpgradeCta";
-import { stampCtaSecondary } from "@/components/stamp-chip";
 import { DemoBanner } from "@/components/pmq/DemoBanner";
 import { LockedFeature } from "@/components/LockedFeature";
 import { MockExamSession } from "@/components/pmq/MockExamSession";
@@ -20,8 +19,8 @@ import {
   getPmqTier,
   toPublicMockQuestions,
 } from "@/lib/pmq/queries";
-import { canAccessMockExam, tierForMockExam } from "@/lib/pmq/tiers";
-import { PMQ_PRICING_HREF } from "@/lib/pmq/plans";
+import { canAccessMockExam, tierAtLeast, tierForMockExam } from "@/lib/pmq/tiers";
+import { getPmqPlan } from "@/lib/pmq/plans";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function PmqMockExamPage({
@@ -75,13 +74,15 @@ export default async function PmqMockExamPage({
             </h1>
             <p className="my-3 text-sm leading-relaxed text-ink/75">
               {needsAiPro
-                ? "Your plan includes Mock Exams 1–3, all marked by AI. Mock Exam 4 comes with the AI Pro Bundle, which isn't on sale yet."
+                ? "Your plan includes Mock Exams 1–3, all marked by AI. Mock Exam 4 comes with the AI Pro Bundle — Sly, the report, and the rest of the practice bank."
                 : "Mock Exam 1 is free and stays free. The Pro Bundle adds Mock Exams 2 and 3, with written answers marked by AI."}
             </p>
             {needsAiPro ? (
-              <Link href={PMQ_PRICING_HREF} className={stampCtaSecondary}>
-                See plans
-              </Link>
+              <AiProUpgradeCta
+                priceCents={getPmqPlan("ai_pro").priceCents ?? undefined}
+                isUpgrade={tierAtLeast(userTier, "pro")}
+                returnPath={pmqMockHref(tier, examSet)}
+              />
             ) : (
               <AiTutorUpgradeCta
                 variant="compact"

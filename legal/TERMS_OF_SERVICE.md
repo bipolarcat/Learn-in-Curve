@@ -1,5 +1,5 @@
 # Terms of Service - Learn in Curve
-*Last updated: 17 November 2026*
+*Last updated: 4 December 2026*
 
 ## 1. Acceptance
 By creating an account or using learnincurve.com (the "Service"), you agree to be bound by these terms. If you do not agree to these terms, please do not use the Service.
@@ -99,7 +99,7 @@ For any questions regarding these terms, contact us at support@learnincurve.com.
 ---
 
 # Schedule — Courses, Free Features and Paid Features
-*In force from 17 November 2026*
+*In force from 4 December 2026*
 
 This Schedule sets out the Courses available, what is free in each, and what counts as a Paid Feature for the purposes of the 14-Day Unused Guarantee in section 8. Prices are shown on each course page and confirmed at checkout, not here.
 
@@ -107,8 +107,9 @@ This Schedule sets out the Courses available, what is free in each, and what cou
 *Preparation for the APM Project Management Qualification.*
 
 - **Free Features:** core course content, standard quizzes, and the first mock exam. Insights and recall activities on the first learning objective are also free as a sampler.
-- **Paid Unlocks:** a Pro unlock covering additional quiz sets, further mock exams, Insights on learning objectives 2 to 24, and recall activities on learning objectives 2 to 24. An AI Pro unlock is listed on the pricing page as a future tier. **It is not currently available for purchase.** It is offered by waitlist only, and no charge is taken for it.
-- **A Paid Feature is treated as used if you have:** opened a paid quiz set, or started any mock exam beyond the first.
+- **Paid Unlock (Pro):** additional quiz sets, further mock exams, Insights on learning objectives 2 to 24, and recall activities on learning objectives 2 to 24.
+- **Paid Unlock (AI Pro):** everything in Pro, plus further quiz sets and mock exams on that rung, the Sly AI tutor (with an included fair-usage credit; further top-ups available), and an end-of-course report. Existing Pro holders may upgrade to AI Pro by paying the upgrade price shown at checkout rather than buying Pro again.
+- **A Paid Feature is treated as used if you have:** opened a paid quiz set, started any mock exam beyond the first, sent a message to the paid AI tutor, or generated an end-of-course report.
 
 ### PFQ in 2 Days
 *Preparation for the APM Project Fundamentals Qualification.*

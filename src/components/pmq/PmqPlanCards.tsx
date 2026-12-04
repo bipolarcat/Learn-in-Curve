@@ -2,8 +2,9 @@
 
 import { useState, useTransition, type ComponentType, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { formatGbp } from "@/lib/pmq/constants";
+import { formatGbp, PMQ_SLUG } from "@/lib/pmq/constants";
 import {
+  PMQ_AI_PRO_UPGRADE_PRICE_CENTS,
   PMQ_PLANS,
   type PmqPlan,
   type PmqPlanFeature,
@@ -22,10 +23,11 @@ import {
   IconStructure,
 } from "@/components/pmq/PmqPreviewFeatureIcons";
 import { JoinWaitlistButton } from "@/components/pmq/JoinWaitlistButton";
+import { PmqAiProCheckoutButton } from "@/components/pmq/PmqAiProCheckoutButton";
 import { PmqProCheckoutButton } from "@/components/pmq/PmqProCheckoutButton";
 import { CtaArrow } from "@/components/stamp-chip";
 import { Spinner } from "@/components/ui/spinner";
-import { PMQ_SLUG } from "@/lib/pmq/constants";
+import { tierAtLeast, type PmqTier } from "@/lib/pmq/tiers";
 import { withSoftNavFrom } from "@/lib/soft-nav-back";
 import styles from "./PmqPlanCards.module.css";
 
@@ -170,12 +172,16 @@ function StartFreeButton({
 
 type PmqPlanCardsProps = {
   isSignedIn: boolean;
-  /** Where Stripe returns the buyer after Pro checkout. */
+  /** Where Stripe returns the buyer after Pro / AI Pro checkout. */
   proReturnPath?: string;
-  /** True when this user already owns the paid bundle. */
+  /** Highest PMQ tier the signed-in user holds. */
+  userTier?: PmqTier;
+  /** @deprecated Prefer userTier — true when tier is Pro or above. */
   hasPro?: boolean;
   /** Set when the user arrived back from auth with Pro buy intent. */
   resumeProCheckout?: boolean;
+  /** Set when the user arrived back from auth with AI Pro buy intent. */
+  resumeAiProCheckout?: boolean;
   /** Subset of plans to render. Default: all three. */
   planIds?: PmqPlanId[];
   /** When false, omit card CTAs (e.g. preview page with signup beside). */
@@ -187,19 +193,23 @@ type PmqPlanCardsProps = {
 /**
  * Three-tier plan ladder for PMQ in 5 days.
  *
- * Pro is the only card with a live checkout. AI Pro is waitlist-only.
- * Prices come from `PMQ_PLANS`, where Pro's is derived from the same constant
- * Stripe charges.
+ * Pro and AI Pro are buyable. Pro holders see an AI Pro upgrade CTA at the
+ * upgrade price rather than a second full Pro charge. Prices come from
+ * `PMQ_PLANS` / the course registry — the same constants Stripe charges.
  */
 export function PmqPlanCards({
   isSignedIn,
   proReturnPath,
-  hasPro = false,
+  userTier = "starter",
+  hasPro,
   resumeProCheckout = false,
+  resumeAiProCheckout = false,
   planIds,
   showCtas = true,
   courseLabel,
 }: PmqPlanCardsProps) {
+  const ownsPro = hasPro ?? tierAtLeast(userTier, "pro");
+  const ownsAiPro = tierAtLeast(userTier, "ai_pro");
   const plans = planIds?.length
     ? PMQ_PLANS.filter((plan) => planIds.includes(plan.id))
     : PMQ_PLANS;
@@ -214,6 +224,11 @@ export function PmqPlanCards({
           const inherited = plan.inheritsFrom
             ? PMQ_PLANS.find((p) => p.id === plan.inheritsFrom)
             : null;
+          const showAiProUpgrade =
+            plan.id === "ai_pro" && ownsPro && !ownsAiPro;
+          const displayPriceCents = showAiProUpgrade
+            ? PMQ_AI_PRO_UPGRADE_PRICE_CENTS
+            : plan.priceCents;
 
           return (
             <li key={plan.id} className={styles.card}>
@@ -229,14 +244,18 @@ export function PmqPlanCards({
                 <div className={styles.priceRow}>
                   <span
                     className={`${styles.price} ${
-                      plan.priceCents === null ? styles.priceFree : ""
+                      displayPriceCents === null ? styles.priceFree : ""
                     }`}
                   >
-                    {plan.priceCents === null
+                    {displayPriceCents === null
                       ? "Free"
-                      : formatGbp(plan.priceCents)}
+                      : formatGbp(displayPriceCents)}
                   </span>
-                  <span className={styles.priceNote}>{plan.priceNote}</span>
+                  <span className={styles.priceNote}>
+                    {showAiProUpgrade
+                      ? "upgrade from Pro · one-off"
+                      : plan.priceNote}
+                  </span>
                 </div>
               </div>
 
@@ -260,8 +279,8 @@ export function PmqPlanCards({
                     />
                   ) : null}
 
-                  {plan.status === "buyable" ? (
-                    hasPro ? (
+                  {plan.status === "buyable" && plan.id === "pro" ? (
+                    ownsPro ? (
                       <span
                         className={`${styles.ctaBtn} ${styles.ctaSecondary} ${styles.ctaOwned}`}
                         aria-label="You already own the Pro Bundle"
@@ -275,6 +294,25 @@ export function PmqPlanCards({
                         label={plan.ctaLabel}
                         isSignedIn={isSignedIn}
                         autoStart={resumeProCheckout}
+                      />
+                    )
+                  ) : null}
+
+                  {plan.status === "buyable" && plan.id === "ai_pro" ? (
+                    ownsAiPro ? (
+                      <span
+                        className={`${styles.ctaBtn} ${styles.ctaSecondary} ${styles.ctaOwned}`}
+                        aria-label="You already own the AI Pro Bundle"
+                      >
+                        Owned
+                      </span>
+                    ) : (
+                      <PmqAiProCheckoutButton
+                        returnPath={proReturnPath}
+                        className={`${styles.ctaBtn} ${styles.ctaPrimary}`}
+                        isSignedIn={isSignedIn}
+                        isUpgrade={showAiProUpgrade}
+                        autoStart={resumeAiProCheckout}
                       />
                     )
                   ) : null}

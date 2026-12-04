@@ -2,30 +2,44 @@
 
 import { useState } from "react";
 import { LockedFeature } from "@/components/LockedFeature";
-import { AiTutorUpgradeCta } from "@/components/pmq/AiTutorUpgradeCta";
+import { AiProUpgradeCta } from "@/components/pmq/AiProUpgradeCta";
 import {
   productActionPrimary,
   productSurfaceQuiet,
 } from "@/components/ui/semantic";
 import { Spinner } from "@/components/ui/spinner";
+import { getPmqPlan } from "@/lib/pmq/plans";
+import type { PmqTier } from "@/lib/pmq/tiers";
+import { canAccessCourseReport, tierAtLeast } from "@/lib/pmq/tiers";
 
 type CourseReportCardProps = {
   /** All 24 LOs complete (completed_at path). */
   courseComplete: boolean;
-  hasProEntitlement: boolean;
-  /** True when course_completion_reports row exists (Pro generation done). */
+  /**
+   * @deprecated Prefer `userTier` + `canAccessCourseReport`. Kept so older
+   * call sites still compile; ignored when `userTier` is passed.
+   */
+  hasProEntitlement?: boolean;
+  /** Viewer tier — report is AI Pro only (LIC-206). */
+  userTier?: PmqTier;
+  /** True when course_completion_reports row exists (generation done). */
   hasReport: boolean;
   courseId: string;
-  tutorPriceCents: number;
+  /** Full AI Pro price for Starter buyers. */
+  tutorPriceCents?: number;
   returnPath?: string;
 };
 
 /**
  * End-of-course report card (LIC-65) — quiet SaaS console language.
+ *
+ * Locked state offers AI Pro checkout (upgrade price for Pro holders), never
+ * a second Pro Bundle charge (LIC-206).
  */
 export function CourseReportCard({
   courseComplete,
   hasProEntitlement,
+  userTier,
   hasReport,
   courseId,
   tutorPriceCents,
@@ -34,9 +48,15 @@ export function CourseReportCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  const tier: PmqTier = userTier ?? (hasProEntitlement ? "ai_pro" : "starter");
+  const canAccess = canAccessCourseReport(tier);
+  const isUpgrade = tierAtLeast(tier, "pro") && !canAccess;
+  const aiProPrice =
+    tutorPriceCents ?? getPmqPlan("ai_pro").priceCents ?? 3000;
+
   if (!courseComplete) return null;
 
-  if (!hasProEntitlement) {
+  if (!canAccess) {
     return (
       <LockedFeature unlocked={false} label="End-of-course report">
         <div className="bg-transparent p-0">
@@ -48,12 +68,14 @@ export function CourseReportCard({
             improvement tips — as a downloadable PDF.
           </p>
           <div className="mt-3.5">
-            <AiTutorUpgradeCta
-              variant="compact"
+            <AiProUpgradeCta
               size="sm"
-              priceCents={tutorPriceCents}
+              priceCents={aiProPrice}
+              isUpgrade={isUpgrade}
               returnPath={returnPath}
-              buttonLabel="Unlock with Pro"
+              buttonLabel={
+                isUpgrade ? "Upgrade to AI Pro" : "Unlock with AI Pro"
+              }
             />
           </div>
         </div>

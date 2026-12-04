@@ -99,8 +99,9 @@ export async function hasUsedPfqPaidFeature(userId: string): Promise<boolean> {
 }
 
 /**
- * PMQ Schedule (in force 17 November 2026): opened a paid quiz set, or started
- * any mock exam beyond the first. Keep in sync with legal/TERMS_OF_SERVICE.md.
+ * PMQ Schedule (in force 4 December 2026): opened a paid quiz set, started any
+ * mock exam beyond the first, sent a paid Sly message, or generated the
+ * end-of-course report. Keep in sync with legal/TERMS_OF_SERVICE.md.
  */
 export async function hasUsedPmqPaidFeature(userId: string): Promise<boolean> {
   const supabase = createServiceClient();
@@ -137,5 +138,32 @@ export async function hasUsedPmqPaidFeature(userId: string): Promise<boolean> {
     console.error("[courses/used] pmq mocks", mockError.message);
     return true;
   }
-  return (mockCount ?? 0) > 0;
+  if ((mockCount ?? 0) > 0) return true;
+
+  // Paid Sly message (role=user on tutor_messages for this course).
+  const { count: tutorCount, error: tutorError } = await supabase
+    .from("tutor_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("course_id", PMQ_COURSE_ID)
+    .eq("role", "user")
+    .limit(1);
+  if (tutorError) {
+    console.error("[courses/used] pmq tutor", tutorError.message);
+    return true;
+  }
+  if ((tutorCount ?? 0) > 0) return true;
+
+  // End-of-course report generated.
+  const { count: reportCount, error: reportError } = await supabase
+    .from("course_completion_reports")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("course_id", PMQ_COURSE_ID)
+    .limit(1);
+  if (reportError) {
+    console.error("[courses/used] pmq report", reportError.message);
+    return true;
+  }
+  return (reportCount ?? 0) > 0;
 }

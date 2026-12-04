@@ -144,10 +144,9 @@ export function canAccessPmqInsights(tier: PmqTier, loNumber: number): boolean {
 
 /**
  * Sly, the AI tutor: AI Pro only.
- * Sly must stay completely hidden — not locked-with-a-teaser — for Starter and
- * Pro until the AI Pro Bundle is on sale. Showing a padlocked tutor advertises
- * something nobody can buy yet, which reads as a broken feature rather than a
- * future one.
+ * Sly stays completely hidden — not locked-with-a-teaser — for Starter and Pro.
+ * AI Pro surfaces that *are* visible when locked (report, mock 4) must open
+ * AI Pro checkout, never a second Pro charge (LIC-206).
  */
 export function canAccessSly(tier: PmqTier): boolean {
   return tierAtLeast(tier, "ai_pro");

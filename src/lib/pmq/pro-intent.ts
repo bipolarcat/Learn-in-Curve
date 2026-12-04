@@ -25,8 +25,10 @@ export const PMQ_PREVIEW_HREF = "/courses/pmq-in-5-days/preview";
 
 export const PMQ_PRO_INTENT_PARAM = "intent";
 export const PMQ_PRO_INTENT_VALUE = "pro";
+export const PMQ_AI_PRO_INTENT_VALUE = "ai_pro";
 
 export const PMQ_PRICING_PRO_INTENT_HREF = `${PMQ_PRICING_HREF}?${PMQ_PRO_INTENT_PARAM}=${PMQ_PRO_INTENT_VALUE}`;
+export const PMQ_PRICING_AI_PRO_INTENT_HREF = `${PMQ_PRICING_HREF}?${PMQ_PRO_INTENT_PARAM}=${PMQ_AI_PRO_INTENT_VALUE}`;
 
 /**
  * True when an auth `next` destination is the pricing page carrying buy intent.
@@ -39,5 +41,16 @@ export function hasProIntent(nextPath: string | null | undefined): boolean {
   return (
     new URLSearchParams(query).get(PMQ_PRO_INTENT_PARAM) ===
     PMQ_PRO_INTENT_VALUE
+  );
+}
+
+/** Guest → sign-up → AI Pro checkout handoff (same shape as Pro intent). */
+export function hasAiProIntent(nextPath: string | null | undefined): boolean {
+  if (typeof nextPath !== "string") return false;
+  const [path, query = ""] = nextPath.split("?");
+  if (path !== PMQ_PRICING_HREF) return false;
+  return (
+    new URLSearchParams(query).get(PMQ_PRO_INTENT_PARAM) ===
+    PMQ_AI_PRO_INTENT_VALUE
   );
 }

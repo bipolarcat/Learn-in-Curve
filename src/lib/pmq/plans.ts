@@ -1,43 +1,36 @@
+import {
+  PMQ_AI_PRO_PRICE_CENTS,
+  PMQ_AI_PRO_UPGRADE_PRICE_CENTS,
+} from "@/lib/courses/registry-data";
 import { SLY_UNLOCK_PRICE_CENTS } from "@/lib/tutor/constants";
 
 /**
  * PMQ in 5 days plan ladder — single source of truth for the pricing page.
  *
- * Three tiers. AI Pro is a waitlist card (no checkout yet).
+ * Three tiers. Pro and AI Pro are both buyable; Pro holders upgrade to AI Pro
+ * for `PMQ_AI_PRO_UPGRADE_PRICE_CENTS` rather than paying full AI Pro again.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * IMPORTANT — why Pro's price is derived, not written here
+ * IMPORTANT — why prices are derived, not written here
  *
- * `priceCents` for Pro is taken from `SLY_UNLOCK_PRICE_CENTS`, which re-exports
- * `COURSE_REGISTRY['pmq-in-5-days'].priceCents` — the same value
- * `createAiTutorCheckout` charges. That makes it structurally impossible for the
- * pricing page to advertise one price while Stripe charges another — which would
- * be a misleading price indication under the Consumer Protection from Unfair
- * Trading Regulations, not just a bug.
+ * `priceCents` for Pro is taken from `SLY_UNLOCK_PRICE_CENTS` (registry). AI Pro
+ * reads `PMQ_AI_PRO_PRICE_CENTS` from the same registry — the values
+ * `createAiTutorCheckout` / `createAiProCheckout` charge. That makes it
+ * structurally impossible for the pricing page to advertise one price while
+ * Stripe charges another.
  *
- * So this page shows whatever Stripe will actually take. To move Pro's price:
- *   1. set `priceCents` on the PMQ entry in `src/lib/courses/registry.ts`,
- *   2. add a migration so Supabase `exam_config` agrees,
- *   3. update the Stripe product/price if a fixed Price object is ever used.
- * Do all three together. Don't edit the display price here in isolation.
+ * To move a price: change registry-data → exam_config migration → Stripe Price
+ * (if any). Do all three together.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * IMPORTANT — the feature matrix below is MARKETING COPY, not enforcement
  *
- * `tiers.ts` is the enforcement. Everything here is what the cards *say*; every
- * gate derives from there. Keep the two honest with each other — a claim on this
- * page that no gate backs (or backs more generously) is a misleading commercial
- * practice, not a cosmetic mismatch.
- *
- * This block previously described entitlement as a single boolean
- * (`feature_entitlements.feature = 'ai_tutor'`) and stated that "a Pro purchase
- * grants everything listed under AI Pro as well". That stopped being true when
- * LIC-98 landed on 2026-07-30: the Stripe webhook now writes a real tier and
- * tiers.ts enforces the ladder. The stale wording caused a false alarm about
- * paying customers being locked out of Sly, which is why it is called out here
- * rather than quietly deleted. Sly is ai_pro only, and ai_pro is `status:
- * "waitlist"` — no one holds it yet, and that is intended.
+ * `tiers.ts` is the enforcement. Sly and the end-of-course report are ai_pro
+ * only. Pro does not include them.
  */
+
+/** Re-exported so UI can show the Pro→AI Pro upgrade without a second literal. */
+export { PMQ_AI_PRO_UPGRADE_PRICE_CENTS };
 
 export type PmqPlanId = "starter" | "pro" | "ai_pro";
 
@@ -168,15 +161,14 @@ export const PMQ_PLANS: PmqPlan[] = [
   {
     id: "ai_pro",
     name: "AI Pro Bundle",
-    status: "waitlist",
-    // Indicative — not charged anywhere yet. Nothing reads this for payment.
-    priceCents: 3000,
+    status: "buyable",
+    priceCents: PMQ_AI_PRO_PRICE_CENTS,
     priceNote: "one-off · No subscription",
     tagline:
       "Sly tracks your progress, targets weak areas, and creates a personalised path to exam success.",
     featured: false,
     inheritsFrom: "starter",
-    ctaLabel: "Join Waitlist",
+    ctaLabel: "Get AI Pro Bundle",
     features: [
       // Totals for the tier (not increments). Real bank is 1,862 questions and
       // 4 papers — "1,860" under-states by 2 on purpose. Only ever move DOWN
@@ -221,9 +213,12 @@ export { AI_PRO_LIST_KEY as PMQ_AI_PRO_NOTIFY_KEY } from "@/lib/notify/lists";
  * re-exported here so callers still have one import site for plan concerns.
  */
 export {
+  hasAiProIntent,
   hasProIntent,
+  PMQ_AI_PRO_INTENT_VALUE,
   PMQ_OVERVIEW_HREF,
   PMQ_PREVIEW_HREF,
+  PMQ_PRICING_AI_PRO_INTENT_HREF,
   PMQ_PRICING_HREF,
   PMQ_PRICING_PRO_INTENT_HREF,
   PMQ_PRO_INTENT_PARAM,

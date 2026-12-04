@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { authHrefWithNext, getSafeNextPath } from "../src/lib/auth-next.ts";
 import {
+  hasAiProIntent,
   hasProIntent,
+  PMQ_PRICING_AI_PRO_INTENT_HREF,
   PMQ_PRICING_HREF,
   PMQ_PRICING_PRO_INTENT_HREF,
 } from "../src/lib/pmq/pro-intent.ts";
@@ -49,7 +51,7 @@ test("hasProIntent only fires for the pricing page carrying intent=pro", () => {
     PMQ_PRICING_HREF, // pricing, but no intent — plain browsing
     "/dashboard?intent=pro", // intent marker on an unrelated page
     "/courses/pmq-in-5-days?intent=pro",
-    `${PMQ_PRICING_HREF}?intent=ai_pro`, // waitlist tier is not buyable
+    `${PMQ_PRICING_HREF}?intent=ai_pro`, // AI Pro intent is a different marker
     `${PMQ_PRICING_HREF}?intent=`,
     null,
     undefined,
@@ -59,4 +61,22 @@ test("hasProIntent only fires for the pricing page carrying intent=pro", () => {
   for (const value of shouldNotFire) {
     assert.equal(hasProIntent(value), false, String(value));
   }
+});
+
+test("hasAiProIntent only fires for the pricing page carrying intent=ai_pro", () => {
+  assert.ok(hasAiProIntent(PMQ_PRICING_AI_PRO_INTENT_HREF));
+  assert.ok(hasAiProIntent(`${PMQ_PRICING_HREF}?ref=email&intent=ai_pro`));
+  assert.equal(hasAiProIntent(PMQ_PRICING_PRO_INTENT_HREF), false);
+  assert.equal(hasAiProIntent(PMQ_PRICING_HREF), false);
+});
+
+test("AI Pro buy-intent survives the auth round trip", () => {
+  const authHref = authHrefWithNext(
+    "/auth/sign-up",
+    PMQ_PRICING_AI_PRO_INTENT_HREF,
+  );
+  const next = new URL(authHref, "https://x.test").searchParams.get("next");
+  assert.equal(next, PMQ_PRICING_AI_PRO_INTENT_HREF);
+  assert.equal(getSafeNextPath(next), PMQ_PRICING_AI_PRO_INTENT_HREF);
+  assert.ok(hasAiProIntent(getSafeNextPath(next)));
 });

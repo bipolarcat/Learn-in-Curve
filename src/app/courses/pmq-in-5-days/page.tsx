@@ -20,6 +20,7 @@ import { getNextIncompleteSection } from "@/lib/pmq/progress";
 import { getUserProfile } from "@/lib/profile";
 import { getDisplayFirstName } from "@/lib/user-display";
 import { hasCourseCompletionReport } from "@/lib/tutor/tutor-db";
+import { getPmqPlan } from "@/lib/pmq/plans";
 
 export default async function PmqCourseOverviewPage() {
   const supabase = await createClient();
@@ -69,6 +70,7 @@ export default async function PmqCourseOverviewPage() {
     : [null, [], "starter" as const, null, null, [], false, {}];
 
   const tutorPriceCents = getAiTutorPriceCents(course);
+  const aiProPriceCents = getPmqPlan("ai_pro").priceCents ?? tutorPriceCents;
   const nextSection = getNextIncompleteSection(sections, completedSectionIds);
   const tutorLoNumber = nextSection?.order_index ?? 1;
   const courseComplete =
@@ -104,7 +106,7 @@ export default async function PmqCourseOverviewPage() {
         sections={sections}
         completedSectionIds={completedSectionIds}
         userTier={userTier}
-        tutorPriceCents={tutorPriceCents}
+        tutorPriceCents={aiProPriceCents}
         mockExamSummaries={mockExamSummaries}
         courseId={course.id}
         hasCourseReport={hasCourseReport}
@@ -112,9 +114,8 @@ export default async function PmqCourseOverviewPage() {
       />
       {/*
         Sly is AI Pro only. For Starter and Pro the panel isn't rendered at all
-        — no tab, no launcher, no locked teaser. The AI Pro Bundle isn't on sale
-        yet, so a padlocked tutor would advertise something nobody can buy, and
-        it kept the composer mounted where a Pro user could still type into it.
+        — no tab, no launcher, no locked teaser. Locked AI Pro surfaces (report,
+        mock 4) use AiProUpgradeCta, never Pro checkout (LIC-206).
       */}
       {user && canAccessSly(userTier) ? (
         <AiTutorPanel

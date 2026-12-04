@@ -78,6 +78,76 @@ async function grantFeatureEntitlement(input: {
   }
 }
 
+/**
+ * Grant a PMQ paid tier. Upgrading Pro → AI Pro updates the existing `pro`
+ * row in place so the user never ends up with two entitlement rows (which
+ * would break `.maybeSingle()`-style lookups and confuse the ladder).
+ */
+async function grantPmqTierEntitlement(input: {
+  userId: string;
+  courseId: string;
+  feature: "pro" | "ai_pro";
+  paymentId: string;
+}) {
+  const supabase = createServiceClient();
+  const grantedAt = new Date().toISOString();
+
+  if (input.feature === "ai_pro") {
+    const { data: existing, error: readError } = await supabase
+      .from("feature_entitlements")
+      .select("id, feature")
+      .eq("user_id", input.userId)
+      .eq("course_id", input.courseId)
+      .in("feature", ["pro", "ai_pro"]);
+
+    if (readError) {
+      console.error("[stripe] feature_entitlements read failed:", readError);
+      throw readError;
+    }
+
+    const aiProRow = existing?.find((row) => row.feature === "ai_pro");
+    const proRow = existing?.find((row) => row.feature === "pro");
+
+    if (aiProRow) {
+      const { error } = await supabase
+        .from("feature_entitlements")
+        .update({
+          source: "purchase",
+          granted_at: grantedAt,
+          stripe_payment_id: input.paymentId,
+        })
+        .eq("id", aiProRow.id);
+      if (error) {
+        console.error("[stripe] feature_entitlements update failed:", error);
+        throw error;
+      }
+      return;
+    }
+
+    if (proRow) {
+      const { error } = await supabase
+        .from("feature_entitlements")
+        .update({
+          feature: "ai_pro",
+          source: "purchase",
+          granted_at: grantedAt,
+          stripe_payment_id: input.paymentId,
+        })
+        .eq("id", proRow.id);
+      if (error) {
+        console.error(
+          "[stripe] feature_entitlements Pro→AI Pro upgrade failed:",
+          error,
+        );
+        throw error;
+      }
+      return;
+    }
+  }
+
+  await grantFeatureEntitlement(input);
+}
+
 async function recordPurchase(
   session: Stripe.Checkout.Session,
   eventCreated: number,
@@ -250,11 +320,11 @@ export async function POST(request: Request) {
         return NextResponse.json({ received: true });
       }
 
-      // ─── PMQ / Sly paths (unchanged behaviour) ───
+      // ─── PMQ / Sly paths ───
       if (feature === "pro" || feature === "ai_pro" || feature === "ai_tutor") {
         const grantedTier = feature === "ai_tutor" ? "ai_pro" : feature;
 
-        await grantFeatureEntitlement({
+        await grantPmqTierEntitlement({
           userId,
           courseId: courseId || PMQ_COURSE_ID,
           feature: grantedTier,
@@ -262,20 +332,24 @@ export async function POST(request: Request) {
         });
         entitlementGranted = true;
 
-        const gross =
-          typeof session.amount_total === "number" && session.amount_total > 0
-            ? session.amount_total
-            : SLY_UNLOCK_PRICE_CENTS;
+        // £5 Sly fair-usage credit rides on the tier that actually grants Sly
+        // (AI Pro / legacy ai_tutor). Pro Bundle does not include Sly.
+        if (grantedTier === "ai_pro") {
+          const gross =
+            typeof session.amount_total === "number" && session.amount_total > 0
+              ? session.amount_total
+              : SLY_UNLOCK_PRICE_CENTS;
 
-        await insertCredit({
-          userId,
-          courseId,
-          creditGbpCents: SLY_UNLOCK_CREDIT_GBP_CENTS,
-          grossGbpCents: gross,
-          source: "unlock",
-          stripePaymentId: paymentId,
-        });
-        creditGranted = true;
+          await insertCredit({
+            userId,
+            courseId,
+            creditGbpCents: SLY_UNLOCK_CREDIT_GBP_CENTS,
+            grossGbpCents: gross,
+            source: "unlock",
+            stripePaymentId: paymentId,
+          });
+          creditGranted = true;
+        }
       }
 
       if (feature === "ai_tutor_topup") {

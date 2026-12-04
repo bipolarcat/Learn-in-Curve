@@ -17,6 +17,7 @@ import { canAccessCourseReport, canAccessSly } from "@/lib/pmq/tiers";
 import { summarizeFairUsage } from "@/lib/tutor/fair-usage";
 import { SLY_UNLOCK_PRICE_CENTS } from "@/lib/tutor/constants";
 import { PMQ_SLUG, pmqLoHref } from "@/lib/pmq/constants";
+import { getPmqPlan } from "@/lib/pmq/plans";
 import {
   PFQ_LEARN_HREF,
   PFQ_SLUG,
@@ -216,10 +217,12 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                 />
                 <CourseReportCard
                   courseComplete={courseComplete}
-                  hasProEntitlement={userTier !== "starter"}
+                  userTier={userTier}
                   hasReport={hasReport}
                   courseId={pmqCourse.id}
-                  tutorPriceCents={tutorPriceCents}
+                  tutorPriceCents={
+                    getPmqPlan("ai_pro").priceCents ?? tutorPriceCents
+                  }
                   returnPath="/dashboard"
                 />
               </>

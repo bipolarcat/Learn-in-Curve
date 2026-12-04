@@ -1,4 +1,4 @@
-import { canAccessCourseReport, type PmqTier } from "@/lib/pmq/tiers";
+import { type PmqTier } from "@/lib/pmq/tiers";
 import type { MockExamSetSummary, PmqSection } from "@/types/pmq";
 import {
   PmqCommandWordsTable,
@@ -54,7 +54,7 @@ export function PmqOverview({
         {courseId ? (
           <CourseReportCard
             courseComplete={courseComplete}
-            hasProEntitlement={canAccessCourseReport(userTier)}
+            userTier={userTier}
             hasReport={hasCourseReport}
             courseId={courseId}
             tutorPriceCents={tutorPriceCents}
