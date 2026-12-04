@@ -49,6 +49,25 @@ const PMQ_PATHS = [
   "/dashboard",
 ] as const;
 
+function resolveCheckoutPriceId(input: {
+  stripeKey: string;
+  testEnvVar?: string;
+  livePriceId?: string | null;
+  productLabel: string;
+}): { priceId: string | null; error?: string } {
+  if (input.stripeKey.startsWith("sk_test_")) {
+    return { priceId: input.testEnvVar || null };
+  }
+
+  if (!input.livePriceId) {
+    return {
+      priceId: null,
+      error: `${input.productLabel} live Stripe Price ID is not configured.`,
+    };
+  }
+  return { priceId: input.livePriceId };
+}
+
 function revalidatePmqPaths(
   loNumber?: number,
   options?: { includeLoPage?: boolean },
@@ -874,6 +893,16 @@ export async function createAiTutorCheckout(input: {
 
   const Stripe = (await import("stripe")).default;
   const stripe = new Stripe(stripeKey);
+  const pmqStatic = COURSE_STATIC["pmq-in-5-days"];
+  const proPrice = resolveCheckoutPriceId({
+    stripeKey,
+    testEnvVar: process.env.STRIPE_PMQ_PRO_PRICE_ID_TEST,
+    livePriceId: pmqStatic.stripePriceId,
+    productLabel: "PMQ Pro Bundle",
+  });
+  if (proPrice.error) {
+    return { error: proPrice.error };
+  }
 
   const returnPath = getSafeNextPath(
     input.returnPath,
@@ -898,29 +927,31 @@ export async function createAiTutorCheckout(input: {
     mode: "payment",
     payment_method_types: ["card"],
     line_items: [
-      {
-        price_data: {
-          currency: "gbp",
-          unit_amount: priceCents,
-          product_data: {
-            name: "PMQ in 5 days - Pro Bundle",
-            // Every figure here is derived, never typed. This string renders on
-            // the Stripe checkout page beside the price, so anything hardcoded
-            // that drifts from its source shows the buyer one claim here and a
-            // different one on the pricing card at the moment of payment — a
-            // misleading indication, not just untidy copy. Hardcoded prices have
-            // already drifted after prior repricings, which is why the price is now
-            // read from SLY_UNLOCK_PRICE_CENTS and the quantities from
-            // PMQ_PLANS. If a price is ever reintroduced into this sentence it
-            // must use formatGbp(SLY_UNLOCK_PRICE_CENTS), never a literal.
-            //
-            // No Sly here on purpose: Sly belongs to the AI Pro Bundle
-            // (`createAiProCheckout`). Pro buyers must not be promised Sly.
-            description: `Unlock the complete PMQ revision experience with ${planFeatureValue("pro", "practice")} total practice questions, ${planFeatureValue("pro", "mock")} total mock exams, ${planFeatureValue("pro", "recall")} recall activities and insights. One-off payment, 12 months' access. No subscription.`,
+      proPrice.priceId
+        ? { price: proPrice.priceId, quantity: 1 }
+        : {
+            price_data: {
+              currency: "gbp",
+              unit_amount: priceCents,
+              product_data: {
+                name: "PMQ in 5 days - Pro Bundle",
+                // Every figure here is derived, never typed. This string renders on
+                // the Stripe checkout page beside the price, so anything hardcoded
+                // that drifts from its source shows the buyer one claim here and a
+                // different one on the pricing card at the moment of payment — a
+                // misleading indication, not just untidy copy. Hardcoded prices have
+                // already drifted after prior repricings, which is why the price is now
+                // read from SLY_UNLOCK_PRICE_CENTS and the quantities from
+                // PMQ_PLANS. If a price is ever reintroduced into this sentence it
+                // must use formatGbp(SLY_UNLOCK_PRICE_CENTS), never a literal.
+                //
+                // No Sly here on purpose: Sly belongs to the AI Pro Bundle
+                // (`createAiProCheckout`). Pro buyers must not be promised Sly.
+                description: `Unlock the complete PMQ revision experience with ${planFeatureValue("pro", "practice")} total practice questions, ${planFeatureValue("pro", "mock")} total mock exams, ${planFeatureValue("pro", "recall")} recall activities and insights. One-off payment, 12 months' access. No subscription.`,
+              },
+            },
+            quantity: 1,
           },
-        },
-        quantity: 1,
-      },
     ],
     metadata: {
       user_id: user.id,
@@ -1035,20 +1066,28 @@ export async function createAiProCheckout(input: {
   });
 
   /*
-   * Prefer a fixed Stripe Price when configured. Live ids live on the course
-   * registry; test-mode keys use STRIPE_PMQ_AI_PRO_*_TEST so sk_test_ never
-   * charges a live Price. Missing ids fall back to price_data so checkout
-   * still works — amount always comes from the registry either way.
+   * Prefer fixed Stripe Price IDs. Live ids live on the course registry;
+   * test-mode keys use STRIPE_PMQ_AI_PRO_*_TEST so sk_test_ never charges a
+   * live Price. Test mode may fall back to price_data; live mode fails closed
+   * when the fixed id is missing.
    */
   const pmqStatic = COURSE_STATIC["pmq-in-5-days"];
   const configuredPriceId = isUpgrade
     ? pmqStatic.aiProUpgradeStripePriceId
     : pmqStatic.aiProStripePriceId;
-  const envPriceId = stripeKey.startsWith("sk_test_")
-    ? isUpgrade
-      ? process.env.STRIPE_PMQ_AI_PRO_UPGRADE_PRICE_ID_TEST || null
-      : process.env.STRIPE_PMQ_AI_PRO_PRICE_ID_TEST || null
-    : configuredPriceId;
+  const resolvedAiProPrice = resolveCheckoutPriceId({
+    stripeKey,
+    testEnvVar: isUpgrade
+      ? process.env.STRIPE_PMQ_AI_PRO_UPGRADE_PRICE_ID_TEST
+      : process.env.STRIPE_PMQ_AI_PRO_PRICE_ID_TEST,
+    livePriceId: configuredPriceId,
+    productLabel: isUpgrade
+      ? "PMQ AI Pro upgrade"
+      : "PMQ AI Pro Bundle",
+  });
+  if (resolvedAiProPrice.error) {
+    return { error: resolvedAiProPrice.error };
+  }
 
   const productName = isUpgrade
     ? "PMQ in 5 days - AI Pro Bundle upgrade"
@@ -1058,8 +1097,8 @@ export async function createAiProCheckout(input: {
     : `Unlock AI Pro: Sly the AI tutor (with £5 fair-usage credit), personalised end-of-course report, ${planFeatureValue("ai_pro", "practice")} total practice questions, ${planFeatureValue("ai_pro", "mock")} total mock exams, recall activities and Insights. One-off payment, 12 months' access. No subscription.`;
 
   const priceLineItem: import("stripe").Stripe.Checkout.SessionCreateParams.LineItem =
-    envPriceId
-      ? { price: envPriceId, quantity: 1 }
+    resolvedAiProPrice.priceId
+      ? { price: resolvedAiProPrice.priceId, quantity: 1 }
       : {
           price_data: {
             currency: "gbp",
@@ -1151,6 +1190,15 @@ export async function createSlySoloCheckout(input: {
 
   const Stripe = (await import("stripe")).default;
   const stripe = new Stripe(stripeKey);
+  const slySoloPrice = resolveCheckoutPriceId({
+    stripeKey,
+    testEnvVar: process.env.STRIPE_PMQ_SLY_SOLO_PRICE_ID_TEST,
+    livePriceId: process.env.STRIPE_PMQ_SLY_SOLO_PRICE_ID || null,
+    productLabel: "Sly Solo",
+  });
+  if (slySoloPrice.error) {
+    return { error: slySoloPrice.error };
+  }
   const returnPath = getSafeNextPath(
     input.returnPath,
     pmqLoHref(input.loNumber ?? 1),
@@ -1174,18 +1222,20 @@ export async function createSlySoloCheckout(input: {
     mode: "payment",
     payment_method_types: ["card"],
     line_items: [
-      {
-        price_data: {
-          currency: "gbp",
-          unit_amount: SLY_SOLO_PRICE_CENTS,
-          product_data: {
-            name: "Sly Solo",
-            description:
-              "Unlock Sly, the AI tutor, without unlocking PMQ paid course bundles. Includes £5 fair-usage credit; top up anytime.",
+      slySoloPrice.priceId
+        ? { price: slySoloPrice.priceId, quantity: 1 }
+        : {
+            price_data: {
+              currency: "gbp",
+              unit_amount: SLY_SOLO_PRICE_CENTS,
+              product_data: {
+                name: "Sly Solo",
+                description:
+                  "Unlock Sly, the AI tutor, without unlocking PMQ paid course bundles. Includes £5 fair-usage credit; top up anytime.",
+              },
+            },
+            quantity: 1,
           },
-        },
-        quantity: 1,
-      },
     ],
     metadata: {
       user_id: user.id,

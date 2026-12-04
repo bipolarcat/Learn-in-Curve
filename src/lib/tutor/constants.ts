@@ -32,8 +32,8 @@ export const USD_PER_GBP = 1.27;
 
 /** One-off Pro Bundle unlock price — defined once in the course registry. */
 export { PMQ_PRO_PRICE_CENTS as SLY_UNLOCK_PRICE_CENTS } from "@/lib/courses/registry-data";
-/** Placeholder for Sly-only SKU (£12). Keep below AI Pro bundle (£30). */
-export const SLY_SOLO_PRICE_CENTS = 1200;
+/** Sly-only SKU (£15). Keep below AI Pro bundle (£30). */
+export const SLY_SOLO_PRICE_CENTS = 1500;
 export const SLY_UNLOCK_CREDIT_GBP_CENTS = 500;
 
 /**
