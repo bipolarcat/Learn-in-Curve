@@ -23,6 +23,8 @@ Phase 1 platform shell — in progress. Next.js app scaffolded at repo root with
 
 - **2026-12-04** — PMQ Sly product split confirmed (Project SLY / PS-3): AI Pro Bundle remains £30 full / £10 Pro→AI Pro upgrade (`createAiProCheckout`), and **Sly Solo** is added as a separate entitlement (`feature: "sly_solo"`, now £15) via `createSlySoloCheckout`. New Sly access helper accepts `ai_pro | sly_solo | ai_tutor`; webhook grants/upgrades correctly and attaches the £5 Sly credit on Sly-carrying products only. Locked Sly CTAs now offer Solo and Bundle paths without “Pro unlocks Sly” drift; report/mock-4 stays AI Pro-only (LIC-206). PFQ AI Pro stays waitlist (`PFQ_AI_PRO_CHECKOUT_ENABLED = false`).
 
+- **2026-12-04** — First standalone `/sly` visual skeleton shipped for review (`src/app/(site)/sly/page.tsx`): state-based sections for guest/starter/pro/entitled preview, Solo (£15) vs Bundle (£30) pricing block, and Pro→AI Pro upgrade (£10) messaging. This slice is intentionally visual and uses deterministic `?preview=` states while checkout/entitlement wiring is staged for follow-up.
+
 - **2026-11-17** — Legal docs light refresh (Last updated → 17 November 2026): Terms §7 narrowed to guest AI demos only (no paid AI fair-usage language; AI Pro waitlist kept vague); PMQ Schedule adds Insights + recall to Pro and drops AI-tutor from “used”; Privacy adds signed-in tutor message storage when available and drops “free mock results” from Resend list; Cookie notice date bump only. Refund `hasUsedPmqPaidFeature` aligned with the new Schedule (`used.ts`).
 
 - **2026-11-17** — Cookie banner details panel (“What we use cookies for”) opens by default so Accept/Reject is harder to ignore without reading (`CookieBanner.tsx`).
