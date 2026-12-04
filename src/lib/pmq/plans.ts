@@ -215,14 +215,17 @@ export { AI_PRO_LIST_KEY as PMQ_AI_PRO_NOTIFY_KEY } from "@/lib/notify/lists";
 export {
   hasAiProIntent,
   hasProIntent,
+  hasSlySoloIntent,
   PMQ_AI_PRO_INTENT_VALUE,
   PMQ_OVERVIEW_HREF,
   PMQ_PREVIEW_HREF,
   PMQ_PRICING_AI_PRO_INTENT_HREF,
   PMQ_PRICING_HREF,
   PMQ_PRICING_PRO_INTENT_HREF,
+  PMQ_PRICING_SLY_SOLO_INTENT_HREF,
   PMQ_PRO_INTENT_PARAM,
   PMQ_PRO_INTENT_VALUE,
+  PMQ_SLY_SOLO_INTENT_VALUE,
 } from "./pro-intent";
 
 export function getPmqPlan(id: PmqPlanId): PmqPlan {

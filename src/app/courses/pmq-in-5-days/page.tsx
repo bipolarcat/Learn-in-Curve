@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isDemoSkipAuth } from "@/lib/demo";
 import {
   getPmqTier,
+  getSlyEntitlement,
   getAiTutorPriceCents,
   getCompletedSectionIds,
   getCourseCompletion,
@@ -11,7 +12,10 @@ import {
   getPmqSections,
   getUserCourseStats,
 } from "@/lib/pmq/queries";
-import { canAccessCourseReport, canAccessSly } from "@/lib/pmq/tiers";
+import {
+  canAccessCourseReport,
+  canAccessSlyFromFeature,
+} from "@/lib/pmq/tiers";
 import { PmqOverview } from "@/components/pmq/PmqOverview";
 import { PmqCourseHeader } from "@/components/pmq/PmqCourseHeader";
 import { AiTutorPanel } from "@/components/pmq/AiTutorPanel";
@@ -21,6 +25,7 @@ import { getUserProfile } from "@/lib/profile";
 import { getDisplayFirstName } from "@/lib/user-display";
 import { hasCourseCompletionReport } from "@/lib/tutor/tutor-db";
 import { getPmqPlan } from "@/lib/pmq/plans";
+import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 
 export default async function PmqCourseOverviewPage() {
   const supabase = await createClient();
@@ -56,6 +61,7 @@ export default async function PmqCourseOverviewPage() {
     mockExamSummaries,
     hasCourseReport,
     stageReachedBySectionId,
+    slyEntitlement,
   ] = user
     ? await Promise.all([
         getUserCourseStats(supabase, user.id, course.id),
@@ -66,8 +72,9 @@ export default async function PmqCourseOverviewPage() {
         getMockExamSetSummaries(supabase, user.id),
         hasCourseCompletionReport(supabase, user.id, course.id),
         getLoStageReachedMap(supabase, user.id, course.id),
+        getSlyEntitlement(supabase, user.id, course.id),
       ])
-    : [null, [], "starter" as const, null, null, [], false, {}];
+    : [null, [], "starter" as const, null, null, [], false, {}, null];
 
   const tutorPriceCents = getAiTutorPriceCents(course);
   const aiProPriceCents = getPmqPlan("ai_pro").priceCents ?? tutorPriceCents;
@@ -117,10 +124,10 @@ export default async function PmqCourseOverviewPage() {
         — no tab, no launcher, no locked teaser. Locked AI Pro surfaces (report,
         mock 4) use AiProUpgradeCta, never Pro checkout (LIC-206).
       */}
-      {user && canAccessSly(userTier) ? (
+      {user && canAccessSlyFromFeature(slyEntitlement?.feature) ? (
         <AiTutorPanel
           isUnlocked
-          priceCents={tutorPriceCents}
+          priceCents={SLY_SOLO_PRICE_CENTS}
           courseId={course.id}
           loNumber={tutorLoNumber}
           returnPath="/courses/pmq-in-5-days"

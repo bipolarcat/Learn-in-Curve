@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getUserCourses } from "@/lib/courses";
 import {
   getPmqTier,
+  getSlyEntitlement,
   getAiTutorPriceCents,
   getCompletedSectionIds,
   getCourseCompletion,
@@ -13,7 +14,10 @@ import {
 } from "@/lib/pmq/queries";
 import { getNextIncompleteSection } from "@/lib/pmq/progress";
 import { getAiTutorFairUsageSummary, hasCourseCompletionReport } from "@/lib/tutor/tutor-db";
-import { canAccessCourseReport, canAccessSly } from "@/lib/pmq/tiers";
+import {
+  canAccessCourseReport,
+  canAccessSlyFromFeature,
+} from "@/lib/pmq/tiers";
 import { summarizeFairUsage } from "@/lib/tutor/fair-usage";
 import { SLY_UNLOCK_PRICE_CENTS } from "@/lib/tutor/constants";
 import { PMQ_SLUG, pmqLoHref } from "@/lib/pmq/constants";
@@ -71,7 +75,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   // on a paid grant. PMQ and PFQ tiers stay independent.
   const pfqCourse = courses.find((c) => c.slug === PFQ_SLUG);
 
-  const [stats, userTier, completion, sections, completedSectionIds, hasReport, loStageReached] =
+  const [stats, userTier, completion, sections, completedSectionIds, hasReport, loStageReached, slyEntitlement] =
     pmqCourse
       ? await Promise.all([
           getUserCourseStats(supabase, user.id, pmqCourse.id),
@@ -81,8 +85,11 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           getCompletedSectionIds(supabase, user.id, pmqCourse.id),
           hasCourseCompletionReport(supabase, user.id, pmqCourse.id),
           getLoStageReachedMap(supabase, user.id, pmqCourse.id),
+          getSlyEntitlement(supabase, user.id, pmqCourse.id),
         ])
-      : [null, "starter" as const, null, [], [], false, {} as Record<string, number>];
+      : [null, "starter" as const, null, [], [], false, {} as Record<string, number>, null];
+
+  const slyUnlocked = canAccessSlyFromFeature(slyEntitlement?.feature);
 
   const [pfqStats, pfqCard, pfqTier] = pfqCourse
     ? await Promise.all([
@@ -95,7 +102,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   // Sly fair-usage meter is an AI Pro surface — never compute or show it for
   // Starter/Pro, who have no tutor at all.
   const tutorUsage =
-    pmqCourse && canAccessSly(userTier)
+    pmqCourse && slyUnlocked
       ? await getAiTutorFairUsageSummary(
           supabase,
           user.id,
@@ -208,7 +215,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                   nextLoStarted={nextLoStarted}
                   streak={stats.current_streak}
                   completionPercent={completion?.percent ?? 0}
-                  tutorUnlocked={canAccessSly(userTier)}
+                  tutorUnlocked={slyUnlocked}
                   userTier={userTier}
                   tutorPriceCents={tutorPriceCents}
                   tutorUsage={tutorUsage}

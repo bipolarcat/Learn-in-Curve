@@ -5,6 +5,7 @@ import { trackPurchaseGrantFailed } from "@/lib/analytics/checkout-track";
 import { trackPurchaseCompleted } from "@/lib/analytics/purchase";
 import { createServiceClient } from "@/lib/supabase/admin";
 import {
+  SLY_SOLO_PRICE_CENTS,
   SLY_UNLOCK_CREDIT_GBP_CENTS,
   SLY_UNLOCK_PRICE_CENTS,
   topUpCreditGbpCents,
@@ -18,6 +19,7 @@ import { sendPurchaseReceipt } from "@/lib/notify/send-purchase-receipt";
 const PMQ_RECEIPT_PRODUCT: Record<string, string> = {
   pro: "PMQ in 5 Days: Pro Bundle",
   ai_pro: "PMQ in 5 Days: AI Pro Bundle",
+  sly_solo: "Sly Solo",
   ai_tutor: "PMQ in 5 Days: AI Pro Bundle",
   ai_tutor_topup: "Sly fair-usage top-up",
 };
@@ -321,24 +323,40 @@ export async function POST(request: Request) {
       }
 
       // ─── PMQ / Sly paths ───
-      if (feature === "pro" || feature === "ai_pro" || feature === "ai_tutor") {
+      if (
+        feature === "pro" ||
+        feature === "ai_pro" ||
+        feature === "sly_solo" ||
+        feature === "ai_tutor"
+      ) {
         const grantedTier = feature === "ai_tutor" ? "ai_pro" : feature;
 
-        await grantPmqTierEntitlement({
-          userId,
-          courseId: courseId || PMQ_COURSE_ID,
-          feature: grantedTier,
-          paymentId,
-        });
+        if (grantedTier === "pro" || grantedTier === "ai_pro") {
+          await grantPmqTierEntitlement({
+            userId,
+            courseId: courseId || PMQ_COURSE_ID,
+            feature: grantedTier,
+            paymentId,
+          });
+        } else {
+          await grantFeatureEntitlement({
+            userId,
+            courseId: courseId || PMQ_COURSE_ID,
+            feature: grantedTier,
+            paymentId,
+          });
+        }
         entitlementGranted = true;
 
         // £5 Sly fair-usage credit rides on the tier that actually grants Sly
-        // (AI Pro / legacy ai_tutor). Pro Bundle does not include Sly.
-        if (grantedTier === "ai_pro") {
+        // (AI Pro / Sly Solo / legacy ai_tutor). Pro Bundle does not include Sly.
+        if (grantedTier === "ai_pro" || grantedTier === "sly_solo") {
           const gross =
             typeof session.amount_total === "number" && session.amount_total > 0
               ? session.amount_total
-              : SLY_UNLOCK_PRICE_CENTS;
+              : grantedTier === "sly_solo"
+                ? SLY_SOLO_PRICE_CENTS
+                : SLY_UNLOCK_PRICE_CENTS;
 
           await insertCredit({
             userId,
@@ -420,6 +438,8 @@ export async function POST(request: Request) {
             ? session.amount_total
             : feature === "ai_tutor_topup"
               ? Number(session.metadata?.amount_cents ?? 0)
+              : feature === "sly_solo"
+                ? SLY_SOLO_PRICE_CENTS
               : SLY_UNLOCK_PRICE_CENTS;
 
         const sent = await sendPurchaseReceipt({

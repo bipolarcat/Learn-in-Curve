@@ -249,6 +249,34 @@ export async function getAiTutorEntitlement(
   return best;
 }
 
+/** Entitlements that unlock Sly directly, independent of course tier gates. */
+export async function getSlyEntitlement(
+  supabase: SupabaseClient,
+  userId: string,
+  courseId: string = PMQ_COURSE_ID,
+): Promise<FeatureEntitlement | null> {
+  const { data, error } = await supabase
+    .from("feature_entitlements")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("course_id", courseId)
+    .in("feature", ["ai_pro", "sly_solo", "ai_tutor"]);
+
+  if (error) {
+    console.error("sly entitlement query failed:", error.message);
+    return null;
+  }
+
+  const rows = (data as FeatureEntitlement[] | null) ?? [];
+  // Prefer canonical current values.
+  return (
+    rows.find((row) => row.feature === "ai_pro") ??
+    rows.find((row) => row.feature === "sly_solo") ??
+    rows.find((row) => row.feature === "ai_tutor") ??
+    null
+  );
+}
+
 /**
  * The user's tier for this course — the entry point every gate should use.
  *

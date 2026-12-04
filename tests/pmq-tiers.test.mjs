@@ -4,6 +4,7 @@ import {
   canAccessCourseReport,
   canAccessMockExam,
   canAccessQuizSet,
+  canAccessSlyFromFeature,
   canAccessSly,
   maxQuizSetForTier,
   mockExamCountForTier,
@@ -73,4 +74,12 @@ test("unknown entitlement values fail closed to starter", () => {
   }
   assert.equal(toTier("pro"), "pro");
   assert.equal(toTier("ai_pro"), "ai_pro");
+});
+
+test("Sly feature helper accepts bundle, solo and legacy values", () => {
+  assert.equal(canAccessSlyFromFeature("ai_pro"), true);
+  assert.equal(canAccessSlyFromFeature("sly_solo"), true);
+  assert.equal(canAccessSlyFromFeature("ai_tutor"), true);
+  assert.equal(canAccessSlyFromFeature("pro"), false);
+  assert.equal(canAccessSlyFromFeature(null), false);
 });

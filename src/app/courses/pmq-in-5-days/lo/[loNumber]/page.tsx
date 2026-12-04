@@ -12,10 +12,11 @@ import {
   getPmqPracticeSetCount,
   getPmqSections,
   getSectionProgress,
+  getSlyEntitlement,
   getUserCourseStats,
   getPmqTier,
 } from "@/lib/pmq/queries";
-import { canAccessSly } from "@/lib/pmq/tiers";
+import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
 import { redactPmqInsights } from "@/lib/pmq/redact-insights";
 import { LoStudyJourney } from "@/components/pmq/LoStudyJourney";
 import { LoAnalytics } from "@/components/pmq/LoAnalytics";
@@ -25,6 +26,7 @@ import { DemoBanner } from "@/components/pmq/DemoBanner";
 import { PMQ_COURSE_ID, PMQ_SLUG } from "@/lib/pmq/constants";
 import { getDisplayFirstName } from "@/lib/user-display";
 import { getUserProfile } from "@/lib/profile";
+import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 
 type LoPageProps = {
   params: Promise<{ loNumber: string }>;
@@ -68,6 +70,7 @@ export default async function PmqLoPage({ params }: LoPageProps) {
     priorAttempts,
     loPractiseXp,
     practiceSetCount,
+    slyEntitlement,
   ] = await Promise.all([
     getPmqTier(supabase, user?.id, course.id),
     user
@@ -92,6 +95,7 @@ export default async function PmqLoPage({ params }: LoPageProps) {
       ? getPractiseQuizXp(supabase, user.id, course.id, section.lo_code)
       : Promise.resolve(0),
     getPmqPracticeSetCount(supabase, section.id, loNumber),
+    user ? getSlyEntitlement(supabase, user.id, course.id) : Promise.resolve(null),
   ]);
 
   // LIC-31: streak ticks on any LO visit (once per UTC calendar day),
@@ -181,10 +185,10 @@ export default async function PmqLoPage({ params }: LoPageProps) {
         locked. A padlocked tutor advertises something nobody can buy, which
         reads as a broken feature instead of a future one.
       */}
-      {canAccessSly(userTier) ? (
+      {canAccessSlyFromFeature(slyEntitlement?.feature) ? (
       <AiTutorPanel
         isUnlocked
-        priceCents={tutorPriceCents}
+        priceCents={SLY_SOLO_PRICE_CENTS}
         loNumber={loNumber}
         courseId={course.id}
         returnPath={`/courses/${PMQ_SLUG}/lo/${loNumber}`}

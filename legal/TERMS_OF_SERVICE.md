@@ -111,6 +111,13 @@ This Schedule sets out the Courses available, what is free in each, and what cou
 - **Paid Unlock (AI Pro):** everything in Pro, plus further quiz sets and mock exams on that rung, the Sly AI tutor (with an included fair-usage credit; further top-ups available), and an end-of-course report. Existing Pro holders may upgrade to AI Pro by paying the upgrade price shown at checkout rather than buying Pro again.
 - **A Paid Feature is treated as used if you have:** opened a paid quiz set, started any mock exam beyond the first, sent a message to the paid AI tutor, or generated an end-of-course report.
 
+### Sly Solo
+*Standalone AI tutor access (not a Course).*
+
+- **What it is:** paid access to Sly, the AI tutor, without unlocking PMQ paid course features.
+- **What it is not:** it does not unlock paid PMQ quiz sets, paid PMQ mock exams, or PMQ course-report generation.
+- **A Paid Feature is treated as used if you have:** sent a message to Sly after buying Sly Solo.
+
 ### PFQ in 2 Days
 *Preparation for the APM Project Fundamentals Qualification.*
 

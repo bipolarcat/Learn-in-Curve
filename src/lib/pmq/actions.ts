@@ -24,10 +24,12 @@ import {
   type CheckoutAnalyticsContext,
 } from "@/lib/analytics/checkout-return";
 import {
+  getSlyEntitlement,
   getPmqQuizSetQuestions,
   getPmqTier,
 } from "@/lib/pmq/queries";
 import {
+  canAccessSlyFromFeature,
   canAccessQuizSet,
   tierAtLeast,
   tierForQuizSet,
@@ -36,6 +38,7 @@ import { quizSetContext } from "@/lib/pmq/quiz-sets";
 import { STAGE_REACHED_COLUMN, type LoStageId } from "@/lib/pmq/lo-stages";
 import {
   SLY_TOPUP_MIN_CENTS,
+  SLY_SOLO_PRICE_CENTS,
   SLY_UNLOCK_PRICE_CENTS,
   topUpCreditGbpCents,
 } from "@/lib/tutor/constants";
@@ -1114,6 +1117,116 @@ export async function createAiProCheckout(input: {
   return { url: session.url };
 }
 
+/**
+ * Sly Solo checkout (Sly only, no course bundle access).
+ *
+ * Grants `feature: "sly_solo"` so tutor access can be unlocked without
+ * unlocking PMQ paid course features.
+ */
+export async function createSlySoloCheckout(input: {
+  loNumber?: number;
+  returnPath?: string;
+  analytics?: CheckoutAnalyticsContext;
+} = {}) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not signed in" };
+  }
+
+  const slyEntitlement = await getSlyEntitlement(supabase, user.id, PMQ_COURSE_ID);
+  if (canAccessSlyFromFeature(slyEntitlement?.feature)) {
+    return { error: "You already have Sly access." };
+  }
+
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  const appUrl = checkoutAppOrigin();
+
+  if (!stripeKey) {
+    return { error: "Stripe is not configured" };
+  }
+
+  const Stripe = (await import("stripe")).default;
+  const stripe = new Stripe(stripeKey);
+  const returnPath = getSafeNextPath(
+    input.returnPath,
+    pmqLoHref(input.loNumber ?? 1),
+  );
+  const checkoutRef = crypto.randomUUID();
+  const anonDistinctId = anonDistinctIdForReturn({
+    userId: user.id,
+    analytics: input.analytics,
+  });
+  const { success_url, cancel_url } = checkoutReturnUrls({
+    origin: appUrl,
+    returnPath,
+    course: "pmq",
+    product: "sly_solo",
+    checkoutRef,
+    anonDistinctId,
+    successFlags: { tutor_unlocked: "1", sly_solo_unlocked: "1" },
+  });
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    payment_method_types: ["card"],
+    line_items: [
+      {
+        price_data: {
+          currency: "gbp",
+          unit_amount: SLY_SOLO_PRICE_CENTS,
+          product_data: {
+            name: "Sly Solo",
+            description:
+              "Unlock Sly, the AI tutor, without unlocking PMQ paid course bundles. Includes £5 fair-usage credit; top up anytime.",
+          },
+        },
+        quantity: 1,
+      },
+    ],
+    metadata: {
+      user_id: user.id,
+      course_id: PMQ_COURSE_ID,
+      feature: "sly_solo",
+      ...checkoutAnalyticsMetadata({
+        checkoutRef,
+        userId: user.id,
+        analytics: input.analytics,
+      }),
+    },
+    ...DIGITAL_CONTENT_CONSENT,
+    success_url,
+    cancel_url,
+    customer_email: user.email ?? undefined,
+  });
+
+  try {
+    await trackCheckoutStartedServer({
+      userId: user.id,
+      stripeSessionId: session.id,
+      checkoutRef,
+      product: "sly_solo",
+      course: "pmq",
+      priceCents: SLY_SOLO_PRICE_CENTS,
+      sourcePath:
+        sanitizeSourcePath(input.analytics?.sourcePath) ??
+        sanitizeSourcePath(returnPath),
+      analytics: input.analytics,
+    });
+  } catch (err) {
+    console.error("PostHog checkout_started failed", err);
+  }
+
+  if (!session.url) {
+    return { error: "Could not create checkout session" };
+  }
+
+  return { url: session.url };
+}
+
 export async function createSlyTopUpCheckout(input: {
   amountCents: number;
   returnPath?: string;
@@ -1140,8 +1253,8 @@ export async function createSlyTopUpCheckout(input: {
     return { error: "Maximum top-up is £500" };
   }
 
-  const slyTier = await getPmqTier(supabase, user.id, PMQ_COURSE_ID);
-  if (!tierAtLeast(slyTier, "ai_pro")) {
+  const slyEntitlement = await getSlyEntitlement(supabase, user.id, PMQ_COURSE_ID);
+  if (!canAccessSlyFromFeature(slyEntitlement?.feature)) {
     return { error: "Unlock Sly before topping up" };
   }
 

@@ -8,9 +8,11 @@ import {
   PMQ_PRICING_HREF,
   PMQ_PRO_INTENT_PARAM,
   PMQ_PRO_INTENT_VALUE,
+  PMQ_SLY_SOLO_INTENT_VALUE,
 } from "@/lib/pmq/plans";
 import { tierAtLeast } from "@/lib/pmq/tiers";
 import { PmqPlanCards } from "@/components/pmq/PmqPlanCards";
+import { PmqSlySoloCheckoutButton } from "@/components/pmq/PmqSlySoloCheckoutButton";
 import { PricingBackLink } from "@/components/pmq/PricingBackLink";
 import { buildTitle } from "@/lib/seo/title";
 
@@ -59,6 +61,8 @@ export default async function PmqPricingPage({
     !!user &&
     !ownsAiPro &&
     intentValue === PMQ_AI_PRO_INTENT_VALUE;
+  const resumeSlySoloCheckout =
+    !!user && !ownsAiPro && intentValue === PMQ_SLY_SOLO_INTENT_VALUE;
 
   return (
     <section className="wrap py-10 sm:py-14">
@@ -85,6 +89,11 @@ export default async function PmqPricingPage({
           resumeProCheckout={resumeProCheckout}
           resumeAiProCheckout={resumeAiProCheckout}
         />
+        {resumeSlySoloCheckout ? (
+          <div className="sr-only" aria-hidden>
+            <PmqSlySoloCheckoutButton isSignedIn autoStart />
+          </div>
+        ) : null}
 
         <p className="mt-8 w-full border-t border-ink/10 pt-5 text-[12px] leading-relaxed text-pretty text-ink/55">
           Prices in GBP and include any applicable tax. Question and mock-exam

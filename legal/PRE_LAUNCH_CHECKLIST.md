@@ -351,9 +351,11 @@ future flag flip.
       for media removal 2026-11-17); the live site copy has **not** been audited
       for this. `TERMS_OF_SERVICE.md` deliberately lists no prices.
       **2026-12-04:** PMQ AI Pro checkout is now live (`createAiProCheckout`);
-      Terms Schedule (in force 4 December 2026) lists AI Pro as a Paid Unlock
-      and extends “used” to paid Sly messages + end-of-course report. Webhook
-      attaches the £5 credit on AI Pro only. PFQ AI Pro remains waitlist.
+      same day adds `sly_solo` (`createSlySoloCheckout`) as a separate Sly-only
+      entitlement/product path. Terms Schedule (in force 4 December 2026) lists
+      AI Pro as a Paid Unlock and extends “used” to paid Sly messages +
+      end-of-course report. Webhook attaches the £5 credit on Sly-carrying
+      products (`ai_pro` and `sly_solo`). PFQ AI Pro remains waitlist.
       **Also outstanding:** live Supabase `courses.exam_config` still holds
       `ai_tutor_price_cents: 999` (PMQ) and `pfq_pro_price_cents: 500` (PFQ),
       verified 2026-08-28. Checkout passes explicit amounts so charges are

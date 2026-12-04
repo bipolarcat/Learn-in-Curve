@@ -40,6 +40,7 @@ export const PMQ_MAX_QUIZ_SET = 8;
 export const PMQ_FREE_INSIGHTS_LO = 1;
 
 export type PmqTier = "starter" | "pro" | "ai_pro";
+export type SlyFeature = "ai_pro" | "sly_solo" | "ai_tutor";
 
 /** Values stored in `feature_entitlements.feature`. Starter is never stored. */
 export type PmqPaidTier = Exclude<PmqTier, "starter">;
@@ -150,6 +151,24 @@ export function canAccessPmqInsights(tier: PmqTier, loNumber: number): boolean {
  */
 export function canAccessSly(tier: PmqTier): boolean {
   return tierAtLeast(tier, "ai_pro");
+}
+
+/**
+ * Sly entitlement check by raw feature value.
+ *
+ * Accepts:
+ * - ai_pro (bundle)
+ * - sly_solo (Sly-only product)
+ * - ai_tutor (legacy mapped buyers)
+ */
+export function canAccessSlyFromFeature(
+  featureValue: string | null | undefined,
+): boolean {
+  return (
+    featureValue === "ai_pro" ||
+    featureValue === "sly_solo" ||
+    featureValue === "ai_tutor"
+  );
 }
 
 /**

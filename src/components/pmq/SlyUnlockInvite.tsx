@@ -2,13 +2,15 @@
 
 import { useState, useTransition } from "react";
 import Image from "next/image";
-import { createAiProCheckout } from "@/lib/pmq/actions";
+import { createSlySoloCheckout } from "@/lib/pmq/actions";
 import { AI_TUTOR_LAUNCHED, formatGbp } from "@/lib/pmq/constants";
+import { PmqAiProCheckoutButton } from "@/components/pmq/PmqAiProCheckoutButton";
 import { Spinner } from "@/components/ui/spinner";
 import { fieldErrorHint } from "@/components/ui/semantic";
 import { trackAiTutorUnlockClicked } from "@/lib/analytics/events";
 import { readCheckoutAnalyticsContext } from "@/lib/analytics/checkout-client";
 import { getPmqPlan } from "@/lib/pmq/plans";
+import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 
 type SlyUnlockInviteProps = {
   priceCents: number;
@@ -28,7 +30,7 @@ type SlyUnlockInviteProps = {
  * Used inside the AI tutor panel (and as AiTutorUpgradeCta's full variant).
  */
 export function SlyUnlockInvite({
-  priceCents,
+  priceCents = SLY_SOLO_PRICE_CENTS,
   loNumber = 1,
   returnPath,
   urgency = "soft",
@@ -44,15 +46,13 @@ export function SlyUnlockInvite({
 
   const handleUnlock = () => {
     setError("");
-    const chargeCents =
-      priceCents || getPmqPlan("ai_pro").priceCents || 0;
     trackAiTutorUnlockClicked({
       location: variant === "compact" ? "sly_unlock_compact" : "sly_unlock_invite",
-      price_cents: chargeCents,
+      price_cents: priceCents,
     });
     const analytics = readCheckoutAnalyticsContext();
     startTransition(async () => {
-      const result = await createAiProCheckout({
+      const result = await createSlySoloCheckout({
         loNumber,
         returnPath,
         analytics,
@@ -94,7 +94,7 @@ export function SlyUnlockInvite({
             {pending ? (
               <Spinner variant="bars" size={14} className="text-current" aria-hidden />
             ) : (
-              "Unlock"
+              "Get Sly Solo"
             )}
           </button>
         </div>
@@ -146,7 +146,7 @@ export function SlyUnlockInvite({
 
         <p className="text-[14px] leading-relaxed text-pretty text-ink/80">
           {urgency === "cap"
-            ? "Unlock Sly once for this course — £5 of fair-usage credit, then top up anytime. Chat, quiz sets, and the AI-graded mock when you're ready."
+            ? "Unlock Sly Solo with £5 fair-usage credit, then top up anytime."
             : `He stays on this exam, reads your quiz mistakes, and explains the bit that actually tripped you up. ${priceLabel} unlock includes £5 of Sly usage — top up anytime.`}
         </p>
 
@@ -164,15 +164,26 @@ export function SlyUnlockInvite({
             onClick={handleUnlock}
             disabled={pending}
             aria-busy={pending}
-            aria-label={pending ? "Opening checkout" : `Unlock Sly — ${priceLabel}`}
+            aria-label={pending ? "Opening checkout" : `Get Sly Solo — ${priceLabel}`}
             className="btn btn-primary !min-h-12 !rounded-xl !px-5 !py-2.5 !text-[12px] !uppercase !tracking-[0.08em] motion-safe:animate-[sly-cta-breathe_2.8s_ease-in-out_infinite]"
           >
             {pending ? (
               <Spinner variant="bars" size={16} className="text-current" aria-hidden />
             ) : (
-              `Unlock Sly — ${priceLabel}`
+              `Get Sly Solo — ${priceLabel}`
             )}
           </button>
+        </div>
+        <div className="pt-1">
+          <p className="mb-2 text-[11px] text-ink/60">
+            Need PMQ paid course features plus Sly?
+          </p>
+          <PmqAiProCheckoutButton
+            isSignedIn
+            returnPath={returnPath}
+            className="btn btn-secondary !min-h-10 !w-full !rounded-xl !text-[11px] !uppercase !tracking-[0.06em]"
+            label={`Get AI Pro Bundle — ${formatGbp(getPmqPlan("ai_pro").priceCents ?? 0)}`}
+          />
         </div>
 
         {error ? (

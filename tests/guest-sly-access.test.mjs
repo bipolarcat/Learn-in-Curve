@@ -61,15 +61,19 @@ test("in-app Sly stays AI Pro only", () => {
   assert.equal(canAccessSly("ai_pro"), true);
 });
 
-test("the exhausted state offers AI Pro checkout, not a free signup promise", () => {
+test("the exhausted state offers Sly Solo and AI Pro checkout, not waitlist", () => {
   const panel = readFileSync(
     new URL("../src/components/GuestSlyPanel.tsx", import.meta.url),
     "utf8",
   );
 
   assert.ok(
+    panel.includes("PmqSlySoloCheckoutButton"),
+    "exhausted guest trial must offer Sly Solo checkout",
+  );
+  assert.ok(
     panel.includes("PmqAiProCheckoutButton"),
-    "exhausted guest trial must route toward AI Pro checkout",
+    "exhausted guest trial must also offer AI Pro checkout",
   );
   assert.ok(
     !panel.includes("JoinWaitlistButton"),

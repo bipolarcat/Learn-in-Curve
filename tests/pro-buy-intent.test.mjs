@@ -4,9 +4,11 @@ import { authHrefWithNext, getSafeNextPath } from "../src/lib/auth-next.ts";
 import {
   hasAiProIntent,
   hasProIntent,
+  hasSlySoloIntent,
   PMQ_PRICING_AI_PRO_INTENT_HREF,
   PMQ_PRICING_HREF,
   PMQ_PRICING_PRO_INTENT_HREF,
+  PMQ_PRICING_SLY_SOLO_INTENT_HREF,
 } from "../src/lib/pmq/pro-intent.ts";
 
 /**
@@ -79,4 +81,22 @@ test("AI Pro buy-intent survives the auth round trip", () => {
   assert.equal(next, PMQ_PRICING_AI_PRO_INTENT_HREF);
   assert.equal(getSafeNextPath(next), PMQ_PRICING_AI_PRO_INTENT_HREF);
   assert.ok(hasAiProIntent(getSafeNextPath(next)));
+});
+
+test("hasSlySoloIntent only fires for the pricing page carrying intent=sly_solo", () => {
+  assert.ok(hasSlySoloIntent(PMQ_PRICING_SLY_SOLO_INTENT_HREF));
+  assert.ok(hasSlySoloIntent(`${PMQ_PRICING_HREF}?ref=email&intent=sly_solo`));
+  assert.equal(hasSlySoloIntent(PMQ_PRICING_PRO_INTENT_HREF), false);
+  assert.equal(hasSlySoloIntent(PMQ_PRICING_AI_PRO_INTENT_HREF), false);
+});
+
+test("Sly Solo buy-intent survives the auth round trip", () => {
+  const authHref = authHrefWithNext(
+    "/auth/sign-up",
+    PMQ_PRICING_SLY_SOLO_INTENT_HREF,
+  );
+  const next = new URL(authHref, "https://x.test").searchParams.get("next");
+  assert.equal(next, PMQ_PRICING_SLY_SOLO_INTENT_HREF);
+  assert.equal(getSafeNextPath(next), PMQ_PRICING_SLY_SOLO_INTENT_HREF);
+  assert.ok(hasSlySoloIntent(getSafeNextPath(next)));
 });

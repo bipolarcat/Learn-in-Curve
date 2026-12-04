@@ -148,6 +148,17 @@ export function canAccessPfqTutor(tier: PfqTier): boolean {
   return pfqTierAtLeast(tier, "ai_pro");
 }
 
+/** Sly access by raw feature (bundle, solo, or legacy). */
+export function canAccessPfqTutorFromFeature(
+  featureValue: string | null | undefined,
+): boolean {
+  return (
+    featureValue === "ai_pro" ||
+    featureValue === "sly_solo" ||
+    featureValue === "ai_tutor"
+  );
+}
+
 /** End-of-course report. AI Pro only. Storage decided when Sly ships. */
 export function canAccessPfqCompletionReport(tier: PfqTier): boolean {
   return pfqTierAtLeast(tier, "ai_pro");

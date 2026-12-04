@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { AvatarImage } from "@/components/AvatarImage";
 import { MarkdownBlock } from "@/components/pmq/MarkdownBlock";
 import { PmqAiProCheckoutButton } from "@/components/pmq/PmqAiProCheckoutButton";
+import { PmqSlySoloCheckoutButton } from "@/components/pmq/PmqSlySoloCheckoutButton";
 import { AiProBadge } from "@/components/pmq/tier-badge";
 import { SendFeedbackButton } from "@/components/SendFeedbackButton";
 import { slyChromeStyles } from "@/components/SlyChrome";
@@ -388,12 +389,17 @@ function LockedTrialPanel() {
         That&apos;s all three free questions.
       </p>
       <p className="m-0 mt-1.5 text-[13px] leading-relaxed text-ink/65 text-pretty">
-        Unlimited Sly comes with the AI Pro Bundle.
+        Keep chatting with Sly via Sly Solo, or get the full AI Pro Bundle.
       </p>
+      <PmqSlySoloCheckoutButton
+        isSignedIn={false}
+        label="Get Sly Solo"
+        className={`${stampCtaPrimary} mt-4 w-full !justify-center !normal-case`}
+      />
       <PmqAiProCheckoutButton
         isSignedIn={false}
         label={getPmqPlan("ai_pro").ctaLabel}
-        className={`${stampCtaPrimary} mt-4 w-full !justify-center !normal-case`}
+        className={`${stampCtaPrimaryCompact} mt-2 w-full !justify-center !normal-case`}
       />
       <Link
         href={PMQ_PREVIEW_HREF}
