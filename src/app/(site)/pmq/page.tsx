@@ -273,16 +273,42 @@ export default async function PmqMarketingOverviewPage() {
           the APM PMQ rather than general chat, so revision does not wander.
         </p>
         <p className={styles.slyStatus}>
-          Sly is part of the AI Pro Bundle, which is not on sale yet. You can{" "}
-          <TrackedOverviewLink
-            href="/"
-            className={styles.slyLink}
-            variant="try it on the homepage"
-            location="pmq_overview_sly"
-          >
-            try it on the homepage
-          </TrackedOverviewLink>{" "}
-          without an account.
+          {slyWaitlisted ? (
+            <>
+              Sly is part of the AI Pro Bundle, which is not on sale yet. You can{" "}
+              <TrackedOverviewLink
+                href="/"
+                className={styles.slyLink}
+                variant="try it on the homepage"
+                location="pmq_overview_sly"
+              >
+                try it on the homepage
+              </TrackedOverviewLink>{" "}
+              without an account.
+            </>
+          ) : (
+            <>
+              Sly is part of the AI Pro Bundle.{" "}
+              <TrackedOverviewLink
+                href="/"
+                className={styles.slyLink}
+                variant="try it on the homepage"
+                location="pmq_overview_sly"
+              >
+                Try it on the homepage
+              </TrackedOverviewLink>{" "}
+              without an account, or{" "}
+              <TrackedOverviewLink
+                href={PMQ_PRICING_HREF}
+                className={styles.slyLink}
+                variant="see AI Pro plans"
+                location="pmq_overview_sly_pricing"
+              >
+                see AI Pro on the plans page
+              </TrackedOverviewLink>
+              .
+            </>
+          )}
         </p>
       </section>
 

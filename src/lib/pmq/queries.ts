@@ -23,7 +23,7 @@ import {
   PMQ_SECTION_COUNT,
   PMQ_SLUG,
 } from "./constants";
-import { PMQ_PAID_TIERS, toTier, type PmqTier } from "./tiers";
+import { PMQ_PAID_TIERS, tierAtLeast, toTier, type PmqTier } from "./tiers";
 import { SLY_UNLOCK_PRICE_CENTS } from "@/lib/tutor/constants";
 import { getLoReachedCountFromProgress, LO_STAGE_COUNT } from "./lo-stages";
 import {
@@ -222,19 +222,59 @@ export async function getAiTutorEntitlement(
   userId: string,
   courseId: string = PMQ_COURSE_ID,
 ): Promise<FeatureEntitlement | null> {
+  // Prefer the highest paid rung if more than one row somehow exists (e.g. a
+  // botched upgrade that left both `pro` and `ai_pro`). `.maybeSingle()` would
+  // error on two rows and fail the user closed to starter.
   const { data, error } = await supabase
     .from("feature_entitlements")
     .select("*")
     .eq("user_id", userId)
     .eq("course_id", courseId)
-    .in("feature", PMQ_PAID_TIERS)
-    .maybeSingle();
+    .in("feature", PMQ_PAID_TIERS);
 
   if (error) {
     console.error("feature_entitlements query failed:", error.message);
     return null;
   }
-  return (data as FeatureEntitlement | null) ?? null;
+
+  const rows = (data as FeatureEntitlement[] | null) ?? [];
+  if (rows.length === 0) return null;
+
+  let best = rows[0];
+  for (const row of rows.slice(1)) {
+    if (tierAtLeast(toTier(row.feature), toTier(best.feature))) {
+      best = row;
+    }
+  }
+  return best;
+}
+
+/** Entitlements that unlock Sly directly, independent of course tier gates. */
+export async function getSlyEntitlement(
+  supabase: SupabaseClient,
+  userId: string,
+  courseId: string = PMQ_COURSE_ID,
+): Promise<FeatureEntitlement | null> {
+  const { data, error } = await supabase
+    .from("feature_entitlements")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("course_id", courseId)
+    .in("feature", ["ai_pro", "sly_solo", "ai_tutor"]);
+
+  if (error) {
+    console.error("sly entitlement query failed:", error.message);
+    return null;
+  }
+
+  const rows = (data as FeatureEntitlement[] | null) ?? [];
+  // Prefer canonical current values.
+  return (
+    rows.find((row) => row.feature === "ai_pro") ??
+    rows.find((row) => row.feature === "sly_solo") ??
+    rows.find((row) => row.feature === "ai_tutor") ??
+    null
+  );
 }
 
 /**

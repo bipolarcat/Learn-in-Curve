@@ -105,19 +105,24 @@ export async function createPfqCheckout(input: {
    * an object both sides agree on, and changing the price becomes a deliberate
    * act in Stripe rather than a side effect of a merge.
    *
-   * The fallback stays so a missing id degrades to a correct charge rather than
-   * taking checkout down. Amount still comes from the registry either way, so
-   * the page and the charge cannot disagree: advertising one price and taking
-   * another is a misleading price indication under the CPRs, not just a bug.
+   * In test mode, fallback price_data keeps local/dev checkout usable if no
+   * test Price id is set. In live mode, missing fixed Price id fails closed.
+   * Amount still comes from the registry either way, so the page and the
+   * charge cannot disagree: advertising one price and taking another is a
+   * misleading price indication under the CPRs, not just a bug.
    */
   /*
    * Registry holds the live Price id. Local/dev uses sk_test_, which cannot
    * charge a live Price — prefer STRIPE_PFQ_PRO_PRICE_ID_TEST, else price_data.
    */
   const configuredPriceId = COURSE_STATIC["pfq-in-2-days"].stripePriceId;
-  const stripePriceId = stripeKey.startsWith("sk_test_")
+  const isTestStripeKey = stripeKey.startsWith("sk_test_");
+  const stripePriceId = isTestStripeKey
     ? process.env.STRIPE_PFQ_PRO_PRICE_ID_TEST || null
     : configuredPriceId;
+  if (!isTestStripeKey && !stripePriceId) {
+    return { error: "PFQ Pro live Stripe Price ID is not configured." };
+  }
   const priceLineItem: import("stripe").Stripe.Checkout.SessionCreateParams.LineItem =
     stripePriceId
       ? { price: stripePriceId, quantity: 1 }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getAiTutorEntitlement } from "@/lib/pmq/queries";
-import { canAccessSly, toTier } from "@/lib/pmq/tiers";
+import { getSlyEntitlement } from "@/lib/pmq/queries";
+import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
 import { streamTutorModel } from "@/lib/tutor/callTutorModel";
 import { buildSystemPrompt } from "@/lib/tutor/buildSystemPrompt";
 import {
@@ -81,13 +81,13 @@ export async function GET(request: Request) {
       await Promise.all([
         fetchTutorMessages(supabase, user.id, courseId),
         countUserMessages(supabase, user.id, courseId),
-        getAiTutorEntitlement(supabase, user.id, courseId),
+        getSlyEntitlement(supabase, user.id, courseId),
         fetchTokenUsageRows(supabase, user.id, courseId),
         sumTutorCreditGbpCents(supabase, user.id, courseId),
       ]);
 
-    // Sly is AI Pro only — a Pro entitlement must NOT unlock the tutor.
-    const hasEntitlement = canAccessSly(toTier(entitlement?.feature));
+    // Sly access is ai_pro bundle OR sly_solo. Pro must NOT unlock the tutor.
+    const hasEntitlement = canAccessSlyFromFeature(entitlement?.feature);
     const fairUsage = summarizeFairUsage(usageRows, creditGbpCents, {
       hasEntitlement,
     });
@@ -153,7 +153,7 @@ export async function POST(request: Request) {
       history,
     ] = await Promise.all([
       countUserMessages(supabase, user.id, courseId),
-      getAiTutorEntitlement(supabase, user.id, courseId),
+      getSlyEntitlement(supabase, user.id, courseId),
       fetchTokenUsageRows(supabase, user.id, courseId),
       sumTutorCreditGbpCents(supabase, user.id, courseId),
       getWeakAreasForLo(supabase, user.id, courseId, loNumber),
@@ -187,8 +187,8 @@ export async function POST(request: Request) {
         ])
       : [null, null];
 
-    // Sly is AI Pro only — a Pro entitlement must NOT unlock the tutor.
-    const hasEntitlement = canAccessSly(toTier(entitlement?.feature));
+    // Sly access is ai_pro bundle OR sly_solo. Pro must NOT unlock the tutor.
+    const hasEntitlement = canAccessSlyFromFeature(entitlement?.feature);
     const fairUsage = summarizeFairUsage(usageRows, creditGbpCents, {
       hasEntitlement,
     });

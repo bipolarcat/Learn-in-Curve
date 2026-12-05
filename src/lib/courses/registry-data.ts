@@ -46,18 +46,22 @@ export const COURSE_STATIC: { [K in CourseSlug]: CourseStaticProduct } = {
     displayName: "PMQ in 5 Days",
     priceCents: 2000,
     stripePriceId: null,
-    aiProPriceCents: null,
+    /** AI Pro. Live checkout uses price_data until a Stripe Price id is set. */
+    aiProPriceCents: 3000,
     aiProStripePriceId: null,
-    aiProUpgradePriceCents: null,
+    /**
+     * Pro (£20) + upgrade (£10) = AI Pro (£30). Stored, not derived — same
+     * coherence rule as PFQ (tests/course-registry-terms.test.mjs).
+     */
+    aiProUpgradePriceCents: 1000,
     aiProUpgradeStripePriceId: null,
     freeFeatures: ["core_content", "standard_quizzes", "first_mock_exam"],
     paidFeatures: [
       "additional_quiz_sets",
       "further_mock_exams",
-      "ai_tutor",
       "ai_marked_mocks",
     ],
-    aiProFeatures: [],
+    aiProFeatures: ["ai_tutor", "completion_report"],
   },
   "pfq-in-2-days": {
     id: PFQ_COURSE_ID,
@@ -105,6 +109,10 @@ export const COURSE_STATIC_LIST: readonly CourseStaticProduct[] =
   Object.values(COURSE_STATIC);
 
 export const PMQ_PRO_PRICE_CENTS = COURSE_STATIC["pmq-in-5-days"].priceCents;
+export const PMQ_AI_PRO_PRICE_CENTS = COURSE_STATIC["pmq-in-5-days"]
+  .aiProPriceCents as number;
+export const PMQ_AI_PRO_UPGRADE_PRICE_CENTS = COURSE_STATIC["pmq-in-5-days"]
+  .aiProUpgradePriceCents as number;
 export const PFQ_PRO_PRICE_CENTS = COURSE_STATIC["pfq-in-2-days"].priceCents;
 export const PFQ_AI_PRO_PRICE_CENTS = COURSE_STATIC["pfq-in-2-days"]
   .aiProPriceCents as number;

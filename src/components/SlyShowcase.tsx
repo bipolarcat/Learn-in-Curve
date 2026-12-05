@@ -17,8 +17,8 @@ type SlyShowcaseProps = {
  *
  * Compliance note: Sly is a Beta taster of a paid feature, so the free/paid
  * boundary has to be unmissable. A free account gets the course; the tutor
- * questions here are a taster; unlimited Sly ships later with AI Pro (a
- * waitlist tier in `plans.ts`, not on sale). If a visitor could reasonably read
+ * questions here are a taster; unlimited Sly ships with the AI Pro Bundle
+ * (`plans.ts` / `createAiProCheckout`). If a visitor could reasonably read
  * "free account" as including the tutor, that's a misleading omission under the
  * CPRs — and in practice it generates refund requests.
  */

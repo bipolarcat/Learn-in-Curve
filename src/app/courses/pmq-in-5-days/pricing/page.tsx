@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getAiTutorEntitlement } from "@/lib/pmq/queries";
+import { getPmqTier } from "@/lib/pmq/queries";
 import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
 import {
+  PMQ_AI_PRO_INTENT_VALUE,
   PMQ_PRICING_HREF,
   PMQ_PRO_INTENT_PARAM,
   PMQ_PRO_INTENT_VALUE,
+  PMQ_SLY_SOLO_INTENT_VALUE,
 } from "@/lib/pmq/plans";
+import { tierAtLeast } from "@/lib/pmq/tiers";
 import { PmqPlanCards } from "@/components/pmq/PmqPlanCards";
+import { PmqSlySoloCheckoutButton } from "@/components/pmq/PmqSlySoloCheckoutButton";
 import { PricingBackLink } from "@/components/pmq/PricingBackLink";
 import { buildTitle } from "@/lib/seo/title";
 
@@ -19,7 +23,7 @@ const SITE_URL =
 export const metadata: Metadata = {
   title: buildTitle("Plans & pricing: PMQ in 5 Days"),
   description:
-    "Start free with the complete APM PMQ syllabus. Upgrade for more practice, mock exams, recall activities and Insights — or wait for Sly, your AI tutor.",
+    "Start free with the complete APM PMQ syllabus. Upgrade for more practice, mock exams, recall activities and Insights — or add Sly with AI Pro.",
   alternates: { canonical: `${SITE_URL}/courses/pmq-in-5-days/pricing` },
 };
 
@@ -35,18 +39,30 @@ export default async function PmqPricingPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  const hasPro = user
-    ? !!(await getAiTutorEntitlement(supabase, user.id, PMQ_COURSE_ID))
-    : false;
+  const userTier = user
+    ? await getPmqTier(supabase, user.id, PMQ_COURSE_ID)
+    : "starter";
+  const ownsPro = tierAtLeast(userTier, "pro");
+  const ownsAiPro = tierAtLeast(userTier, "ai_pro");
 
-  // Guests who hit "Get Pro Bundle" are sent to sign-up with this page (carrying
-  // ?intent=pro) as `next`. Coming back signed in and still unentitled means they
-  // were mid-purchase, so reopen checkout rather than making them find the button
-  // again. Deliberately gated on `!hasPro` so an owner is never pushed to pay twice.
+  const params = await searchParams;
+  const intent = params?.[PMQ_PRO_INTENT_PARAM];
+  const intentValue = Array.isArray(intent) ? intent[0] : intent;
+
+  // Guests who hit buy are sent to sign-up with this page (carrying ?intent=)
+  // as `next`. Coming back signed in and still unentitled means they were
+  // mid-purchase — reopen the matching checkout. Never auto-start for someone
+  // who already owns that tier (LIC-206).
   const resumeProCheckout =
     !!user &&
-    !hasPro &&
-    (await searchParams)?.[PMQ_PRO_INTENT_PARAM] === PMQ_PRO_INTENT_VALUE;
+    !ownsPro &&
+    intentValue === PMQ_PRO_INTENT_VALUE;
+  const resumeAiProCheckout =
+    !!user &&
+    !ownsAiPro &&
+    intentValue === PMQ_AI_PRO_INTENT_VALUE;
+  const resumeSlySoloCheckout =
+    !!user && !ownsAiPro && intentValue === PMQ_SLY_SOLO_INTENT_VALUE;
 
   return (
     <section className="wrap py-10 sm:py-14">
@@ -68,14 +84,22 @@ export default async function PmqPricingPage({
 
         <PmqPlanCards
           isSignedIn={!!user}
-          hasPro={hasPro}
+          userTier={userTier}
           proReturnPath={PMQ_PRICING_HREF}
           resumeProCheckout={resumeProCheckout}
+          resumeAiProCheckout={resumeAiProCheckout}
         />
+        {resumeSlySoloCheckout ? (
+          <div className="sr-only" aria-hidden>
+            <PmqSlySoloCheckoutButton isSignedIn autoStart />
+          </div>
+        ) : null}
 
         <p className="mt-8 w-full border-t border-ink/10 pt-5 text-[12px] leading-relaxed text-pretty text-ink/55">
           Prices in GBP and include any applicable tax. Question and mock-exam
-          counts describe what a plan unlocks across the whole course. Read the{" "}
+          counts describe what a plan unlocks across the whole course. Pro
+          holders upgrade to AI Pro for the difference shown on the card, not a
+          second full Pro charge. Read the{" "}
           <Link
             href="/terms"
             className="underline decoration-ink/25 underline-offset-2 hover:text-ink"

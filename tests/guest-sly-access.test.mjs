@@ -12,8 +12,9 @@ import { canAccessSly } from "../src/lib/pmq/tiers.ts";
  *     session, which made signing in break it — and the route it redirected
  *     people to is the in-app tutor they cannot reach either.
  *  2. IN-APP Sly must stay ai_pro-only and completely hidden below that. Not
- *     locked-with-a-teaser: a padlocked tutor advertises something nobody can
- *     buy, since ai_pro is a waitlist tier.
+ *     locked-with-a-teaser: a padlocked tutor for Starter/Pro would be the
+ *     wrong upsell surface (LIC-206); AI Pro checkout lives on pricing / locked
+ *     AI Pro features instead.
  *
  * Fixing (1) by relaxing (2) would be the obvious wrong move, so both are
  * asserted here.
@@ -60,22 +61,26 @@ test("in-app Sly stays AI Pro only", () => {
   assert.equal(canAccessSly("ai_pro"), true);
 });
 
-test("the exhausted state offers the waitlist, not a purchase or a signup", () => {
+test("the exhausted state offers Sly Solo and AI Pro checkout, not waitlist", () => {
   const panel = readFileSync(
     new URL("../src/components/GuestSlyPanel.tsx", import.meta.url),
     "utf8",
   );
 
   assert.ok(
-    panel.includes("JoinWaitlistButton"),
-    "reuse the pricing card's waitlist control rather than rebuilding a CTA",
+    panel.includes("PmqSlySoloCheckoutButton"),
+    "exhausted guest trial must offer Sly Solo checkout",
   );
   assert.ok(
-    panel.includes("AI Pro Bundle launching soon"),
-    "the launch note is supporting text",
+    panel.includes("PmqAiProCheckoutButton"),
+    "exhausted guest trial must also offer AI Pro checkout",
   );
   assert.ok(
-    !/launching soon["`]?\s*}?\s*<\/button>/i.test(panel),
-    "…and must not be the button label — that is 'Join Waitlist'",
+    !panel.includes("JoinWaitlistButton"),
+    "PMQ AI Pro is buyable — guest trial must not keep the waitlist CTA",
+  );
+  assert.ok(
+    !panel.includes("AI Pro Bundle launching soon"),
+    "must not claim AI Pro is still launching soon once checkout is live",
   );
 });

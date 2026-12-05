@@ -40,6 +40,7 @@ export const PMQ_MAX_QUIZ_SET = 8;
 export const PMQ_FREE_INSIGHTS_LO = 1;
 
 export type PmqTier = "starter" | "pro" | "ai_pro";
+export type SlyFeature = "ai_pro" | "sly_solo" | "ai_tutor";
 
 /** Values stored in `feature_entitlements.feature`. Starter is never stored. */
 export type PmqPaidTier = Exclude<PmqTier, "starter">;
@@ -144,13 +145,30 @@ export function canAccessPmqInsights(tier: PmqTier, loNumber: number): boolean {
 
 /**
  * Sly, the AI tutor: AI Pro only.
- * Sly must stay completely hidden — not locked-with-a-teaser — for Starter and
- * Pro until the AI Pro Bundle is on sale. Showing a padlocked tutor advertises
- * something nobody can buy yet, which reads as a broken feature rather than a
- * future one.
+ * Sly stays completely hidden — not locked-with-a-teaser — for Starter and Pro.
+ * AI Pro surfaces that *are* visible when locked (report, mock 4) must open
+ * AI Pro checkout, never a second Pro charge (LIC-206).
  */
 export function canAccessSly(tier: PmqTier): boolean {
   return tierAtLeast(tier, "ai_pro");
+}
+
+/**
+ * Sly entitlement check by raw feature value.
+ *
+ * Accepts:
+ * - ai_pro (bundle)
+ * - sly_solo (Sly-only product)
+ * - ai_tutor (legacy mapped buyers)
+ */
+export function canAccessSlyFromFeature(
+  featureValue: string | null | undefined,
+): boolean {
+  return (
+    featureValue === "ai_pro" ||
+    featureValue === "sly_solo" ||
+    featureValue === "ai_tutor"
+  );
 }
 
 /**

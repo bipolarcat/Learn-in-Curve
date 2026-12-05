@@ -5,7 +5,14 @@ import { createClient } from "@/lib/supabase/server";
 import { isDemoSkipAuth } from "@/lib/demo";
 import { isQaMode } from "@/lib/qa";
 import { PMQ_COURSE_ID, pmqLoHref, PMQ_SLUG } from "@/lib/pmq/constants";
-import { planFeatureValue } from "@/lib/pmq/plans";
+import {
+  PMQ_AI_PRO_UPGRADE_PRICE_CENTS,
+  planFeatureValue,
+} from "@/lib/pmq/plans";
+import {
+  COURSE_STATIC,
+  PMQ_AI_PRO_PRICE_CENTS,
+} from "@/lib/courses/registry-data";
 import { getSafeNextPath } from "@/lib/auth-next";
 import { trackCheckoutStartedServer } from "@/lib/analytics/checkout-track";
 import {
@@ -17,15 +24,21 @@ import {
   type CheckoutAnalyticsContext,
 } from "@/lib/analytics/checkout-return";
 import {
-  getAiTutorEntitlement,
+  getSlyEntitlement,
   getPmqQuizSetQuestions,
   getPmqTier,
 } from "@/lib/pmq/queries";
-import { canAccessQuizSet, tierForQuizSet } from "@/lib/pmq/tiers";
+import {
+  canAccessSlyFromFeature,
+  canAccessQuizSet,
+  tierAtLeast,
+  tierForQuizSet,
+} from "@/lib/pmq/tiers";
 import { quizSetContext } from "@/lib/pmq/quiz-sets";
 import { STAGE_REACHED_COLUMN, type LoStageId } from "@/lib/pmq/lo-stages";
 import {
   SLY_TOPUP_MIN_CENTS,
+  SLY_SOLO_PRICE_CENTS,
   SLY_UNLOCK_PRICE_CENTS,
   topUpCreditGbpCents,
 } from "@/lib/tutor/constants";
@@ -35,6 +48,25 @@ const PMQ_PATHS = [
   `/courses/${PMQ_SLUG}`,
   "/dashboard",
 ] as const;
+
+function resolveCheckoutPriceId(input: {
+  stripeKey: string;
+  testEnvVar?: string;
+  livePriceId?: string | null;
+  productLabel: string;
+}): { priceId: string | null; error?: string } {
+  if (input.stripeKey.startsWith("sk_test_")) {
+    return { priceId: input.testEnvVar || null };
+  }
+
+  if (!input.livePriceId) {
+    return {
+      priceId: null,
+      error: `${input.productLabel} live Stripe Price ID is not configured.`,
+    };
+  }
+  return { priceId: input.livePriceId };
+}
 
 function revalidatePmqPaths(
   loNumber?: number,
@@ -834,6 +866,12 @@ export async function createAiTutorCheckout(input: {
     return { error: "Not signed in" };
   }
 
+  // LIC-206: never open Pro checkout for someone who already holds Pro or AI Pro.
+  const existingTier = await getPmqTier(supabase, user.id, PMQ_COURSE_ID);
+  if (tierAtLeast(existingTier, "pro")) {
+    return { error: "You already have Pro access." };
+  }
+
   const stripeKey = process.env.STRIPE_SECRET_KEY;
   const appUrl = checkoutAppOrigin();
 
@@ -855,6 +893,16 @@ export async function createAiTutorCheckout(input: {
 
   const Stripe = (await import("stripe")).default;
   const stripe = new Stripe(stripeKey);
+  const pmqStatic = COURSE_STATIC["pmq-in-5-days"];
+  const proPrice = resolveCheckoutPriceId({
+    stripeKey,
+    testEnvVar: process.env.STRIPE_PMQ_PRO_PRICE_ID_TEST,
+    livePriceId: pmqStatic.stripePriceId,
+    productLabel: "PMQ Pro Bundle",
+  });
+  if (proPrice.error) {
+    return { error: proPrice.error };
+  }
 
   const returnPath = getSafeNextPath(
     input.returnPath,
@@ -879,31 +927,31 @@ export async function createAiTutorCheckout(input: {
     mode: "payment",
     payment_method_types: ["card"],
     line_items: [
-      {
-        price_data: {
-          currency: "gbp",
-          unit_amount: priceCents,
-          product_data: {
-            name: "PMQ in 5 days - Pro Bundle",
-            // Every figure here is derived, never typed. This string renders on
-            // the Stripe checkout page beside the price, so anything hardcoded
-            // that drifts from its source shows the buyer one claim here and a
-            // different one on the pricing card at the moment of payment — a
-            // misleading indication, not just untidy copy. Hardcoded prices have
-            // already drifted after prior repricings, which is why the price is now
-            // read from SLY_UNLOCK_PRICE_CENTS and the quantities from
-            // PMQ_PLANS. If a price is ever reintroduced into this sentence it
-            // must use formatGbp(SLY_UNLOCK_PRICE_CENTS), never a literal.
-            //
-            // No Sly here on purpose: Sly belongs to the AI Pro Bundle, which is
-            // `status: "waitlist"` in plans.ts and not on sale. The old copy
-            // promised Sly tutoring and fair-usage credit to Pro buyers, which
-            // the tier ladder in tiers.ts does not grant.
-            description: `Unlock the complete PMQ revision experience with ${planFeatureValue("pro", "practice")} total practice questions, ${planFeatureValue("pro", "mock")} total mock exams, ${planFeatureValue("pro", "recall")} recall activities and insights. One-off payment, 12 months' access. No subscription.`,
+      proPrice.priceId
+        ? { price: proPrice.priceId, quantity: 1 }
+        : {
+            price_data: {
+              currency: "gbp",
+              unit_amount: priceCents,
+              product_data: {
+                name: "PMQ in 5 days - Pro Bundle",
+                // Every figure here is derived, never typed. This string renders on
+                // the Stripe checkout page beside the price, so anything hardcoded
+                // that drifts from its source shows the buyer one claim here and a
+                // different one on the pricing card at the moment of payment — a
+                // misleading indication, not just untidy copy. Hardcoded prices have
+                // already drifted after prior repricings, which is why the price is now
+                // read from SLY_UNLOCK_PRICE_CENTS and the quantities from
+                // PMQ_PLANS. If a price is ever reintroduced into this sentence it
+                // must use formatGbp(SLY_UNLOCK_PRICE_CENTS), never a literal.
+                //
+                // No Sly here on purpose: Sly belongs to the AI Pro Bundle
+                // (`createAiProCheckout`). Pro buyers must not be promised Sly.
+                description: `Unlock the complete PMQ revision experience with ${planFeatureValue("pro", "practice")} total practice questions, ${planFeatureValue("pro", "mock")} total mock exams, ${planFeatureValue("pro", "recall")} recall activities and insights. One-off payment, 12 months' access. No subscription.`,
+              },
+            },
+            quantity: 1,
           },
-        },
-        quantity: 1,
-      },
     ],
     metadata: {
       user_id: user.id,
@@ -947,6 +995,288 @@ export async function createAiTutorCheckout(input: {
   return { url: session.url };
 }
 
+/**
+ * AI Pro Bundle checkout (Sly + report + quiz sets 6–8 + mock 4).
+ *
+ * Grants `feature: "ai_pro"` — not Pro. Pro holders pay the upgrade price only
+ * (`PMQ_AI_PRO_UPGRADE_PRICE_CENTS`); Starter pays the full AI Pro price.
+ * Never opens if the user already holds AI Pro.
+ */
+export async function createAiProCheckout(input: {
+  loNumber?: number;
+  returnPath?: string;
+  analytics?: CheckoutAnalyticsContext;
+} = {}) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not signed in" };
+  }
+
+  const tier = await getPmqTier(supabase, user.id, PMQ_COURSE_ID);
+  if (tierAtLeast(tier, "ai_pro")) {
+    return { error: "You already have AI Pro access." };
+  }
+
+  const isUpgrade = tierAtLeast(tier, "pro");
+  const priceCents = isUpgrade
+    ? PMQ_AI_PRO_UPGRADE_PRICE_CENTS
+    : PMQ_AI_PRO_PRICE_CENTS;
+
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  const appUrl = checkoutAppOrigin();
+
+  if (!stripeKey) {
+    return { error: "Stripe is not configured" };
+  }
+
+  const { data: course } = await supabase
+    .from("courses")
+    .select("id, name")
+    .eq("id", PMQ_COURSE_ID)
+    .single();
+
+  if (!course) {
+    return { error: "Course not found" };
+  }
+
+  const Stripe = (await import("stripe")).default;
+  const stripe = new Stripe(stripeKey);
+
+  const returnPath = getSafeNextPath(
+    input.returnPath,
+    pmqLoHref(input.loNumber ?? 1),
+  );
+  const checkoutRef = crypto.randomUUID();
+  const anonDistinctId = anonDistinctIdForReturn({
+    userId: user.id,
+    analytics: input.analytics,
+  });
+  const { success_url, cancel_url } = checkoutReturnUrls({
+    origin: appUrl,
+    returnPath,
+    course: "pmq",
+    product: "ai_pro",
+    checkoutRef,
+    anonDistinctId,
+    successFlags: { tutor_unlocked: "1", ai_pro_unlocked: "1" },
+  });
+
+  /*
+   * Prefer fixed Stripe Price IDs. Live ids live on the course registry;
+   * test-mode keys use STRIPE_PMQ_AI_PRO_*_TEST so sk_test_ never charges a
+   * live Price. Test mode may fall back to price_data; live mode fails closed
+   * when the fixed id is missing.
+   */
+  const pmqStatic = COURSE_STATIC["pmq-in-5-days"];
+  const configuredPriceId = isUpgrade
+    ? pmqStatic.aiProUpgradeStripePriceId
+    : pmqStatic.aiProStripePriceId;
+  const resolvedAiProPrice = resolveCheckoutPriceId({
+    stripeKey,
+    testEnvVar: isUpgrade
+      ? process.env.STRIPE_PMQ_AI_PRO_UPGRADE_PRICE_ID_TEST
+      : process.env.STRIPE_PMQ_AI_PRO_PRICE_ID_TEST,
+    livePriceId: configuredPriceId,
+    productLabel: isUpgrade
+      ? "PMQ AI Pro upgrade"
+      : "PMQ AI Pro Bundle",
+  });
+  if (resolvedAiProPrice.error) {
+    return { error: resolvedAiProPrice.error };
+  }
+
+  const productName = isUpgrade
+    ? "PMQ in 5 days - AI Pro Bundle upgrade"
+    : "PMQ in 5 days - AI Pro Bundle";
+  const productDescription = isUpgrade
+    ? `Upgrade from Pro to AI Pro: Sly the AI tutor (with £5 fair-usage credit), personalised end-of-course report, ${planFeatureValue("ai_pro", "practice")} total practice questions and ${planFeatureValue("ai_pro", "mock")} total mock exams. One-off payment, 12 months' access. No subscription.`
+    : `Unlock AI Pro: Sly the AI tutor (with £5 fair-usage credit), personalised end-of-course report, ${planFeatureValue("ai_pro", "practice")} total practice questions, ${planFeatureValue("ai_pro", "mock")} total mock exams, recall activities and Insights. One-off payment, 12 months' access. No subscription.`;
+
+  const priceLineItem: import("stripe").Stripe.Checkout.SessionCreateParams.LineItem =
+    resolvedAiProPrice.priceId
+      ? { price: resolvedAiProPrice.priceId, quantity: 1 }
+      : {
+          price_data: {
+            currency: "gbp",
+            unit_amount: priceCents,
+            product_data: {
+              name: productName,
+              description: productDescription,
+            },
+          },
+          quantity: 1,
+        };
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    payment_method_types: ["card"],
+    line_items: [priceLineItem],
+    metadata: {
+      user_id: user.id,
+      course_id: PMQ_COURSE_ID,
+      feature: "ai_pro",
+      ...(isUpgrade ? { upgrade_from: "pro" } : {}),
+      ...checkoutAnalyticsMetadata({
+        checkoutRef,
+        userId: user.id,
+        analytics: input.analytics,
+      }),
+    },
+    ...DIGITAL_CONTENT_CONSENT,
+    success_url,
+    cancel_url,
+    customer_email: user.email ?? undefined,
+  });
+
+  try {
+    await trackCheckoutStartedServer({
+      userId: user.id,
+      stripeSessionId: session.id,
+      checkoutRef,
+      product: "ai_pro",
+      course: "pmq",
+      priceCents,
+      sourcePath:
+        sanitizeSourcePath(input.analytics?.sourcePath) ??
+        sanitizeSourcePath(returnPath),
+      analytics: input.analytics,
+    });
+  } catch (err) {
+    console.error("PostHog checkout_started failed", err);
+  }
+
+  if (!session.url) {
+    return { error: "Could not create checkout session" };
+  }
+
+  return { url: session.url };
+}
+
+/**
+ * Sly Solo checkout (Sly only, no course bundle access).
+ *
+ * Grants `feature: "sly_solo"` so tutor access can be unlocked without
+ * unlocking PMQ paid course features.
+ */
+export async function createSlySoloCheckout(input: {
+  loNumber?: number;
+  returnPath?: string;
+  analytics?: CheckoutAnalyticsContext;
+} = {}) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not signed in" };
+  }
+
+  const slyEntitlement = await getSlyEntitlement(supabase, user.id, PMQ_COURSE_ID);
+  if (canAccessSlyFromFeature(slyEntitlement?.feature)) {
+    return { error: "You already have Sly access." };
+  }
+
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  const appUrl = checkoutAppOrigin();
+
+  if (!stripeKey) {
+    return { error: "Stripe is not configured" };
+  }
+
+  const Stripe = (await import("stripe")).default;
+  const stripe = new Stripe(stripeKey);
+  const slySoloPrice = resolveCheckoutPriceId({
+    stripeKey,
+    testEnvVar: process.env.STRIPE_PMQ_SLY_SOLO_PRICE_ID_TEST,
+    livePriceId: process.env.STRIPE_PMQ_SLY_SOLO_PRICE_ID || null,
+    productLabel: "Sly Solo",
+  });
+  if (slySoloPrice.error) {
+    return { error: slySoloPrice.error };
+  }
+  const returnPath = getSafeNextPath(
+    input.returnPath,
+    pmqLoHref(input.loNumber ?? 1),
+  );
+  const checkoutRef = crypto.randomUUID();
+  const anonDistinctId = anonDistinctIdForReturn({
+    userId: user.id,
+    analytics: input.analytics,
+  });
+  const { success_url, cancel_url } = checkoutReturnUrls({
+    origin: appUrl,
+    returnPath,
+    course: "pmq",
+    product: "sly_solo",
+    checkoutRef,
+    anonDistinctId,
+    successFlags: { tutor_unlocked: "1", sly_solo_unlocked: "1" },
+  });
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    payment_method_types: ["card"],
+    line_items: [
+      slySoloPrice.priceId
+        ? { price: slySoloPrice.priceId, quantity: 1 }
+        : {
+            price_data: {
+              currency: "gbp",
+              unit_amount: SLY_SOLO_PRICE_CENTS,
+              product_data: {
+                name: "Sly Solo",
+                description:
+                  "Unlock Sly, the AI tutor, without unlocking PMQ paid course bundles. Includes £5 fair-usage credit; top up anytime.",
+              },
+            },
+            quantity: 1,
+          },
+    ],
+    metadata: {
+      user_id: user.id,
+      course_id: PMQ_COURSE_ID,
+      feature: "sly_solo",
+      ...checkoutAnalyticsMetadata({
+        checkoutRef,
+        userId: user.id,
+        analytics: input.analytics,
+      }),
+    },
+    ...DIGITAL_CONTENT_CONSENT,
+    success_url,
+    cancel_url,
+    customer_email: user.email ?? undefined,
+  });
+
+  try {
+    await trackCheckoutStartedServer({
+      userId: user.id,
+      stripeSessionId: session.id,
+      checkoutRef,
+      product: "sly_solo",
+      course: "pmq",
+      priceCents: SLY_SOLO_PRICE_CENTS,
+      sourcePath:
+        sanitizeSourcePath(input.analytics?.sourcePath) ??
+        sanitizeSourcePath(returnPath),
+      analytics: input.analytics,
+    });
+  } catch (err) {
+    console.error("PostHog checkout_started failed", err);
+  }
+
+  if (!session.url) {
+    return { error: "Could not create checkout session" };
+  }
+
+  return { url: session.url };
+}
+
 export async function createSlyTopUpCheckout(input: {
   amountCents: number;
   returnPath?: string;
@@ -973,12 +1303,8 @@ export async function createSlyTopUpCheckout(input: {
     return { error: "Maximum top-up is £500" };
   }
 
-  const entitlement = await getAiTutorEntitlement(
-    supabase,
-    user.id,
-    PMQ_COURSE_ID,
-  );
-  if (!entitlement) {
+  const slyEntitlement = await getSlyEntitlement(supabase, user.id, PMQ_COURSE_ID);
+  if (!canAccessSlyFromFeature(slyEntitlement?.feature)) {
     return { error: "Unlock Sly before topping up" };
   }
 

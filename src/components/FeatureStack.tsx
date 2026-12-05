@@ -32,7 +32,7 @@ const SYLLABUS_SLIDES: ExpandCardImage[] = [
     src: "/Landing page/Learn the full syllabus/7.png",
     alt: "Sly, your AI tutor, with personalised study planning, adaptive learning and an exam-readiness report.",
     label: "Meet Sly, your AI tutor",
-    badge: "AI Pro · launching soon",
+    badge: "AI Pro",
     badgeTone: "ai-pro",
   },
 ];

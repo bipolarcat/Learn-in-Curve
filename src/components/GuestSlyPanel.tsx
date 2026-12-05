@@ -13,13 +13,13 @@ import {
 } from "@/components/SlyChrome";
 import { iconAction } from "@/components/ui/semantic";
 import { Spinner } from "@/components/ui/spinner";
-import {
-  JoinWaitlistButton,
-  joinWaitlistButtonClass,
-} from "@/components/pmq/JoinWaitlistButton";
+import { PmqAiProCheckoutButton } from "@/components/pmq/PmqAiProCheckoutButton";
+import { PmqSlySoloCheckoutButton } from "@/components/pmq/PmqSlySoloCheckoutButton";
+import planCardStyles from "@/components/pmq/PmqPlanCards.module.css";
 import { GUEST_TIER_MESSAGE_CAP } from "@/lib/tutor/constants";
 import { useGuestSlyChat } from "@/lib/tutor/use-guest-sly-chat";
 import { trackTutorOpened } from "@/lib/analytics/events";
+import { getPmqPlan } from "@/lib/pmq/plans";
 
 type GuestSlyPanelProps = {
   open: boolean;
@@ -193,8 +193,8 @@ export function GuestSlyPanel({ open, onClose }: GuestSlyPanelProps) {
               <div className="flex h-full min-h-[10rem] flex-col items-center justify-center px-1 py-8 text-center">
                 <div className="rounded-2xl bg-cream/92 px-4 py-3 shadow-sm ring-1 ring-ink/10">
                   <p className="max-w-[18rem] text-[14px] font-medium leading-relaxed text-ink text-pretty">
-                    This network has already used the free Sly trial. Sly
-                    arrives with the AI Pro Bundle — join the waitlist below.
+                    This network has already used the free Sly trial. Unlimited
+                    Sly comes with the AI Pro Bundle.
                   </p>
                 </div>
               </div>
@@ -304,19 +304,17 @@ export function GuestSlyPanel({ open, onClose }: GuestSlyPanelProps) {
                   messages
                   {used > 0 ? ` (${used} sent)` : ""}.
                 </p>
-                {/*
-                  Waitlist, not signup. Sly belongs to the AI Pro Bundle, which
-                  is `status: "waitlist"` in plans.ts and not on sale — so there
-                  is nothing to send this user to buy, and "create a free
-                  account to keep talking with Sly" was promising exactly the
-                  thing the tier ladder withholds. Same control as the AI Pro
-                  pricing card, via JoinWaitlistButton.
-                */}
                 <p className="mt-2.5 text-center text-[12px] font-medium text-ink/65">
-                  AI Pro Bundle launching soon
+                  Keep chatting with Sly
                 </p>
-                <JoinWaitlistButton
-                  className={`${joinWaitlistButtonClass} mt-2`}
+                <PmqSlySoloCheckoutButton
+                  isSignedIn={false}
+                  className={`${planCardStyles.ctaBtn} ${planCardStyles.ctaPrimary} mt-2`}
+                />
+                <PmqAiProCheckoutButton
+                  isSignedIn={false}
+                  className={`${planCardStyles.ctaBtn} ${planCardStyles.ctaSecondary} mt-2`}
+                  label={`${getPmqPlan("ai_pro").ctaLabel}`}
                 />
               </div>
             </div>

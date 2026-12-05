@@ -36,7 +36,7 @@ const pfqConstantsPath = join(root, "src", "lib", "pfq", "constants.ts");
  * feel like a decision, not a convenience. If you are adding a name because a
  * real course is missing from COURSE_REGISTRY, you are using the wrong fix.
  */
-const NON_COURSE_SECTIONS = new Set(["Free mock exams"]);
+const NON_COURSE_SECTIONS = new Set(["Sly Solo", "Free mock exams"]);
 
 function scheduleHeadings(markdown) {
   const scheduleIdx = markdown.indexOf("# Schedule — Courses");
@@ -115,6 +115,9 @@ test("price constants re-export the registry (no second literal)", () => {
   // Pinned so a stale AI Pro price cannot reappear anywhere reading the registry.
   assert.equal(COURSE_STATIC["pfq-in-2-days"].aiProPriceCents, 2000);
   assert.equal(COURSE_STATIC["pfq-in-2-days"].aiProUpgradePriceCents, 1000);
+  // PMQ AI Pro buyable from 2026-12-04: £30 full / £10 Pro→AI Pro upgrade.
+  assert.equal(COURSE_STATIC["pmq-in-5-days"].aiProPriceCents, 3000);
+  assert.equal(COURSE_STATIC["pmq-in-5-days"].aiProUpgradePriceCents, 1000);
   assert.equal(COURSE_STATIC["pmq-in-5-days"].priceCents, PMQ_PRO_PRICE_CENTS);
   assert.equal(COURSE_STATIC["pfq-in-2-days"].priceCents, PFQ_PRO_PRICE_CENTS);
 });

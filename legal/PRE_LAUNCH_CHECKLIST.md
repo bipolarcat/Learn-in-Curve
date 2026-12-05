@@ -341,23 +341,30 @@ future flag flip.
       The entry above states the £20 unlock includes the £5 fair-usage credit.
       That was true when written, but stopped being true when **LIC-98** landed
       on 2026-07-30 and `tiers.ts` began enforcing a real ladder: Sly and the
-      end-of-course report moved to **AI Pro (£30)**, which is `status:
-      "waitlist"` with no checkout. The £20 Pro Bundle therefore grants quiz sets
-      2–5, mock papers 2–3, Insights and recall — **no Sly, and no £5
-      credit**. **2026-11-17:** video/audio per LO was removed from the product
-      and from Pro claims. Any customer-facing copy still pairing "£20" with
-      "AI tutor", "£5 credit", or video/audio overviews is an over-claim on a
-      paid product. `PHILOSOPHY_PAGE_COPY.md` and `PHILOSOPHY_PAGE_DETAILED.md`
-      were corrected on 2026-08-28 (and again for media removal 2026-11-17);
-      the live site copy has **not** been audited for this. `TERMS_OF_SERVICE.md`
-      deliberately lists no prices. **2026-11-17:** §7 narrowed to guest AI
-      demos only (no paid AI fair-usage language while AI Pro is waitlist);
-      PMQ Schedule Pro line now includes Insights + recall.
+      end-of-course report moved to **AI Pro (£30)**. The £20 Pro Bundle
+      therefore grants quiz sets 2–5, mock papers 2–3, Insights and recall —
+      **no Sly, and no £5 credit**. **2026-11-17:** video/audio per LO was
+      removed from the product and from Pro claims. Any customer-facing copy
+      still pairing "£20" with "AI tutor", "£5 credit", or video/audio
+      overviews is an over-claim on a paid product. `PHILOSOPHY_PAGE_COPY.md`
+      and `PHILOSOPHY_PAGE_DETAILED.md` were corrected on 2026-08-28 (and again
+      for media removal 2026-11-17); the live site copy has **not** been audited
+      for this. `TERMS_OF_SERVICE.md` deliberately lists no prices.
+      **2026-12-04:** PMQ AI Pro checkout is now live (`createAiProCheckout`);
+      same day adds `sly_solo` (`createSlySoloCheckout`) as a separate Sly-only
+      entitlement/product path (now £15). Terms Schedule (in force 4 December
+      2026) lists AI Pro as a Paid Unlock and extends “used” to paid Sly
+      messages + end-of-course report. Webhook attaches the £5 credit on
+      Sly-carrying products (`ai_pro` and `sly_solo`). PFQ AI Pro remains
+      waitlist. Checkout flows now prefer fixed Stripe Price IDs and fail closed
+      in production when a required live ID is missing (test mode may fallback
+      to `price_data`).
       **Also outstanding:** live Supabase `courses.exam_config` still holds
       `ai_tutor_price_cents: 999` (PMQ) and `pfq_pro_price_cents: 500` (PFQ),
       verified 2026-08-28. Checkout passes explicit amounts so charges are
       correct, but reconcile registry + migration + Stripe together before any
-      price move.
+      price move. Optional: create Stripe Price objects for PMQ AI Pro / upgrade
+      and set `aiProStripePriceId` / env test twins.
       **2026-09-15 (LIC-157):** registry + live Stripe Price are now £10
       (`price_1UFuLmEClgppvApr09UCGO8N`, VAT-inclusive, Stripe Tax off). Update
       `courses.exam_config.pfq_pro_price_cents` and Terms Schedule when convenient

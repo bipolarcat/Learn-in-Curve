@@ -129,7 +129,26 @@ test("the Stripe checkout description derives its figures, never types them", ()
   );
   assert.ok(
     !/\bSly\b/.test(description),
-    "Sly is AI Pro (waitlist) and must not be promised to Pro buyers",
+    "Sly is AI Pro only and must not be promised on the Pro checkout description",
+  );
+});
+
+test("AI Pro checkout description derives figures and names Sly", () => {
+  const actions = readFileSync(
+    new URL("../src/lib/pmq/actions.ts", import.meta.url),
+    "utf8",
+  );
+  assert.ok(
+    actions.includes("export async function createAiProCheckout"),
+    "AI Pro must have its own checkout action",
+  );
+  assert.ok(
+    actions.includes(`feature: "ai_pro"`),
+    "AI Pro checkout must grant feature ai_pro",
+  );
+  assert.ok(
+    actions.includes("PMQ_AI_PRO_UPGRADE_PRICE_CENTS"),
+    "Pro→AI Pro upgrade must charge the upgrade price, not full Pro again",
   );
 });
 
