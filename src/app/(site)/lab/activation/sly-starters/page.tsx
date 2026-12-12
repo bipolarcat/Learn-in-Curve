@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 
 const STARTERS = [
-  "Quiz me on one LO",
-  "Explain risk vs issue",
-  "What is on the PMQ exam?",
+  "Quiz me on one topic",
+  "What's the difference between a risk and an issue?",
+  "What does the PMQ exam cover?",
 ] as const;
 
 /** Item 5: Sly greets first. No em dashes. */
