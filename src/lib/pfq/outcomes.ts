@@ -1,5 +1,5 @@
 /**
- * PFQ syllabus coverage map — 59 learning outcomes + objective weights.
+ * PFQ syllabus coverage map - 59 learning outcomes + objective weights.
  * Source: APM PFQ Handbook APM-QS-PFQ-8 V5 + PFQ_DAY_PLAN.md.
  * Short titles are study labels for the coverage UI (not APM copyright text).
  */

@@ -1,4 +1,4 @@
-/* Mock exams — flat SaaS console, paired with day-plan quiet language */
+/* Mock exams - flat SaaS console, paired with day-plan quiet language */
 
 .panel {
   position: relative;
@@ -221,7 +221,7 @@
   white-space: nowrap;
 }
 
-/* Quiet chips — same language as Practise Generate tip / plan cards */
+/* Quiet chips - same language as Practise Generate tip / plan cards */
 .lockProMark {
   display: inline-flex;
   height: 0.95rem;

@@ -1,5 +1,5 @@
 /**
- * Generic pathway stage helpers — course-agnostic unlock/seal logic.
+ * Generic pathway stage helpers - course-agnostic unlock/seal logic.
  * PMQ stage ids and the 24×7 progress unit constant stay in `lo-stages.ts`.
  */
 
@@ -33,7 +33,7 @@ export function collectUnlockedStages<TId extends string>(
 export function canSealCourse(input: {
   checkpointTotal: number;
   completedCheckpointCount: number;
-  /** @deprecated Ignored — quiz no longer required to seal. */
+  /** @deprecated Ignored - quiz no longer required to seal. */
   quizCompleted?: boolean;
 }): boolean {
   if (input.checkpointTotal <= 0) return true;
@@ -43,7 +43,7 @@ export function canSealCourse(input: {
 export function sealBlockedReason(input: {
   checkpointTotal: number;
   completedCheckpointCount: number;
-  /** @deprecated Ignored — quiz no longer required to seal. */
+  /** @deprecated Ignored - quiz no longer required to seal. */
   quizCompleted?: boolean;
 }): string | null {
   if (canSealCourse(input)) return null;

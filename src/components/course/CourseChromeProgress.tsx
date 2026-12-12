@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 type CourseChromeProgressProps = {
   /**
    * 0–100 overall course completion. Pass the *un-rounded* value
-   * (`getCourseCompletion().percentExact`, plus any optimistic delta) — the
+   * (`getCourseCompletion().percentExact`, plus any optimistic delta) - the
    * bar animates on the fraction and only the label rounds. One pathway
    * stage is ~0.595%, so rounding upstream makes the bar look frozen.
    */
@@ -18,14 +18,14 @@ type CourseChromeProgressProps = {
   className?: string;
 };
 
-/** How long the advance flash lingers. Short — this is a confirmation, not a celebration. */
+/** How long the advance flash lingers. Short - this is a confirmation, not a celebration. */
 const PULSE_MS = 420;
 
 /**
  * Course overview–style progress chip (thin bar + %).
  *
  * A single stage is worth well under 1% of the course, which on a ~48px bar is
- * sub-pixel — invisible on its own. So each *increase* also fires a brief tint
+ * sub-pixel - invisible on its own. So each *increase* also fires a brief tint
  * pulse on the chip. That's the part that makes advancing a tab feel
  * acknowledged; the bar and the number carry the actual magnitude.
  */
@@ -41,7 +41,7 @@ export function CourseChromeProgress({
   const prevExact = useRef(exact);
 
   useEffect(() => {
-    // Only on forward movement — a server correction downwards shouldn't flash.
+    // Only on forward movement - a server correction downwards shouldn't flash.
     if (exact > prevExact.current) {
       setPulsing(true);
       const timer = window.setTimeout(() => setPulsing(false), PULSE_MS);

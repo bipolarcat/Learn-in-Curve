@@ -1,5 +1,5 @@
 /**
- * Course UUIDs only — no registry import.
+ * Course UUIDs only - no registry import.
  * Kept separate so usage predicates can import ids without a cycle.
  * Values must match COURSE_REGISTRY in registry.ts.
  */

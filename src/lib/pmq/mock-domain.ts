@@ -10,7 +10,7 @@ export const MOCK_EXAM_QUESTION_COUNT = 40;
 export const MOCK_EXAM_TOTAL_MARKS = 90;
 export const MOCK_EXAM_PART_QUESTION_COUNT = 20;
 export const MOCK_EXAM_PART_MINUTES = 75;
-/** 75 (Part 1) + 30 (break) + 75 (Part 2). Hard backstop — see expireBreakIfNeeded. */
+/** 75 (Part 1) + 30 (break) + 75 (Part 2). Hard backstop - see expireBreakIfNeeded. */
 export const MOCK_EXAM_TOTAL_BUDGET_MINUTES = 180;
 
 /** Results / review are readable once scoring has completed. */
@@ -75,7 +75,7 @@ export function canAccessMockTier(
 
 // NOTE: paper-level access lives in ./tiers.ts (`canAccessMockExam`), not here.
 // `MockExamTier` ("lite" | "full") predates the three-tier ladder and buckets
-// papers 2, 3 and 4 together — exactly the distinction that now matters, since
+// papers 2, 3 and 4 together - exactly the distinction that now matters, since
 // Pro buys papers 2-3 and only AI Pro adds paper 4. This module is also imported
 // directly by `node --test`, which can't resolve the `@/` alias or extensionless
 // local imports, so it deliberately stays free of value imports.
@@ -111,7 +111,7 @@ export function isMockExamReady(
 }
 
 export type MockExamSelectorState = {
-  /** Null when never started — Start button is enough (PFQ console parity). */
+  /** Null when never started - Start button is enough (PFQ console parity). */
   status: string | null;
   tone: "done" | "open" | "plain";
   action: string;
@@ -169,7 +169,7 @@ export function mockExamSelectorState(
   if (!hasEntitlement) {
     return { status, tone, action: "Pro required", enabled: false };
   }
-  // A finalized/expired/abandoned exam set is a terminal, read-only outcome —
+  // A finalized/expired/abandoned exam set is a terminal, read-only outcome  - 
   // it isn't something the user could "start" or "resume," so another exam
   // set being active must never block it. Found 2026-07-29: this check ran
   // unconditionally, so a completed Exam 2 showed "Finish Exam 3 first"
@@ -238,7 +238,7 @@ export function formatExamTime(seconds: number): string {
   return `${minutes}m ${ss}s`;
 }
 
-/** Full clock for overview console — always H:MM:SS. */
+/** Full clock for overview console - always H:MM:SS. */
 export function formatExamClock(seconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(safeSeconds / 3600);

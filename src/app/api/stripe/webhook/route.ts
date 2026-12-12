@@ -219,7 +219,7 @@ export async function POST(request: Request) {
         session.id,
       );
       await recordGrantFailed(session, event.created, "missing_metadata");
-      // 500 so Stripe retries — silent 200 would hide an unrecoverable grant.
+      // 500 so Stripe retries - silent 200 would hide an unrecoverable grant.
       return NextResponse.json(
         { error: "Missing metadata" },
         { status: 500 },
@@ -276,7 +276,7 @@ export async function POST(request: Request) {
           undefined;
         if (!email) {
           console.error(
-            "[stripe] PFQ entitlement written but no customer email on session — CCR durable-medium acknowledgement cannot be sent",
+            "[stripe] PFQ entitlement written but no customer email on session - CCR durable-medium acknowledgement cannot be sent",
             { userId, paymentId, sessionId: session.id },
           );
           // 500 so Stripe retries; entitlement grant is idempotent.
@@ -296,7 +296,7 @@ export async function POST(request: Request) {
         });
         if (!sent) {
           console.error(
-            "[stripe] PFQ entitlement written but purchase email failed — CCR acknowledgement not confirmed in durable medium",
+            "[stripe] PFQ entitlement written but purchase email failed - CCR acknowledgement not confirmed in durable medium",
             { userId, paymentId, email },
           );
           // 500 so Stripe retries Resend; grantFeatureEntitlement is idempotent.

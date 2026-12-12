@@ -172,7 +172,7 @@
           "placement": "after_section",
           "heading": "WBS plus OBS: combining them",
           "file": null,
-          "spec": "A work breakdown structure descending on the vertical axis and an organisation breakdown structure running across the horizontal, meeting to form a grid. Populate the cells with R, A, C and I codes, with a legend defining each. Show exactly one A per row — the single-accountability rule is the point the diagram should make visually, so a reader scanning a row sees one A and possibly several Rs and Cs.",
+          "spec": "A work breakdown structure descending on the vertical axis and an organisation breakdown structure running across the horizontal, meeting to form a grid. Populate the cells with R, A, C and I codes, with a legend defining each. Show exactly one A per row - the single-accountability rule is the point the diagram should make visually, so a reader scanning a row sees one A and possibly several Rs and Cs.",
           "alt": "A work breakdown structure on the vertical axis meeting an organisation breakdown structure on the horizontal to form a responsibility assignment matrix, with RACI codes in the cells and exactly one accountable person per work item."
         }
       ],
@@ -284,7 +284,7 @@
           "placement": "after_section",
           "heading": "Iterative schedules: allocating resources",
           "file": null,
-          "spec": "Two resource histograms side by side, resource demand on the vertical axis and time horizontal. Left — linear: design and planning specialisms spiking early, build resource peaking mid-project, testing late; an uneven profile with distinct humps. Right — iterative: a flatter, sustained profile with the same skill mix present across every timebox, marked with timebox boundaries. The contrast in shape is the argument for why life cycle choice changes resourcing.",
+          "spec": "Two resource histograms side by side, resource demand on the vertical axis and time horizontal. Left - linear: design and planning specialisms spiking early, build resource peaking mid-project, testing late; an uneven profile with distinct humps. Right - iterative: a flatter, sustained profile with the same skill mix present across every timebox, marked with timebox boundaries. The contrast in shape is the argument for why life cycle choice changes resourcing.",
           "alt": "Two resource histograms comparing a linear project with distinct early design, mid build and late test peaks against an iterative project with a flatter sustained profile carrying the same skill mix through every timebox."
         }
       ],
@@ -437,7 +437,7 @@
           "placement": "after_section",
           "heading": "Levelling and smoothing: the two techniques",
           "file": null,
-          "spec": "Three resource histograms in a row. First — the unoptimised profile, with sharp peaks above a marked resource ceiling and troughs below it. Second — levelled: peaks cut to sit under the ceiling, with the end date visibly extended to the right and that extension labelled. Third — smoothed: the end date held at the original position with a vertical marker, peaks flattened by adding resource, and the added resource shaded to show the cost impact. Each panel labelled with its question: 'when can it finish?' for levelling, 'what do we need?' for smoothing.",
+          "spec": "Three resource histograms in a row. First - the unoptimised profile, with sharp peaks above a marked resource ceiling and troughs below it. Second - levelled: peaks cut to sit under the ceiling, with the end date visibly extended to the right and that extension labelled. Third - smoothed: the end date held at the original position with a vertical marker, peaks flattened by adding resource, and the added resource shaded to show the cost impact. Each panel labelled with its question: 'when can it finish?' for levelling, 'what do we need?' for smoothing.",
           "alt": "Three resource histograms showing an unoptimised profile with peaks above the resource ceiling, a levelled version with peaks removed and the end date extended, and a smoothed version with the end date held and extra resource added at additional cost."
         }
       ],
@@ -599,10 +599,10 @@
       "sub_outcome": "21d",
       "level": "sourced",
       "basis": "BoK 8e 5.6.3 (p280) states both directly: levelling 'works to optimise the timeline when resource constraints are fixed, answering the question: with the resources available, when can the work be finished?'; smoothing 'works to ensure scope, quality and time are achieved while accepting an impact on cost, answering the question: what resources are required to deliver the expectations?'",
-      "risk": "**Worth a deliberate note, because BoK 8e's framing differs from how these terms are commonly taught elsewhere.** Many texts define smoothing as working within existing float with the end date fixed, and levelling as extending the schedule to respect resource limits. BoK's levelling matches that convention; its smoothing is framed around accepting a **cost** impact rather than around float. The content teaches BoK's version as primary, using the two questions verbatim, because that is what the syllabus examines. A learner who has met the float-based definition elsewhere should not be confused into thinking one is wrong — they emphasise different constraints."
+      "risk": "**Worth a deliberate note, because BoK 8e's framing differs from how these terms are commonly taught elsewhere.** Many texts define smoothing as working within existing float with the end date fixed, and levelling as extending the schedule to respect resource limits. BoK's levelling matches that convention; its smoothing is framed around accepting a **cost** impact rather than around float. The content teaches BoK's version as primary, using the two questions verbatim, because that is what the syllabus examines. A learner who has met the float-based definition elsewhere should not be confused into thinking one is wrong - they emphasise different constraints."
     },
     {
-      "claim": "All other content across 21a, 21b, 21c — requirement identification, capacity estimation, constraints, the OBS-to-RAM construction, RACI codes, monitoring methods, and resource management governance.",
+      "claim": "All other content across 21a, 21b, 21c - requirement identification, capacity estimation, constraints, the OBS-to-RAM construction, RACI codes, monitoring methods, and resource management governance.",
       "sub_outcome": "21a",
       "level": "sourced",
       "basis": "BoK 8e 5.6 (p275), 5.6.1 (p276-277), 5.6.3 (p280-281), 5.7 (p283), 5.7.1 (p284-285), 5.7.2 (p286-287), 5.7.3 (p288-289). RACI is defined explicitly at 5.7.2 (p286), and the linear front-loading versus iterative throughout point at 5.6.1 (p277).",
@@ -612,14 +612,14 @@
       "claim": "The consolidated resource categorisation table in 21c.",
       "sub_outcome": "21c",
       "level": "assembled",
-      "basis": "Each basis is sourced but from different places — resource types from 5.8.1 (p292) in the budgeting chapter, skills and seniority and domain and qualification from 5.6.1 (p276), internal versus external and full-time versus part-time from 5.6.1 (p276-277). The syllabus asks how resources are 'categorised', and BoK gives no single categorisation.",
+      "basis": "Each basis is sourced but from different places - resource types from 5.8.1 (p292) in the budgeting chapter, skills and seniority and domain and qualification from 5.6.1 (p276), internal versus external and full-time versus part-time from 5.6.1 (p276-277). The syllabus asks how resources are 'categorised', and BoK gives no single categorisation.",
       "risk": "Low. Every category is sourced; only the consolidation into one table is ours."
     },
     {
       "claim": "The one-accountable-per-work-item rule.",
       "sub_outcome": "21b",
       "level": "inferred",
-      "basis": "BoK 8e 5.7.2 (p286) defines the RACI codes but does not state that only one person should be accountable per item. The rule is standard RACI practice and consistent with BoK's own treatment of accountability elsewhere — notably 2.6 (p104), where accountability for governance rests with a single named sponsor.",
+      "basis": "BoK 8e 5.7.2 (p286) defines the RACI codes but does not state that only one person should be accountable per item. The rule is standard RACI practice and consistent with BoK's own treatment of accountability elsewhere - notably 2.6 (p104), where accountability for governance rests with a single named sponsor.",
       "risk": "Low. Uncontroversial and universally applied, but it is a practice convention rather than a BoK statement, so it should not be quoted as APM doctrine."
     }
   ]

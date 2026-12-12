@@ -9,7 +9,7 @@
 
 ---
 
-"Interactive 'what does the AI tutor do?' demo section" — a gamified section on the
+"Interactive 'what does the AI tutor do?' demo section" - a gamified section on the
 marketing homepage where a visitor types a question/topic and gets back a tailored
 summary of what the tutor can help with. Written 2026-07-08, Sim to review before
 Cursor builds. Original ticket's open question: does typed input call a live LLM,
@@ -18,11 +18,11 @@ or match against canned capability summaries? Recommendation below.
 ## Recommendation: canned/curated responses, not a live model call
 
 This widget sits on the public homepage, pre-signup, unauthenticated. Anyone can
-hit it any number of times with no rate limit or entitlement check — the opposite
+hit it any number of times with no rate limit or entitlement check - the opposite
 of every other AI-cost surface in this app, which are all deliberately gated
 (§ AI tutor is the one paid feature specifically *because* it costs money to run,
 per the 2026-07-02 and 2026-07-06 decision log entries). A live, ungated LLM call
-on the homepage is a real, unbounded cost/abuse exposure — someone could script
+on the homepage is a real, unbounded cost/abuse exposure - someone could script
 requests against it all day.
 
 **Build it as keyword-matched canned responses instead:**
@@ -33,9 +33,9 @@ requests against it all day.
   where to start").
 - Visitor types free text; simple keyword/substring match against the tag list
   picks the closest summary. No match → generic fallback ("I can help with any PMQ
-  topic — try asking about risk, stakeholders, or exam technique").
+  topic - try asking about risk, stakeholders, or exam technique").
 - Response is written to *feel* live (typing/streaming-in animation, per the site's
-  existing gamified interaction patterns — see `QuizDemo.tsx` for the established
+  existing gamified interaction patterns - see `QuizDemo.tsx` for the established
   animation vocabulary) even though it's not calling a model. This gets the "wow"
   UX without the cost/abuse surface.
 - Zero new API cost, zero new backend route, ships fast, no dependency on
@@ -45,7 +45,7 @@ requests against it all day.
 
 A rate-limited, unauthenticated Supabase Edge Function (same pattern as the
 already-built `supabase/functions/survey`) calling Claude with a short, generic
-system prompt (no syllabus grounding needed — this is a capability teaser, not
+system prompt (no syllabus grounding needed - this is a capability teaser, not
 real tutoring) and a hard per-IP rate limit (e.g. 5 requests/hour) plus a low
 `max_tokens` cap to bound cost per call. More build time, ongoing cost exposure,
 needs monitoring. Only worth it if the canned version tests as unconvincing.
@@ -56,12 +56,12 @@ Function call but keep everything else the same.
 
 ## 1. Placement & visual language
 
-Same design system as `QuizDemo.tsx` / `JourneyPath.tsx` — card-based, retro-70s
+Same design system as `QuizDemo.tsx` / `JourneyPath.tsx` - card-based, retro-70s
 brand tokens, positioned per the ticket alongside the other homepage interactive
 sections. Reuse existing components where possible rather than introducing new
 visual patterns.
 
-## 2. Component — `src/components/AiTutorDemo.tsx`
+## 2. Component - `src/components/AiTutorDemo.tsx`
 
 - Text input ("Ask what you're stuck on...").
 - On submit: run the keyword match client-side (the tag list can ship as a small
@@ -74,7 +74,7 @@ visual patterns.
 ## 3. Content
 
 Write the ~10-12 capability summaries grounded in what the tutor actually does
-(per AI_TUTOR_BACKEND_SPEC.md §2) — don't overpromise features that don't exist.
+(per AI_TUTOR_BACKEND_SPEC.md §2) - don't overpromise features that don't exist.
 Each summary should reference genuine PMQ content so it doesn't read as generic
 filler. This is a small content-writing task, can be done alongside the component
 build rather than blocking it.

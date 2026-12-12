@@ -388,7 +388,7 @@ function PracticePanel({ correct }: { correct: boolean }) {
       </div>
       {correct ? (
         <p className={styles.feedback}>
-          Correct — projects have a defined start and finish.
+          Correct - projects have a defined start and finish.
         </p>
       ) : null}
     </div>

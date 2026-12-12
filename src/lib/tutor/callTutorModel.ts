@@ -38,13 +38,13 @@ function buildRequestBody(
 
   const generationConfig: Record<string, unknown> = {
     temperature: 0.7,
-    // Backstop cap, not a target — the system prompt now targets 60-100
+    // Backstop cap, not a target - the system prompt now targets 60-100
     // words for a normal reply. High enough not to truncate a legitimate
     // table/worked example, now that thinking tokens (below) no longer
     // eat into this same budget.
     maxOutputTokens: options?.maxOutputTokens ?? 1200,
     // gemini-3-flash-preview thinks by default, and thinking tokens count
-    // against maxOutputTokens — they were silently eating the budget meant
+    // against maxOutputTokens - they were silently eating the budget meant
     // for the visible reply, causing mid-word truncation on short caps.
     // Tutor replies don't need deep reasoning, so disable it outright.
     thinkingConfig: {
@@ -68,11 +68,11 @@ function buildRequestBody(
 
 /**
  * LIC-61: Gemini doesn't reliably comply with the system prompt's "no bold,
- * no italics" instruction under sustained generation — confirmed live via
+ * no italics" instruction under sustained generation - confirmed live via
  * adversarial testing 2026-07-16. Negative formatting instructions to LLMs
  * are known to be unreliable, so stop relying on prompt wording alone and
  * strip emphasis markers mechanically before the reply is stored or shown.
- * Conservative regex — only matches markers with no adjacent whitespace (the
+ * Conservative regex - only matches markers with no adjacent whitespace (the
  * same boundary real markdown emphasis requires), so "3 * 4" or a stray
  * multiplication sign is left untouched. Doubles stripped before singles so
  * "**bold**" doesn't get mangled into leftover single asterisks.
@@ -85,7 +85,7 @@ function stripEmphasisMarkers(text: string): string {
     .replace(/(?<!_)_(\S(?:[\s\S]*?\S)?)_(?!_)/g, "$1");
 }
 
-/** Visible reply text only — skip Gemini "thought" parts when present. */
+/** Visible reply text only - skip Gemini "thought" parts when present. */
 function extractText(data: GeminiResponse): string {
   const parts = data.candidates?.[0]?.content?.parts ?? [];
   return parts
@@ -127,7 +127,7 @@ function consumeSseEvents(
       try {
         onData(JSON.parse(raw) as GeminiResponse);
       } catch {
-        // Incomplete / non-JSON line — skip
+        // Incomplete / non-JSON line - skip
       }
     }
   }
@@ -136,7 +136,7 @@ function consumeSseEvents(
 }
 
 /**
- * Single vendor-specific implementation — all Gemini code lives here (§3, §8).
+ * Single vendor-specific implementation - all Gemini code lives here (§3, §8).
  * Blocking helper kept for course-completion summary and stream fallback.
  */
 export async function callTutorModel(
@@ -180,7 +180,7 @@ export async function callTutorModel(
 
 /**
  * Blocking Gemini call with native JSON structured output.
- * Used for course-completion report (LIC-65) — not for streaming chat.
+ * Used for course-completion report (LIC-65) - not for streaming chat.
  */
 export async function callTutorModelJson(
   systemPrompt: string,
@@ -342,7 +342,7 @@ export async function* streamTutorModel(
   }
 
   if (streamError && fullText.trim()) {
-    // Partial stream then hard fail — still return what we have
+    // Partial stream then hard fail - still return what we have
     console.error(
       "tutor stream interrupted after partial text:",
       streamError instanceof Error ? streamError.message : streamError,

@@ -1,4 +1,4 @@
-# Cursor prompt — LIC-116: fix post-OAuth redirect to localhost:8080
+# Cursor prompt - LIC-116: fix post-OAuth redirect to localhost:8080
 
 ## Context
 
@@ -11,7 +11,7 @@ not the public domain. `src/app/(site)/auth/callback/route.ts` built its post-lo
 from that origin, so the redirect went to a dead address.
 
 The PKCE code exchange itself succeeded before the bad redirect, which is why returning to
-the site appeared to "sign you in on the second try" — the session cookie was already set.
+the site appeared to "sign you in on the second try" - the session cookie was already set.
 
 Not a Supabase or Google config problem. Both verified correct:
 - Supabase Site URL = `https://www.learnincurve.com`, redirect allow-list covers www + apex.
@@ -21,27 +21,27 @@ Not a Supabase or Google config problem. Both verified correct:
 
 Claude wrote these. Review them, don't redo them.
 
-1. **New file** `src/lib/site-origin.ts` — exports `getSiteOrigin(request: Request): string`.
+1. **New file** `src/lib/site-origin.ts` - exports `getSiteOrigin(request: Request): string`.
    Resolution order:
-   1. `NEXT_PUBLIC_SITE_URL` (preferred — deterministic, not client-controllable)
+   1. `NEXT_PUBLIC_SITE_URL` (preferred - deterministic, not client-controllable)
    2. `x-forwarded-host` + `x-forwarded-proto`
    3. `new URL(request.url).origin` (correct in local dev only)
 
    Env var is first on purpose: `x-forwarded-*` is spoofable if a proxy ever forwards it
    unfiltered, and this value feeds auth redirects.
 
-2. `src/app/(site)/auth/callback/route.ts` — `origin` now comes from `getSiteOrigin(request)`.
+2. `src/app/(site)/auth/callback/route.ts` - `origin` now comes from `getSiteOrigin(request)`.
    **This is the actual bug fix.**
 
-3. `src/app/courses/pmq-in-5-days/[...path]/route.ts` — sign-in redirect, same bug class.
+3. `src/app/courses/pmq-in-5-days/[...path]/route.ts` - sign-in redirect, same bug class.
 
-4. `src/app/api/notify/route.ts` — the `origin` passed to `sendNotifyConfirmationEmail`.
+4. `src/app/api/notify/route.ts` - the `origin` passed to `sendNotifyConfirmationEmail`.
    Same bug class; this was putting `https://localhost:8080` links into waitlist
    confirmation emails.
 
-5. `src/lib/supabase/middleware.ts` — both redirects, changed for consistency.
+5. `src/lib/supabase/middleware.ts` - both redirects, changed for consistency.
 
-6. `.env.local` — added `NEXT_PUBLIC_SITE_URL=http://localhost:3000` for dev.
+6. `.env.local` - added `NEXT_PUBLIC_SITE_URL=http://localhost:3000` for dev.
 
 ## Your tasks
 
@@ -71,7 +71,7 @@ Claude wrote these. Review them, don't redo them.
 
 ## Related
 
-- **LIC-117** — `learnincurve.com/auth/sign-in` returns a bare "Not Found". The apex only
+- **LIC-117** - `learnincurve.com/auth/sign-in` returns a bare "Not Found". The apex only
   redirects the root, not deep paths. Separate fix at the DNS/host layer, not in this repo.
 - Check whether any waitlist confirmation emails already went out with `localhost:8080`
   unsubscribe links. An unsubscribe mechanism that doesn't work is a compliance problem,

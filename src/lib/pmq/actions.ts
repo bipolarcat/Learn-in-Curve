@@ -149,7 +149,7 @@ async function awardXpAndUpdateStreak(
     if (prev.last_activity_date === yesterday) {
       currentStreak = prev.current_streak + 1;
     } else {
-      // Gap longer than one day — streak resets to 1. Only count as
+      // Gap longer than one day - streak resets to 1. Only count as
       // "broken" when there was a real streak to lose (previous > 1).
       streakBroken = prev.current_streak > 1;
       currentStreak = 1;
@@ -239,7 +239,7 @@ export async function submitQuizAttempt(input: {
 
   if (error) {
     console.error(
-      `[submitQuizAttempt] insert failed — user=${user.id} question=${input.questionId} context=${attemptContext}:`,
+      `[submitQuizAttempt] insert failed - user=${user.id} question=${input.questionId} context=${attemptContext}:`,
       error.message,
     );
     return { error: error.message };
@@ -303,7 +303,7 @@ export async function submitQuizAttempt(input: {
     xpAwarded: gamification.xpAwarded,
     totalXp: gamification.totalXp,
     currentStreak: gamification.currentStreak,
-    // Analytics only — lets the client fire the right event without re-deriving
+    // Analytics only - lets the client fire the right event without re-deriving
     // state it can't see. Both default false so existing callers are unaffected.
     streakIncremented: gamification.streakIncremented,
     streakBroken: gamification.streakBroken,
@@ -515,7 +515,7 @@ async function tryMarkSectionCompleteIfReady(
     .eq("section_id", sectionId)
     .maybeSingle();
 
-  // Already sealed — this call did not newly complete the LO.
+  // Already sealed - this call did not newly complete the LO.
   if (progress?.completed_at) return false;
 
   const checkedCount = Array.isArray(progress?.checklist_state)
@@ -604,7 +604,7 @@ export async function markLoStageReached(input: {
       .eq("id", existingRow.id);
     if (error) {
       console.error(
-        `[markLoStageReached] update failed — user=${user.id} section=${input.sectionId} stage=${input.stageId}:`,
+        `[markLoStageReached] update failed - user=${user.id} section=${input.sectionId} stage=${input.stageId}:`,
         error.message,
       );
       return { error: error.message };
@@ -620,7 +620,7 @@ export async function markLoStageReached(input: {
     });
     if (error) {
       console.error(
-        `[markLoStageReached] insert failed — user=${user.id} section=${input.sectionId} stage=${input.stageId}:`,
+        `[markLoStageReached] insert failed - user=${user.id} section=${input.sectionId} stage=${input.stageId}:`,
         error.message,
       );
       return { error: error.message };
@@ -638,7 +638,7 @@ export async function markSectionComplete(input: {
   sectionId: string;
   courseId: string;
   loNumber: number;
-  /** Required checklist length — seal gated on full checklist only. */
+  /** Required checklist length - seal gated on full checklist only. */
   checkpointTotal?: number;
   /** QA-only bypass for ungated complete (requires QA mode env). */
   forceQa?: boolean;
@@ -787,7 +787,7 @@ export async function updateCheckpointProgress(input: {
 
 /**
  * Consumer Contracts (Information, Cancellation and Additional Charges)
- * Regulations 2013 — digital content supplied immediately.
+ * Regulations 2013 - digital content supplied immediately.
  *
  * A UK consumer normally has 14 days to cancel a distance contract for any
  * reason. For digital content delivered straight away, that right is only lost
@@ -798,20 +798,20 @@ export async function updateCheckpointProgress(input: {
  *   3. the trader confirms both in a durable medium.
  *
  * Miss any one and the buyer keeps the full 14-day right *even after consuming
- * the content* — i.e. an unconditional refund on demand. Our Terms §5 already
+ * the content* - i.e. an unconditional refund on demand. Our Terms §5 already
  * promise a 14-day window "if unused", but the promise isn't what matters here;
  * the captured consent is.
  *
  * `consent_collection.terms_of_service: "required"` makes Stripe render a
  * blocking checkbox and record the outcome on the Session
  * (`consent.terms_of_service = "accepted"`), which is our evidence. The
- * `custom_text` supplies the acknowledgement wording — Stripe's default label
+ * `custom_text` supplies the acknowledgement wording - Stripe's default label
  * only covers the Terms, not the cancellation waiver.
  *
  * ⚠️ Dashboard dependency: `consent_collection` requires a Terms of service URL
  * set under Stripe → Settings → Business → Public details. Without it Stripe
  * rejects session creation, so checkout will fail closed (loudly) rather than
- * silently drop the consent. That's deliberate — a missing waiver is a real
+ * silently drop the consent. That's deliberate - a missing waiver is a real
  * liability, so it should break the build-out, not pass quietly.
  *
  * Educational note, not legal advice: the *mechanism* here is sound but the
@@ -939,7 +939,7 @@ export async function createAiTutorCheckout(input: {
                 // Every figure here is derived, never typed. This string renders on
                 // the Stripe checkout page beside the price, so anything hardcoded
                 // that drifts from its source shows the buyer one claim here and a
-                // different one on the pricing card at the moment of payment — a
+                // different one on the pricing card at the moment of payment - a
                 // misleading indication, not just untidy copy. Hardcoded prices have
                 // already drifted after prior repricings, which is why the price is now
                 // read from SLY_UNLOCK_PRICE_CENTS and the quantities from
@@ -958,7 +958,7 @@ export async function createAiTutorCheckout(input: {
       user_id: user.id,
       course_id: PMQ_COURSE_ID,
       // The tier this purchase grants. Read by the Stripe webhook and written
-      // straight into `feature_entitlements.feature` — see tiers.ts.
+      // straight into `feature_entitlements.feature` - see tiers.ts.
       feature: "pro",
       ...checkoutAnalyticsMetadata({
         checkoutRef,
@@ -999,7 +999,7 @@ export async function createAiTutorCheckout(input: {
 /**
  * AI Pro Bundle checkout (Sly + report + quiz sets 6–8 + mock 4).
  *
- * Grants `feature: "ai_pro"` — not Pro. Pro holders pay the upgrade price only
+ * Grants `feature: "ai_pro"` - not Pro. Pro holders pay the upgrade price only
  * (`PMQ_AI_PRO_UPGRADE_PRICE_CENTS`); Starter pays the full AI Pro price.
  * Never opens if the user already holds AI Pro.
  */
@@ -1018,7 +1018,7 @@ export async function createAiProCheckout(input: {
   }
 
   const tier = await getPmqTier(supabase, user.id, PMQ_COURSE_ID);
-  // LIC-206: already AI Pro — no second charge; return to the course.
+  // LIC-206: already AI Pro - no second charge; return to the course.
   if (tierAtLeast(tier, "ai_pro")) {
     return { redirectTo: `/courses/${PMQ_SLUG}` };
   }

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { LibraryGroup } from "@/content/library";
 
 /**
- * The Shelf illustrations — transparent plate; card CSS sets the coloured field.
+ * The Shelf illustrations - transparent plate; card CSS sets the coloured field.
  * Ink line art stays brand-ink for contrast on the wash.
  */
 

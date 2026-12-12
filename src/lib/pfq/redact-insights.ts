@@ -18,7 +18,7 @@ export type PfqRedactedLesson = {
  *
  * What survives: everything except the teaching text. Learning outcomes, key
  * takeaways, key definitions, misconceptions, memory aids, progress
- * checkpoints, where-this-fits. Learn chrome stays identical to Pro — the
+ * checkpoints, where-this-fits. Learn chrome stays identical to Pro - the
  * Insights chip renders locked (padlock Pro badge); tap shows the Pro unlock
  * toast (`showProLockHint`).
  *

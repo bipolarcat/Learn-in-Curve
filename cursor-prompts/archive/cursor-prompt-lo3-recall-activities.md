@@ -1,4 +1,4 @@
-# Cursor prompt — LO3 recall activities (pair up / lineup / group up)
+# Cursor prompt - LO3 recall activities (pair up / lineup / group up)
 
 **Written 2026-09-08 by Claude. Status: queued for Cursor. Scope: LO3 only.**
 
@@ -27,10 +27,10 @@ Content and types are authored. Do not re-author them.
 
 Shuffle on every open, and reshuffle if the shuffle happens to equal the answer.
 
-**2. `ActivityLauncher.tsx`** — the icon that sits in the table's `rowhead`, opens the
+**2. `ActivityLauncher.tsx`** - the icon that sits in the table's `rowhead`, opens the
 activity in a modal. Two activities max per heading, which the content already respects.
 
-**3. `WorkedExampleLauncher.tsx`** — an icon on a single table row, keyed by
+**3. `WorkedExampleLauncher.tsx`** - an icon on a single table row, keyed by
 `row_label` matching the row's first-column text. Opens situation, ask, answer.
 Anchor by trimmed string match, and render nothing if the row is not found rather
 than throwing.

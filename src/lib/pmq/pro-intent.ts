@@ -1,5 +1,5 @@
 /**
- * Buy-intent handoff for guests — deliberately dependency-free.
+ * Buy-intent handoff for guests - deliberately dependency-free.
  *
  * Checkout needs a `user_id`: `createAiTutorCheckout` refuses without a session
  * and the Stripe webhook grants `feature_entitlements` on `metadata.user_id`, so
@@ -11,7 +11,7 @@
  * Guest checkout was rejected deliberately: this is a logged-in course, not a
  * download, so an account is required for delivery either way. Deferring it until
  * after payment wouldn't remove the step, it would just mean taking money for
- * content we then can't deliver — which also undercuts the Consumer Contracts
+ * content we then can't deliver - which also undercuts the Consumer Contracts
  * "access begins immediately" waiver in `DIGITAL_CONTENT_CONSENT`.
  *
  * Lives apart from `plans.ts` (which re-exports it) purely so `node --test` can
@@ -20,7 +20,7 @@
 
 export const PMQ_OVERVIEW_HREF = "/pmq";
 export const PMQ_PRICING_HREF = "/courses/pmq-in-5-days/pricing";
-/** Guest-reachable course start — `/courses/pmq-in-5-days` redirects signed-out users to auth. */
+/** Guest-reachable course start - `/courses/pmq-in-5-days` redirects signed-out users to auth. */
 export const PMQ_PREVIEW_HREF = "/courses/pmq-in-5-days/preview";
 
 export const PMQ_PRO_INTENT_PARAM = "intent";

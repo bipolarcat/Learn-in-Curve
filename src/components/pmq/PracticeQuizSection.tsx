@@ -49,7 +49,7 @@ function setIsReady(
 }
 
 /**
- * Practise — question-first card. Only unlocked sets show as tabs;
+ * Practise - question-first card. Only unlocked sets show as tabs;
  * remaining mini-sets stay advertised without locking the chrome.
  */
 export function PracticeQuizSection({
@@ -90,7 +90,7 @@ export function PracticeQuizSection({
   const unlockedPaidCount = paidSetNumbers.filter(
     (n) => paidSets[n] != null,
   ).length;
-  /** How many mini-sets still sit behind Generate / upgrade — advertised, not listed as locked pills. */
+  /** How many mini-sets still sit behind Generate / upgrade - advertised, not listed as locked pills. */
   const moreSetsCount = Math.max(0, totalSets - 1 - unlockedPaidCount);
 
   const setNumbers = Array.from({ length: totalSets }, (_, i) => i + 1);
@@ -228,8 +228,8 @@ export function PracticeQuizSection({
                     ? generateLabel
                     : nextSetNumber != null &&
                         tierForQuizSet(nextSetNumber) === "ai_pro"
-                      ? "Generate quiz sets — AI Pro Bundle"
-                      : "Generate quiz sets — Pro Bundle"
+                      ? "Generate quiz sets - AI Pro Bundle"
+                      : "Generate quiz sets - Pro Bundle"
                 }
                 className={`${styles.generateBtn} ${
                   hasProAccess

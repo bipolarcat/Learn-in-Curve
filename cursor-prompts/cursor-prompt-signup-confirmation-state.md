@@ -1,7 +1,7 @@
-# Cursor prompt — post-signup "Check your inbox" state (Tier 2)
+# Cursor prompt - post-signup "Check your inbox" state (Tier 2)
 
 **Status:** spec approved by Sim 2026-07-30. Not yet built.
-**Scope:** `src/components/AuthForm.tsx` (+ a small new component). Sign-up flow only — sign-in untouched.
+**Scope:** `src/components/AuthForm.tsx` (+ a small new component). Sign-up flow only - sign-in untouched.
 
 ---
 
@@ -9,13 +9,13 @@
 
 After a successful sign-up, `AuthForm` sets `message` to `"Check your email to confirm your account."` (line ~130) and renders it as a single `<p>` under the password field. Three problems:
 
-1. The form stays fully editable underneath, so the state is ambiguous — users re-submit.
+1. The form stays fully editable underneath, so the state is ambiguous - users re-submit.
 2. The message doesn't echo back the address it was sent to, so typos aren't caught at the moment they're recoverable.
 3. There is no resend and no spam-folder hint. Both generate support contacts on day one.
 
 ## Goal
 
-Replace the whole form panel with a quiet confirmation card once sign-up succeeds. Subtle, modern-app styling — not a celebration screen.
+Replace the whole form panel with a quiet confirmation card once sign-up succeeds. Subtle, modern-app styling - not a celebration screen.
 
 ---
 
@@ -30,17 +30,17 @@ Do **not** trigger on sign-in, on error, or when `data.session` exists (confirma
 ### States
 
 **A. Default (just submitted)**
-- Icon tile: 34×34, `border-radius: 9px`, background `rgba(213,80,31,0.10)`, containing a mail glyph at 18px in `#D5501F`. Use the project's existing icon approach — do not add a new icon dependency.
-- Title: `Check your inbox` — 16px, weight 500, `text-ink`.
-- Body: `We've sent a confirmation link to {email}` — 13px, `text-ink/60`. The address itself is `text-ink` weight 500. Render the address from the `email` state value, not a hardcoded string.
+- Icon tile: 34×34, `border-radius: 9px`, background `rgba(213,80,31,0.10)`, containing a mail glyph at 18px in `#D5501F`. Use the project's existing icon approach - do not add a new icon dependency.
+- Title: `Check your inbox` - 16px, weight 500, `text-ink`.
+- Body: `We've sent a confirmation link to {email}` - 13px, `text-ink/60`. The address itself is `text-ink` weight 500. Render the address from the `email` state value, not a hardcoded string.
 - Hairline divider, `bg-ink/[0.08]`.
 - Footer line, 12px, `text-ink/45`:
   `Not there? Check spam, or [resend] · [use a different email]`
-  - `resend` — orange (`text-orange`), subtle underline.
-  - `use a different email` — muted (`text-ink/55`), subtle underline.
+  - `resend` - orange (`text-orange`), subtle underline.
+  - `use a different email` - muted (`text-ink/55`), subtle underline.
 
 **B. Cooldown (after resend clicked)**
-- Footer line replaced by: `Sent — you can resend in {n}s`
+- Footer line replaced by: `Sent - you can resend in {n}s`
 - Countdown uses `font-variant-numeric: tabular-nums` so the width doesn't jitter.
 - Duration: 60s.
 - On reaching 0, return to state A.
@@ -56,15 +56,15 @@ Do **not** trigger on sign-in, on error, or when `data.session` exists (confirma
 
 ---
 
-## Security — cooldown must be refresh-proof
+## Security - cooldown must be refresh-proof
 
-A `setTimeout`-only cooldown is bypassed by pressing F5. An unthrottled resend is an email-bombing vector: anyone could flood a third party's inbox from `learnincurve.com`, burning sender reputation and risking domain blacklisting — which would undo the Resend domain verification set up on 2026-07-30.
+A `setTimeout`-only cooldown is bypassed by pressing F5. An unthrottled resend is an email-bombing vector: anyone could flood a third party's inbox from `learnincurve.com`, burning sender reputation and risking domain blacklisting - which would undo the Resend domain verification set up on 2026-07-30.
 
 Persist a timestamp in `sessionStorage` under a key scoped to the email address, e.g. `lic_resend_until:{email}`. On mount, read it and restore the countdown if still in the future.
 
 Enter the cooldown **on click**, before awaiting the response, and stay in it even if the call errors. Otherwise a failing endpoint becomes an unthrottled retry loop.
 
-Note this is defence-in-depth only — Supabase enforces its own server-side rate limit. The client cooldown exists so users see a countdown instead of an opaque error.
+Note this is defence-in-depth only - Supabase enforces its own server-side rate limit. The client cooldown exists so users see a countdown instead of an opaque error.
 
 ---
 
@@ -72,10 +72,10 @@ Note this is defence-in-depth only — Supabase enforces its own server-side rat
 
 `AuthForm` has two layout variants and the message block appears in both:
 
-- `variant="saas"` branch — message `<p>` at ~line 225
-- default branch — message `<p>` at ~line 416
+- `variant="saas"` branch - message `<p>` at ~line 225
+- default branch - message `<p>` at ~line 416
 
-Extract the confirmation card into a single component (suggested: `src/components/AuthCheckInbox.tsx`) and render it from both, so the copy and logic can't drift. Match each branch's surrounding type/spacing conventions — `saas` uses `auth-saas-*` classes and the `styles` module; default uses `font-body` and `.btn`/`.input-field`.
+Extract the confirmation card into a single component (suggested: `src/components/AuthCheckInbox.tsx`) and render it from both, so the copy and logic can't drift. Match each branch's surrounding type/spacing conventions - `saas` uses `auth-saas-*` classes and the `styles` module; default uses `font-body` and `.btn`/`.input-field`.
 
 Keep the existing inline `message` `<p>` for all other cases (errors, sign-in). This change only intercepts the sign-up-success case.
 
@@ -85,7 +85,7 @@ Keep the existing inline `message` `<p>` for all other cases (errors, sign-in). 
 
 - Card gets `role="status"` and `aria-live="polite"` so screen readers announce the state change when the form is replaced.
 - `resend` and `use a different email` must be real `<button type="button">` elements, not styled spans or anchors.
-- Countdown text must not be inside an `aria-live` region — a per-second announcement is unusable. Wrap only the static part in the live region, or set the countdown span `aria-hidden` with an accessible label on the button.
+- Countdown text must not be inside an `aria-live` region - a per-second announcement is unusable. Wrap only the static part in the live region, or set the countdown span `aria-hidden` with an accessible label on the button.
 - Focus must move to the card when it replaces the form, or keyboard users are left focused on a removed node.
 
 ---
@@ -94,7 +94,7 @@ Keep the existing inline `message` `<p>` for all other cases (errors, sign-in). 
 
 - Sign-in flow copy
 - Other Supabase email templates (magic link, password reset)
-- Any change to the confirmation email HTML itself (`supabase/templates/confirm-signup.html` — already approved and live)
+- Any change to the confirmation email HTML itself (`supabase/templates/confirm-signup.html` - already approved and live)
 
 ---
 
@@ -102,7 +102,7 @@ Keep the existing inline `message` `<p>` for all other cases (errors, sign-in). 
 
 1. Signing up with a fresh email replaces the form with the card, showing the exact address typed.
 2. Clicking `resend` triggers a second confirmation email and starts a 60s countdown.
-3. Refreshing the page mid-cooldown resumes the countdown — it does not reset to 0.
+3. Refreshing the page mid-cooldown resumes the countdown - it does not reset to 0.
 4. `use a different email` returns to the form with the address pre-filled and focused.
 5. Both `variant="saas"` and default layouts show the card, styled consistently with their surroundings.
 6. Sign-in and all error paths render exactly as they do today.

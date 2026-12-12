@@ -50,7 +50,7 @@ export const COURSE_STATIC: { [K in CourseSlug]: CourseStaticProduct } = {
     aiProPriceCents: 3000,
     aiProStripePriceId: null,
     /**
-     * Pro (£20) + upgrade (£10) = AI Pro (£30). Stored, not derived — same
+     * Pro (£20) + upgrade (£10) = AI Pro (£30). Stored, not derived - same
      * coherence rule as PFQ (tests/course-registry-terms.test.mjs).
      */
     aiProUpgradePriceCents: 1000,
@@ -72,7 +72,7 @@ export const COURSE_STATIC: { [K in CourseSlug]: CourseStaticProduct } = {
     /**
      * Live-mode Stripe Price (GBP one-off, 1000). Product `prod_VGRDpbPxGRcD29`.
      * Test-mode twin: `price_1UFuLYE8FYJzMC1bhYc3kWZk` on `prod_VGREr8xyP2ybWx`
-     * — wired via `STRIPE_PFQ_PRO_PRICE_ID_TEST` when the secret key is `sk_test_`.
+     * - wired via `STRIPE_PFQ_PRO_PRICE_ID_TEST` when the secret key is `sk_test_`.
      * Do not create AI Pro Prices until the £10 upgrade path exists.
      */
     stripePriceId: "price_1UFuLmEClgppvApr09UCGO8N",

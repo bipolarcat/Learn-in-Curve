@@ -1,7 +1,7 @@
 /**
  * Sends a submission from the /contact page form to Sim's inbox
  * via Resend. Same fetch-the-REST-API-directly pattern as
- * send-feedback-email.ts / send-confirmation-email.ts — no new npm
+ * send-feedback-email.ts / send-confirmation-email.ts - no new npm
  * dependency, just RESEND_API_KEY. Never throws.
  */
 
@@ -25,7 +25,7 @@ export async function sendContactEmail(
 
   if (!apiKey) {
     console.error(
-      `[contact] NOT sent — RESEND_API_KEY is not configured. From ${input.email}: ${input.message}`,
+      `[contact] NOT sent - RESEND_API_KEY is not configured. From ${input.email}: ${input.message}`,
     );
     return false;
   }
@@ -37,7 +37,7 @@ export async function sendContactEmail(
     to: [CONTACT_TO],
     // Reply-to the submitter directly so replying from Gmail just works.
     reply_to: input.email,
-    subject: `LIC contact form — ${input.subject}`,
+    subject: `LIC contact form - ${input.subject}`,
     text: [
       input.message,
       "",

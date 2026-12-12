@@ -120,7 +120,7 @@ export async function recordGuestTutorSpend(
 }
 
 /**
- * Kill-switch check. Fails CLOSED (treats errors as disabled) — this is a
+ * Kill-switch check. Fails CLOSED (treats errors as disabled) - this is a
  * cost guardrail, so a transient DB/read error should not silently let
  * guest traffic keep spending against Gemini unchecked.
  */

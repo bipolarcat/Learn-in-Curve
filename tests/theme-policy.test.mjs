@@ -70,7 +70,7 @@ function withoutComments(source) {
 test("the OS colour-scheme setting is never consulted", () => {
   assert.ok(
     !/prefers-color-scheme|matchMedia/.test(shippedResolver()),
-    "the first-paint resolver must not read the OS colour scheme — that is LIC-107",
+    "the first-paint resolver must not read the OS colour scheme - that is LIC-107",
   );
   assert.ok(
     !/prefers-color-scheme|matchMedia/.test(withoutComments(layout)),
@@ -112,7 +112,7 @@ test("every public page is light, whatever is stored", () => {
 });
 
 test("a brand-new user is light, and only an explicit dark opts in", () => {
-  // No cookie at all — the state a first-time user is in.
+  // No cookie at all - the state a first-time user is in.
   assert.equal(resolve("/dashboard", "").dark, false);
   assert.equal(resolve("/dashboard", "lic_theme=light").dark, false);
   assert.equal(resolve("/dashboard", "other=1").dark, false);
@@ -126,7 +126,7 @@ test("a brand-new user is light, and only an explicit dark opts in", () => {
 
 test("colorScheme uses `only`, so Chrome cannot auto-darken past the policy", () => {
   // Plain `color-scheme: light` still lets Chrome/Edge remap form controls and
-  // scrollbars when the OS prefers dark — `only` is what actually pins it.
+  // scrollbars when the OS prefers dark - `only` is what actually pins it.
   assert.equal(resolve("/", "lic_theme=dark").colorScheme, "only light");
   assert.equal(resolve("/dashboard", "lic_theme=dark").colorScheme, "only dark");
 });

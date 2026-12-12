@@ -1,4 +1,4 @@
-/* Exam-guide sections — quiet console chrome shared by PMQ (tabbed essentials)
+/* Exam-guide sections - quiet console chrome shared by PMQ (tabbed essentials)
    and PFQ (standalone panels). */
 
 .panel {
@@ -57,7 +57,7 @@
   padding: 0 0.75rem 0.75rem;
 }
 
-/* Segmented control — Copilot Money / v0 Mobbin pattern */
+/* Segmented control - Copilot Money / v0 Mobbin pattern */
 .segmentTrack {
   display: flex;
   flex-wrap: nowrap;

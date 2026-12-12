@@ -6,7 +6,7 @@ import "react-tooltip/dist/react-tooltip.css";
 import { cn } from "@/lib/utils";
 
 /**
- * LIC tooltip — 21st/react-tooltip shell, brand tokens.
+ * LIC tooltip - 21st/react-tooltip shell, brand tokens.
  *
  * Types map geist aliases → LIC olive/gold/rust/teal (see globals.css).
  * `cream` is the quiet pathway/hint surface (small text on cream paper).

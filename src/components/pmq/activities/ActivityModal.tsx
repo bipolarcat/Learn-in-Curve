@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 /**
  * Apple-like / 21st.dev Motion Primitives dialog open:
  * soft spring (almost no bounce) scale + rise on the panel, separate
- * backdrop fade. Ease matches SiteHeaderMenu. Blur stays static —
+ * backdrop fade. Ease matches SiteHeaderMenu. Blur stays static  - 
  * animating backdrop-filter is a common source of choppiness.
  */
 const appleEase = [0.22, 1, 0.36, 1] as const;
@@ -42,12 +42,12 @@ type ActivityModalProps = {
   eyebrowIcon?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  /** Element that opened the modal — focus returns here on close. */
+  /** Element that opened the modal - focus returns here on close. */
   returnFocusRef?: React.RefObject<HTMLElement | null>;
   /** Wider sheet for multi-column play (e.g. Group up with 3 trays). */
   size?: "default" | "wide";
   /**
-   * When false, the body never scrolls — content must fit the sheet.
+   * When false, the body never scrolls - content must fit the sheet.
    * Required for drag play where auto-scroll isn't available.
    */
   scrollable?: boolean;
@@ -81,7 +81,7 @@ export function ActivityModal({
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    // Focus the dialog panel — not the close button — so mobile doesn't
+    // Focus the dialog panel - not the close button - so mobile doesn't
     // leave a stale :focus-visible teal ring on the X.
     const focusTimer = window.setTimeout(() => {
       panelRef.current?.focus({ preventScroll: true });

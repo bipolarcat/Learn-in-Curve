@@ -33,22 +33,22 @@ VAT: prices are **inclusive**, Stripe Tax **off**.
 
 ## What is already built (do not rewrite)
 
-- `src/lib/pfq/tiers.ts` — `starter | pro | ai_pro`, every gate. **This file is
+- `src/lib/pfq/tiers.ts` - `starter | pro | ai_pro`, every gate. **This file is
   the enforcement.** Any card claim you write must be backed by a function here,
   and no gate may be more generous than the claim.
   New gates: `canAccessPfqInsights(tier, objectiveNumber)`,
   `canAccessPfqCoverageMap`, `canAccessPfqTutor`,
   `canAccessPfqCompletionReport`.
-- `src/lib/courses/registry-data.ts` — PFQ `priceCents: 1000`, plus
+- `src/lib/courses/registry-data.ts` - PFQ `priceCents: 1000`, plus
   `aiProPriceCents: 2000`, `aiProUpgradePriceCents: 1000`, and null Stripe price
   id slots. **All prices derive from here.** Never write a price literal in a
   component.
-- `src/lib/pfq/plans.ts` — 3 plan cards with verified counts and derived prices.
-- `src/lib/pfq/redact-insights.ts` — strips `body_markdown` server-side for
+- `src/lib/pfq/plans.ts` - 3 plan cards with verified counts and derived prices.
+- `src/lib/pfq/redact-insights.ts` - strips `body_markdown` server-side for
   locked objectives. Already wired into the objective page.
-- `src/lib/pfq/checkout.ts` — prefers a fixed Stripe Price id, falls back to
+- `src/lib/pfq/checkout.ts` - prefers a fixed Stripe Price id, falls back to
   inline `price_data`. Blocks anyone already at Pro or above.
-- `src/app/api/stripe/webhook/route.ts` — PFQ path now accepts `pro` and
+- `src/app/api/stripe/webhook/route.ts` - PFQ path now accepts `pro` and
   `ai_pro` via `isPfqPaidTier`.
 - `PFQ_CHECKOUT_ENABLED = true` in `src/lib/pfq/constants.ts`. PFQ takes real
   money on the next deploy.

@@ -9,7 +9,7 @@ type LockedFeatureProps = {
 
 /**
  * Shared locked-state shell (LIC-53 / AI_TUTOR_BACKEND_SPEC §11).
- * When locked: dashed border, lock icon, reduced opacity — children stay
+ * When locked: dashed border, lock icon, reduced opacity - children stay
  * visible inside so CTAs and copy can still render.
  */
 export function LockedFeature({

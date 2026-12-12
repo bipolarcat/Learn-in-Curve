@@ -175,7 +175,7 @@ export function PfqPracticeSetPlay({ sessionId, questions }: Props) {
                 tabIndex={currentTab ? 0 : -1}
                 aria-label={
                   resultLabel
-                    ? `Q${idx + 1}, ${resultLabel}${currentTab ? ", current" : " — review"}`
+                    ? `Q${idx + 1}, ${resultLabel}${currentTab ? ", current" : " - review"}`
                     : currentTab
                       ? `Q${idx + 1}, current`
                       : `Q${idx + 1}${reachable ? "" : ", locked"}`
@@ -260,8 +260,8 @@ export function PfqPracticeSetPlay({ sessionId, questions }: Props) {
             <>
               <p className={styles.feedback} aria-live="polite">
                 {result.correct
-                  ? `Correct — ${result.explanation}`
-                  : `Not quite — ${result.explanation}`}
+                  ? `Correct - ${result.explanation}`
+                  : `Not quite - ${result.explanation}`}
               </p>
               <PfqTip tip={result.tip} />
               {!result.correct

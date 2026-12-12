@@ -57,7 +57,7 @@ function SectionTitle({
 }
 
 /**
- * Apply — Misconceptions + Memory aids as open opaque cards.
+ * Apply - Misconceptions + Memory aids as open opaque cards.
  * Worked example intentionally omitted from the pathway UI.
  */
 export function LoApplyStage({

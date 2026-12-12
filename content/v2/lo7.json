@@ -68,7 +68,7 @@
           "placement": "after_section",
           "heading": "The three lines of defence: who assures what",
           "file": null,
-          "spec": "Three vertical columns side by side, each getting further from the delivery work. First line: controls inside the project — policies, procedures, processes, standards — outcome 'risks controlled', reports to project manager and sponsor. Second line: management assurance — monitoring, checks and audits by risk management, quality assurance, PMO — outcome 'control of risks verified', reports to sponsor and governance board. Third line: independent review by internal or external audit — outcome 'strategic overview of the control system', reports to organisational board. Show reporting level rising across the three. Note BoK Figure 3.4.2 is used with permission of a named individual, so ours must be an original depiction of the same factual model.",
+          "spec": "Three vertical columns side by side, each getting further from the delivery work. First line: controls inside the project - policies, procedures, processes, standards - outcome 'risks controlled', reports to project manager and sponsor. Second line: management assurance - monitoring, checks and audits by risk management, quality assurance, PMO - outcome 'control of risks verified', reports to sponsor and governance board. Third line: independent review by internal or external audit - outcome 'strategic overview of the control system', reports to organisational board. Show reporting level rising across the three. Note BoK Figure 3.4.2 is used with permission of a named individual, so ours must be an original depiction of the same factual model.",
           "alt": "Three columns showing the three lines of defence, from controls inside the project through management assurance to independent audit, each reporting to a progressively higher level of the organisation."
         },
         {
@@ -78,7 +78,7 @@
           "placement": "after_section",
           "heading": "Priorities: what makes an assurance plan effective",
           "file": null,
-          "spec": "Two facing lists either side of a central 'effective assurance' node. Left — what the assurance process examines: stakeholders, risks, value, concerns, life cycle, governance, resources. Right — the characteristics of effective assurance: independence, objectivity, proportionality, targeting, planning, funding, escalation route. The pairing is the teaching point: inputs on one side, qualities on the other.",
+          "spec": "Two facing lists either side of a central 'effective assurance' node. Left - what the assurance process examines: stakeholders, risks, value, concerns, life cycle, governance, resources. Right - the characteristics of effective assurance: independence, objectivity, proportionality, targeting, planning, funding, escalation route. The pairing is the teaching point: inputs on one side, qualities on the other.",
           "alt": "Two lists either side of a central node, one showing what assurance examines and the other showing the characteristics that make assurance effective."
         },
         {
@@ -88,8 +88,8 @@
           "placement": "after_section",
           "heading": "Audit: the four stages",
           "file": null,
-          "spec": "Four stages left to right — planning, fieldwork, evaluation and reporting, implementation — with a return arrow from implementation back to a follow-up check, showing that an audit is not closed until agreed actions are confirmed complete. That closing loop is the point most learners miss.",
-          "alt": "The four audit stages in sequence — planning, fieldwork, evaluation and reporting, implementation — with a follow-up loop confirming agreed actions before closure."
+          "spec": "Four stages left to right - planning, fieldwork, evaluation and reporting, implementation - with a return arrow from implementation back to a follow-up check, showing that an audit is not closed until agreed actions are confirmed complete. That closing loop is the point most learners miss.",
+          "alt": "The four audit stages in sequence - planning, fieldwork, evaluation and reporting, implementation - with a follow-up loop confirming agreed actions before closure."
         }
       ],
       "exam_tips": [
@@ -403,10 +403,10 @@
   ],
   "source_confidence": [
     {
-      "claim": "All substantive content in 7a — purpose, independence, sponsor ownership, the seven scoping questions, the five effectiveness criteria, three lines of defence, audit stages and failure modes.",
+      "claim": "All substantive content in 7a - purpose, independence, sponsor ownership, the seven scoping questions, the five effectiveness criteria, three lines of defence, audit stages and failure modes.",
       "sub_outcome": "7a",
       "level": "sourced",
-      "basis": "BoK 8e 3.4 (p139), 3.4.1 (p140-141), 3.4.2 (p142-143), 3.4.3 (p144-145). LO7 has a single sub-outcome and BoK covers it thoroughly, so this is the best-sourced LO authored so far — no gap-filling was required.",
+      "basis": "BoK 8e 3.4 (p139), 3.4.1 (p140-141), 3.4.2 (p142-143), 3.4.3 (p144-145). LO7 has a single sub-outcome and BoK covers it thoroughly, so this is the best-sourced LO authored so far - no gap-filling was required.",
       "risk": "None."
     },
     {
@@ -421,7 +421,7 @@
       "sub_outcome": "7a",
       "level": "sourced",
       "basis": "BoK 8e 3.4.3 (p145) gives this as an example of how organisations typically grade concerns, explicitly hedged as 'for example' and 'sometimes' for blue.",
-      "risk": "Low. Content preserves the hedge — it is presented as a common convention, not a required scheme."
+      "risk": "Low. Content preserves the hedge - it is presented as a common convention, not a required scheme."
     }
   ]
 }

@@ -3,7 +3,7 @@
  * Run: node scripts/migrate-pmq-quiz-sets.mjs
  * Requires SUPABASE_SERVICE_ROLE_KEY + NEXT_PUBLIC_SUPABASE_URL in .env.local
  *
- * Does not create sections — looks up existing section by order_index.
+ * Does not create sections - looks up existing section by order_index.
  * Skips rows that already exist for (section_id, context, external_id).
  */
 
@@ -165,7 +165,7 @@ async function main() {
       const result = await migrateLo(lo);
       if (result.missingSection) {
         summary.missingSections += 1;
-        console.log(`LO${n}: SKIPPED — no section in DB`);
+        console.log(`LO${n}: SKIPPED - no section in DB`);
       } else {
         summary.questionsInserted += result.inserted;
         summary.questionsSkipped += result.skipped;
@@ -176,7 +176,7 @@ async function main() {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       summary.errors.push(`LO${n}: ${message}`);
-      console.error(`LO${n}: FAILED —`, message);
+      console.error(`LO${n}: FAILED  - `, message);
     }
   }
 

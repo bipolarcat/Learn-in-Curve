@@ -23,7 +23,7 @@ import {
   trackTutorStarterPromptClicked,
 } from "@/lib/analytics/events";
 
-/** Chat row face size — large enough to read ears / animal detail. */
+/** Chat row face size - large enough to read ears / animal detail. */
 const FACE_PX = 26;
 const GREETING =
   "Hi. I'm Sly. Ask me anything about the APM PMQ, or tap a starter below.";
@@ -34,7 +34,7 @@ const SUGGESTIONS = [
 ] as const;
 
 /**
- * Live landing-page Sly window — modern chat shell (Cursor/Claude feel).
+ * Live landing-page Sly window - modern chat shell (Cursor/Claude feel).
  *
  * Keeps guest-chat logic, chips settle gate, and signed-in / trial-locked
  * states. Visual chrome only: no Mac traffic lights, no wallpaper.
@@ -446,7 +446,7 @@ function SlyFace({ size }: { size: number }) {
         alt=""
         width={size}
         height={size}
-        /* Gentler zoom than the old 1.35 — keeps ears in frame on desktop. */
+        /* Gentler zoom than the old 1.35 - keeps ears in frame on desktop. */
         className="h-full w-full scale-[1.18] object-cover object-[center_18%] sm:scale-[1.14] sm:object-[center_16%]"
       />
     </span>

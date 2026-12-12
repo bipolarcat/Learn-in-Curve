@@ -2,7 +2,7 @@
  * Server-side PostHog capture. Browser `capture()` cannot run in a webhook;
  * this posts to the same EU project using the existing public write-only key.
  *
- * Distinct IDs must match client `identify()` — Supabase user UUID, never email.
+ * Distinct IDs must match client `identify()` - Supabase user UUID, never email.
  */
 
 import { resolvePostHogServerHost } from "@/lib/analytics/posthog-hosts";

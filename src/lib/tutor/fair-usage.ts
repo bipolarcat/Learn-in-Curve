@@ -28,7 +28,7 @@ export function sumUsageCostUsd(rows: TokenUsageRow[]): number {
   }, 0);
 }
 
-/** Convert USD model spend to GBP pence (ceil — slightly conservative). */
+/** Convert USD model spend to GBP pence (ceil - slightly conservative). */
 export function usdToGbpCents(usd: number): number {
   if (usd <= 0) return 0;
   return Math.ceil((usd / USD_PER_GBP) * 100);
@@ -51,7 +51,7 @@ export type FairUsageSummary = {
   /** GBP pence of credited budget. */
   budgetGbpCents: number;
   usedGbpCents: number;
-  /** Alias for metre math that previously used USD — same ratio as GBP. */
+  /** Alias for metre math that previously used USD - same ratio as GBP. */
   budgetUsd: number;
   /** 0–100+ (can exceed 100 if over budget). */
   percentUsed: number;

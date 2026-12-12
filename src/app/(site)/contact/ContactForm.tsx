@@ -24,7 +24,7 @@ const fieldClass = styles.field;
 const labelClass = styles.label;
 
 /**
- * Get in touch — paper scroll + quiet form surface.
+ * Get in touch - paper scroll + quiet form surface.
  * Desktop: left copy column (title top / details bottom) aligned to the
  * form card on the right.
  */
@@ -77,7 +77,7 @@ export function ContactForm({
         setErrorMsg(
           typeof data.error === "string"
             ? data.error
-            : "Couldn't send — please try again.",
+            : "Couldn't send - please try again.",
         );
         return;
       }
@@ -85,7 +85,7 @@ export function ContactForm({
       setStatus("success");
     } catch {
       setStatus("error");
-      setErrorMsg("Couldn't send — check your connection and try again.");
+      setErrorMsg("Couldn't send - check your connection and try again.");
     }
   }
 
@@ -144,7 +144,7 @@ export function ContactForm({
           <div className={`${quietFormSurface} ${styles.card}`}>
             {status === "success" ? (
               <p className={styles.success} role="status">
-                Thanks — message received. We&apos;ll get back to you soon.
+                Thanks - message received. We&apos;ll get back to you soon.
               </p>
             ) : (
               <form onSubmit={handleSubmit} className={styles.form} noValidate>

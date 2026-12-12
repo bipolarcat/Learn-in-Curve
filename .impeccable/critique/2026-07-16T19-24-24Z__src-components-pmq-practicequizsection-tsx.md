@@ -6,7 +6,7 @@ p1_count: 2
 timestamp: 2026-07-16T19-24-24Z
 slug: src-components-pmq-practicequizsection-tsx
 ---
-# Critique — Practise stage (LO)
+# Critique - Practise stage (LO)
 
 **Target:** Practise stage in LO study journey (`PracticeQuizSection.tsx` + `QuizRunner.tsx`)  
 **Register:** product (authenticated study UI; brand tokens still apply)
@@ -33,34 +33,34 @@ slug: src-components-pmq-practicequizsection-tsx
 
 **Deterministic scan:** `detect.mjs` on `PracticeQuizSection.tsx` + `QuizRunner.tsx` returned `[]` (exit 0). Zero rule hits. Detector and LLM disagree only in coverage: detector watches for known visual anti-patterns; the real issues here are interaction/UX (commit irreversibility, paywall honesty, ending), which CLI rules don’t catch.
 
-**Visual overlays:** No reliable user-visible overlay — browser/MCP automation unavailable this session (`browser_visualization: skipped`).
+**Visual overlays:** No reliable user-visible overlay - browser/MCP automation unavailable this session (`browser_visualization: skipped`).
 
 ## Overall Impression
 
-Solid quiz feedback and progress chrome for exam prep — frontier nav and olive/rust states earn trust. The biggest opportunity is making the one-attempt rule *feel deliberate* (confirm before lock) and giving free→Pro and set-complete endings the same confidence as a correct answer.
+Solid quiz feedback and progress chrome for exam prep - frontier nav and olive/rust states earn trust. The biggest opportunity is making the one-attempt rule *feel deliberate* (confirm before lock) and giving free→Pro and set-complete endings the same confidence as a correct answer.
 
 ## What's Working
 
-1. **Frontier navigation** — answered questions reviewable; ahead locked until reached. Honest exam-prep structure.
-2. **Brand-coherent feedback** — olive correct / rust incorrect / orange current matches DESIGN.md without Duolingo noise.
-3. **Result-aware stepper** — colored Q tabs + ✓/✗ counts make weak spots visible on review without a separate results screen.
+1. **Frontier navigation** - answered questions reviewable; ahead locked until reached. Honest exam-prep structure.
+2. **Brand-coherent feedback** - olive correct / rust incorrect / orange current matches DESIGN.md without Duolingo noise.
+3. **Result-aware stepper** - colored Q tabs + ✓/✗ counts make weak spots visible on review without a separate results screen.
 
 ## Priority Issues
 
 ### [P0] One-tap irreversible commit
-- **What:** MCQ `handlePick` locks and submits on first option click; dropdown auto-reveals when the last blank is filled — no Confirm, no Undo.
+- **What:** MCQ `handlePick` locks and submits on first option click; dropdown auto-reveals when the last blank is filled - no Confirm, no Undo.
 - **Why it matters:** Core audience revises tired / on phone; one mis-tap burns the attempt permanently.
 - **Fix:** Explicit “Check answer” before lock (keep one-attempt after confirm), or a short undo window; mirror severity in copy near the options.
 - **Suggested command:** `/impeccable harden`
 
 ### [P1] Pro paywall is a trapdoor
 - **What:** Free CTA labeled “Generate Quiz” → checkout redirect; `priceCents` is unused (`_priceCents`); locked set tabs are non-interactive spans that look tappable.
-- **Why it matters:** High-stakes money moment with no price, benefit, or calm explanation — undermines “confident, unpretentious.”
+- **Why it matters:** High-stakes money moment with no price, benefit, or calm explanation - undermines “confident, unpretentious.”
 - **Fix:** Inline soft wall (price, what unlocks, then CTA); rename free CTA to unlock language; focusable disabled locked tabs with reason.
 - **Suggested command:** `/impeccable clarify` (then `/impeccable harden` for a11y)
 
 ### [P1] Set-complete ending is emotionally thin
-- **What:** End state is a quiet olive “Set complete” line — no score summary, XP this set, or in-runner next step.
+- **What:** End state is a quiet olive “Set complete” line - no score summary, XP this set, or in-runner next step.
 - **Why it matters:** Peak-end rule: wrong-answer valleys outrank the ending; session feels unfinished.
 - **Fix:** Compact end panel: correct/total, XP gained, primary continue / secondary review wrong.
 - **Suggested command:** `/impeccable delight`
@@ -102,6 +102,6 @@ Solid quiz feedback and progress chrome for exam prep — frontier nav and olive
 ## Questions to Consider
 
 1. If one attempt is sacred for exam realism, why does the UI still look like casual “pick an option” instead of deliberate “lock in”?
-2. Should free users see “Generate Quiz” at all — or only “Unlock more sets” with price on the button?
+2. Should free users see “Generate Quiz” at all - or only “Unlock more sets” with price on the button?
 3. Are set-tabs + question-tabs teaching structure, or burning viewport before the first answer?
-4. What would a confident anti-Duolingo *ending* look like — ticket stamp, score line, or hard cut to Checkpoint — instead of pale “Set complete”?
+4. What would a confident anti-Duolingo *ending* look like - ticket stamp, score line, or hard cut to Checkpoint - instead of pale “Set complete”?

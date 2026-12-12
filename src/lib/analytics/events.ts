@@ -11,10 +11,10 @@ import { isLiveAnalyticsBrowser } from "@/lib/analytics/live-host";
  * for a funnel that has no data in it. Named functions make that a compile
  * error instead.
  *
- * Naming: snake_case, object_pastTenseVerb. No PII in any property — Supabase
+ * Naming: snake_case, object_pastTenseVerb. No PII in any property - Supabase
  * UUIDs only; never email, name, or learner-typed text.
  *
- * `purchase_completed` is server-only (Stripe webhook) — see
+ * `purchase_completed` is server-only (Stripe webhook) - see
  * `src/lib/analytics/purchase.ts`. Do not add a client substitute.
  * `checkout_started` for a real Stripe session is also server-only
  * (`checkout-track.ts`). The client function is the guest click, which
@@ -47,7 +47,7 @@ function attributionProps() {
   };
 }
 
-// —— Group A: Auth ————————————————————————————————————————————————
+// - -  Group A: Auth - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 export type AuthAnalyticsMethod = "email" | "email_otp" | "google";
 
@@ -90,7 +90,7 @@ export function trackPasswordResetFailed(props: { reason: string }): void {
   capture("password_reset_failed", props);
 }
 
-// —— Group B: Course progression ————————————————————————————————————
+// - -  Group B: Course progression - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 export function trackCourseStarted(props: { course_id: string }): void {
   capture("course_started", props);
@@ -126,7 +126,7 @@ export function trackLoCompleted(props: { lo_number: number }): void {
   capture("lo_completed", props);
 }
 
-/** localStorage key — once per browser profile per course. */
+/** localStorage key - once per browser profile per course. */
 export function courseCompletedStorageKey(courseId: string): string {
   return `lic_course_completed_fired:${courseId}`;
 }
@@ -142,13 +142,13 @@ export function trackCourseCompleted(props: { course_id: string }): void {
       if (window.localStorage.getItem(key) === "1") return;
       window.localStorage.setItem(key, "1");
     } catch {
-      // Private mode / blocked storage — still send once this session via capture.
+      // Private mode / blocked storage - still send once this session via capture.
     }
   }
   capture("course_completed", props);
 }
 
-// —— Group C: Practice quizzes ——————————————————————————————————————
+// - -  Group C: Practice quizzes - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 export function trackQuizAttemptSubmitted(props: {
   lo_number: number;
@@ -184,7 +184,7 @@ export function trackHintViewed(props: {
   capture("hint_viewed", props);
 }
 
-// —— Homepage / CTA (v1) ————————————————————————————————————————————
+// - -  Homepage / CTA (v1) - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 export function trackCtaClicked(props: {
   variant: string;
@@ -214,7 +214,7 @@ export function trackQuizDemoCompleted(props: {
   capture("quiz_demo_completed", props);
 }
 
-// —— Group D: Mock exams ————————————————————————————————————————————
+// - -  Group D: Mock exams - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 export function trackMockExamStarted(props: {
   exam_set: number;
@@ -272,7 +272,7 @@ export function trackMockReviewOpened(props: {
   capture("mock_review_opened", props);
 }
 
-// —— Group E: Sly / monetisation ————————————————————————————————————
+// - -  Group E: Sly / monetisation - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 export function trackTutorOpened(props: {
   surface: AnalyticsSurface;
@@ -388,7 +388,7 @@ export function trackTopupClicked(props: { amount_cents: number }): void {
   capture("topup_clicked", props);
 }
 
-// —— Group F: Gamification ——————————————————————————————————————————
+// - -  Group F: Gamification - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 export function trackStreakIncremented(props: { new_streak: number }): void {
   capture("streak_incremented", props);
@@ -410,7 +410,7 @@ export function trackExamDateSet(props: { days_until_exam: number }): void {
   capture("exam_date_set", props);
 }
 
-// —— Recall activities (Pair up / Lineup / Group up) ————————————————
+// - -  Recall activities (Pair up / Lineup / Group up) - - - - - - - - - - - - - - - - 
 
 type ActivityAnalyticsBase = {
   activity_id: string;
@@ -440,7 +440,7 @@ export function trackActivityAbandoned(props: ActivityAnalyticsBase & { moves: n
   capture("activity_abandoned", { ...PMQ_COURSE, ...props });
 }
 
-// —— Growth: free mock / leads ——————————————————————————————————————
+// - -  Growth: free mock / leads - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 export function trackFreeMockStarted(props: {
   exam_id: "apm-pmq" | "apm-pfq" | "pmp";
@@ -532,7 +532,7 @@ export function trackLeadCaptured(props: {
   });
 }
 
-// —— Group G: Person properties ——————————————————————————————————————
+// - -  Group G: Person properties - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 export function setAnalyticsPersonProperties(props: {
   tier?: string;

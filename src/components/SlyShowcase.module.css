@@ -9,7 +9,7 @@
   }
 }
 
-/* Flat on page paper — no stadium panel / glass outline. */
+/* Flat on page paper - no stadium panel / glass outline. */
 .section {
   position: relative;
   overflow-x: clip;
@@ -49,7 +49,7 @@
 .console {
 }
 
-/* Match Method H2 presence — copy unchanged, scale carries the weight. */
+/* Match Method H2 presence - copy unchanged, scale carries the weight. */
 .heading {
   font-size: clamp(2.05rem, 5.2vw, 3.25rem);
   font-weight: 600;
@@ -68,11 +68,11 @@
 @media (min-width: 640px) {
   .lede {
     margin-top: 1rem;
-    font-size: 1.125rem; /* 18px — match Method / hero subcopy */
+    font-size: 1.125rem; /* 18px - match Method / hero subcopy */
   }
 }
 
-/* Landing Sly — Cursor/Claude-style chat shell (no Mac chrome). */
+/* Landing Sly - Cursor/Claude-style chat shell (no Mac chrome). */
 .chatShell {
   border-radius: 1.35rem;
   border: 1px solid rgb(var(--ink-rgb) / 0.1);
@@ -83,7 +83,7 @@
     0 22px 48px -18px rgb(var(--ink-rgb) / 0.28);
 }
 
-/* Quiet in-console scroll — thin ink thumb, no loud site chrome. */
+/* Quiet in-console scroll - thin ink thumb, no loud site chrome. */
 .chatScroll {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--ink-rgb) / 0.22) transparent;

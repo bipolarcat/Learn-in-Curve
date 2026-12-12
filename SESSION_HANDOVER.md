@@ -24,7 +24,7 @@ The repo contains a `.vercel/` folder from an abandoned setup on 4 August, and t
 
 | | |
 |---|---|
-| `origin/master` | `97b18c9` "SEO: real anchors, canonicals, noindex on signup, sitemap" — what production runs |
+| `origin/master` | `97b18c9` "SEO: real anchors, canonicals, noindex on signup, sitemap" - what production runs |
 | `wip-2026-08-19` | all work from 13 to 19 August, ~80 Cursor checkpoint commits, plus Mac verification commits |
 | Repo | `github.com/bipolarcat/Learn-in-Curve`, **PUBLIC** |
 | Local path | `~/Projects/Learn-in-Curve` |
@@ -35,10 +35,10 @@ Verified working on the Mac 2026-08-26: `npm run build` green (15/15 tests, 76 r
 
 ## Things that are not in git
 
-- `.env.local` — 13 vars, gitignored correctly. `NEXT_PUBLIC_SITE_URL` must be `http://localhost:3000` locally. `DEMO_SKIP_AUTH` is local-only and in no dashboard.
-- `public/videos/pmq/*.mp4` — gitignored via the blanket `*.mp4` rule. Causes a known 404 on lesson video. Pre-existing, also affects production, deliberately deferred.
-- NotebookLM `.mp4` masters — on the external drive at `F:\LIC`, ~1.4 GB. The matching `.m4a` audio IS tracked.
-- `PMQ in 5 days/` — the old static site repo, deliberately left on the Windows laptop. That site is being retired.
+- `.env.local` - 13 vars, gitignored correctly. `NEXT_PUBLIC_SITE_URL` must be `http://localhost:3000` locally. `DEMO_SKIP_AUTH` is local-only and in no dashboard.
+- `public/videos/pmq/*.mp4` - gitignored via the blanket `*.mp4` rule. Causes a known 404 on lesson video. Pre-existing, also affects production, deliberately deferred.
+- NotebookLM `.mp4` masters - on the external drive at `F:\LIC`, ~1.4 GB. The matching `.m4a` audio IS tracked.
+- `PMQ in 5 days/` - the old static site repo, deliberately left on the Windows laptop. That site is being retired.
 
 `F:\LIC` on the external drive holds `PMP in 5 days` and the NotebookLM folder. Keep it until at least late September. The Windows laptop is still intact as a fallback.
 

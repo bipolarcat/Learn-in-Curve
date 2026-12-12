@@ -13,7 +13,7 @@ import {
 
 /**
  * These assertions ARE the pricing page's promises. If one fails, the site is
- * advertising something it doesn't deliver — or handing over something it sells
+ * advertising something it doesn't deliver - or handing over something it sells
  * separately. Change a rule here only alongside the copy in plans.ts.
  */
 

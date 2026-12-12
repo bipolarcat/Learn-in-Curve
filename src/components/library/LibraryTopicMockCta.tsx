@@ -15,7 +15,7 @@ export function libraryTopicLabel(page: LibraryPage): string {
   return stripped.length > 0 ? stripped.toLowerCase() : "this topic";
 }
 
-/** Mid-article headline only — button copy stays separate. */
+/** Mid-article headline only - button copy stays separate. */
 export function libraryTopicMockLabel(page: LibraryPage): string {
   if (page.group === "syllabus" && page.loNumber != null) {
     return `Test yourself on ${libraryTopicLabel(page)}`;

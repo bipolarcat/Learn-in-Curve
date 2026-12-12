@@ -114,7 +114,7 @@ export default function RootLayout({
           element before React hydrates (data-darkreader-inline-*), which both
           breaks hydration and inverts our cream/warm palette. This meta tag is
           Dark Reader's official lock (v4.9.63+) and makes it skip the site
-          entirely — we already ship our own light/dark themes.
+          entirely - we already ship our own light/dark themes.
         */}
         <meta name="darkreader-lock" content="" />
         {/*
@@ -126,7 +126,7 @@ export default function RootLayout({
           before it corrected.
 
           Reads the `lic_theme` cookie and nothing else. It must never consult
-          `prefers-color-scheme` — that fallback is what opened the dashboard in
+          `prefers-color-scheme` - that fallback is what opened the dashboard in
           dark mode for a user who had never asked for it (LIC-107). Middleware
           deletes the cookie whenever there is no session, so this also can't
           apply a signed-out user's leftover preference.
@@ -143,8 +143,8 @@ export default function RootLayout({
         {/*
           Entrance animations must not be able to hide content (LIC-113).
 
-          A document that loads while hidden — a link opened in a background
-          tab, a browser prerender, an app switch mid-load — never advances
+          A document that loads while hidden - a link opened in a background
+          tab, a browser prerender, an app switch mid-load - never advances
           `document.timeline`. Its animations sit at currentTime 0 forever, and
           any of them declared `animation-fill-mode: both` therefore pins its
           element at the *from* keyframe. The header's `header-chip-in` starts
@@ -161,7 +161,7 @@ export default function RootLayout({
 
           The fix is aimed exactly at that mechanism rather than at the symptom:
           while the document has never been visible, entrance animations are
-          held off, so every element renders at its own base style — which is
+          held off, so every element renders at its own base style - which is
           visible. Once the page is actually shown the class is dropped and the
           animations start and play normally, so the entrance is deferred rather
           than lost. No timeout, no forced re-render, nothing that would paper

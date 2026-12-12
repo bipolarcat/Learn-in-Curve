@@ -31,11 +31,11 @@ function emit(payload: HintPayload | null) {
 }
 
 /**
- * Short teal tip anchored to the quiz card —
+ * Short teal tip anchored to the quiz card  - 
  * centered horizontally on the card, sits just above the card bottom.
  *
  * Uses fixed `left`/`bottom` (tip’s own edges), never CSS `transform` for
- * placement — Framer’s `y` animation would overwrite that and shove the tip
+ * placement - Framer’s `y` animation would overwrite that and shove the tip
  * off-center / off-screen.
  */
 export function showCheckAnswerHint(

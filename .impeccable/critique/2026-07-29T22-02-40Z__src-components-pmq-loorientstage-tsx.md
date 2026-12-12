@@ -6,7 +6,7 @@ p1_count: 2
 timestamp: 2026-07-29T22-02-40Z
 slug: src-components-pmq-loorientstage-tsx
 ---
-# Critique — Orient section (`LoOrientStage.tsx`)
+# Critique - Orient section (`LoOrientStage.tsx`)
 
 Method: dual-agent (A: 16badeca-b7f0-461c-b7b5-a123a3fafbff · B: 1b93b5fe-21ae-4d4c-86e7-e7b00ddd096d)
 
@@ -17,7 +17,7 @@ Method: dual-agent (A: 16badeca-b7f0-461c-b7b5-a123a3fafbff · B: 1b93b5fe-21ae-
 | 1 | Visibility of System Status | 2 | Stage status lives in LO header; empty `context` still mounts a blank Context block |
 | 2 | Match System / Real World | 3 | “Learning outcomes” + LO codes fit APM syllabus; Compass slightly metaphorical for Context |
 | 3 | User Control and Freedom | 3 | Read-only; exit/advance owned by journey chrome |
-| 4 | Consistency and Standards | 2 | Learn stage still uses framed icons, display titles, sand chips, `max-w-3xl` — dialect break |
+| 4 | Consistency and Standards | 2 | Learn stage still uses framed icons, display titles, sand chips, `max-w-3xl` - dialect break |
 | 5 | Error Prevention | 2 | No interactive guards; empty context has no fallback |
 | 6 | Recognition Rather Than Recall | 3 | Codes + full text on-screen; titles label icons; sr-only codes for AT |
 | 7 | Flexibility and Efficiency | 2 | Linear read only; no skim/collapse |
@@ -30,19 +30,19 @@ Method: dual-agent (A: 16badeca-b7f0-461c-b7b5-a123a3fafbff · B: 1b93b5fe-21ae-
 
 **LLM assessment:** Does **not** read as classic AI landing slop. Cleared: side-stripes, gradient text, hero-metrics, identical card grids, uppercase eyebrows, `01/02` scaffolding. Residual product tells: glass (`backdrop-blur` via `productSurfaceQuiet`), twin icon+title scaffolds, full-wrap Context as a content dump.
 
-**Deterministic scan:** `detect.mjs` exit 0, findings `[]` — no rule hits on `LoOrientStage.tsx`.
+**Deterministic scan:** `detect.mjs` exit 0, findings `[]` - no rule hits on `LoOrientStage.tsx`.
 
-**Visual overlays:** Skipped — no browser automation available in Assessment B. No user-visible overlay.
+**Visual overlays:** Skipped - no browser automation available in Assessment B. No user-visible overlay.
 
 ## Overall Impression
 
-Quieting worked: one card, honest Context → Outcomes IA, rem Figtree scale, bare Lucide, lowercase codes. Biggest opportunity: make Orient a **brief priming beat** again — reading measure + clearer primary/secondary hierarchy — without undoing the quiet direction, and rhyme with Learn so the stage jump doesn’t feel like two products.
+Quieting worked: one card, honest Context → Outcomes IA, rem Figtree scale, bare Lucide, lowercase codes. Biggest opportunity: make Orient a **brief priming beat** again - reading measure + clearer primary/secondary hierarchy - without undoing the quiet direction, and rhyme with Learn so the stage jump doesn’t feel like two products.
 
 ## What's Working
 
-1. **Quiet craft matches the audience** — hairline section break, no chips/eyebrows, lowercase syllabus codes.
-2. **IA is correct** — Context then Outcomes in one surface; not a card grid.
-3. **A11y basics** — labelled sections, sr-only codes, reduced-motion via `PmqMotion`.
+1. **Quiet craft matches the audience** - hairline section break, no chips/eyebrows, lowercase syllabus codes.
+2. **IA is correct** - Context then Outcomes in one surface; not a card grid.
+3. **A11y basics** - labelled sections, sr-only codes, reduced-motion via `PmqMotion`.
 
 ## Priority Issues
 
@@ -52,7 +52,7 @@ Quieting worked: one card, honest Context → Outcomes IA, rem Figtree scale, ba
 - **Suggested command:** `/impeccable typeset` or `/impeccable layout`
 
 **[P1] Stage dialect break vs Learn**
-- **Why:** Orient → Learn flips to Fraunces, sand chips, framed icons — trust erodes.
+- **Why:** Orient → Learn flips to Fraunces, sand chips, framed icons - trust erodes.
 - **Fix:** Shared pathway header/code treatment across stages (Orient can stay quieter but should rhyme).
 - **Suggested command:** `/impeccable distill` or `/impeccable polish`
 
@@ -84,10 +84,10 @@ Quieting worked: one card, honest Context → Outcomes IA, rem Figtree scale, ba
 - Glyph hit areas (`size-10/11`) larger than quiet brief implies.
 - `key={outcome}` collision risk on duplicate strings.
 - Context always mounts; Outcomes omit when empty (asymmetric).
-- Section `ink/15` vs row `black/[0.05]` opacity languages differ slightly (intentional hierarchy — good).
+- Section `ink/15` vs row `black/[0.05]` opacity languages differ slightly (intentional hierarchy - good).
 
 ## Questions to Consider
 
 1. If Orient’s job is priming Learn, why is Context a full essay at header width instead of a 2–3 sentence brief?
-2. Should outcome codes look identical in Orient and Learn, or is quiet→stamp escalation intentional — and is the jump too sharp?
-3. What if “I’m oriented — start Learn” lived at the end of the card, not only in journey chrome?
+2. Should outcome codes look identical in Orient and Learn, or is quiet→stamp escalation intentional - and is the jump too sharp?
+3. What if “I’m oriented - start Learn” lived at the end of the card, not only in journey chrome?

@@ -1,5 +1,5 @@
 /**
- * About layout — one wrap stack so hero, story, and founder share the same
+ * About layout - one wrap stack so hero, story, and founder share the same
  * horizontal rail. Tight grouping inside blocks; generous space only between
  * the three page groups (hero / story / founder).
  */
@@ -243,7 +243,7 @@
   margin-top: 1.15rem;
 }
 
-/* Compact CTA shrinks child SVGs to 0.85em — keep LinkedIn readable but not oversized. */
+/* Compact CTA shrinks child SVGs to 0.85em - keep LinkedIn readable but not oversized. */
 .founderLinkedIn :global(svg) {
   width: 0.8125rem !important;
   height: 0.8125rem !important;

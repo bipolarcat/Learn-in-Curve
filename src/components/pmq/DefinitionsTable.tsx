@@ -97,7 +97,7 @@ function MobileDefinitionsAccordion({
 }
 
 /**
- * Key definitions — mobile accordion (one open); desktop column table.
+ * Key definitions - mobile accordion (one open); desktop column table.
  */
 export function DefinitionsTable({ definitions }: DefinitionsTableProps) {
   return (
@@ -107,7 +107,7 @@ export function DefinitionsTable({ definitions }: DefinitionsTableProps) {
       <div className="hidden w-full min-w-0 max-w-full overflow-x-auto md:block">
         <table className="w-full max-w-full table-fixed border-collapse text-left">
           <caption className="sr-only">
-            Key definitions — term, plain English, and APM wording
+            Key definitions - term, plain English, and APM wording
           </caption>
           <thead>
             <tr className="border-b border-black/[0.08] dark:border-white/[0.12]">

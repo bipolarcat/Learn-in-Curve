@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
  *
  * These are typed into plans.ts rather than queried, so nothing but this test
  * stops them drifting from the question bank. A wrong count on a paid page is a
- * specific factual claim to a consumer — materially inaccurate ones are a
+ * specific factual claim to a consumer - materially inaccurate ones are a
  * misleading action under the CPRs regardless of intent, so "the constant was
  * stale" is not a defence. Same failure mode that produced the "1,000+
  * questions" claim and the £9.99 checkout description.
@@ -41,7 +41,7 @@ test("tier totals are internally consistent", () => {
   assert.equal(
     240 * 6 + 239 + 183,
     AI_PRO_QUESTIONS,
-    "sets 1-8 should total 1,862 — set 7 has 239 and set 8 only 183",
+    "sets 1-8 should total 1,862 - set 7 has 239 and set 8 only 183",
   );
 });
 
@@ -65,7 +65,7 @@ test("paid tiers advertise totals (not increments over Starter)", () => {
 });
 
 test("advertised counts never exceed what is actually delivered", () => {
-  // Under-promising is safe — a buyer getting more than advertised has no
+  // Under-promising is safe - a buyer getting more than advertised has no
   // complaint. Over-promising is a misleading action under the CPRs, so this
   // is the assertion that actually protects us.
   const advertisedAiPro = 1860;
@@ -96,7 +96,7 @@ test("mock exam totals match the tier ladder", () => {
 test("the Stripe checkout description derives its figures, never types them", () => {
   // The checkout page and the pricing card quote the same two numbers to the
   // same buyer seconds apart. Hardcoding either into the description is how
-  // a stale price survived a prior repricing — so the description must read them from
+  // a stale price survived a prior repricing - so the description must read them from
   // PMQ_PLANS via planFeatureValue, and must not contain a money literal.
   const actions = readFileSync(
     new URL("../src/lib/pmq/actions.ts", import.meta.url),
@@ -125,7 +125,7 @@ test("the Stripe checkout description derives its figures, never types them", ()
   );
   assert.ok(
     !/£\d/.test(description),
-    "no price literal in the checkout description — Stripe renders unit_amount",
+    "no price literal in the checkout description - Stripe renders unit_amount",
   );
   assert.ok(
     !/\bSly\b/.test(description),

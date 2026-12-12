@@ -41,18 +41,18 @@ type LoPageHeaderProps = {
   completionPercent?: number;
   /** Overview back link. Defaults to PMQ course overview. */
   overviewHref?: string;
-  /** Eyebrow label before the title — e.g. "LO 3" or "Objective 7". */
+  /** Eyebrow label before the title - e.g. "LO 3" or "Objective 7". */
   unitLabel?: string;
 };
 
 const chromeShell =
   "w-full max-w-wrap overflow-visible rounded-xl border border-black/[0.08] bg-paper/90 px-2 py-1.5 shadow-[0_1px_2px_rgb(var(--ink-rgb)_/_0.04),0_6px_20px_rgb(var(--ink-rgb)_/_0.06)] backdrop-blur-xl supports-[backdrop-filter]:bg-paper/75 sm:px-3 sm:py-1.5 dark:border-white/[0.12]";
 
-/** Flat “Next ▶▶” — same control on mobile and desktop. */
+/** Flat “Next ▶▶” - same control on mobile and desktop. */
 const continueNextClass =
   "relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 bg-transparent px-2 font-body text-[12px] font-bold leading-none tracking-tight text-orange transition-opacity duration-150 ease-[var(--ease-out-quint)] hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-1 focus-visible:ring-offset-paper active:opacity-75";
 
-/** Double filled right triangles — matches attached Next mark. */
+/** Double filled right triangles - matches attached Next mark. */
 function NextFfGlyph({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -172,7 +172,7 @@ function OverviewBackButton({
 }
 
 /**
- * LO sub-header — desktop row unchanged; mobile is a tight two-line stack.
+ * LO sub-header - desktop row unchanged; mobile is a tight two-line stack.
  */
 export function LoPageHeader({
   loNumber,
@@ -237,7 +237,7 @@ export function LoPageHeader({
     <div className="pmq-course-chrome relative z-30 scroll-mt-2">
       <div className="flex justify-center px-3 pb-2 pt-2 sm:px-5 sm:pb-2.5 sm:pt-2">
         <section className={chromeShell} aria-label="Learning objective">
-          {/* Mobile — title + transport Continue; expanding stage labels */}
+          {/* Mobile - title + transport Continue; expanding stage labels */}
           <div className="flex flex-col gap-1 sm:hidden">
             <div className="flex min-w-0 items-center gap-1.5">
               <nav
@@ -255,7 +255,7 @@ export function LoPageHeader({
                   </span>
                   <span className="text-ink">{loTitle}</span>
                 </span>
-                <span className="sr-only"> — {currentStageLabel}</span>
+                <span className="sr-only"> - {currentStageLabel}</span>
               </nav>
               {showContinue && onContinue ? (
                 <PathwayNextButton

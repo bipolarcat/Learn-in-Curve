@@ -27,7 +27,7 @@ export type SpacedReviewSignal = {
   mistakes: MistakeDetail[];
 };
 
-/** Exam-deadline pace signal for `profiles.target_exam_date` — null when no deadline is set or nudging is throttled. */
+/** Exam-deadline pace signal for `profiles.target_exam_date` - null when no deadline is set or nudging is throttled. */
 export type ExamPaceSignal = {
   daysRemaining: number;
   losCompleted: number;

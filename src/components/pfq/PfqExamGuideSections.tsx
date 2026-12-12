@@ -99,7 +99,7 @@ function TabPanel({ tab }: { tab: TabId }) {
 }
 
 /**
- * Single quiet console for PFQ exam-reference facts — same segmented-tab
+ * Single quiet console for PFQ exam-reference facts - same segmented-tab
  * dialect as PMQ Exam essentials.
  */
 export function PfqExamGuideSection() {

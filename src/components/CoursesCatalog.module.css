@@ -222,7 +222,7 @@
 }
 
 .tile {
-  /* Sampled from PMQ illustration cream — one colour for every band */
+  /* Sampled from PMQ illustration cream - one colour for every band */
   --course-card-cream: #f6efdd;
   display: grid;
   grid-template-rows: auto minmax(9.5rem, auto) auto;
@@ -295,7 +295,7 @@
   font-weight: 500;
   line-height: 1.4;
   color: rgb(var(--ink-rgb) / 0.74);
-  /* Do not use text-wrap: pretty — Safari shortens centered lines and leaves
+  /* Do not use text-wrap: pretty - Safari shortens centered lines and leaves
      large side gutters that look like a max-width constraint. */
   text-wrap: wrap;
 }
@@ -308,7 +308,7 @@
   display: inline;
 }
 
-/* Illustration band — art only, same cream as card (no seam) */
+/* Illustration band - art only, same cream as card (no seam) */
 .art {
   position: relative;
   width: 100%;
@@ -336,7 +336,7 @@
 }
 
 .artImageLarge {
-  /* Was scale(1.14) — blew past the card at ~360–375px. Size via object-fit only. */
+  /* Was scale(1.14) - blew past the card at ~360–375px. Size via object-fit only. */
   object-position: center 40%;
 }
 

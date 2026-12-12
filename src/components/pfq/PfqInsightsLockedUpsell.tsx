@@ -15,14 +15,14 @@ type Props = {
   objectiveNumber: number;
   isSignedIn: boolean;
   /**
-   * `inline` — sits inside the Insights disclosure (same Learn chrome as Pro).
-   * `card` — standalone plate (legacy; prefer inline in Learn).
+   * `inline` - sits inside the Insights disclosure (same Learn chrome as Pro).
+   * `card` - standalone plate (legacy; prefer inline in Learn).
    */
   variant?: "inline" | "card";
 };
 
 /**
- * Insights teaching text is stripped server-side — there is no body to blur.
+ * Insights teaching text is stripped server-side - there is no body to blur.
  * Design for absence: a clear Pro upsell, not a faded teaser.
  */
 export function PfqInsightsLockedUpsell({
@@ -57,7 +57,7 @@ export function PfqInsightsLockedUpsell({
               <PfqCheckoutButton
                 isSignedIn={isSignedIn}
                 returnPath={returnPath}
-                label={`Get Pro — ${formatPfqPriceGbp()}`}
+                label={`Get Pro - ${formatPfqPriceGbp()}`}
                 className="btn btn-primary inline-flex !min-h-8 !w-auto !rounded-lg !px-3 !text-[12.5px]"
               />
               <Link
@@ -111,7 +111,7 @@ export function PfqInsightsLockedUpsell({
             <PfqCheckoutButton
               isSignedIn={isSignedIn}
               returnPath={returnPath}
-              label={`Get Pro — ${formatPfqPriceGbp()}`}
+              label={`Get Pro - ${formatPfqPriceGbp()}`}
               className="btn btn-primary inline-flex !min-h-9 !w-auto !rounded-xl !px-3.5 !text-[13px]"
             />
             <Link

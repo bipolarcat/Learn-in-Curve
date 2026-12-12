@@ -29,7 +29,7 @@ export type PfqCoverageSource = "practice" | "mock" | "lesson";
 
 /**
  * Per-outcome readiness for the coverage map.
- * Resolve rule (product decision 2026-08-13): **most recent answer wins** —
+ * Resolve rule (product decision 2026-08-13): **most recent answer wins**  - 
  * the latest practice submit or mock submit for an outcome overwrites prior
  * state. "Best ever" was rejected so the headline "you can currently answer"
  * stays honest after a later miss.
@@ -42,7 +42,7 @@ export type PfqCoverageSignal = {
   updated_at: string;
 };
 
-/** Served to the client during an in-progress attempt — no answer key. */
+/** Served to the client during an in-progress attempt - no answer key. */
 export type PfqPublicQuestion = {
   id: string;
   learning_outcome: string;

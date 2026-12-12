@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
   if (!sent) {
     return NextResponse.json(
-      { error: "Couldn't send right now — please try again" },
+      { error: "Couldn't send right now - please try again" },
       { status: 500 },
     );
   }

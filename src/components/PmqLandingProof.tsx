@@ -18,7 +18,7 @@ const FEATURES = [
 ] as const;
 
 /**
- * Landing PMQ proof — illustrative journey + Starter feature stamps.
+ * Landing PMQ proof - illustrative journey + Starter feature stamps.
  * Paired with HeroPmqMacDemo; no enrol CTA (hero owns that).
  */
 export function PmqLandingProof() {

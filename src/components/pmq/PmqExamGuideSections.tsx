@@ -188,7 +188,7 @@ function TabPanel({ tab }: { tab: TabId }) {
 }
 
 /**
- * Single quiet console for all PMQ exam-reference facts — segmented tabs
+ * Single quiet console for all PMQ exam-reference facts - segmented tabs
  * (Mobbin / 21st.dev settings-panel pattern) instead of five stacked cards.
  */
 export function PmqExamGuideSection() {

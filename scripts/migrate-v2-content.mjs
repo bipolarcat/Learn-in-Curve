@@ -157,7 +157,7 @@ async function main() {
         "Refusing to write live content with no snapshot present. Run scripts/snapshot-v1-content.mjs first.",
       );
     }
-    console.log(`Snapshot present (${snaps.at(-1)}) — proceeding.`);
+    console.log(`Snapshot present (${snaps.at(-1)}) - proceeding.`);
   }
 
   const los = flag("all")

@@ -90,7 +90,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const courseId = url.searchParams.get("courseId")?.trim() || PMQ_COURSE_ID;
 
-  // End-of-course report is AI Pro only — Pro doesn't include it.
+  // End-of-course report is AI Pro only - Pro doesn't include it.
   const entitlement = await getAiTutorEntitlement(supabase, user.id, courseId);
   if (!canAccessCourseReport(toTier(entitlement?.feature))) {
     return NextResponse.json(

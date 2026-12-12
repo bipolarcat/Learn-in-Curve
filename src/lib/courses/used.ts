@@ -1,5 +1,5 @@
 /**
- * 14-Day Unused Guarantee — has the learner touched a Paid Feature?
+ * 14-Day Unused Guarantee - has the learner touched a Paid Feature?
  *
  * Policy: err toward reporting use. A false "unused" pays a refund that was
  * not owed; a false "used" denies a refund that was.

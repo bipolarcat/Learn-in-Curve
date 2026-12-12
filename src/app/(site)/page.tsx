@@ -18,10 +18,10 @@ export const metadata: Metadata = {
 
 /**
  * `PmqLiveLamp` and `QuizDemo` are intentionally left in the repo but unmounted
- * here — replaced 2026-07-31 by `PmqLaunchProof` and `TrialQuiz`.
+ * here - replaced 2026-07-31 by `PmqLaunchProof` and `TrialQuiz`.
  * 2026-09-20: standalone `TrialQuiz` moved to `/lab`.
  * 2026-09-21: Method + practice console share `HomeMethodBand` (Wispr-style teal stadium).
- * 2026-09-21: `LabExamPaths` (Pick your exam) removed from live `/` — page ends on Sly.
+ * 2026-09-21: `LabExamPaths` (Pick your exam) removed from live `/` - page ends on Sly.
  */
 const SlyShowcase = dynamic(
   () =>

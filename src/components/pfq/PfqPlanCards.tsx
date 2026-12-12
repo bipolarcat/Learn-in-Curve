@@ -171,13 +171,13 @@ type PfqPlanCardsProps = {
   isSignedIn: boolean;
   /** Highest PFQ tier the signed-in user holds. */
   userTier?: PfqTier;
-  /** @deprecated Prefer userTier — true when tier is Pro or above. */
+  /** @deprecated Prefer userTier - true when tier is Pro or above. */
   hasPro?: boolean;
   resumeProCheckout?: boolean;
 };
 
 /**
- * Three-tier plan ladder for PFQ in 2 days — same card chrome as PMQ.
+ * Three-tier plan ladder for PFQ in 2 days - same card chrome as PMQ.
  * Pro checkout stays behind PFQ_CHECKOUT_ENABLED. AI Pro is waitlist-only.
  */
 export function PfqPlanCards({

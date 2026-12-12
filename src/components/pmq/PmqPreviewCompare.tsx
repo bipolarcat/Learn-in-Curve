@@ -101,12 +101,12 @@ function CellContent({ value }: { value: CellValue }) {
 
 type PmqPreviewCompareProps = {
   priceCents: number;
-  /** External heading id — skips the internal sr-only title. */
+  /** External heading id - skips the internal sr-only title. */
   labelledBy?: string;
 };
 
 /**
- * Starter vs Pro Bundle — Affinity-style plan cards + hero-illustration feature icons.
+ * Starter vs Pro Bundle - Affinity-style plan cards + hero-illustration feature icons.
  * Conversion lives in the sticky sign-up panel (no duplicate Pro CTA).
  */
 export function PmqPreviewCompare({

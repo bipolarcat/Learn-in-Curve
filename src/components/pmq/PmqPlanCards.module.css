@@ -85,7 +85,7 @@
   color: rgb(var(--ink-rgb));
 }
 
-/* Quiet chip — same row as title, flush right */
+/* Quiet chip - same row as title, flush right */
 .badgeSoon {
   display: inline-flex;
   align-items: center;
@@ -103,7 +103,7 @@
   text-transform: none;
 }
 
-/* Starter promo chip — olive, same geometry as badgeSoon */
+/* Starter promo chip - olive, same geometry as badgeSoon */
 .badgeOffer {
   display: inline-flex;
   align-items: center;
@@ -121,7 +121,7 @@
   text-transform: none;
 }
 
-/* Pro “Best Value” — teal, matches Pro mark (Popular-style chip) */
+/* Pro “Best Value” - teal, matches Pro mark (Popular-style chip) */
 .badgeValue {
   display: inline-flex;
   align-items: center;
@@ -213,7 +213,7 @@
   text-wrap: pretty;
 }
 
-/* Feature well — top rule sits tight under the tagline on stacked (mobile) cards */
+/* Feature well - top rule sits tight under the tagline on stacked (mobile) cards */
 .split {
   display: flex;
   flex: 1 1 auto;

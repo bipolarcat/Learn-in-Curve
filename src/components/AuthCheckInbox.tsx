@@ -42,7 +42,7 @@ function writeUntil(email: string, until: number) {
   try {
     sessionStorage.setItem(storageKey(email), String(until));
   } catch {
-    // Private mode / blocked storage — in-memory countdown still works this session.
+    // Private mode / blocked storage - in-memory countdown still works this session.
   }
 }
 
@@ -176,7 +176,7 @@ export function AuthCheckInbox({
       return;
     }
 
-    // Enter cooldown before the network call — defence against email bombing.
+    // Enter cooldown before the network call - defence against email bombing.
     const until = Date.now() + COOLDOWN_MS;
     writeUntil(email, until);
     setFooterMode("cooldown");
@@ -323,7 +323,7 @@ export function AuthCheckInbox({
           role={notConfirmedYet ? "status" : undefined}
         >
           {notConfirmedYet
-            ? "That link hasn't been opened yet — confirm from your email, then press Continue."
+            ? "That link hasn't been opened yet - confirm from your email, then press Continue."
             : "Already confirmed in another tab? Press Continue."}
         </p>
 
@@ -337,7 +337,7 @@ export function AuthCheckInbox({
             className={`m-0 text-[12px] text-ink/45 ${saas ? "" : "font-body"}`}
             aria-hidden
           >
-            Sent — you can resend in{" "}
+            Sent - you can resend in{" "}
             <span className="tabular-nums">{secondsLeft}s</span>
           </p>
         ) : footerMode === "failed" ? (

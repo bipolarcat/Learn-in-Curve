@@ -10,7 +10,7 @@
  *       - JPEG: page.screenshot({ type: "jpeg", quality: 92 }) with
  *               deviceScaleFactor: 2 on the browser context for crisp text.
  *   - The canvas is fixed at 1600x1132px (A4 landscape ratio, ~1.414:1) so
- *     both export paths produce the same layout — don't rely on the @page
+ *     both export paths produce the same layout - don't rely on the @page
  *     rule alone for sizing, it's a fallback for direct browser printing.
  *
  * Fonts: Fraunces (site's real display font) for all headline/name/signature
@@ -20,11 +20,11 @@
  */
 
 export type CertificateInput = {
-  /** Name exactly as entered in the learner's profile. No fallback — caller must resolve a display name before calling this. */
+  /** Name exactly as entered in the learner's profile. No fallback - caller must resolve a display name before calling this. */
   recipientName: string;
   /** e.g. "APM Project Management Qualification (PMQ)" or "APM Project Fundamentals Qualification (PFQ)" */
   courseLabel: string;
-  /** Pre-formatted, e.g. "28 July 2026" — format in the caller's locale/timezone logic, not here. */
+  /** Pre-formatted, e.g. "28 July 2026" - format in the caller's locale/timezone logic, not here. */
   completionDate: string;
   /** Pass null/undefined to omit the score line entirely (e.g. if the exam is pass/fail only). */
   scorePercent?: number | null;
@@ -141,7 +141,7 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** Sample data for local preview only — not used in the real send/export path. */
+/** Sample data for local preview only - not used in the real send/export path. */
 export function getSampleCertificateHtml(origin: string): string {
   return renderCertificateHtml({
     recipientName: "Alex Morgan",

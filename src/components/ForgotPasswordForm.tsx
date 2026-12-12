@@ -29,7 +29,7 @@ export function ForgotPasswordForm({
     setLoading(true);
 
     // Always show the same neutral confirmation, whether or not the address
-    // has an account — resetPasswordForEmail must never be used to enumerate
+    // has an account - resetPasswordForEmail must never be used to enumerate
     // registered emails.
     // redirectTo is unused while the Supabase Reset Password template uses
     // the PKCE /auth/confirm?token_hash=… path, but keep a canonical origin

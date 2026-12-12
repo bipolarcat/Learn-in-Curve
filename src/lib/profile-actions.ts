@@ -69,7 +69,7 @@ export async function saveUserProfile(
 
   // Length is enforced HERE, not just via the form's maxLength. This is a
   // server action and is directly callable, so the client attribute is a UX
-  // nicety, not a control — before this, first_name/last_name/profession/company
+  // nicety, not a control - before this, first_name/last_name/profession/company
   // were unbounded all the way into Postgres.
   const text: Partial<Record<ProfileTextField, string | null>> = {};
   for (const field of [
@@ -192,7 +192,7 @@ export async function saveThemePreference(
     path: "/",
     maxAge: THEME_COOKIE_MAX_AGE,
     sameSite: "lax",
-    // Readable by the head script on purpose — see theme-routes.ts.
+    // Readable by the head script on purpose - see theme-routes.ts.
     httpOnly: false,
   });
 
@@ -207,12 +207,12 @@ export async function saveThemePreference(
  * user who turned dark on at home gets dark on a new device the first time they
  * sign in there, because this seeds the cookie the head script reads.
  *
- * Called at every point where the session changes — the OAuth/confirm callback,
+ * Called at every point where the session changes - the OAuth/confirm callback,
  * password sign-in, and sign-out. Middleware would look like the natural home
  * for this, but response headers set on `NextResponse.next()` do not reach the
  * client for page responses in this app, so a Set-Cookie written there is
  * silently dropped. Verified, not assumed. Server actions and route handlers
- * can write cookies, so the sync lives at the session events instead — which is
+ * can write cookies, so the sync lives at the session events instead - which is
  * also a handful of writes per session rather than one query per request.
  */
 export async function syncThemeCookieFromProfile(): Promise<ThemeChoice> {

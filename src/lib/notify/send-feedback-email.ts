@@ -3,7 +3,7 @@
  * FeedbackModal.tsx) to Sim's inbox via Resend.
  *
  * Same fetch-the-REST-API-directly pattern as send-confirmation-email.ts and
- * guest-budget-alert.ts — no new npm dependency, just RESEND_API_KEY.
+ * guest-budget-alert.ts - no new npm dependency, just RESEND_API_KEY.
  * Never throws: a failed send should surface as a 500 to the client (so the
  * user knows to retry / email directly) but must not crash the route.
  */
@@ -14,7 +14,7 @@ const FEEDBACK_TO = "simsamaarshened@gmail.com";
 
 export type FeedbackEmailInput = {
   message: string;
-  /** Submitter's email — either their signed-in account email (server-verified) or the one they typed in. */
+  /** Submitter's email - either their signed-in account email (server-verified) or the one they typed in. */
   email: string;
   /** True when `email` came from a verified session, not a free-text field. */
   emailIsVerified: boolean;
@@ -34,7 +34,7 @@ export async function sendFeedbackEmail(
 
   if (!apiKey) {
     console.error(
-      `[feedback] NOT sent — RESEND_API_KEY is not configured. From ${input.email} via "${input.source}": ${input.message}`,
+      `[feedback] NOT sent - RESEND_API_KEY is not configured. From ${input.email} via "${input.source}": ${input.message}`,
     );
     return false;
   }
@@ -44,7 +44,7 @@ export async function sendFeedbackEmail(
     to: [FEEDBACK_TO],
     // Reply-to the submitter directly so replying from Gmail just works.
     reply_to: input.email,
-    subject: `LIC feedback — ${input.source}`,
+    subject: `LIC feedback - ${input.source}`,
     text: [
       input.message,
       "",

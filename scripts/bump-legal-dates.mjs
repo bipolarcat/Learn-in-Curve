@@ -53,7 +53,7 @@ function bumpDate(content, nextDate) {
   if (LAST_UPDATED_RE.test(content)) {
     return content.replace(LAST_UPDATED_RE, `$1${nextDate}$3`);
   }
-  // No date line — insert after first heading if present.
+  // No date line - insert after first heading if present.
   const heading = content.match(/^# .+\r?\n/);
   if (heading) {
     const insert = `Last updated: ${nextDate}\n\n`;

@@ -21,7 +21,7 @@
       "exam_percent": 10,
       "note": "Authoring gap, not a tagging gap. See section 2b."
     },
-    "absolutes_note": "85 absolute-distractor candidates (all approved:false — human review required; naive sweeps are over-inclusive).",
+    "absolutes_note": "85 absolute-distractor candidates (all approved:false - human review required; naive sweeps are over-inclusive).",
     "traps_checksum_before": "90395eea5ac91a65e0db30829ea22f64ac83b914e549583ec12f58a0d276332f",
     "by_objective_currently_tagged": {
       "1": 5,

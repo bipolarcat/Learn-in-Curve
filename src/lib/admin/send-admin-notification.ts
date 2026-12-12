@@ -1,6 +1,6 @@
 /**
  * Sends a lightweight admin notification email to the site owner via Resend.
- * Fire-and-forget — never awaited in the hot path.
+ * Fire-and-forget - never awaited in the hot path.
  */
 export async function sendAdminNotification({
   subject,

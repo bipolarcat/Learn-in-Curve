@@ -17,7 +17,7 @@ type MotionButtonProps = {
   className?: string;
   /**
    * When true, play the expand animation.
-   * Driven by click/press — never by hover (hover flashed while scrolling).
+   * Driven by click/press - never by hover (hover flashed while scrolling).
    */
   pressed?: boolean;
 };

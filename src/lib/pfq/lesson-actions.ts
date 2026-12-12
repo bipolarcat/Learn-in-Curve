@@ -105,7 +105,7 @@ export async function markPfqStageReached(input: {
       if (error) throw error;
     }
 
-    // Overview only — revalidating this objective page flashes the lesson.
+    // Overview only - revalidating this objective page flashes the lesson.
     revalidatePath(PFQ_LEARN_HREF);
     return { ok: true };
   } catch (err) {

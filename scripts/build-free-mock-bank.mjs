@@ -70,7 +70,7 @@ mkdirSync(join(process.cwd(), "src", "content"), { recursive: true });
 const header = `/**
  * Ring-fenced free mock bank (15 auto-marked items).
  * Sourced from practice quiz inventory with mock_suitable=false and prompts
- * not present in paid Exam 1 (mock.json). Fixed order — deterministic retakes.
+ * not present in paid Exam 1 (mock.json). Fixed order - deterministic retakes.
  * Do not add items that appear in mock Exams 1–4.
  */
 

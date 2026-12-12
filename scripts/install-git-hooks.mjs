@@ -14,7 +14,7 @@ const destDir = path.join(gitDir, "hooks");
 const dest = path.join(destDir, "pre-commit");
 
 if (!fs.existsSync(gitDir) || !fs.statSync(gitDir).isDirectory()) {
-  // Worktree / package consumers without a local .git — skip quietly
+  // Worktree / package consumers without a local .git - skip quietly
   process.exit(0);
 }
 

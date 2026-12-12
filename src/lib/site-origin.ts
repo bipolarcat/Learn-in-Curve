@@ -9,15 +9,15 @@
  * exchanged fine, then the post-login redirect dead-ended on localhost.
  *
  * Order of preference:
- *  1. NEXT_PUBLIC_SITE_URL — deterministic and NOT attacker-controllable.
+ *  1. NEXT_PUBLIC_SITE_URL - deterministic and NOT attacker-controllable.
  *     Exception: when that value is loopback (local `.env.local`) AND the
  *     request Host is a private LAN address (phone on Wi‑Fi hitting the Mac),
  *     prefer the request host so mobile testing does not redirect to the
  *     phone's own localhost.
- *  2. x-forwarded-host / x-forwarded-proto — set by the proxy. Usable, but a
+ *  2. x-forwarded-host / x-forwarded-proto - set by the proxy. Usable, but a
  *     client can spoof these if the proxy ever forwards them unfiltered, so it
  *     is only the fallback.
- *  3. request.url origin — correct in local dev, wrong in prod.
+ *  3. request.url origin - correct in local dev, wrong in prod.
  */
 const CANONICAL_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(
   /\/+$/,
@@ -31,7 +31,7 @@ function firstHeaderValue(value: string | null): string | undefined {
   return value?.split(",")[0]?.trim() || undefined;
 }
 
-/** Private LAN / .local — safe to trust as the phone↔Mac origin in local dev. */
+/** Private LAN / .local - safe to trust as the phone↔Mac origin in local dev. */
 export function isPrivateLanHost(host: string): boolean {
   const hostname = host.split(":")[0]?.toLowerCase() ?? "";
   if (!hostname) return false;

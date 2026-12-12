@@ -31,7 +31,7 @@ type Props = {
   ariaLabel?: string;
   isSignedIn: boolean;
   autoStart?: boolean;
-  /** Compact row layout (dashboard footer) — wrapper does not stretch full width. */
+  /** Compact row layout (dashboard footer) - wrapper does not stretch full width. */
   inline?: boolean;
   /**
    * Stripe Back / cancel (and success) return path. Defaults to pricing.
@@ -47,7 +47,7 @@ type Props = {
 };
 
 export function PfqCheckoutButton({
-  label = `Get PFQ in 2 Days — ${formatPfqPriceGbp()}`,
+  label = `Get PFQ in 2 Days - ${formatPfqPriceGbp()}`,
   ariaLabel,
   isSignedIn,
   autoStart = false,
@@ -63,7 +63,7 @@ export function PfqCheckoutButton({
   const defaultAria =
     typeof label === "string"
       ? label
-      : `Get PFQ in 2 Days — ${formatPfqPriceGbp()}`;
+      : `Get PFQ in 2 Days - ${formatPfqPriceGbp()}`;
 
   function startCheckout() {
     setError("");
@@ -78,7 +78,7 @@ export function PfqCheckoutButton({
     }
     if (!PFQ_CHECKOUT_ENABLED) {
       setError(
-        "Checkout is built but not live yet — waiting on review of the cancellation-waiver wording before real charges.",
+        "Checkout is built but not live yet - waiting on review of the cancellation-waiver wording before real charges.",
       );
       return;
     }

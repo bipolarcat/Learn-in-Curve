@@ -39,7 +39,7 @@ export function PmqSlySoloCheckoutButton({
   const [pending, startTransition] = useTransition();
   const startedRef = useRef(false);
 
-  const buttonLabel = label ?? `Get Sly Solo — ${formatGbp(SLY_SOLO_PRICE_CENTS)}`;
+  const buttonLabel = label ?? `Get Sly Solo - ${formatGbp(SLY_SOLO_PRICE_CENTS)}`;
 
   const openCheckout = () => {
     if (startedRef.current) return;

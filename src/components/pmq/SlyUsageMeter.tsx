@@ -6,7 +6,7 @@ import type { FairUsageSummary } from "@/lib/tutor/fair-usage";
 
 type SlyUsageMeterProps = {
   usage: FairUsageSummary;
-  /** Omitted in compact header variant — no top-up control shown. */
+  /** Omitted in compact header variant - no top-up control shown. */
   onTopUp?: () => void;
   topUpSuccess?: boolean;
   /**
@@ -18,7 +18,7 @@ type SlyUsageMeterProps = {
 };
 
 /**
- * Shared fair-usage meter — dashboard course card and AI tutor panel header.
+ * Shared fair-usage meter - dashboard course card and AI tutor panel header.
  */
 export function SlyUsageMeter({
   usage,
@@ -27,7 +27,7 @@ export function SlyUsageMeter({
   variant = "default",
   className = "",
 }: SlyUsageMeterProps) {
-  // Header/card metres stay painted — no entrance animation (avoids flicker).
+  // Header/card metres stay painted - no entrance animation (avoids flicker).
   const [filled, setFilled] = useState(variant !== "default");
   const pct = Math.round(usage.remainingPercent);
   const usedPct = Math.min(100, Math.round(usage.percentUsed));

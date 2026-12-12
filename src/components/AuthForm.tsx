@@ -51,7 +51,7 @@ import styles from "@/components/AuthForm.module.css";
 const TERMS_REQUIRED_COPY =
   "Please agree to the Terms and Privacy Policy to continue.";
 
-/** Signup terms gate — full-width paper alert with a short attention pulse. */
+/** Signup terms gate - full-width paper alert with a short attention pulse. */
 function TermsAgreementAlert({ message }: { message: string }) {
   const reduceMotion = useReducedMotion();
 
@@ -114,7 +114,7 @@ type AuthFormProps = {
   /** Soft SaaS chrome for auth pages; default keeps stamp/ticket look elsewhere. */
   variant?: "default" | "saas";
   /**
-   * Copy for a failure that happened BEFORE this form rendered — a dead
+   * Copy for a failure that happened BEFORE this form rendered - a dead
    * confirmation link or a failed OAuth exchange, arriving as `?error=`.
    * Seeded into the same message slot as inline validation so there is exactly
    * one place errors appear. See src/lib/auth-errors.ts and LIC-120.
@@ -147,7 +147,7 @@ function GoogleMark() {
 }
 
 /**
- * Quiet “Last used” cue — sibling of the CTA (not inside <button>: WebKit
+ * Quiet “Last used” cue - sibling of the CTA (not inside <button>: WebKit
  * ignores absolute positioning on button descendants). All visual props are
  * inline so iOS text inflation / missing utility classes can’t restyle it
  * differently from desktop.
@@ -226,9 +226,9 @@ export function AuthForm({
    * so reading it inline would cause a hydration mismatch.
    */
   const [googleHint, setGoogleHint] = useState<string | null>(null);
-  /** Which method this device signed in with last — pill on that control. */
+  /** Which method this device signed in with last - pill on that control. */
   const [lastMethod, setLastMethod] = useState<LastAuthMethod | null>(null);
-  /** Sign-up succeeded but email confirmation required — show check-inbox card. */
+  /** Sign-up succeeded but email confirmation required - show check-inbox card. */
   const [awaitingConfirmEmail, setAwaitingConfirmEmail] = useState<
     string | null
   >(null);
@@ -238,7 +238,7 @@ export function AuthForm({
   /*
    * Canonical origin, NOT window.location.origin (LIC-120). A user on the apex
    * domain would otherwise get auth links pointing at the apex, and
-   * https://learnincurve.com/auth/callback returns "Not Found" — the apex→www
+   * https://learnincurve.com/auth/callback returns "Not Found" - the apex→www
    * redirect only covers "/" and strips the path. See src/lib/site-url.ts.
    */
   const canonicalOrigin = getCanonicalOrigin();
@@ -533,10 +533,10 @@ export function AuthForm({
     writeLastAuthMethod("email");
     setLastMethod("email");
 
-    // Sign-up with "Confirm email" on returns no session — user must click
+    // Sign-up with "Confirm email" on returns no session - user must click
     // the emailed link before /auth/callback signs them in. If confirmation
     // is off (or already-confirmed edge cases), signUp() returns a live
-    // session immediately — treat that the same as a normal sign-in.
+    // session immediately - treat that the same as a normal sign-in.
     if (mode === "sign-up" && !data.session) {
       trackSignedUp({ signup_method: "email" });
       setAwaitingConfirmEmail(email.trim());

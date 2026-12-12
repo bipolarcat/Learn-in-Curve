@@ -7,7 +7,7 @@ type SendFeedbackButtonProps = {
   className?: string;
   /**
    * Which surface this button lives on, e.g. "Footer", "Sly tutor panel".
-   * Goes into the feedback email subject/body so replies have context —
+   * Goes into the feedback email subject/body so replies have context  - 
    * never shown to the user.
    */
   source: string;

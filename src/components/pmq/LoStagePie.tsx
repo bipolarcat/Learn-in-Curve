@@ -10,7 +10,7 @@ type LoStagePieProps = {
 };
 
 /**
- * Tiny filled pie for LO pathway progress — SaaS-quiet, orange fill on ink track.
+ * Tiny filled pie for LO pathway progress - SaaS-quiet, orange fill on ink track.
  */
 export function LoStagePie({
   reached,

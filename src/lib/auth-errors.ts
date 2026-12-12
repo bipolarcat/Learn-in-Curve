@@ -2,7 +2,7 @@
  * User-facing copy for auth failures that arrive as a `?error=` query param.
  *
  * Why this exists (LIC-120): `/auth/callback` already redirected to
- * `/auth/sign-in?error=oauth` when a code exchange failed — but the sign-in page
+ * `/auth/sign-in?error=oauth` when a code exchange failed - but the sign-in page
  * ignored the param entirely. The user clicked "Confirm your email", landed on a
  * form that cheerfully said "Welcome back", and had no idea anything had gone
  * wrong. A silent failure is a bug you find from a customer instead of a log.
@@ -35,7 +35,7 @@ export function getAuthErrorMessage(
 
 /**
  * Maps Supabase `updateUser({ password })` failures to safe UI copy.
- * Never surface raw provider strings — they vary and can confuse users.
+ * Never surface raw provider strings - they vary and can confuse users.
  */
 export function getPasswordUpdateErrorMessage(error: {
   message?: string;
@@ -55,7 +55,7 @@ export function getPasswordUpdateErrorMessage(error: {
 }
 
 /**
- * Coarse failure codes for analytics — never the raw Supabase message.
+ * Coarse failure codes for analytics - never the raw Supabase message.
  */
 export function getAuthFailureReason(error: {
   message?: string;

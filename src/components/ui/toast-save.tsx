@@ -53,7 +53,7 @@ const springConfig = {
 };
 
 /**
- * Compact morphing save bar — unsaved → saving → saved.
+ * Compact morphing save bar - unsaved → saving → saved.
  * Brand tokens (orange / olive); uses shared Spinner + Button.
  */
 export function ToastSave({

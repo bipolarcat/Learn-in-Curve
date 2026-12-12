@@ -7,7 +7,7 @@ const faq = (question: string): LibraryPage["faqs"][number] => ({
 });
 
 /**
- * Scaffold page factory — structure + FAQ questions are intentional;
+ * Scaffold page factory - structure + FAQ questions are intentional;
  * prose fields stay on TODO_COPY until Sim/Claude supply voice copy.
  */
 export function scaffoldLibraryPage(

@@ -1,10 +1,10 @@
-# Courses page — illustration briefs (Nano Banana / Gemini)
+# Courses page - illustration briefs (Nano Banana / Gemini)
 
 ## Locked courses hero (live)
 
 - **File:** `public/brand/inspo/course-page-van-2.jpg` (URL-safe copy of `course-page-van 2.jpg`)
 - **Aspect:** ~**3:2** (5056×3392)
-- **Use:** full-bleed `/courses` scene — **sky = ticket UI band**, van/road in lower third
+- **Use:** full-bleed `/courses` scene - **sky = ticket UI band**, van/road in lower third
 
 Generate replacements at **1920×1280 (3:2)** with the top ~50% clear sky for cards.
 
@@ -21,7 +21,7 @@ Generate replacements at **1920×1280 (3:2)** with the top ~50% clear sky for ca
 
 ---
 
-### A — Destination board
+### A - Destination board
 
 **Filename:** `courses-destination-board.jpg` · **Aspect:** 3:2 landscape · **Use:** optional secondary band
 
@@ -29,12 +29,12 @@ Generate replacements at **1920×1280 (3:2)** with the top ~50% clear sky for ca
 Mid-century travel poster illustration, flat geometric shapes, matte finish.
 Vintage airport/train destination board on cream paper (#F4E9D6) with subtle
 dot-grid texture. Chalk / stamped destination rows in ink (#241A12):
-"PMQ — LIVE", "PFQ — TBD", "PMP — TBD", "CAPM — TBD". Gold (#D9A441) and
+"PMQ - LIVE", "PFQ - TBD", "PMP - TBD", "CAPM - TBD". Gold (#D9A441) and
 teal (#1B6560) accents, orange (#D5501F) LIVE stamp. Kodak-era blocked colour,
 no people, no UI screens, no purple gradients. Warm desert light like a road-trip.
 ```
 
-### B — Ticket window
+### B - Ticket window
 
 **Filename:** `courses-ticket-window.jpg` · **Aspect:** 4:5 portrait · **Use:** empty-filter / side scene
 
@@ -45,7 +45,7 @@ agency counter, cream (#F4E9D6) walls, teal (#1B6560) awning stripe. No modern
 laptops, no glassmorphism, no cute cartoon mascots. Editorial print finish.
 ```
 
-### C — Van companions (match course-page-van.jpg)
+### C - Van companions (match course-page-van.jpg)
 
 **Filename:** `courses-van-night.jpg` / `courses-van-interior.jpg` · **Aspect:** 16:10 · **Use:** alt scenes
 
@@ -56,7 +56,7 @@ desert scrub and pale seafoam sky. Variant: quiet roadside dusk with soft teal
 glow, same matte 3D-illustrative style, no photoreal photography, no neon cyberpunk.
 ```
 
-### D — Four postage stamps
+### D - Four postage stamps
 
 **Filename:** `courses-stamps-sheet.jpg` · **Aspect:** 1:1 · **Use:** decorative strip
 
@@ -67,7 +67,7 @@ Sheet of four postage stamps on cream dotted paper. Stamp icons, not cute:
 palette, letterpress feel. No logos of PMI/APM. Flat graphic, not 3D clay.
 ```
 
-### E — Line-up poster
+### E - Line-up poster
 
 **Filename:** `courses-lineup-poster.jpg` · **Aspect:** 2:1 · **Use:** optional full-width band
 

@@ -29,7 +29,7 @@ type LoLearnStageProps = {
   definitions: KeyDefinition[];
   coreContent: CoreContentBlockType[];
   userTier?: PmqTier;
-  /** Orient badge jump — select this outcome code on mount. */
+  /** Orient badge jump - select this outcome code on mount. */
   focusOutcomeCode?: string | null;
   onFocusOutcomeConsumed?: () => void;
 };
@@ -45,7 +45,7 @@ const ALL_LOS = (n: number) => n >= 1 && n <= 24;
 const STUDY_TREATMENT_LOS = { has: ALL_LOS };
 const NOTEBOOK_LEARN_LOS = { has: ALL_LOS };
 
-/** Same type for card titles — matches Orient heading rhythm. */
+/** Same type for card titles - matches Orient heading rhythm. */
 const headingClass =
   "min-w-0 w-full font-body text-lg font-semibold leading-none tracking-tight text-balance text-ink";
 
@@ -79,7 +79,7 @@ function SectionTitle({
 }
 
 /**
- * Learn — notebook core on one page scroll. Key definitions live on Orient
+ * Learn - notebook core on one page scroll. Key definitions live on Orient
  * for every LO. Other LOs: stacked core blocks.
  */
 export function LoLearnStage({
@@ -97,7 +97,7 @@ export function LoLearnStage({
   const activitiesLocked = !canAccessRecallActivities(userTier, loNumber);
   const insightsLocked = !canAccessPmqInsights(userTier, loNumber);
   const useNotebook = NOTEBOOK_LEARN_LOS.has(loNumber);
-  /** Ink-stamp outcome marks — all LOs (rolled out from LO2 trial). */
+  /** Ink-stamp outcome marks - all LOs (rolled out from LO2 trial). */
   const badgeVariant = "stamp" as const;
 
   if (useNotebook) {

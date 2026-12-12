@@ -20,7 +20,7 @@ type SurveyPageProps = {
 // Zero-JS, server-rendered click-through feedback survey. Every "question"
 // is either a plain link (the click itself is the answer, recorded on the
 // server before the next block renders) or a native GET <form> for the two
-// optional free-text steps — no client-side JavaScript required at all.
+// optional free-text steps - no client-side JavaScript required at all.
 //
 // Flow (see BUSINESS_STATE.md 2026-07-06 for the full design rationale):
 //   1. Email links straight to ?r=<1-5>            -> records rating
@@ -47,7 +47,7 @@ export default async function SurveyPage({
     return (
       <Shell>
         <p className="font-body text-[15px] text-ink/80">
-          This link isn&apos;t valid — it may have expired or been copied
+          This link isn&apos;t valid - it may have expired or been copied
           incorrectly. No worries either way, thanks for stopping by.
         </p>
       </Shell>
@@ -117,7 +117,7 @@ export default async function SurveyPage({
     return (
       <Shell>
         <h1 className="font-display text-2xl font-semibold text-ink mb-3">
-          Thanks — genuinely appreciate it 🎉
+          Thanks - genuinely appreciate it 🎉
         </h1>
         <p className="font-body text-[15px] text-ink/80">
           That&apos;s everything. Have a good one.
@@ -129,7 +129,7 @@ export default async function SurveyPage({
   const base = `/survey/${token}`;
 
   if (access !== undefined) {
-    // High/mid branch, after the early-access click — final optional note.
+    // High/mid branch, after the early-access click - final optional note.
     const carry = `r=${rating ?? sp.r}&l=${login ?? sp.l}&a=${access}`;
     return (
       <Shell>
@@ -200,7 +200,7 @@ export default async function SurveyPage({
         </h1>
         <p className="font-body text-[15px] text-ink/80 mb-5">
           We&apos;re about to launch a free upgrade of PMQ in 5
-          days — including an AI tutor. Want early access as new features
+          days - including an AI tutor. Want early access as new features
           roll out?
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -249,7 +249,7 @@ export default async function SurveyPage({
     );
   }
 
-  // Defensive fallback — normally the email links straight to ?r=<n>.
+  // Defensive fallback - normally the email links straight to ?r=<n>.
   return (
     <Shell>
       <h1 className="font-display text-2xl font-semibold text-ink mb-4">

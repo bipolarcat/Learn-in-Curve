@@ -184,7 +184,7 @@ export function SiteHeaderMenu({
       buttonRef.current?.focus();
       return;
     }
-    // Touch leaves :hover/:focus stuck on the trigger — clear it on dismiss.
+    // Touch leaves :hover/:focus stuck on the trigger - clear it on dismiss.
     buttonRef.current?.blur();
   };
 

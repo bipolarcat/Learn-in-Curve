@@ -9,7 +9,7 @@ import { PFQ_MOCK_HREF } from "@/lib/pfq/constants";
 import type { PfqMockSet } from "@/lib/pfq/generator";
 import type { PfqMockSetSummary } from "@/lib/pfq/actions";
 
-/** PFQ sitting is 60 minutes — MM:SS, no hours. */
+/** PFQ sitting is 60 minutes - MM:SS, no hours. */
 export function formatPfqExamClock(seconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(seconds));
   const minutes = Math.floor(safeSeconds / 60);
@@ -47,7 +47,7 @@ export function pfqMockConsoleSecondsRemaining(
 }
 
 export type PfqMockSelectorState = {
-  /** Null when never started — Start button is enough. */
+  /** Null when never started - Start button is enough. */
   status: string | null;
   tone: "done" | "open" | "plain";
   action: string;

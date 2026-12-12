@@ -90,7 +90,7 @@ async function mockQuestionsExist() {
 
 async function main() {
   if (await mockQuestionsExist()) {
-    console.log("Mock Exam 1 questions already exist — skipping.");
+    console.log("Mock Exam 1 questions already exist - skipping.");
     return;
   }
 

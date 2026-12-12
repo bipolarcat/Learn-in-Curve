@@ -157,7 +157,7 @@ function MoreResourcesPanel({
   );
 }
 
-/** Optional external resources — flat console; title “More resources”. */
+/** Optional external resources - flat console; title “More resources”. */
 export function PmqGlobalFurtherReading() {
   return (
     <MoreResourcesPanel
@@ -167,7 +167,7 @@ export function PmqGlobalFurtherReading() {
   );
 }
 
-/** PFQ learn overview — same chrome as PMQ More resources. */
+/** PFQ learn overview - same chrome as PMQ More resources. */
 export function PfqGlobalFurtherReading() {
   return (
     <MoreResourcesPanel

@@ -12,7 +12,7 @@ import { RELEASE_NOTES } from "@/content/whats-new";
 import { newBadgeHrefs } from "@/lib/whats-new";
 
 type SiteHeaderWithAuthProps = {
-  /** Pass through to SiteHeader — false on courses so the bar scrolls away. */
+  /** Pass through to SiteHeader - false on courses so the bar scrolls away. */
   pinned?: boolean;
 };
 

@@ -96,7 +96,7 @@ export function StudyHeadingChromeSlot() {
  * Design rule, deliberately: nothing is hidden on the first read. Hiding content
  * behind clicks before a learner has seen it adds friction exactly where drop-off
  * is worst. Retrieval practice for term/meaning pairs is Pair up (and other Pro
- * recall activities) — not an in-table hide/reveal toggle.
+ * recall activities) - not an in-table hide/reveal toggle.
  *
  * Wider comparison tables stay fully visible (horizontal scroll on narrow
  * screens). No column-focus / column-picker chrome.
@@ -177,7 +177,7 @@ type StudyExtras = {
   toolbarOnHeading?: boolean;
 };
 
-/** Pair / Group / Line icons — locked = muted, not playable (no Pro badge). */
+/** Pair / Group / Line icons - locked = muted, not playable (no Pro badge). */
 export function ActivityRowHead({
   activities,
   locked = false,
@@ -185,14 +185,14 @@ export function ActivityRowHead({
 }: {
   activities?: LoActivity[];
   locked?: boolean;
-  /** Heading chrome — smaller hit box so title + icons share one tight line. */
+  /** Heading chrome - smaller hit box so title + icons share one tight line. */
   compact?: boolean;
 }) {
   if (!activities?.length) return null;
   return (
     <div
       className="flex shrink-0 flex-nowrap items-center gap-1"
-      aria-label={locked ? "Recall activities locked — Pro" : undefined}
+      aria-label={locked ? "Recall activities locked - Pro" : undefined}
     >
       {activities.slice(0, 2).map((activity) => (
         <ActivityLauncher
@@ -227,7 +227,7 @@ export function HoistActivitiesToHeading({
 const cardShell =
   "overflow-hidden rounded-2xl border border-black/[0.08] dark:border-white/[0.12]";
 
-/** True two-column study table — header + side-by-side cells (not stacked cards). */
+/** True two-column study table - header + side-by-side cells (not stacked cards). */
 function TwoColumnTable({
   headers,
   rows,
@@ -316,7 +316,7 @@ function TwoColumnTable({
   );
 }
 
-/** Multi-column comparison — every column visible; scroll sideways if needed. */
+/** Multi-column comparison - every column visible; scroll sideways if needed. */
 function MultiColumnTable({
   headers,
   rows,
@@ -485,7 +485,7 @@ export function StudyTable({
   return <MultiColumnStudyTables {...parsed} {...extras} />;
 }
 
-/** Hoist once — single table for all breakpoints. */
+/** Hoist once - single table for all breakpoints. */
 function MultiColumnStudyTables({
   headers,
   rows,

@@ -9,7 +9,7 @@ type AuthDeskPanelProps = {
   nextPath: string;
   /**
    * True when the user broke off mid-purchase of the Pro Bundle. Same card,
-   * different words — it should read as a step in checkout, not a wall that
+   * different words - it should read as a step in checkout, not a wall that
    * appeared out of nowhere. Checkout resumes on its own once they land back.
    */
   proIntent?: boolean;
@@ -37,7 +37,7 @@ type AuthDeskPanelProps = {
    */
   headingLevel?: 1 | 2;
   /**
-   * Failure copy from a `?error=` param — a dead confirmation link or a failed
+   * Failure copy from a `?error=` param - a dead confirmation link or a failed
    * OAuth exchange. Passed straight through to AuthForm's message slot so the
    * card has one error location, not two. See src/lib/auth-errors.ts, LIC-120.
    */

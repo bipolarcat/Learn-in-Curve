@@ -1,4 +1,4 @@
-# Cursor Prompt — Rename `/learn` to `/library` + FAQ accordion
+# Cursor Prompt - Rename `/learn` to `/library` + FAQ accordion
 
 **Written by:** Claude, 2026-08-08
 **For:** Cursor
@@ -15,7 +15,7 @@
 
 ---
 
-# PART A — Rename `/learn` to `/library`
+# PART A - Rename `/learn` to `/library`
 
 ## ⚠️ DO NOT blanket find-and-replace "learn" → "library"
 
@@ -23,8 +23,8 @@ This is the one way to get this badly wrong, and it would be hard to unpick.
 
 Around 100 files in `src/` contain the string "learn". **Almost all of them must not change.** Specifically, leave alone:
 
-- **"Learn in Curve"** — the brand name, everywhere, including every `metaTitle` ending `| Learn in Curve`
-- **`src/components/pmq/LoLearnStage.tsx`** and the `learn` stage id in `src/lib/pmq/lo-stages.ts` — this is the *paid course's* study stage. Unrelated. Renaming it breaks the product.
+- **"Learn in Curve"** - the brand name, everywhere, including every `metaTitle` ending `| Learn in Curve`
+- **`src/components/pmq/LoLearnStage.tsx`** and the `learn` stage id in `src/lib/pmq/lo-stages.ts` - this is the *paid course's* study stage. Unrelated. Renaming it breaks the product.
 - **The ordinary English word "learn"** in body copy, marketing text and legal pages
 - Anything under `src/lib/tutor/`, `src/lib/pmq/`, `src/app/courses/`
 
@@ -105,7 +105,7 @@ Optional but tidy: rename the three scripts to `build-library-sample-pool.mjs`, 
 
 ---
 
-# PART B — FAQ accordion on Library pages
+# PART B - FAQ accordion on Library pages
 
 ## B1. What to build
 
@@ -119,7 +119,7 @@ Reuse the existing pattern in **`src/components/pmq/PmqFaqSection.tsx`** so the 
 useState<number | null>(0)   // not null
 ```
 
-## B2. ⚠️ The SEO constraint — this is the part that matters
+## B2. ⚠️ The SEO constraint - this is the part that matters
 
 **Both the question and the answer text must be present in the server-rendered HTML.** Collapse them **visually only**.
 
@@ -149,14 +149,14 @@ If in doubt, prefer keeping the element mounted and toggling a class.
 
 ---
 
-# Definition of done — report evidence, not "done"
+# Definition of done - report evidence, not "done"
 
 **Part A:**
 
 1. `/library` and all 11 `/library/[slug]` routes resolve logged-out; `/learn` returns 404 (expected, nothing was deployed)
 2. `grep -rn '"/learn' src scripts` returns **no results**
 3. `grep -rn 'Learn in Curve' src | wc -l` is **unchanged** from before the rename (report both numbers)
-4. `src/components/pmq/LoLearnStage.tsx` and the `learn` stage id in `lo-stages.ts` are **untouched** — prove with `git diff --stat`
+4. `src/components/pmq/LoLearnStage.tsx` and the `learn` stage id in `lo-stages.ts` are **untouched** - prove with `git diff --stat`
 5. `/sitemap.xml` contains `/library` and 11 `/library/...` URLs, no `/learn`
 6. Syllabus pages still render exactly 3 samples each from their own LO; exam-prep and choosing pages render none
 7. `librarySampleCollisions()` returns an empty array

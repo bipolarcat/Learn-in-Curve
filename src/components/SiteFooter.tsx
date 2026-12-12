@@ -94,11 +94,11 @@ const footerGroupLinkClass =
   "inline-flex min-h-9 items-center text-[13px] leading-snug tracking-tight text-cream/70 transition-colors duration-150 ease-[var(--ease-out-quint)] hover:text-[var(--orange-on-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--orange-on-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-ink";
 
 /**
- * Full-bleed ink footer — compact brand/social + links row, then newsletter.
+ * Full-bleed ink footer - compact brand/social + links row, then newsletter.
  *
  * Course disclaimer is opt-in via `showApmDisclaimer` (LIC-48), wording via
  * `APM_DISCLAIMER`. Enabled on PMQ overview and PFQ learn overview through
- * `CoursesSiteFooter`. Do not delete the render path — gate it, don't remove it.
+ * `CoursesSiteFooter`. Do not delete the render path - gate it, don't remove it.
  */
 export function SiteFooter({
   showApmDisclaimer = false,

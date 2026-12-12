@@ -30,7 +30,7 @@ type PairupProps = {
     detail?: Record<string, unknown> | null;
   }) => void;
   onComplete?: (moves: number) => void;
-  /** Lab/home demo — denser 2-col desktop layout; LO path leaves this off. */
+  /** Lab/home demo - denser 2-col desktop layout; LO path leaves this off. */
   compact?: boolean;
 };
 
@@ -49,8 +49,8 @@ const appleEase = [0.22, 1, 0.36, 1] as const;
 const softSpring = { type: "spring" as const, bounce: 0.06, duration: 0.34 };
 
 /**
- * Pair up — drag a meaning onto a term’s line.
- * Highlight language is teal/ink lift only — never orange outlines
+ * Pair up - drag a meaning onto a term’s line.
+ * Highlight language is teal/ink lift only - never orange outlines
  * (orange reads as error next to rust).
  */
 export function Pairup({
@@ -454,7 +454,7 @@ export function Pairup({
   );
 }
 
-/** Quiet capsule progress — reads as modern SaaS, not game HUD. */
+/** Quiet capsule progress - reads as modern SaaS, not game HUD. */
 function ProgressTrack({
   current,
   total,

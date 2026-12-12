@@ -1,10 +1,10 @@
 /**
  * Fires once, the moment the global guest Sly spend cap is crossed
- * (see record_guest_tutor_spend in the guest_tutor_budget migration —
+ * (see record_guest_tutor_spend in the guest_tutor_budget migration  - 
  * that function guarantees this only gets called for the single request
  * that pushes the total over the cap, not every message after).
  *
- * Uses Resend's REST API directly via fetch — no new npm dependency.
+ * Uses Resend's REST API directly via fetch - no new npm dependency.
  * Requires RESEND_API_KEY. If it's missing, logs loudly and returns
  * without throwing: a missing alert email should never break the guest
  * chat reply that's already been generated and billed for.
@@ -26,7 +26,7 @@ export async function sendGuestBudgetAlertEmail(
   if (!apiKey) {
     console.error(
       `GUEST SLY BUDGET CAP CROSSED (£${totalGbp} / £${capGbp}) but ` +
-        "RESEND_API_KEY is not configured — no alert email was sent. " +
+        "RESEND_API_KEY is not configured - no alert email was sent. " +
         "Guest chat is still ENABLED (does not auto-disable). Check " +
         "Supabase guest_tutor_budget manually.",
     );
@@ -36,12 +36,12 @@ export async function sendGuestBudgetAlertEmail(
   const body = {
     from: alertFrom(),
     to: [ALERT_TO],
-    subject: `Guest Sly budget cap hit — £${totalGbp} spent`,
+    subject: `Guest Sly budget cap hit - £${totalGbp} spent`,
     text: [
       `Homepage guest Sly trial has crossed its £${capGbp} spend cap.`,
       `Total spent so far: £${totalGbp}.`,
       "",
-      "Guest chat is still ENABLED right now — it does not auto-disable.",
+      "Guest chat is still ENABLED right now - it does not auto-disable.",
       "",
       "To stop it immediately, run in the Supabase SQL editor:",
       "  update public.guest_tutor_budget set enabled = false where id = 1;",

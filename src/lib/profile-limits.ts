@@ -4,14 +4,14 @@
  * Single source of truth for three layers that must agree: the form's
  * `maxLength`, the server action's validation, and the CHECK constraints in
  * 20260730180000_profile_field_limits.sql. Client-side `maxLength` alone is
- * decoration — `saveUserProfile` is a server action and is directly callable,
+ * decoration - `saveUserProfile` is a server action and is directly callable,
  * so an unbounded field was accepting arbitrarily large input straight into
  * Postgres. The DB constraint is the real backstop; these are the friendly
  * layers in front of it.
  *
  * Limits are generous on purpose. They exist to stop abuse and layout breakage
  * (the first name renders in site chrome via `getDisplayFirstName`), not to
- * second-guess unusual real names, job titles or company names — which are far
+ * second-guess unusual real names, job titles or company names - which are far
  * longer and stranger than most forms assume.
  */
 
@@ -43,7 +43,7 @@ export function normalizeProfileText(value: unknown): string | null {
 
 /**
  * Normalises then enforces the field's limit.
- * Returns `"too_long"` rather than silently truncating — quietly cutting
+ * Returns `"too_long"` rather than silently truncating - quietly cutting
  * someone's name in half is worse than telling them.
  */
 export function normalizeProfileField(

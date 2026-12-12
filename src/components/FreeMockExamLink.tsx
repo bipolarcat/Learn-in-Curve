@@ -21,9 +21,9 @@ type FreeMockExamLinkProps = {
   label?: ReactNode;
   /** Plain label for analytics / aria when `label` is a React node. */
   analyticsLabel?: string;
-  /** Destination path — defaults to the APM PMQ free mock (no intermediate 301). */
+  /** Destination path - defaults to the APM PMQ free mock (no intermediate 301). */
   href?: string;
-  /** Analytics `location` — defaults to hero. */
+  /** Analytics `location` - defaults to hero. */
   location?: string;
   /** Right arrow after the label (library / page CTAs). */
   showArrow?: boolean;

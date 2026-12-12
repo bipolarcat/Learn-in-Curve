@@ -20,7 +20,7 @@ const trapClass =
 const rightClass =
   "min-w-0 w-full flex-1 font-body text-[15px] font-normal leading-[1.5] tracking-tight text-ink/85";
 
-/** 21st.dev expandable-tabs / Morphing Popover spring — snappy, slight settle. */
+/** 21st.dev expandable-tabs / Morphing Popover spring - snappy, slight settle. */
 const accordionSpring = {
   type: "spring" as const,
   bounce: 0.12,
@@ -28,7 +28,7 @@ const accordionSpring = {
 };
 
 /**
- * Common misconceptions — flat FAQ accordion inside the Polish card.
+ * Common misconceptions - flat FAQ accordion inside the Polish card.
  * Closed: the trap only. Open: the right take. One row at a time, all
  * closed by default, no nested plates.
  */
@@ -136,7 +136,7 @@ export function MisconceptionsList({ items }: MisconceptionsListProps) {
   );
 }
 
-/** Filled rust disc with a white X — exam-wrong mark. */
+/** Filled rust disc with a white X - exam-wrong mark. */
 function WrongMark({ className }: { className?: string }) {
   return (
     <svg
@@ -157,7 +157,7 @@ function WrongMark({ className }: { className?: string }) {
   );
 }
 
-/** Filled olive disc with a paper tick — matches WrongMark. */
+/** Filled olive disc with a paper tick - matches WrongMark. */
 function RightMark({ className }: { className?: string }) {
   return (
     <svg

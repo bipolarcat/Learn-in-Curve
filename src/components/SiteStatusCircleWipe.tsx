@@ -12,7 +12,7 @@ const COLORS = [
 ];
 
 /**
- * Soft brand-colour wipe — LIC take on the demo’s circle reveal.
+ * Soft brand-colour wipe - LIC take on the demo’s circle reveal.
  * Cream paper stays; translucent discs sweep across, then settle.
  * Skipped under prefers-reduced-motion.
  */

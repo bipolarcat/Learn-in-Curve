@@ -3,7 +3,7 @@
   "lo_code": "18a, 18b",
   "title": "Quality management",
   "competence_area": "D. Planning and managing deployment",
-  "exam_coverage_note": "Area D (LOs 16-24) accounts for 30-40% of exam marks — the heaviest weighted area in the course.",
+  "exam_coverage_note": "Area D (LOs 16-24) accounts for 30-40% of exam marks - the heaviest weighted area in the course.",
   "source_ref": "APM BoK 8e s5.3 (p245), s5.3.1 (p246-247), s5.3.2 (p248-249), s5.3.3 (p250-251), s5.3.4 (p252-253); APM PMQ Handbook 2024, LO18",
   "authored_on": "2026-08-02",
   "review_status": "reviewed",
@@ -79,7 +79,7 @@
           "placement": "after_section",
           "heading": "Quality planning: what it determines",
           "file": null,
-          "spec": "Standards and acceptance criteria feeding into quality plans at the top. Below, two parallel routes: quality assurance labelled 'providing confidence' operating on the process, and quality control labelled 'verifying compliance' operating on the deliverables. Show improvement loops feeding back from both into the plans. Assurance and audit shown as a separate outer layer, since they act on governance rather than on output quality. The two labels — providing confidence versus verifying compliance — are the teaching point.",
+          "spec": "Standards and acceptance criteria feeding into quality plans at the top. Below, two parallel routes: quality assurance labelled 'providing confidence' operating on the process, and quality control labelled 'verifying compliance' operating on the deliverables. Show improvement loops feeding back from both into the plans. Assurance and audit shown as a separate outer layer, since they act on governance rather than on output quality. The two labels - providing confidence versus verifying compliance - are the teaching point.",
           "alt": "Standards and acceptance criteria feeding quality plans, which drive quality assurance providing confidence in the process and quality control verifying compliance of deliverables, with improvement loops returning to the plans."
         },
         {
@@ -89,7 +89,7 @@
           "placement": "after_section",
           "heading": "QA: preventing defects",
           "file": null,
-          "spec": "The quality plan and team training feeding into the project delivery process, which produces deliverables. Quality assurance reviewing the process, quality control checking the deliverables, and a continuous process improvement loop returning findings to the plan. Draw 'a culture of quality' as the surrounding field rather than a box in the flow — the source says attitudes matter more than roles, and the diagram should show that.",
+          "spec": "The quality plan and team training feeding into the project delivery process, which produces deliverables. Quality assurance reviewing the process, quality control checking the deliverables, and a continuous process improvement loop returning findings to the plan. Draw 'a culture of quality' as the surrounding field rather than a box in the flow - the source says attitudes matter more than roles, and the diagram should show that.",
           "alt": "The quality plan and team training feeding the delivery process and deliverables, with quality assurance reviewing the process and quality control checking outputs, all set within a culture of quality and looped back through continuous improvement."
         }
       ],
@@ -225,7 +225,7 @@
           "placement": "after_section",
           "heading": "The Shewhart cycle: plan, do, check, act",
           "file": null,
-          "spec": "A four-stage closed loop — plan, do, check, act — with what happens at each stage labelled: plan (define standards, establish procedures, allocate resources), do (implement processes, monitor outcomes), check (evaluate performance against standards), act (incorporate lessons learned, implement corrective actions). Draw it as a spiral rather than a flat circle if possible, so successive cycles visibly improve rather than returning to the same point.",
+          "spec": "A four-stage closed loop - plan, do, check, act - with what happens at each stage labelled: plan (define standards, establish procedures, allocate resources), do (implement processes, monitor outcomes), check (evaluate performance against standards), act (incorporate lessons learned, implement corrective actions). Draw it as a spiral rather than a flat circle if possible, so successive cycles visibly improve rather than returning to the same point.",
           "alt": "The plan-do-check-act Shewhart cycle with the activities at each stage, drawn so that successive cycles build on each other."
         }
       ],
@@ -555,7 +555,7 @@
   ],
   "source_confidence": [
     {
-      "claim": "All substantive content across 18a and 18b — the quality definition, what quality planning determines, quality plan contents, QA and QC purposes and distinction, test plan contents, non-conformance responses, and continuous improvement including the Shewhart cycle and tools.",
+      "claim": "All substantive content across 18a and 18b - the quality definition, what quality planning determines, quality plan contents, QA and QC purposes and distinction, test plan contents, non-conformance responses, and continuous improvement including the Shewhart cycle and tools.",
       "sub_outcome": "18a",
       "level": "sourced",
       "basis": "BoK 8e 5.3 (p245), 5.3.1 (p246-247), 5.3.2 (p248-249), 5.3.3 (p250-251), 5.3.4 (p252-253). Coverage is thorough and maps closely onto the syllabus, including the acceptance-criteria-to-business-case reconciliation that 18a asks about specifically.",
@@ -565,18 +565,18 @@
       "claim": "The six-step chain tracing success criteria through acceptance criteria and QC to sign-off and transition.",
       "sub_outcome": "18b",
       "level": "assembled",
-      "basis": "Every step is sourced — success criteria at 5.1.1 (p228), acceptance criteria reconciled to the business case and guiding test planning at 5.3.1 (p246), QC verifying through inspection, measurement and testing at 5.3.3 (p250), the QC sequence at Figure 5.3.3 (p251), transition acceptance at 3.6.1 (p160). BoK does not present them as a single chain, which is what 18b's wording asks for.",
+      "basis": "Every step is sourced - success criteria at 5.1.1 (p228), acceptance criteria reconciled to the business case and guiding test planning at 5.3.1 (p246), QC verifying through inspection, measurement and testing at 5.3.3 (p250), the QC sequence at Figure 5.3.3 (p251), transition acceptance at 3.6.1 (p160). BoK does not present them as a single chain, which is what 18b's wording asks for.",
       "risk": "Low. Substance sourced throughout; the chain framing is ours and follows the syllabus wording."
     },
     {
-      "claim": "The bidirectional relationship between quality indicators and the business case — quality promised in the case constrains criteria, and QA/QC cost feeds back into the case.",
+      "claim": "The bidirectional relationship between quality indicators and the business case - quality promised in the case constrains criteria, and QA/QC cost feeds back into the case.",
       "sub_outcome": "18a",
       "level": "assembled",
       "basis": "BoK 8e 5.3.1 (p246) states that acceptance criteria are reconciled to quality statements in the business case, and separately that QA and QC take time and consume resources that must be scheduled and costed. Drawing these into a two-way relationship is our synthesis.",
       "risk": "Low. Both halves are sourced; only the framing as bidirectional is added, and it follows directly from the two statements."
     },
     {
-      "claim": "The QC activity sequence — define requirements and acceptable deviation, work with stakeholders, assess and document defects, refer unacceptable issues, sign off verification.",
+      "claim": "The QC activity sequence - define requirements and acceptable deviation, work with stakeholders, assess and document defects, refer unacceptable issues, sign off verification.",
       "sub_outcome": "18b",
       "level": "sourced",
       "basis": "BoK 8e Figure 5.3.3 (p251), which presents these activities across the project life cycle with continuous improvement running alongside.",

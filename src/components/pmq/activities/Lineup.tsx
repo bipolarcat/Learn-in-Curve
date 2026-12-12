@@ -22,7 +22,7 @@ type LineupProps = {
     detail?: Record<string, unknown> | null;
   }) => void;
   onComplete?: (moves: number) => void;
-  /** Lab/home demo — denser rows; LO path leaves this off. */
+  /** Lab/home demo - denser rows; LO path leaves this off. */
   compact?: boolean;
 };
 
@@ -31,7 +31,7 @@ function ordersMatch(a: string[], b: string[]) {
 }
 
 /**
- * Lineup — free reorder into numbered seats, then Check answer.
+ * Lineup - free reorder into numbered seats, then Check answer.
  * Seat numbers stay fixed outside the cards. No mid-play locking.
  * Each failed Check is one wrong turn.
  */
@@ -104,7 +104,7 @@ export function Lineup({
   return (
     <div className={cn("grid", compact ? "gap-3" : "gap-4")}>
       <div className={cn("flex min-w-0 items-start", compact ? "gap-2" : "gap-2.5")}>
-        {/* Fixed seat numbers — not part of the drag list */}
+        {/* Fixed seat numbers - not part of the drag list */}
         <ol
           className={cn(
             "m-0 flex list-none flex-col p-0",

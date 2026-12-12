@@ -114,10 +114,10 @@ export function QuizDemo({ enrolHref }: QuizDemoProps) {
 
       if (i === q.correct) {
         setXp((prev) => prev + 10);
-        setFeedback(`Correct — ${q.explain}`);
+        setFeedback(`Correct - ${q.explain}`);
         spawnFlyXP(btn);
       } else {
-        setFeedback(`Not quite — ${q.explain}`);
+        setFeedback(`Not quite - ${q.explain}`);
       }
       trackQuizDemoQuestionAnswered({
         question_index: qi,
@@ -211,7 +211,7 @@ export function QuizDemo({ enrolHref }: QuizDemoProps) {
               })}
             </div>
 
-            {/* Fixed footprint — feedback + CTA slot pre-reserved so the page does not jump */}
+            {/* Fixed footprint - feedback + CTA slot pre-reserved so the page does not jump */}
             <div className="mt-4 grid min-h-[9.5rem] grid-rows-[1fr_auto] gap-5 sm:min-h-[8.75rem]">
               <p
                 className="max-h-[5.5rem] overflow-y-auto text-[13px] leading-relaxed text-teal-deep/90"

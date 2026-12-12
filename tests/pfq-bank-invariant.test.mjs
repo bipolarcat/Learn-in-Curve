@@ -113,7 +113,7 @@ test("invariant fails if explanation cites option letters", () => {
 
 test("invariant fails on em dash in stem", () => {
   const mock = loadMock().questions.map((q, i) =>
-    i === 0 ? { ...q, stem: "What is — project?" } : q,
+    i === 0 ? { ...q, stem: "What is - project?" } : q,
   );
   const failures = validatePfqBank(mock);
   assert.ok(failures.some((f) => f.code === "em_dash"));

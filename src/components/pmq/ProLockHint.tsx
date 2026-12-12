@@ -20,7 +20,7 @@ type HintKind = "insights" | "recall" | "mock";
 type HintPayload = {
   id: number;
   message: string;
-  /** Anchor element — tip re-syncs on scroll/resize from this. */
+  /** Anchor element - tip re-syncs on scroll/resize from this. */
   anchor: HTMLElement;
 };
 
@@ -54,7 +54,7 @@ export function dismissProLockHint() {
 }
 
 /**
- * Short tip anchored to the tapped control — same placement model as the
+ * Short tip anchored to the tapped control - same placement model as the
  * learning-pathway disabled hint (under the icon, or above if no room).
  * Pass the clicked element so the tip sits next to it, not at screen top.
  */
@@ -68,7 +68,7 @@ export function showProLockHint(kind: HintKind, anchor: HTMLElement) {
   }, HINT_MS);
 }
 
-/** Learn core card (or nearest section) — tip must stay inside this box on desktop. */
+/** Learn core card (or nearest section) - tip must stay inside this box on desktop. */
 function findContainBounds(anchor: HTMLElement): {
   left: number;
   right: number;

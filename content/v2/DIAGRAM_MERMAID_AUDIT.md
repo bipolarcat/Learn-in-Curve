@@ -2,7 +2,7 @@
 
 32 SVGs in `PMQ in 5 days/public/diagrams/`, converted where Mermaid can express them.
 
-**Verdict up front: 24 convert, 8 do not.** The eight that fail all fail for the same reason —
+**Verdict up front: 24 convert, 8 do not.** The eight that fail all fail for the same reason  - 
 their meaning lives in the *geometry* (pyramid taper, circle overlap, colour gradient), and
 Mermaid has no vocabulary for geometry. Those stay as hand-authored SVG, which you already have.
 
@@ -14,7 +14,7 @@ Paste each block into mermaid.live one at a time.
 
 ## Trees and hierarchies
 
-### 1. WBS — house build
+### 1. WBS - house build
 
 ```
 flowchart TB
@@ -35,7 +35,7 @@ flowchart TB
   I --> I2[Plastering]
 ```
 
-### 2. WBS — work packages under one deliverable
+### 2. WBS - work packages under one deliverable
 
 ```
 flowchart TB
@@ -48,7 +48,7 @@ flowchart TB
   R --> W5[Install guttering]
 ```
 
-### 3. WBS — landscaped garden
+### 3. WBS - landscaped garden
 
 ```
 flowchart TB
@@ -232,7 +232,7 @@ quadrantChart
     Compromise: [0.5, 0.5]
 ```
 
-### 17. Earned value — CPI vs SPI
+### 17. Earned value - CPI vs SPI
 
 ```
 quadrantChart
@@ -248,7 +248,7 @@ quadrantChart
 
 ## Schedules and networks
 
-### 18. Critical path — network
+### 18. Critical path - network
 
 ```
 flowchart LR
@@ -261,11 +261,11 @@ flowchart LR
   PR --> C
 ```
 
-### 19. Critical path — Gantt
+### 19. Critical path - Gantt
 
 ```
 gantt
-    title Critical path — house build
+    title Critical path - house build
     dateFormat X
     axisFormat %s
     section Critical
@@ -353,7 +353,7 @@ gantt
 
 ---
 
-# B. Cannot be done in Mermaid (8) — keep the existing SVG
+# B. Cannot be done in Mermaid (8) - keep the existing SVG
 
 | Diagram | Why Mermaid can't | Keep |
 |---|---|---|
@@ -373,18 +373,18 @@ gantt
 **Mermaid covers 75% of the diagram library**, including every tree, cycle, network, schedule
 and 2×2 grid. Those are the ones that change most often and benefit most from being text.
 
-**The 8 exceptions are all stable, one-off shapes** — Maslow doesn't get revised, a Venn diagram
+**The 8 exceptions are all stable, one-off shapes** - Maslow doesn't get revised, a Venn diagram
 of sustainability dimensions doesn't need re-rendering. Hand-authored SVG is the right tool for
 them, and they already exist and are properly built (real vector, aria-labels, no raster wrapping).
 
 **Recommended approach: hybrid.**
 
-- Mermaid in the JSON for anything structural — rendered at build time, restyled globally.
+- Mermaid in the JSON for anything structural - rendered at build time, restyled globally.
 - A `file` reference to an existing SVG for the eight geometric ones.
 
 The schema already supports both: a diagram object can carry `mermaid` *or* `file`. No change
 needed.
 
-**Also worth noting:** several of these SVGs cover the exact models BoK 8e omits — Maslow,
+**Also worth noting:** several of these SVGs cover the exact models BoK 8e omits - Maslow,
 Herzberg, Belbin, Tuckman, SWOT, Thomas-Kilmann. That's prior work directly relevant to the
 source gap flagged in `SOURCE_MAP.md`.

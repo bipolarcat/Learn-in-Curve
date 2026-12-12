@@ -19,12 +19,12 @@ import {
 export function ThemeRoutePolicy() {
   const pathname = usePathname();
 
-  // Before paint on route change — no hydration impact (runs after hydrate).
+  // Before paint on route change - no hydration impact (runs after hydrate).
   useLayoutEffect(() => {
     applyDocumentTheme(pathname);
   }, [pathname]);
 
-  // Observers after mount only — avoid touching <html> mid-hydration.
+  // Observers after mount only - avoid touching <html> mid-hydration.
   useEffect(() => {
     applyDocumentTheme(pathname);
 

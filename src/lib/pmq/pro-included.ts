@@ -2,7 +2,7 @@
  * Shared Pro / free-tier selling points.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * SOURCE OF TRUTH — read before editing anything in this file
+ * SOURCE OF TRUTH - read before editing anything in this file
  *
  * Entitlement truth:  `src/lib/pmq/tiers.ts`   (what each tier actually unlocks)
  * Advertised claims:  `src/lib/pmq/plans.ts`   (`PMQ_PLANS`, rendered on /pricing)
@@ -10,7 +10,7 @@
  * Every string here is a COMMERCIAL CLAIM shown next to a buy button. It must be
  * a subset of what `PMQ_PLANS` advertises AND deliverable per `tiers.ts`.
  * Claiming below reality is safe (over-delivery). Claiming above it is a
- * misleading action under the CPRs / DMCCA 2024 — at the point of sale.
+ * misleading action under the CPRs / DMCCA 2024 - at the point of sale.
  *
  * The tier matrix, from `tiers.ts`:
  *
@@ -20,7 +20,7 @@
  *   ai_pro     1-8         1-4          LO1–24     yes   yes
  *
  * So Pro grants EXACTLY: more questions, more mocks, Insights (LO2–24), and
- * recall (LO2–24). It does NOT grant Sly or the end-of-course report — those
+ * recall (LO2–24). It does NOT grant Sly or the end-of-course report - those
  * are AI Pro, which is `status: "waitlist"` and not on sale.
  *
  * Corrected 2026-07-31: this file previously sold "Meet Sly", "AI-marked written
@@ -31,7 +31,7 @@
  *
  * 2026-11-17: video/audio overviews removed from Pro (and the product).
  *
- * NOTE: the old header here named FEATURES.md as the source of truth. It isn't —
+ * NOTE: the old header here named FEATURES.md as the source of truth. It isn't  - 
  * FEATURES.md is known stale. Use tiers.ts + plans.ts.
  */
 
@@ -39,7 +39,7 @@ export type ProIncludedIcon = "sly" | "report" | "questions" | "mock";
 
 /**
  * Shown next to Pro buy CTAs when a “What’s included” panel is needed.
- * Mirrors `PMQ_PLANS.pro.features` exactly — if you change one, change the
+ * Mirrors `PMQ_PLANS.pro.features` exactly - if you change one, change the
  * other, or /pricing and the buy button disagree.
  */
 export const PRO_INCLUDED: {
@@ -81,7 +81,7 @@ export const SLY_SHOWCASE_BEATS = [
   },
   {
     label: "Coaches exam-style",
-    detail: "APM PMQ framing — not generic chat, exam-focused every step.",
+    detail: "APM PMQ framing - not generic chat, exam-focused every step.",
   },
   {
     label: "Stays on this topic",

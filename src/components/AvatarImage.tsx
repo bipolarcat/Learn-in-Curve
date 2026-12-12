@@ -10,7 +10,7 @@ type AvatarImageProps = {
 };
 
 /**
- * Profile animal portrait — 3× retina bitmap.
+ * Profile animal portrait - 3× retina bitmap.
  * Plate stays light cream in dark mode (PNGs are baked on that plate);
  * slight scale covers the translate so theme bg never peeks through.
  */

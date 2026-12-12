@@ -25,14 +25,14 @@ const letterVariants: Variants = {
 };
 
 /**
- * Home "PMQ in 5 Days is live" — launch announcement, deliberately statistic-free.
+ * Home "PMQ in 5 Days is live" - launch announcement, deliberately statistic-free.
  *
  * No learner count, no question count: a number on a landing page is a specific
  * commercial claim that has to stay provable and current (see `plans.ts`), and
  * this section exists to announce, not to substantiate. Counts live on the
  * pricing card where they are checked by `tests/plan-counts.test.mjs`.
  *
- * 2026-08-01: "PMQ" gets a per-letter entrance (Sim's call) — the only motion
+ * 2026-08-01: "PMQ" gets a per-letter entrance (Sim's call) - the only motion
  * in this section now. `prefers-reduced-motion` renders the letters in place,
  * no animation, per the site's non-negotiable reduced-motion rule.
  */

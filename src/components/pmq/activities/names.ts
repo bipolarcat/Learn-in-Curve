@@ -1,4 +1,4 @@
-/** Display names for recall activities — UI only, never from content JSON. */
+/** Display names for recall activities - UI only, never from content JSON. */
 export const ACTIVITY_DISPLAY_NAMES = {
   pairup: "Pair Up",
   lineup: "Line Up",

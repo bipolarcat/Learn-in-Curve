@@ -545,7 +545,7 @@ export function MockExamRunner({
       ? answers.get(fromQuestion.id)
       : undefined;
 
-    // Instant UI — persist in the background so exam nav never waits on the network.
+    // Instant UI - persist in the background so exam nav never waits on the network.
     setQuestionIndex(nextIndex);
     setAnnouncement(`Question ${nextIndex + 1}.`);
     if (options?.scrollToTop) {
@@ -584,7 +584,7 @@ export function MockExamRunner({
       return next;
     });
     if (isDemo && sessionId === "demo") return;
-    // Keep this off the shared `pending` transition — otherwise Submit/nav
+    // Keep this off the shared `pending` transition - otherwise Submit/nav
     // briefly disable and flicker while the flag save round-trips.
     void toggleMockQuestionFlag({
       sessionId,
@@ -1337,9 +1337,9 @@ function Results({
           }`}
         >
           {incomplete
-            ? "Not assessed — this sitting wasn't completed."
+            ? "Not assessed - this sitting wasn't completed."
             : passed
-              ? "Pass — well done."
+              ? "Pass - well done."
               : "Refer - keep going."}
         </p>
         {!incomplete ? (

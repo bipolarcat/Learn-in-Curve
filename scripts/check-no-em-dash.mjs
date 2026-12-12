@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 
 if (process.env.LIC_SKIP_DASH_CHECK === "1") process.exit(0);
 
-const DASH = /[–—]/;
+const DASH = /[– - ]/;
 // Lines that define a browser/search title.
 const TITLE_LINE = /(^|\s)(title|metaTitle|pageTitle|ROOT_TITLE|PAGE_TITLE)\s*[:=]/;
 

@@ -1,6 +1,6 @@
-# PFQ in 2 Days — Day Split
+# PFQ in 2 Days - Day Split
 
-**Decided 13 Aug 2026.** Split is chronological (syllabus order, LO1→LO10, nothing reordered) and lands on an exact 30/30 mark split. No judgement call was needed — the syllabus happens to divide cleanly at the LO5/LO6 boundary.
+**Decided 13 Aug 2026.** Split is chronological (syllabus order, LO1→LO10, nothing reordered) and lands on an exact 30/30 mark split. No judgement call was needed - the syllabus happens to divide cleanly at the LO5/LO6 boundary.
 
 | Day | Learning objectives | Outcomes | Exam marks | % of paper |
 |---|---|---|---|---|
@@ -8,11 +8,11 @@
 | **Day 2** | LO6 – LO10 | 29 | **30** | 50% |
 | | | 59 | 60 | 100% |
 
-Day 2 carries one fewer outcome but the same marks because LO10.4 (team development models — Belbin *and* Tuckman) is the outcome assessed twice.
+Day 2 carries one fewer outcome but the same marks because LO10.4 (team development models - Belbin *and* Tuckman) is the outcome assessed twice.
 
 ---
 
-## Day 1 — Foundations, planning and scope (30 marks)
+## Day 1 - Foundations, planning and scope (30 marks)
 
 | Session | LO | Title | Outcomes | Marks |
 |---|---|---|---|---|
@@ -22,11 +22,11 @@ Day 2 carries one fewer outcome but the same marks because LO10.4 (team developm
 | 1.4 | LO4 | Project management planning | 4.1–4.11 | **11** |
 | 1.5 | LO5 | Project scope management | 5.1–5.8 | 8 |
 
-**Why this holds together:** LO1–3 are the vocabulary spine — you cannot answer a planning question without knowing what a project, a life cycle and a sponsor are. LO4 and LO5 are then the two heaviest blocks in the syllabus (19 marks between them, 32% of the paper), and both depend on the life-cycle model taught in LO2.
+**Why this holds together:** LO1–3 are the vocabulary spine - you cannot answer a planning question without knowing what a project, a life cycle and a sponsor are. LO4 and LO5 are then the two heaviest blocks in the syllabus (19 marks between them, 32% of the paper), and both depend on the life-cycle model taught in LO2.
 
-**Pacing note for the learner:** LO4 alone is 11 marks — more than Day 2's entire quality *and* communication content combined. LO3 is 1 mark for seven role definitions. Tell them this; don't let session length imply weighting.
+**Pacing note for the learner:** LO4 alone is 11 marks - more than Day 2's entire quality *and* communication content combined. LO3 is 1 mark for seven role definitions. Tell them this; don't let session length imply weighting.
 
-## Day 2 — Delivery, control and people (30 marks)
+## Day 2 - Delivery, control and people (30 marks)
 
 | Session | LO | Title | Outcomes | Marks |
 |---|---|---|---|---|
@@ -35,8 +35,8 @@ Day 2 carries one fewer outcome but the same marks because LO10.4 (team developm
 | 2.3 | LO8 | Quality | 8.1–8.6 | 6 |
 | 2.4 | LO9 | Communication | 9.1–9.5 | 5 |
 | 2.5 | LO10 | Leadership and teamwork | 10.1–10.4 | 5 |
-| 2.6 | — | Trap school (negative stems, multi-select, near-miss distractors, pacing) | — | 0 direct |
-| 2.7 | — | Full 60-question timed mock, scored per outcome | — | — |
+| 2.6 | - | Trap school (negative stems, multi-select, near-miss distractors, pacing) | - | 0 direct |
+| 2.7 | - | Full 60-question timed mock, scored per outcome | - | - |
 
 **Why this holds together:** Day 2 is everything that happens *during* delivery plus the people content, ending in the mock. Trap school sits immediately before the mock so the format training is fresh when it's tested.
 

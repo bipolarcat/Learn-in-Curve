@@ -22,7 +22,7 @@ type GlobalErrorProps = {
 };
 
 /**
- * Root-layout crash boundary — must ship its own html/body.
+ * Root-layout crash boundary - must ship its own html/body.
  */
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   return (

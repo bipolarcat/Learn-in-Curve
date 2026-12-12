@@ -9,7 +9,7 @@ import { PMQ_COURSE_ID, PFQ_COURSE_ID } from "@/lib/courses/ids";
 
 /**
  * Public catalogue shown on /courses (and landing teaser references live count).
- * Planned courses are honest coming-soon stubs — not unlockable product yet.
+ * Planned courses are honest coming-soon stubs - not unlockable product yet.
  *
  * Paid-unlock prices come from the course registry. PMQ's catalogue
  * `price_cents` stays 0 because the course itself is free (Pro unlock is

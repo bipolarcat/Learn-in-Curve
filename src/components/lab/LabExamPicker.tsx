@@ -36,7 +36,7 @@ const ROW =
   "group flex w-full min-h-12 items-center gap-3 px-3.5 py-2.5 text-left no-underline transition-[background-color,transform] duration-150 ease-[var(--ease-out-quint)] hover:bg-ink/[0.05] active:scale-[0.99] active:bg-ink/[0.08] focus-visible:outline-none focus-visible:bg-ink/[0.05] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange sm:min-h-[3.25rem] sm:px-4";
 
 /**
- * Inline exam dropdown under the hero/Sly CTAs — cleaner list rows, not a modal.
+ * Inline exam dropdown under the hero/Sly CTAs - cleaner list rows, not a modal.
  */
 export function LabExamPicker({
   intent,
@@ -242,7 +242,7 @@ function MockExamRow({
       href={href}
       role="option"
       aria-busy={pending || undefined}
-      aria-label={pending ? `Opening ${analyticsLabel}` : `${code} — ${name}`}
+      aria-label={pending ? `Opening ${analyticsLabel}` : `${code} - ${name}`}
       tabIndex={pending ? -1 : undefined}
       className={`${ROW} rounded-xl ${pending ? "pointer-events-none opacity-80" : ""}`}
       onClick={onClick}

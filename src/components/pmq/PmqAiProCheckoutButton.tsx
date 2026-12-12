@@ -24,7 +24,7 @@ type PmqAiProCheckoutButtonProps = {
   className?: string;
   /** Where Stripe returns the buyer; defaults to the pricing page itself. */
   returnPath?: string;
-  /** Guests are sent to sign-up first — checkout has no user to grant to. */
+  /** Guests are sent to sign-up first - checkout has no user to grant to. */
   isSignedIn: boolean;
   /** True when the buyer already holds Pro and should pay the upgrade price. */
   isUpgrade?: boolean;
@@ -56,7 +56,7 @@ export function PmqAiProCheckoutButton({
     ? PMQ_AI_PRO_UPGRADE_PRICE_CENTS
     : (getPmqPlan("ai_pro").priceCents ?? 0);
   const defaultLabel = isUpgrade
-    ? `Upgrade to AI Pro — ${formatGbp(priceCents)}`
+    ? `Upgrade to AI Pro - ${formatGbp(priceCents)}`
     : getPmqPlan("ai_pro").ctaLabel;
   const buttonLabel = label ?? defaultLabel;
 

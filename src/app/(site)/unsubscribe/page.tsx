@@ -13,7 +13,7 @@ type UnsubscribePageProps = {
 
 // Server-rendered, zero-JS unsubscribe link target for the notify-confirmation
 // email. Clicking the link unsubscribes immediately (no second "are you sure"
-// step) — standard for a simple notify list and idempotent either way.
+// step) - standard for a simple notify list and idempotent either way.
 export default async function UnsubscribePage({
   searchParams,
 }: UnsubscribePageProps) {
@@ -48,7 +48,7 @@ export default async function UnsubscribePage({
           Link isn&apos;t valid
         </h1>
         <p className="font-body text-[15px] text-ink/80">
-          This unsubscribe link doesn&apos;t match anything on our list — it
+          This unsubscribe link doesn&apos;t match anything on our list - it
           may have expired or already been used.
         </p>
       </Shell>

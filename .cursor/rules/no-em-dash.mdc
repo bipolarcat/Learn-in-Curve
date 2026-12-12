@@ -1,0 +1,35 @@
+---
+description: Never use em dashes anywhere in this project
+alwaysApply: true
+---
+
+# No em dashes
+
+**Never use the em dash character (Unicode U+2014) anywhere in this project.**
+
+That means user-facing copy, comments, docs, commit messages you draft,
+Linear/Notion text you write for this repo, lab previews, emails, FAQs, and
+decision-log lines.
+
+## Use instead
+
+- A hyphen with spaces: ` - `
+- A colon: `Title: detail`
+- A period or new sentence
+- Parentheses when an aside fits better
+
+## Also avoid lookalikes when writing new copy
+
+Prefer a normal hyphen `-` over an en dash (Unicode U+2013) in new writing, so
+dashes stay simple and consistent.
+
+## Decision log format
+
+Use a hyphen, not an em dash:
+
+`- **YYYY-MM-DD** - <what changed>. <why if needed>.`
+
+## Existing files
+
+If you touch a file that still contains U+2014, replace it while you are there.
+Do not add new ones.

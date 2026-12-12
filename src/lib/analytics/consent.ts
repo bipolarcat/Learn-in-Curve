@@ -6,7 +6,7 @@
  * us to giving a clear Accept/Reject choice before analytics ever loads. So
  * PostHog must not initialise until this module reports "granted".
  *
- * Deliberate detail — the old `lic_cookie_notice_v1` key is NOT migrated to
+ * Deliberate detail - the old `lic_cookie_notice_v1` key is NOT migrated to
  * consent. That banner was acknowledgement-only ("Got it") at a time when the
  * site ran no analytics; clicking it was not consent to be tracked, and
  * treating it as such retroactively would be exactly the dark pattern the
@@ -37,14 +37,14 @@ export function writeConsent(state: Exclude<ConsentState, "unset">): void {
   try {
     window.localStorage.setItem(CONSENT_STORAGE_KEY, state);
   } catch {
-    /* ignore — the event below still updates this page's session */
+    /* ignore - the event below still updates this page's session */
   }
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: state }));
 }
 
 /**
  * Clears the stored choice so the banner reappears. Needed because "withdraw
- * consent must be as easy as giving it" — the /cookies page links to this.
+ * consent must be as easy as giving it" - the /cookies page links to this.
  */
 export function resetConsent(): void {
   if (typeof window === "undefined") return;

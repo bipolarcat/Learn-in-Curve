@@ -4,12 +4,12 @@ import { useId, type ReactNode, type SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Recall activity glyphs — iPhone-app-thumbnail squircles with LIC color + soft morphs.
+ * Recall activity glyphs - iPhone-app-thumbnail squircles with LIC color + soft morphs.
  * Shared plate chrome: layered contact shadow + top specular + rim (Apple home-screen pop).
  */
 
 type ActivityIconProps = SVGProps<SVGSVGElement> & {
-  /** Modal open — hold the “active” morph. */
+  /** Modal open - hold the “active” morph. */
   active?: boolean;
   durationMs?: number;
 };
@@ -56,7 +56,7 @@ function AppIconPlate({
             floodOpacity="0.12"
           />
         </filter>
-        {/* Top-lit wash — brighter at the crown, like an iOS icon */}
+        {/* Top-lit wash - brighter at the crown, like an iOS icon */}
         <linearGradient id={sheen} x1="0.5" y1="0" x2="0.5" y2="1">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.18" />
           <stop offset="40%" stopColor="#ffffff" stopOpacity="0.04" />
@@ -87,7 +87,7 @@ function AppIconPlate({
           rx="14"
           fill={`url(#${shade})`}
         />
-        {/* Specular rim — brightest along the top edge */}
+        {/* Specular rim - brightest along the top edge */}
         <rect
           x="2.75"
           y="2.75"
@@ -137,7 +137,7 @@ function AppIconShell({
 }
 
 /**
- * Pair up — iPhone-style squircle thumbnail.
+ * Pair up - iPhone-style squircle thumbnail.
  * Structure: twin pillars + bridge arrow (inspired by a pairing app mark);
  * LIC orange plate; cream pillars + teal bridge arrow.
  */
@@ -187,7 +187,7 @@ export function ActivityPairupIcon({
         rimOpacity={0.2}
       />
 
-      {/* Twin pillars — cream */}
+      {/* Twin pillars - cream */}
       <rect
         x="14"
         y="16"
@@ -215,7 +215,7 @@ export function ActivityPairupIcon({
         style={{ transitionDuration: duration }}
       />
 
-      {/* Bridge arrow — teal across both pillars */}
+      {/* Bridge arrow - teal across both pillars */}
       <path
         d="M18 27.5H38.5V22.5L50 32 38.5 41.5V36.5H18Z"
         fill={`url(#${barGrad})`}
@@ -231,7 +231,7 @@ export function ActivityPairupIcon({
 }
 
 /**
- * Lineup — app squircle with ranked bars.
+ * Lineup - app squircle with ranked bars.
  * Idle: bars in short→medium→long order; hover/open: they scramble.
  */
 export function ActivityLineupIcon({
@@ -293,7 +293,7 @@ export function ActivityLineupIcon({
 }
 
 /**
- * Group up — app squircle with four colored tiles (teal / olive / gold / cream).
+ * Group up - app squircle with four colored tiles (teal / olive / gold / cream).
  * Idle: tiles gently apart; hover/open: they slide together (group).
  */
 export function ActivityGroupupIcon({

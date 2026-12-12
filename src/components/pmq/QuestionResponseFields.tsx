@@ -13,7 +13,7 @@ const MCQ_STYLES: Record<ResponseVisualState, string> = {
   default:
     "border-ink/15 bg-paper text-ink hover:border-ink/25 hover:bg-ink/[0.03]",
   selected: "border-ink/30 bg-ink/[0.05] text-ink",
-  /* Match mock quiz console rail — fill only, no ring/border outline */
+  /* Match mock quiz console rail - fill only, no ring/border outline */
   correct: "border-transparent bg-olive/[0.16] text-olive",
   incorrect: "border-transparent bg-orange/[0.14] text-orange",
   muted: "border-ink/10 bg-transparent text-ink/40",
@@ -42,7 +42,7 @@ export function McqResponseFields({
   ariaLabel: string;
   onChange: (letter: string) => void;
   getState?: (letter: string) => ResponseVisualState;
-  /** Demo console — 2×2 options on sm+ */
+  /** Demo console - 2×2 options on sm+ */
   compact?: boolean;
 }) {
   return (

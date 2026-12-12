@@ -288,7 +288,7 @@ export type MockExamSetSummary = {
   latestResult: "passed" | "refer" | null;
   hasPassed: boolean;
   latestStatus?: ExamSessionStatus | null;
-  /** Current part deadline (active sitting) — drives overview console timer. */
+  /** Current part deadline (active sitting) - drives overview console timer. */
   activePartDeadlineAt?: string | null;
   activeBreakEndsAt?: string | null;
   activeCurrentPart?: 1 | 2 | null;

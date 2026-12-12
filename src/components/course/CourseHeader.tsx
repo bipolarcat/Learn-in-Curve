@@ -8,10 +8,10 @@ import { Spinner } from "@/components/ui/spinner";
 import type { CourseSlug } from "@/lib/courses/types";
 
 type CourseHeaderProps = {
-  /** Registry slug — drives the overview back link. */
+  /** Registry slug - drives the overview back link. */
   slug: CourseSlug;
   courseName: string;
-  /** Current LO (or deeper) label when not on overview — e.g. `[{ label: "LO 3" }]`. */
+  /** Current LO (or deeper) label when not on overview - e.g. `[{ label: "LO 3" }]`. */
   breadcrumb?: { label: string; href?: string }[];
   /** 0–100 course completion. Narrow % bar when progress is shown. */
   completionPercent?: number;
@@ -19,7 +19,7 @@ type CourseHeaderProps = {
   showProgress?: boolean;
   /** @deprecated Use showProgress. */
   showStats?: boolean;
-  /** @deprecated Unused — XP no longer in course chrome. */
+  /** @deprecated Unused - XP no longer in course chrome. */
   xp?: number;
   /** Current study streak (days). */
   streak?: number;
@@ -30,13 +30,13 @@ type CourseHeaderProps = {
   userTier?: "starter" | "pro" | "ai_pro";
   /** @deprecated Prefer `userTier`. True maps to Pro (not AI Pro). */
   isPro?: boolean;
-  /** @deprecated Site chrome is always SiteHeader — ignored. */
+  /** @deprecated Site chrome is always SiteHeader - ignored. */
   showStudyNav?: boolean;
-  /** @deprecated Site chrome is always SiteHeader — ignored. */
+  /** @deprecated Site chrome is always SiteHeader - ignored. */
   isSignedIn?: boolean;
-  /** @deprecated Sub-header is not sticky — ignored. */
+  /** @deprecated Sub-header is not sticky - ignored. */
   stickyTopClassName?: string;
-  /** @deprecated Sub-header is not sticky — ignored. */
+  /** @deprecated Sub-header is not sticky - ignored. */
   sticky?: boolean;
   /** False on course overview (you are already there). */
   showOverviewLink?: boolean;
@@ -95,7 +95,7 @@ function OverviewBackButton({
 }
 
 /**
- * Course strip under SiteHeader — paired chrome language, compact study meta.
+ * Course strip under SiteHeader - paired chrome language, compact study meta.
  */
 export function CourseHeader({
   slug,

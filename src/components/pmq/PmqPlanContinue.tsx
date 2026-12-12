@@ -14,13 +14,13 @@ type PmqPlanContinueProps = {
   completedSectionIds: string[];
   /**
    * Pathway stages reached per section (0…LO_STAGE_COUNT). Orient alone
-   * counts as started — Continue, not Start.
+   * counts as started - Continue, not Start.
    */
   stageReachedBySectionId?: Record<string, number>;
 };
 
 /**
- * Title-bar Continue / Start / Open Mock — body type; bars spinner while soft-nav is pending.
+ * Title-bar Continue / Start / Open Mock - body type; bars spinner while soft-nav is pending.
  */
 export function PmqPlanContinue({
   sections,

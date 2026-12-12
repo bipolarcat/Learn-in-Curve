@@ -12,7 +12,7 @@ type ProgressCheckpointListProps = {
   loNumber: number;
   initialCompleted: number[];
   quizCompleted?: boolean;
-  /** Sealed LO — checklist is review-only. */
+  /** Sealed LO - checklist is review-only. */
   readOnly?: boolean;
   /** Fires once when the list transitions to fully checked (not on mount if already full). */
   onJustCompleted?: () => void;
@@ -21,7 +21,7 @@ type ProgressCheckpointListProps = {
 };
 
 /**
- * Quiet SaaS checklist — optimistic ticks; completion notifies parent for celebration.
+ * Quiet SaaS checklist - optimistic ticks; completion notifies parent for celebration.
  */
 export function ProgressCheckpointList({
   items,

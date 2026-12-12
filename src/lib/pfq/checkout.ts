@@ -25,7 +25,7 @@ import {
 /**
  * Consumer Contracts Regulations waiver for digital content.
  * Required, unticked until the buyer accepts on Stripe Checkout.
- * Exact wording from the commerce prompt — do not soften.
+ * Exact wording from the commerce prompt - do not soften.
  *
  * Educational note, not legal advice: solicitor review before flipping
  * PFQ_CHECKOUT_ENABLED to true in production.
@@ -113,7 +113,7 @@ export async function createPfqCheckout(input: {
    */
   /*
    * Registry holds the live Price id. Local/dev uses sk_test_, which cannot
-   * charge a live Price — prefer STRIPE_PFQ_PRO_PRICE_ID_TEST, else price_data.
+   * charge a live Price - prefer STRIPE_PFQ_PRO_PRICE_ID_TEST, else price_data.
    */
   const configuredPriceId = COURSE_STATIC["pfq-in-2-days"].stripePriceId;
   const isTestStripeKey = stripeKey.startsWith("sk_test_");
@@ -136,7 +136,7 @@ export async function createPfqCheckout(input: {
               // beside the price on Stripe Checkout, so a number that drifts
               // from the pricing card shows the buyer two different claims at
               // the moment of payment. "50+ insights" is deliberately below the
-              // real total (59 learning outcomes in PFQ_EXPECTED_OUTCOMES) —
+              // real total (59 learning outcomes in PFQ_EXPECTED_OUTCOMES)  - 
               // under-claiming is fine, over-claiming is a misleading action.
               // No price literal here: Stripe renders unit_amount itself.
               description: `Unlock the complete PFQ revision experience with ${pfqPlanFeatureValue("pro", "practice")} total practice questions, ${pfqPlanFeatureValue("pro", "mock")} timed mock exams and 50+ insights. One-off payment, 12 months' access. No subscription.`,

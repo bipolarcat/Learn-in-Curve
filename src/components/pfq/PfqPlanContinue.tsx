@@ -17,13 +17,13 @@ type PfqPlanContinueProps = {
   completedObjectives?: number[];
   /**
    * Pathway stages reached per section (0…PFQ_STAGE_COUNT). Orient alone
-   * counts as started — Continue, not Start.
+   * counts as started - Continue, not Start.
    */
   stageReachedBySectionId?: Record<string, number>;
 };
 
 /**
- * Title-bar Continue / Start / Open Mock — same dialect as PmqPlanContinue.
+ * Title-bar Continue / Start / Open Mock - same dialect as PmqPlanContinue.
  */
 export function PfqPlanContinue({
   nextObjective,

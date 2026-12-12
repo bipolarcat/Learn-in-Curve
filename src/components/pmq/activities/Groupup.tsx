@@ -57,7 +57,7 @@ const TAP_SLOP_PX = 10;
 const appleEase = [0.22, 1, 0.36, 1] as const;
 const softSpring = { type: "spring" as const, bounce: 0.08, duration: 0.36 };
 
-/** Pocket accent ink — teal / olive / gold / ink (no light wash fills). */
+/** Pocket accent ink - teal / olive / gold / ink (no light wash fills). */
 const POCKET_TONES = [
   { ink: "rgb(27, 101, 96)" },
   { ink: "rgb(79, 143, 46)" },
@@ -66,7 +66,7 @@ const POCKET_TONES = [
 ] as const;
 
 /**
- * Group up — drag chips into trays. Pointer drag only (no tap-to-select).
+ * Group up - drag chips into trays. Pointer drag only (no tap-to-select).
  * Correct drops swallow into the pocket; invite is teal wash, never orange outline.
  */
 export function Groupup({
@@ -410,7 +410,7 @@ export function Groupup({
                           marginLeft: 3,
                         }}
                       />
-                      {/* Same mark as Pair up — absolute over the spacer, not inside the float. */}
+                      {/* Same mark as Pair up - absolute over the spacer, not inside the float. */}
                       <ActivityCorrectMark className="pointer-events-none absolute right-1.5 top-1" />
                       {label}
                     </li>
@@ -524,7 +524,7 @@ export function Groupup({
   );
 }
 
-/** Folder-pocket mark — lid + outline body; lid lifts on invite / swallow. */
+/** Folder-pocket mark - lid + outline body; lid lifts on invite / swallow. */
 function PocketMark({
   open,
   swallowing,
@@ -550,7 +550,7 @@ function PocketMark({
       transition={{ duration: 0.42, ease: appleEase }}
     >
       <svg viewBox="0 0 48 48" className={cn(box, "overflow-visible")} aria-hidden>
-        {/* Body — outline only */}
+        {/* Body - outline only */}
         <rect
           x="6"
           y="20"
@@ -561,7 +561,7 @@ function PocketMark({
           stroke={tone.ink}
           strokeWidth="1.75"
         />
-        {/* Cap / lid — pivots open; sits above body with a clear gap */}
+        {/* Cap / lid - pivots open; sits above body with a clear gap */}
         <motion.g
           style={{ transformOrigin: "10px 14px" }}
           animate={

@@ -61,7 +61,7 @@ export function classifyReferrer(
       host = new URL(host.startsWith("//") ? `https:${host}` : host).hostname;
     }
   } catch {
-    /* already a bare host, or unparseable — use as-is */
+    /* already a bare host, or unparseable - use as-is */
   }
 
   // Strip trailing dots / ports

@@ -33,7 +33,7 @@ type AiProUpgradeCtaProps = {
  * Compact AI Pro checkout CTA for locked AI Pro surfaces (report, mock 4).
  *
  * Deliberately separate from `AiTutorUpgradeCta`, which still opens Pro
- * checkout — using that on an AI Pro feature is the LIC-206 failure mode.
+ * checkout - using that on an AI Pro feature is the LIC-206 failure mode.
  */
 export function AiProUpgradeCta({
   priceCents,
@@ -69,7 +69,7 @@ export function AiProUpgradeCta({
         returnPath,
         analytics,
       });
-      // LIC-206: already AI Pro — no second charge.
+      // LIC-206: already AI Pro - no second charge.
       if ("redirectTo" in result && result.redirectTo) {
         window.location.href = result.redirectTo;
         return;
@@ -86,8 +86,8 @@ export function AiProUpgradeCta({
 
   const isSm = size === "sm";
   const defaultLabel = isUpgrade
-    ? `Upgrade to AI Pro — ${priceLabel}`
-    : `Get AI Pro — ${priceLabel}`;
+    ? `Upgrade to AI Pro - ${priceLabel}`
+    : `Get AI Pro - ${priceLabel}`;
   const accessibleLabel =
     buttonAriaLabel ??
     (typeof buttonLabel === "string" ? buttonLabel : undefined) ??

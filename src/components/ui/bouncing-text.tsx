@@ -23,7 +23,7 @@ type BouncingTextProps = {
 } & ComponentPropsWithoutRef<"span">;
 
 /**
- * Per-character settle via GSAP SplitText — ease-out only (no bounce/elastic).
+ * Per-character settle via GSAP SplitText - ease-out only (no bounce/elastic).
  * Renders as `<span>`; SplitText wrappers are forced to inline.
  */
 export function BouncingText({
@@ -40,7 +40,7 @@ export function BouncingText({
 
       const split = new SplitText(textRef.current, {
         type: "chars",
-        // Keep heading markup valid — never wrap chars in <div>.
+        // Keep heading markup valid - never wrap chars in <div>.
         tag: "span",
       });
       const bounceChars = split.chars;
@@ -55,7 +55,7 @@ export function BouncingText({
           repeat: repeat === true ? -1 : repeat === false ? 0 : repeat,
           delay: i * 0.035,
         });
-        // Short ease-out settle — no overshoot past y:0.
+        // Short ease-out settle - no overshoot past y:0.
         tl.to(el, {
           duration: 0.45,
           y: 0,

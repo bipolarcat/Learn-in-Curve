@@ -2,8 +2,8 @@
  * Canonical public origin, safe to use from CLIENT components.
  *
  * Why this exists (LIC-120): auth redirect targets were built from
- * `window.location.origin`. That is technically "correct" — it is the real
- * browser origin — but it is the WRONG origin whenever the user happens to be
+ * `window.location.origin`. That is technically "correct" - it is the real
+ * browser origin - but it is the WRONG origin whenever the user happens to be
  * on the apex domain.
  *
  * `https://learnincurve.com/` redirects to `https://www.learnincurve.com/`, but
@@ -18,13 +18,13 @@
  * canonical origin, regardless of which hostname the user arrived on.
  *
  * Server-side equivalent is `getSiteOrigin(request)` in src/lib/site-origin.ts.
- * They must agree — both read NEXT_PUBLIC_SITE_URL first, with the same
+ * They must agree - both read NEXT_PUBLIC_SITE_URL first, with the same
  * loopback+LAN exception for phone-on-Wi‑Fi local testing.
  *
  * NEXT_PUBLIC_SITE_URL must be set in the deployed environment to
  * `https://www.learnincurve.com` (no trailing slash). If it is missing we fall
  * back to `window.location.origin`, which restores the old broken-on-apex
- * behaviour rather than crashing — a misconfigured env var should degrade, not
+ * behaviour rather than crashing - a misconfigured env var should degrade, not
  * take sign-up down.
  */
 import { isPrivateLanHost } from "@/lib/site-origin";

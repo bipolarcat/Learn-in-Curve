@@ -7,7 +7,7 @@ import { join } from "path";
 import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
-// free-mock is TS — parse prompts via regex from the file
+// free-mock is TS - parse prompts via regex from the file
 const freeMockSrc = readFileSync(
   join(process.cwd(), "src/content/free-mock-exam.ts"),
   "utf8",

@@ -68,7 +68,7 @@ function HeaderNavButton({
             location: analyticsLocation,
           });
         }
-        // iOS can leave :hover/:focus wash stuck after soft-nav — clear it.
+        // iOS can leave :hover/:focus wash stuck after soft-nav - clear it.
         event.currentTarget.blur();
         startTransition(() => {
           router.push(href);
@@ -147,7 +147,7 @@ export function SiteHeaderControls({
 
   const onPmqPreview = pathname === "/courses/pmq-in-5-days/preview";
   const onPfqPreview = pathname === "/courses/pfq-in-2-days/preview";
-  /** Auth + preview keep chrome minimal — no theme toggle / no auth CTA. */
+  /** Auth + preview keep chrome minimal - no theme toggle / no auth CTA. */
   const hideGuestAuthCta =
     (pathname?.startsWith("/auth") ?? false) || onPmqPreview || onPfqPreview;
   const darkModeAllowed = allowsDarkMode(pathname);

@@ -74,7 +74,7 @@ export default async function PfqMarketingPage() {
           </h1>
           <p className={styles.lead}>
             A lesson, practice sets, and three mocks mapped to every published
-            learning outcome — so you can see exactly which ones you cannot
+            learning outcome - so you can see exactly which ones you cannot
             answer yet.
           </p>
           <div className={styles.actions}>

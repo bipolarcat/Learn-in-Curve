@@ -1,20 +1,20 @@
-// Survey click-through handler — deployed as a Supabase Edge Function.
+// Survey click-through handler - deployed as a Supabase Edge Function.
 //
 // Why an Edge Function and not the Next.js page or the old static site:
 //   - The new Learn in Curve platform (Next.js) isn't deployed anywhere yet,
 //     so links pointing at it would 404 for real recipients.
 //   - The live "PMQ in 5 days" site (pmqin5days.learnincurve.com) is served
-//     by Caddy's `file_server` directive off plain static files — there is
+//     by Caddy's `file_server` directive off plain static files - there is
 //     no server-side code running there at all, so it can't record a click
 //     server-side, and we don't want to bolt a new backend onto a site we
 //     were originally told never to touch.
 //   - Supabase is already live and already holds the data. An Edge Function
-//     is infrastructure we already have — no new hosting, no touching either
+//     is infrastructure we already have - no new hosting, no touching either
 //     website, works today. See BUSINESS_STATE.md 2026-07-07 entry.
 //
 // Same flow/logic as the original src/app/survey/[token]/page.tsx (kept as
 // reference/for when the Next.js app eventually deploys), reimplemented as
-// a single Deno HTTP handler returning raw HTML. Zero client-side JS —
+// a single Deno HTTP handler returning raw HTML. Zero client-side JS  - 
 // every step is either a plain link (the click itself is the answer) or a
 // native GET <form> for the two free-text steps.
 //
@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
   const token = url.searchParams.get("token");
 
   if (!token) {
-    return page(body("Missing link — this URL is incomplete."));
+    return page(body("Missing link - this URL is incomplete."));
   }
 
   const { data: invite } = await supabase
@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
   if (!invite) {
     return page(
       body(
-        "This link isn't valid — it may have expired or been copied incorrectly. No worries either way, thanks for stopping by.",
+        "This link isn't valid - it may have expired or been copied incorrectly. No worries either way, thanks for stopping by.",
       ),
     );
   }
@@ -150,12 +150,12 @@ Deno.serve(async (req: Request) => {
 
   // NOTE: req.url's origin/pathname inside the edge runtime do NOT match the
   // public https://<ref>.supabase.co/functions/v1/<slug> invocation URL
-  // (confirmed by test call 2026-07-07 — it resolves to a bare, http://
+  // (confirmed by test call 2026-07-07 - it resolves to a bare, http://
   // internal address). Hardcode the real public base instead.
   const functionUrl = "https://dbjoimidfbftammchnql.supabase.co/functions/v1/survey";
   const base = `${functionUrl}?token=${token}`;
   // GET <form action="..."> REPLACES the action URL's query string with the
-  // form's own fields on submit — it doesn't append to it. So every form
+  // form's own fields on submit - it doesn't append to it. So every form
   // below must carry `token` as its own hidden input, and the action itself
   // must be the bare functionUrl (no query), or the token gets silently
   // dropped when the free-text steps submit.
@@ -163,7 +163,7 @@ Deno.serve(async (req: Request) => {
   // --- Terminal states ---
   if (improve !== undefined || note !== undefined || isDone) {
     return page(
-      heading("Thanks — genuinely appreciate it 🎉") +
+      heading("Thanks - genuinely appreciate it 🎉") +
         body("That's everything. Have a good one."),
     );
   }
@@ -201,7 +201,7 @@ Deno.serve(async (req: Request) => {
     return page(
       heading("Great to hear!") +
         body(
-          "We're about to launch a free, gamified upgrade of PMQ in 5 days — including an AI tutor. Want early access as new features roll out?",
+          "We're about to launch a free, gamified upgrade of PMQ in 5 days - including an AI tutor. Want early access as new features roll out?",
         ) +
         linkButton(`${base}&r=${r}&l=${lParam}&a=y`, "Yes", COLORS.olive) +
         ghostButton(`${base}&r=${r}&l=${lParam}&a=n`, "No thanks"),

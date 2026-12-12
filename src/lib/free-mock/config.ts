@@ -33,7 +33,7 @@ export type FreeMockExamConfig = {
   resultsCtaKind: FreeMockResultsCtaKind;
   /** Pricing href when resultsCtaKind is pricing; null for waitlist. */
   ctaHref: string | null;
-  /** Results button label — "See pricing" across exams. */
+  /** Results button label - "See pricing" across exams. */
   ctaLabel: string;
   waitlistNotifyKey: string | null;
   waitlistSubjectLabel: string | null;

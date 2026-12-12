@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   const pageUrl = body.pageUrl?.trim() || "Unknown";
 
   // Signed-in users: trust the server-verified session email, ignore
-  // whatever (if anything) the client sent — never trust a client-supplied
+  // whatever (if anything) the client sent - never trust a client-supplied
   // email for an authenticated identity.
   // Signed-out users: an email is required and must look like an email.
   let email: string;
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
 
   if (!sent) {
     return NextResponse.json(
-      { error: "Couldn't send feedback right now — please try again" },
+      { error: "Couldn't send feedback right now - please try again" },
       { status: 500 },
     );
   }

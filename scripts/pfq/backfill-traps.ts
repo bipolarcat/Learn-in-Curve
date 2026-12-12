@@ -1,7 +1,7 @@
 /**
  * Detect and (after human review) backfill pfq_questions.traps tags.
  *
- * Never writes in a single pass — detection accuracy varies by trap type.
+ * Never writes in a single pass - detection accuracy varies by trap type.
  *
  *   npx tsx scripts/pfq/backfill-traps.ts --report
  *   npx tsx scripts/pfq/backfill-traps.ts --apply
@@ -30,7 +30,7 @@ const DEFAULT_REPORT = join(
 
 /**
  * Inverted-question operators only (trap school: pick the false / absent option).
- * Do not use a bare "not" word match — that tags contrastive and scenario stems.
+ * Do not use a bare "not" word match - that tags contrastive and scenario stems.
  */
 const INVERTED_NEGATIVE_PATTERNS: { label: string; re: RegExp }[] = [
   { label: "which ... is not", re: /\bwhich\b[\s\S]{0,160}?\bis\s+not\b/i },
@@ -86,7 +86,7 @@ type Proposal = {
   evidence: string;
   stem_excerpt: string;
   existing_traps: string[];
-  /** Already present on the row — kept for overlap sanity checks; --apply skips. */
+  /** Already present on the row - kept for overlap sanity checks; --apply skips. */
   already_tagged: boolean;
   approved: boolean;
 };
@@ -234,7 +234,7 @@ function detectProposals(rows: QuestionRow[]): {
       if (!isPfqTrapTag(t)) unknownTags.add(t);
     }
 
-    // 2a — inverted negative stem only (not contrastive / scenario "not")
+    // 2a - inverted negative stem only (not contrastive / scenario "not")
     const neg = findInvertedNegative(row.stem);
     if (neg) {
       const already = existing.includes("negative_stem");
@@ -252,7 +252,7 @@ function detectProposals(rows: QuestionRow[]): {
       });
     }
 
-    // 2b — multi-select
+    // 2b - multi-select
     const isMulti =
       row.type === "multi_select" ||
       (Array.isArray(row.items) && row.items.length > 0);
@@ -276,9 +276,9 @@ function detectProposals(rows: QuestionRow[]): {
       });
     }
 
-    // 2c — absolutes retired: do not detect or propose
+    // 2c - absolutes retired: do not detect or propose
 
-    // 2d — near-miss definition pairs
+    // 2d - near-miss definition pairs
     const options = row.options ?? {};
     const haystack = [
       row.stem,
@@ -368,7 +368,7 @@ function buildReport(rows: QuestionRow[]): Report {
 
 function printSummary(report: Report) {
   const s = report.summary;
-  console.log("PFQ trap backfill — report");
+  console.log("PFQ trap backfill - report");
   console.log(`  active questions:     ${s.active_questions}`);
   console.log(`  currently tagged:     ${s.currently_tagged}`);
   console.log(`  proposed additions:   ${s.proposed_additions}`);
@@ -474,7 +474,7 @@ async function applyApproved(
     }
   }
 
-  console.log("PFQ trap backfill — apply");
+  console.log("PFQ trap backfill - apply");
   console.log(`  approved proposals: ${approved.length}`);
   console.log(`  rows updated:       ${updated}`);
   console.log(`  rows skipped (idempotent): ${skipped}`);

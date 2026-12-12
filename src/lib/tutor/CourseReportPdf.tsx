@@ -113,7 +113,7 @@ export function CourseReportPdfDocument({
   });
 
   return (
-    <Document title={`${courseName} — end-of-course report`}>
+    <Document title={`${courseName} - end-of-course report`}>
       <Page size="A4" style={styles.page}>
         <Text style={styles.title}>End-of-course report</Text>
         <Text style={styles.subtitle}>

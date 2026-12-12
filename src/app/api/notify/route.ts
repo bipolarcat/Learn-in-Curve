@@ -71,7 +71,7 @@ async function writeSignupRecord(
       };
       const marketing =
         Boolean(prev.marketing_consent) || record.marketing_consent;
-      // `course` is the pre-2026-07-30 single-membership shape — fold it in so
+      // `course` is the pre-2026-07-30 single-membership shape - fold it in so
       // older records aren't silently dropped when they're next touched.
       const previousLists = [
         ...(Array.isArray(prev.lists) ? prev.lists : []),
@@ -133,7 +133,7 @@ async function upsertPerson(
     return { token: inserted?.unsubscribe_token ?? null, existed: false };
   }
 
-  // 23505 = already known to us. Only ever UPGRADE consent here — never write
+  // 23505 = already known to us. Only ever UPGRADE consent here - never write
   // `marketing_consent: false` over an existing true, or an unticked box on a
   // later form would silently revoke a consent the user did give.
   if (error.code === "23505") {
@@ -199,7 +199,7 @@ async function addMemberships(
 /**
  * Public opt-in for launch waitlists and the marketing newsletter.
  *
- * Membership is rows in `waitlist_signups`, one per (email, list_key) — see
+ * Membership is rows in `waitlist_signups`, one per (email, list_key) - see
  * migration 20260730160000. Ticking marketing adds a SECOND row for the
  * newsletter list rather than overwriting the launch list, because asking to
  * hear about a launch and agreeing to ongoing marketing are separate consents
@@ -211,7 +211,7 @@ export async function POST(request: Request) {
     course?: unknown;
     list?: unknown;
     marketingConsent?: unknown;
-    // Ignored if present — is_internal is computed server-side only.
+    // Ignored if present - is_internal is computed server-side only.
     is_internal?: unknown;
   };
   try {
@@ -243,7 +243,7 @@ export async function POST(request: Request) {
 
   const isInternal = isInternalEmail(email);
   // Newsletter form submission IS the consent act. Do not trust a missing
-  // client field (column default is false — that was the original bug).
+  // client field (column default is false - that was the original bug).
   // Internal/test addresses never record marketing consent.
   const marketingConsent = isInternal
     ? false
@@ -285,7 +285,7 @@ export async function POST(request: Request) {
       updated_at: now,
     });
 
-    // Notify admin of every genuinely new public subscription — skip internal
+    // Notify admin of every genuinely new public subscription - skip internal
     // so test/founder rows don't look like list growth.
     if (!alreadySubscribed && !isInternal) {
       const londonTime = new Date().toLocaleString("en-GB", {

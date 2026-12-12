@@ -247,7 +247,7 @@
           "placement": "after_section",
           "heading": "Risk management: the process",
           "file": null,
-          "spec": "Six stages drawn as a closed loop rather than a line: identification, analysis, response, monitoring, escalation, closure — with monitoring feeding back into identification to show emerging risks re-entering. Mark escalation as a branch upward to sponsor and governance board rather than a step in sequence, since it happens from several stages. The loop and the upward branch are both structural points.",
+          "spec": "Six stages drawn as a closed loop rather than a line: identification, analysis, response, monitoring, escalation, closure - with monitoring feeding back into identification to show emerging risks re-entering. Mark escalation as a branch upward to sponsor and governance board rather than a step in sequence, since it happens from several stages. The loop and the upward branch are both structural points.",
           "alt": "The risk management process drawn as a loop through identification, analysis, response, monitoring and closure, with escalation branching upward to the sponsor and governance board and monitoring feeding emerging risks back into identification."
         },
         {
@@ -267,7 +267,7 @@
           "placement": "after_section",
           "heading": "Risk analysis: qualitative and quantitative",
           "file": "lo23-probability-impact.svg",
-          "spec": "A probability against impact grid with graded bands — very low to very high on both axes — so that the product of the two determines priority. Show the high-probability high-impact corner as the escalation zone. Note that BoK Figure 5.10.3 uses a numeric probability scale; ours should convey the same factual relationship without reproducing that figure's specific values or colour scheme. The v1 library has a five-by-five matrix asset that the diagram audit flagged as unconvertible to Mermaid — check it before drawing new.",
+          "spec": "A probability against impact grid with graded bands - very low to very high on both axes - so that the product of the two determines priority. Show the high-probability high-impact corner as the escalation zone. Note that BoK Figure 5.10.3 uses a numeric probability scale; ours should convey the same factual relationship without reproducing that figure's specific values or colour scheme. The v1 library has a five-by-five matrix asset that the diagram audit flagged as unconvertible to Mermaid - check it before drawing new.",
           "alt": "A grid plotting risk probability against impact with graded bands, showing that priority rises with the combination of the two and that the highest corner is the escalation zone.",
           "width": 1024,
           "height": 705
@@ -751,7 +751,7 @@
   ],
   "source_confidence": [
     {
-      "claim": "All substantive content across 23a to 23d — risk and issue definitions, the problem/issue distinction, benefits, contingency types, both process sets, qualitative and quantitative analysis, the six proactive and two reactive responses, and the governance content.",
+      "claim": "All substantive content across 23a to 23d - risk and issue definitions, the problem/issue distinction, benefits, contingency types, both process sets, qualitative and quantitative analysis, the six proactive and two reactive responses, and the governance content.",
       "sub_outcome": "23a",
       "level": "sourced",
       "basis": "BoK 8e 5.10 (p309), 5.10.1 (p310-311), 5.10.2 (p312-313), 5.10.3 (p314-315), 5.10.4 (p316-317) for risk and issues; 5.4.3 (p260-261) and 5.4.4 (p262-263) for identification and contingency planning; 5.8.3 (p296-297) for contingency types and drawdown. The response sets are stated verbatim at 5.10.2 (p312), including avoid/reduce/transfer and exploit/enhance/share.",
@@ -761,7 +761,7 @@
       "claim": "The linear versus iterative comparison table for how risk and issue stages differ.",
       "sub_outcome": "23b",
       "level": "assembled",
-      "basis": "The syllabus asks specifically why these stages differ by life cycle. BoK 8e 5.10 does **not** address the question directly — it states only that risk analysis is required 'regardless of the life cycle approach chosen' (5.10.3, p315). The comparison is built from sourced life cycle characteristics elsewhere: end-of-iteration reviews and the value proposition test at 2.6.1 (p102), timeboxes at 5.5.1 (p267), contingency as additional timeboxed iterations at 5.8.3 (p296), and continuous risk identification at 5.4.3 (p261).",
+      "basis": "The syllabus asks specifically why these stages differ by life cycle. BoK 8e 5.10 does **not** address the question directly - it states only that risk analysis is required 'regardless of the life cycle approach chosen' (5.10.3, p315). The comparison is built from sourced life cycle characteristics elsewhere: end-of-iteration reviews and the value proposition test at 2.6.1 (p102), timeboxes at 5.5.1 (p267), contingency as additional timeboxed iterations at 5.8.3 (p296), and continuous risk identification at 5.4.3 (p261).",
       "risk": "Moderate, and the main flag in this LO. Every element traces to the source, but BoK does not make the life cycle comparison the syllabus asks for, so the table is our synthesis. The content deliberately closes with BoK's own statement that rigour does not reduce in iterative work, to prevent the comparison being misread as 'iterative means lighter risk management'."
     },
     {
@@ -769,14 +769,14 @@
       "sub_outcome": "23c",
       "level": "assembled",
       "basis": "All six responses and their definitions are sourced verbatim from BoK 8e 5.10.2 (p312). BoK lists them as two separate sets rather than as mirrored pairs; the pairing by mechanism is our pedagogy.",
-      "risk": "Low. The pairing is a memory device over sourced content, and it holds — each pair genuinely uses the same mechanism in opposite directions."
+      "risk": "Low. The pairing is a memory device over sourced content, and it holds - each pair genuinely uses the same mechanism in opposite directions."
     },
     {
       "claim": "The probability-impact grid diagram spec.",
       "sub_outcome": "23b",
       "level": "sourced",
       "basis": "BoK 8e Figure 5.10.3 (p314-315) shows a probability and impact grid with a numeric probability scale.",
-      "risk": "None on substance. Recorded because the extracted figure text was partially fragmented and the source figure carries specific numeric values; the diagram spec deliberately conveys the factual relationship without reproducing those values or the figure's arrangement. The v1 library contains a five-by-five probability-impact matrix that the diagram audit flagged as unconvertible to Mermaid — worth checking before drawing new."
+      "risk": "None on substance. Recorded because the extracted figure text was partially fragmented and the source figure carries specific numeric values; the diagram spec deliberately conveys the factual relationship without reproducing those values or the figure's arrangement. The v1 library contains a five-by-five probability-impact matrix that the diagram audit flagged as unconvertible to Mermaid - worth checking before drawing new."
     }
   ]
 }

@@ -6,7 +6,7 @@
  *   - PFQ in 2 days/pfq-questions.json          (mock_suitable: true, variant: 1)
  *   - PFQ in 2 days/pfq-practice-questions.json  (practice-only; partial OK while authoring)
  *
- * mock_suitable and variant are mapped explicitly — never rely on column defaults
+ * mock_suitable and variant are mapped explicitly - never rely on column defaults
  * (default mock_suitable=false would leave the mock undrawable).
  */
 
@@ -37,7 +37,7 @@ const EXPECTED = [
   "10.1", "10.2", "10.3", "10.4",
 ];
 
-const EM_DASH_RE = /—|–/;
+const EM_DASH_RE = / - |–/;
 const OPTION_LETTER_RE = /\boption [a-d]\b/i;
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -60,7 +60,7 @@ function loadQuestions(path, { required }) {
       console.error("Missing required bank file:", path);
       process.exit(1);
     }
-    console.warn("Practice bank not found yet — seeding mock only:", path);
+    console.warn("Practice bank not found yet - seeding mock only:", path);
     return [];
   }
   const raw = JSON.parse(readFileSync(path, "utf8"));
@@ -241,7 +241,7 @@ for (const row of rows) {
 
 if (toUpsert.length === 0) {
   console.log(
-    `No changes — ${rows.length} questions already match (${mockQuestions.length} mock + ${practiceQuestions.length} practice).`,
+    `No changes - ${rows.length} questions already match (${mockQuestions.length} mock + ${practiceQuestions.length} practice).`,
   );
 } else {
   const { error } = await supabase.from("pfq_questions").upsert(toUpsert, {
@@ -283,5 +283,5 @@ if (stillMissing.length) {
 }
 
 console.log(
-  `OK — ${EXPECTED.length} outcomes each have ≥1 mock_suitable question in the live bank.`,
+  `OK - ${EXPECTED.length} outcomes each have ≥1 mock_suitable question in the live bank.`,
 );

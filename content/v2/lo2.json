@@ -103,7 +103,7 @@
           "placement": "after_section",
           "heading": "Temporary structures: functional, matrix and project",
           "file": "lo2-org-structures.svg",
-          "spec": "Three org charts side by side — functional, matrix, project — with two opposing authority gradients running across them: line manager authority max-to-min left to right, project manager authority min-to-max. A v1 asset already exists at `PMQ in 5 days/public/diagrams/LO2-1_org-structure-authority.svg` and may be reusable or a starting point.",
+          "spec": "Three org charts side by side - functional, matrix, project - with two opposing authority gradients running across them: line manager authority max-to-min left to right, project manager authority min-to-max. A v1 asset already exists at `PMQ in 5 days/public/diagrams/LO2-1_org-structure-authority.svg` and may be reusable or a starting point.",
           "alt": "Functional, matrix and project organisational structures shown side by side, with line manager authority decreasing and project manager authority increasing across the three.",
           "width": 1024,
           "height": 705
@@ -295,7 +295,7 @@
           "placement": "after_section",
           "heading": "Governance roles: the ones the syllabus names",
           "file": "lo2-governance-structure.svg",
-          "spec": "Vertical hierarchy: management board → project sponsor → project board / steering group (marked 'if applicable') → project manager → project team. Internal and external stakeholders shown as dotted inputs to the sponsor. Product owner shown as a dotted branch off the project manager, labelled 'iterative life cycles only'. Users shown as a dotted link from the project team. The dotted lines matter — they mark roles that are context-dependent rather than always present.",
+          "spec": "Vertical hierarchy: management board → project sponsor → project board / steering group (marked 'if applicable') → project manager → project team. Internal and external stakeholders shown as dotted inputs to the sponsor. Product owner shown as a dotted branch off the project manager, labelled 'iterative life cycles only'. Users shown as a dotted link from the project team. The dotted lines matter - they mark roles that are context-dependent rather than always present.",
           "alt": "Generic project governance structure showing the management board above the project sponsor, the project board beneath the sponsor, the project manager reporting to the board, and the project team beneath the project manager, with stakeholders, users and a product owner shown as related roles.",
           "width": 1024,
           "height": 705
@@ -411,7 +411,7 @@
           "placement": "after_section",
           "heading": "Life cycle and governance: how the choice changes the framework",
           "file": null,
-          "spec": "Two horizontal tracks stacked for comparison. Top: linear — Concept → gate → Definition → gate → Deployment → gate → Transition, gates drawn as diamonds. Bottom: iterative — Iteration → review → Iteration → review → Iteration, with the review labelled 'value proposition still positive?'. The visual argument is frequency: three gates versus a review after every cycle. Iterative governance is more frequent, not lighter.",
+          "spec": "Two horizontal tracks stacked for comparison. Top: linear - Concept → gate → Definition → gate → Deployment → gate → Transition, gates drawn as diamonds. Bottom: iterative - Iteration → review → Iteration → review → Iteration, with the review labelled 'value proposition still positive?'. The visual argument is frequency: three gates versus a review after every cycle. Iterative governance is more frequent, not lighter.",
           "alt": "Linear life cycle with decision gates between each phase, compared with an iterative life cycle with a review at the end of every iteration testing whether the value proposition remains positive."
         }
       ],
@@ -695,24 +695,24 @@
   ],
   "source_confidence": [
     {
-      "claim": "Product owner definition and responsibilities — represents the user, prioritises what is built next, accepts outputs on the user's behalf.",
+      "claim": "Product owner definition and responsibilities - represents the user, prioritises what is built next, accepts outputs on the user's behalf.",
       "sub_outcome": "2b",
       "level": "inferred",
       "basis": "Named explicitly in the PMQ 2024 syllabus for 2b, but BoK 8e mentions the role only twice in passing (p159 transition acceptance, p246 quality sign-off) and never defines it. Definition written from standard iterative practice.",
-      "risk": "A candidate could be examined on a definition the permitted sources do not supply. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean — not verification against a published sample paper. Content checked against that standard and accepted."
+      "risk": "A candidate could be examined on a definition the permitted sources do not supply. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean - not verification against a published sample paper. Content checked against that standard and accepted."
     },
     {
       "claim": "Limits of financial authority modelled as a four-level escalation ladder: project manager → sponsor → governance board → corporate.",
       "sub_outcome": "2c",
       "level": "constructed",
-      "basis": "BoK 8e supports the components — delegated limits of authority and escalation routes (p102), sponsor secures funding and top-level contingency (p104), board determines change requests and escalates beyond its authority (p108-109). The ladder itself is our synthesis, not a BoK structure.",
+      "basis": "BoK 8e supports the components - delegated limits of authority and escalation routes (p102), sponsor secures funding and top-level contingency (p104), board determines change requests and escalates beyond its authority (p108-109). The ladder itself is our synthesis, not a BoK structure.",
       "risk": "Defensible and standard, but presented as if sourced. Keep the components; do not let the table harden into something a learner quotes back as APM doctrine."
     },
     {
       "claim": "Responsibilities listed for 'users' and 'project team members'.",
       "sub_outcome": "2b",
       "level": "assembled",
-      "basis": "Named in the syllabus for 2b. BoK 8e has no consolidated statement of either role; assembled from scattered references — users accepting deliverables at transition (p159), user interests represented on the governance board (p108), user feedback in iterative delivery.",
+      "basis": "Named in the syllabus for 2b. BoK 8e has no consolidated statement of either role; assembled from scattered references - users accepting deliverables at transition (p159), user interests represented on the governance board (p108), user feedback in iterative delivery.",
       "risk": "Low. Uncontroversial content, but it is our composition rather than a source list."
     },
     {

@@ -175,8 +175,8 @@
           "placement": "after_section",
           "heading": "Conflict states: three, not two",
           "file": null,
-          "spec": "Three panels side by side, with an implied performance axis. Negative conflict: acrimonious, disrespectful, poorly managed, elevated emotional effect — arrow pointing down, 'drives performance down'. Positive conflict: considered, respectful, well facilitated, measured responses — arrow pointing up, 'drives performance up'. No conflict: fake comfort, groupthink, risky shift, suppressed ideas and feelings — 'creates additional risk'. The crucial design point is that 'no conflict' must not look like the safe middle option; it needs to read as its own failure state.",
-          "alt": "Three states compared — negative conflict driving performance down, positive conflict driving it up, and no conflict producing fake comfort, groupthink and risky shift that create additional risk."
+          "spec": "Three panels side by side, with an implied performance axis. Negative conflict: acrimonious, disrespectful, poorly managed, elevated emotional effect - arrow pointing down, 'drives performance down'. Positive conflict: considered, respectful, well facilitated, measured responses - arrow pointing up, 'drives performance up'. No conflict: fake comfort, groupthink, risky shift, suppressed ideas and feelings - 'creates additional risk'. The crucial design point is that 'no conflict' must not look like the safe middle option; it needs to read as its own failure state.",
+          "alt": "Three states compared - negative conflict driving performance down, positive conflict driving it up, and no conflict producing fake comfort, groupthink and risky shift that create additional risk."
         }
       ],
       "exam_tips": [
@@ -302,7 +302,7 @@
           "placement": "after_section",
           "heading": "The five conflict strategies: the Thomas-Kilmann model",
           "file": null,
-          "spec": "A grid with assertiveness / desire to meet personal needs on the vertical axis (low to high) and cooperativeness / desire to meet others' needs on the horizontal (low to high). Place compete top-left, collaborate top-right, avoid bottom-left, accommodate bottom-right, compromise in the centre. Label each axis with what it actually means — outcome priority vertically, relationship priority horizontally — because that translation is what makes the model usable. Note BoK Figure 4.2.2 is adapted from the TKI Conflict Model, Kilmann Diagnostics LLC, so ours must be an original depiction of the same two factual axes and five named modes.",
+          "spec": "A grid with assertiveness / desire to meet personal needs on the vertical axis (low to high) and cooperativeness / desire to meet others' needs on the horizontal (low to high). Place compete top-left, collaborate top-right, avoid bottom-left, accommodate bottom-right, compromise in the centre. Label each axis with what it actually means - outcome priority vertically, relationship priority horizontally - because that translation is what makes the model usable. Note BoK Figure 4.2.2 is adapted from the TKI Conflict Model, Kilmann Diagnostics LLC, so ours must be an original depiction of the same two factual axes and five named modes.",
           "alt": "A grid plotting five conflict strategies by assertiveness against cooperativeness, with compete, collaborate, avoid, accommodate and compromise positioned according to whether the outcome or the relationship takes priority."
         },
         {
@@ -312,7 +312,7 @@
           "placement": "after_section",
           "heading": "Conflict resolution: the sequence",
           "file": "lo11-resolution-sequence.svg",
-          "spec": "Five steps in sequence: choose to engage positively, build rapport, share facts and feelings, agree criteria for resolution, explore options — with a loop on the final step showing exploration continues until agreement. Mark the rapport step as a gate that cannot be bypassed, since without it the later steps do not work.",
+          "spec": "Five steps in sequence: choose to engage positively, build rapport, share facts and feelings, agree criteria for resolution, explore options - with a loop on the final step showing exploration continues until agreement. Mark the rapport step as a gate that cannot be bypassed, since without it the later steps do not work.",
           "alt": "Five conflict resolution steps in sequence from choosing to engage positively through building rapport, sharing, agreeing criteria and exploring options until agreement is reached.",
           "width": 1024,
           "height": 705
@@ -550,10 +550,10 @@
   ],
   "source_confidence": [
     {
-      "claim": "All substantive content for 11a, 11b and 11c — definition and sources of conflict, escalation signals, the three states, groupthink and risky shift, the two intervention objectives, the resolution sequence, the five strategies and their dimensions, mediator versus arbitrator, and escalation protocols.",
+      "claim": "All substantive content for 11a, 11b and 11c - definition and sources of conflict, escalation signals, the three states, groupthink and risky shift, the two intervention objectives, the resolution sequence, the five strategies and their dimensions, mediator versus arbitrator, and escalation protocols.",
       "sub_outcome": "11a",
       "level": "sourced",
-      "basis": "BoK 8e 4.2 (p181), 4.2.1 (p182-183), 4.2.2 (p184-185), 4.2.3 (p186-187). SOURCE_MAP noted Thomas-Kilmann is present with four references, and that is confirmed — the five modes and both dimensions are covered directly.",
+      "basis": "BoK 8e 4.2 (p181), 4.2.1 (p182-183), 4.2.2 (p184-185), 4.2.3 (p186-187). SOURCE_MAP noted Thomas-Kilmann is present with four references, and that is confirmed - the five modes and both dimensions are covered directly.",
       "risk": "None. LO11 is the second-best-sourced LO authored so far after LO7."
     },
     {
@@ -567,7 +567,7 @@
       "claim": "The 'why project work generates conflict structurally' section in 11a.",
       "sub_outcome": "11a",
       "level": "assembled",
-      "basis": "Every element is sourced but from outside the conflict chapter — no positional power and organisational politics at 4.1.2 (p174), multiple organisations and conflicting priorities at 4.1.2 (p174), competing direction from different managers at 2.6.3 (p106). The conflict chapter itself gives only 'what to do, processes to follow, or relationships'.",
+      "basis": "Every element is sourced but from outside the conflict chapter - no positional power and organisational politics at 4.1.2 (p174), multiple organisations and conflicting priorities at 4.1.2 (p174), competing direction from different managers at 2.6.3 (p106). The conflict chapter itself gives only 'what to do, processes to follow, or relationships'.",
       "risk": "Low. The syllabus asks for sources of conflict and BoK's direct answer is brief, so drawing the structural causes from elsewhere in the source strengthens the answer without inventing anything."
     },
     {
@@ -575,7 +575,7 @@
       "sub_outcome": "11c",
       "level": "sourced",
       "basis": "BoK 8e 4.2 (p181) frames negotiation as a form of positive conflict, and 4.2.3 (p186) states the five conflict strategies apply to the bargaining step, naming hard bargaining as the competing mode.",
-      "risk": "None. Recorded because negotiation is examined under LO5 but sourced from this chapter — the two LOs must stay consistent if either is later revised."
+      "risk": "None. Recorded because negotiation is examined under LO5 but sourced from this chapter - the two LOs must stay consistent if either is later revised."
     }
   ]
 }

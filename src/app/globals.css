@@ -27,13 +27,13 @@
   --sand-rgb: 232 206 147;
   --paper-rgb: 251 243 225;
   --line-rgb: 190 159 108;
-  /* Matches baked-in profile avatar PNG plates — never flips in .dark */
+  /* Matches baked-in profile avatar PNG plates - never flips in .dark */
   --avatar-plate-rgb: 244 233 214;
   --shadow-ink: #241a12;
   --dot-grid: rgba(36, 26, 18, 0.16);
   --orange: #d5501f;
   --orange-rgb: 213 80 31;
-  /* AA (≥4.5:1) orange for small text on ink — cream-tinted brand orange */
+  /* AA (≥4.5:1) orange for small text on ink - cream-tinted brand orange */
   --orange-on-ink: #d85e2f;
   --orange-action: #a83b14;
   --orange-action-hover: #8f3010;
@@ -50,7 +50,7 @@
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  /* Site-wide scrollbar — quiet trough, teal lozenge, orange hover */
+  /* Site-wide scrollbar - quiet trough, teal lozenge, orange hover */
   --scrollbar-size: 12px;
   --scrollbar-thumb: color-mix(in srgb, var(--teal) 58%, var(--shadow-ink));
   --scrollbar-thumb-hover: var(--orange);
@@ -178,7 +178,7 @@ body {
   background: transparent;
 }
 
-/* Preview sign-up sticky — overflow-x-clip creates a scrollport and kills sticky.
+/* Preview sign-up sticky - overflow-x-clip creates a scrollport and kills sticky.
    Unlock both html + body while the preview pin is mounted (desktop). */
 html[data-preview-signup-pin="1"],
 html[data-preview-signup-pin="1"] body,
@@ -232,7 +232,7 @@ body[data-preview-signup-pin="1"] {
     caret-color: var(--orange);
   }
 
-  /* Icon-only chips — no .btn text chrome; stamps carry their own border */
+  /* Icon-only chips - no .btn text chrome; stamps carry their own border */
 
   @media (prefers-reduced-transparency: reduce) {
     .site-header-shell .site-header {
@@ -369,7 +369,7 @@ body[data-preview-signup-pin="1"] {
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     -webkit-overflow-scrolling: touch;
-    /* Quieter than the site teal/orange scrollbar — tables only need a hint. */
+    /* Quieter than the site teal/orange scrollbar - tables only need a hint. */
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--ink-rgb) / 0.22) transparent;
   }
@@ -441,7 +441,7 @@ body[data-preview-signup-pin="1"] {
     @apply bg-cream/50;
   }
 
-  /* Learn core — quiet body rhythm; headings sized in CoreContentBlock.
+  /* Learn core - quiet body rhythm; headings sized in CoreContentBlock.
      library-core aliases the same rules for the public /library hub
      without renaming the paid-course class (still used by CoreContentBlock). */
   .pmq-markdown--learn-core,
@@ -477,7 +477,7 @@ body[data-preview-signup-pin="1"] {
     @apply my-3 max-w-full min-w-0;
   }
 
-  /* Outer frame — thin grey outline; continuous even when cell borders collapse. */
+  /* Outer frame - thin grey outline; continuous even when cell borders collapse. */
   .pmq-markdown--learn-core .markdown-table-shell,
   .pmq-markdown--library-core .markdown-table-shell {
     @apply overflow-hidden rounded-lg border border-ink/15 bg-paper;
@@ -530,7 +530,7 @@ body[data-preview-signup-pin="1"] {
     @apply max-w-full overflow-x-auto;
   }
 }
-/* scroll reveal — visible by default; animated only when JS enables it */
+/* scroll reveal - visible by default; animated only when JS enables it */
 .reveal.reveal-animated {
   opacity: 0;
   transform: translateY(20px);
@@ -544,7 +544,7 @@ body[data-preview-signup-pin="1"] {
   transform: translateY(0);
 }
 
-/* Hero animals — critical layout in globals so FOUC can't paint wrong
+/* Hero animals - critical layout in globals so FOUC can't paint wrong
    before the CSS module arrives. Mirrors HeroAnimalsScene.module.css. */
 [data-hero-animals] {
   position: relative;
@@ -581,7 +581,7 @@ body[data-preview-signup-pin="1"] {
   max-height: 100%;
 }
 
-/* Hero — signature entrance (load only). Visible by default; motion enhances. */
+/* Hero - signature entrance (load only). Visible by default; motion enhances. */
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
@@ -662,7 +662,7 @@ body[data-preview-signup-pin="1"] {
   }
 }
 
-/* Courses catalogue — scene behind UI; subtle settle, not a punch-in zoom */
+/* Courses catalogue - scene behind UI; subtle settle, not a punch-in zoom */
 @keyframes courses-hero-drift {
   from {
     transform: scale(1.04);
@@ -679,7 +679,7 @@ body[data-preview-signup-pin="1"] {
   }
 }
 
-/* Landing Inspo scenes — transform-only, motion-safe */
+/* Landing Inspo scenes - transform-only, motion-safe */
 @keyframes landing-ken-burns {
   0% {
     transform: scale(1) translate(0, 0);
@@ -749,7 +749,7 @@ body[data-preview-signup-pin="1"] {
   }
 }
 
-/* Grid list stagger — fires when parent ScrollReveal becomes visible */
+/* Grid list stagger - fires when parent ScrollReveal becomes visible */
 .stagger-parent.reveal-animated:not(.visible) .stagger-item {
   opacity: 0;
   transform: translateY(16px);
@@ -833,7 +833,7 @@ body[data-preview-signup-pin="1"] {
   }
 }
 
-/* Dashboard home scene — continuous idle motion */
+/* Dashboard home scene - continuous idle motion */
 @keyframes dash-lamp-sway {
   0%,
   100% {
@@ -996,7 +996,7 @@ body[data-preview-signup-pin="1"] {
 }
 
 /*
- * Header guest auth CTA — sheen from 21st Shiny Button; hairline via inset
+ * Header guest auth CTA - sheen from 21st Shiny Button; hairline via inset
  * ring (not CSS border). Safari/iOS paints background past rounded borders,
  * which looked like thick orange “falling out” on mobile only.
  * Fill is brand ink (reads black); flips with theme via --ink-rgb / --paper-rgb.
@@ -1010,7 +1010,7 @@ body[data-preview-signup-pin="1"] {
   background-color: rgb(var(--ink-rgb));
   background-clip: padding-box;
   -webkit-background-clip: padding-box;
-  /* Inset ring sits on the fill — no outer CSS border for iOS to bleed past. */
+  /* Inset ring sits on the fill - no outer CSS border for iOS to bleed past. */
   box-shadow: inset 0 0 0 1px rgb(var(--paper-rgb) / 0.18);
   transition: filter 0.7s cubic-bezier(0.25, 1, 0.5, 1),
     box-shadow 0.7s cubic-bezier(0.25, 1, 0.5, 1),
@@ -1075,7 +1075,7 @@ body[data-preview-signup-pin="1"] {
 }
 
 /*
- * Home hero free-mock twin CTAs — ticket specular sheen on hover/focus
+ * Home hero free-mock twin CTAs - ticket specular sheen on hover/focus
  * (same cue as PurchaseCtaButton; hover-only, not infinite header gleam).
  */
 .hero-mock-cta {
@@ -1110,24 +1110,24 @@ body[data-preview-signup-pin="1"] {
 }
 
 /*
- * LIC-113 — entrance animations must never be able to hide content.
+ * LIC-113 - entrance animations must never be able to hide content.
  *
  * A document loaded while hidden (link opened in a background tab, browser
  * prerender, an app switch mid-load) never advances `document.timeline`. Every
  * animation sits at currentTime 0 indefinitely, so anything declared
  * `animation-fill-mode: both` holds its element at the *from* keyframe. Most of
  * this site's entrance keyframes start at `opacity: 0`, `header-chip-in`
- * included — which is how the mobile header rendered invisible and stayed that
+ * included - which is how the mobile header rendered invisible and stayed that
  * way until a reload that happened to land while the tab was visible.
  *
  * Suppressing the fill alone is NOT enough, which is worth recording because it
  * is the obvious first fix: with the timeline stuck at 0 the animation is still
  * inside its active interval, and fill only applies *outside* that interval, so
- * the from-keyframe keeps winning. Measured — with fill forced to `none` the
+ * the from-keyframe keeps winning. Measured - with fill forced to `none` the
  * chip's computed opacity was still 0.
  *
  * The animation itself therefore has to be off while the timeline is frozen,
- * which drops every element to its own base style — the visible one. The class
+ * which drops every element to its own base style - the visible one. The class
  * is set by a blocking script in <head> and removed the moment the document
  * becomes visible, at which point the animations start and play normally, so
  * the entrance is deferred rather than lost.
@@ -1179,7 +1179,7 @@ html.lic-deferred-entrance *::after {
   }
 }
 
-/* Day plan LO cards — staggered reveal on accordion open */
+/* Day plan LO cards - staggered reveal on accordion open */
 @keyframes day-lo-in {
   from {
     opacity: 0;
@@ -1196,7 +1196,7 @@ html.lic-deferred-entrance *::after {
   animation-delay: calc(var(--i, 0) * 60ms);
 }
 
-/* Complete LO ✓ — celebration on day-card open (stamp slam + ring + sparks) */
+/* Complete LO ✓ - celebration on day-card open (stamp slam + ring + sparks) */
 .lo-complete-celebrate {
   pointer-events: none;
 }
@@ -1291,7 +1291,7 @@ html.lic-deferred-entrance *::after {
   }
 }
 
-/* LO complete — in-page confetti burst (no modal) */
+/* LO complete - in-page confetti burst (no modal) */
 @keyframes lo-confetti-fall {
   0% {
     opacity: 0;
@@ -1617,7 +1617,7 @@ html.lic-deferred-entrance *::after {
   }
 }
 
-/* Feedback modal — soft backdrop fade + centered card pop. */
+/* Feedback modal - soft backdrop fade + centered card pop. */
 @keyframes feedback-backdrop-in {
   from {
     opacity: 0;
@@ -1669,7 +1669,7 @@ html.lic-deferred-entrance *::after {
   }
 }
 
-/* Lab recall demo — mobile activity layout (activities/ untouched) */
+/* Lab recall demo - mobile activity layout (activities/ untouched) */
 @media (max-width: 639px) {
   .lab-activity-stage li > div.grid {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -1692,5 +1692,5 @@ html.lic-deferred-entrance *::after {
   }
 }
 
-/* Desktop demo density lives on compact props (Pairup/Lineup/TrialQuiz) —
+/* Desktop demo density lives on compact props (Pairup/Lineup/TrialQuiz)  - 
    not here: Tailwind rewrites compound .grid.gap-* selectors in globals. */

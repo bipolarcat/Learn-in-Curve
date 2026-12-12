@@ -18,7 +18,7 @@ import {
   PFQ_PRO_PRICE_CENTS,
 } from "../src/lib/pfq/constants.ts";
 
-test("starter is absence — unrecognized values fail closed", () => {
+test("starter is absence - unrecognized values fail closed", () => {
   assert.equal(toPfqTier(null), "starter");
   assert.equal(toPfqTier(undefined), "starter");
   assert.equal(toPfqTier("premium"), "starter");

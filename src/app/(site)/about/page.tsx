@@ -154,7 +154,7 @@ function AboutBlock({
 }
 
 /**
- * About — one continuous cream-paper stack (hero → story → founder).
+ * About - one continuous cream-paper stack (hero → story → founder).
  * Copy from Notion “About section content update” (2026-08-06).
  */
 export default function AboutPage() {

@@ -15,7 +15,7 @@ export const metadata = pageMetadata({
   path: "/courses",
   title: buildTitle("Courses"),
   description:
-    "Pick your course. APM PMQ in 5 Days and PFQ in 2 Days are live — structured revision, practice questions, and timed mocks for each exam.",
+    "Pick your course. APM PMQ in 5 Days and PFQ in 2 Days are live - structured revision, practice questions, and timed mocks for each exam.",
 });
 
 type CoursesPageProps = {

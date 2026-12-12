@@ -35,19 +35,19 @@ Date: 2026-07-12
 
 **LLM assessment:** Not generic SaaS purple-slop. Ticket/paper/ink is intentional LIC voice. The AI tell is **product surface wearing marketing stamp density**: identical accordion tickets, identical memory-aid cards, uppercase micro-labels on nearly every control. Absolute bans mostly clean; hits on identical card grids (`MemoryAidsList`) and stamp-eyebrow saturation.
 
-**Deterministic scan:** `detect.mjs --json` over 12 LO page / pmq component files → `[]`, exit 0. Detector and LLM agree there is no classic markup slop; problems are IA, hierarchy, mobile definitions, and completion model — which the detector does not score.
+**Deterministic scan:** `detect.mjs --json` over 12 LO page / pmq component files → `[]`, exit 0. Detector and LLM agree there is no classic markup slop; problems are IA, hierarchy, mobile definitions, and completion model - which the detector does not score.
 
 **Visual overlays:** No reliable user-visible overlay. Assessment B had no mutable browser injection; localhost:3000 unreachable. CLI scan was the fallback signal.
 
 ## Overall Impression
 
-Strong pedagogical reveal craft (worked examples, misconceptions) and a solid complete celebration — undermined by a closed accordion wall on arrival, unclear when you’re “done,” and a definitions table that fights phones. Biggest opportunity: guided path + one completion model + mobile definitions, before more delight.
+Strong pedagogical reveal craft (worked examples, misconceptions) and a solid complete celebration - undermined by a closed accordion wall on arrival, unclear when you’re “done,” and a definitions table that fights phones. Biggest opportunity: guided path + one completion model + mobile definitions, before more delight.
 
 ## What's Working
 
-1. **Pedagogical reveal craft** — Worked examples (Scenario → Your turn → Reveal) and misconceptions (Mistake → Reveal correction) match how PMQ revision should feel.
-2. **Brand-forward study chrome** — Paper/ink/sticker tickets make LIC recognizable vs generic courseware.
-3. **Peak-end celebration** — In-page confetti + “Locked in” toast with reduced-motion hygiene; LoNav next LO as exit.
+1. **Pedagogical reveal craft** - Worked examples (Scenario → Your turn → Reveal) and misconceptions (Mistake → Reveal correction) match how PMQ revision should feel.
+2. **Brand-forward study chrome** - Paper/ink/sticker tickets make LIC recognizable vs generic courseware.
+3. **Peak-end celebration** - In-page confetti + “Locked in” toast with reduced-motion hygiene; LoNav next LO as exit.
 
 ## Priority Issues
 
@@ -60,7 +60,7 @@ Strong pedagogical reveal craft (worked examples, misconceptions) and a solid co
 ### [P1] Completion path unclear / Mark complete bypasses study gates
 - **What:** Full-width Mark complete beside Checklist; server does not require quiz/checklist.
 - **Why:** Undermines trust in progress %; click too early or without practicing.
-- **Fix:** One model — gate the button with clear unmet requirements, or remove manual mark and only auto-complete; copy must match system.
+- **Fix:** One model - gate the button with clear unmet requirements, or remove manual mark and only auto-complete; copy must match system.
 - **Suggested command:** `/impeccable clarify` (+ `/impeccable shape` if model changes)
 
 ### [P1] DefinitionsTable hostile on mobile
@@ -101,13 +101,13 @@ Arrival: valley (closed identical tickets). Mid: mixed (smart reveals, accordion
 
 - Dual `h1` (course name in header + LO title on page).
 - Checklist outside accordion pattern break.
-- LoNav above Mark complete — awkward seal sequence.
+- LoNav above Mark complete - awkward seal sequence.
 - Confetti `z-[90]` arbitrary vs semantic z-scale.
-- Recap checkmarks vs Checklist checkboxes — two “check” metaphors.
+- Recap checkmarks vs Checklist checkboxes - two “check” metaphors.
 
 ## Questions to Consider
 
-1. If this page had one job at 9:40pm — would half these accordions still be peer tickets?
+1. If this page had one job at 9:40pm - would half these accordions still be peer tickets?
 2. Should Mark complete exist as a button, or is completion a consequence of quiz + checklist?
-3. Is the stamp system a study interface or a brand souvenir — which wins on cognitive load?
+3. Is the stamp system a study interface or a brand souvenir - which wins on cognitive load?
 4. What would “resume LO 12” look like if the page remembered last open section?

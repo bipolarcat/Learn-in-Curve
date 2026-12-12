@@ -6,7 +6,7 @@ export const metadata = pageMetadata({
   path: "/contact",
   title: buildTitle("Get in touch"),
   description:
-    "Questions about the courses, feedback on a mock, or a collaboration idea — send Learn in Curve a message and we will get back to you.",
+    "Questions about the courses, feedback on a mock, or a collaboration idea - send Learn in Curve a message and we will get back to you.",
 });
 
 export default function ContactPage() {

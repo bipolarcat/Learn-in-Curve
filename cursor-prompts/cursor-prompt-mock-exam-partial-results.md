@@ -1,7 +1,7 @@
-# Cursor prompt — mock exam: show real results for incomplete sittings
+# Cursor prompt - mock exam: show real results for incomplete sittings
 
 **Written 2026-08-07 by Claude. Every claim below was verified against the live
-`learn-in-curve` Supabase project and the current repo — not inferred from
+`learn-in-curve` Supabase project and the current repo - not inferred from
 docs.** Read `OPERATIONS.md` before touching `exam_sessions` or `attempts`.
 
 ---
@@ -16,12 +16,12 @@ Two real sessions on `sim.samaar@yahoo.in` (verified in prod):
 | `75b4db0f-ff95-4d24-9c16-529254827039` | 2 | `abandoned` | **14** | **yes** | **0** | **null** | **null** |
 
 Session 2 is the real problem. The learner submitted Part 1 with 14 answered
-questions — 10 multiple choice (1 correct, 1 mark earned of 10 available), 2
+questions - 10 multiple choice (1 correct, 1 mark earned of 10 available), 2
 select-from-list (0 of 4), 2 short answer (0 of 4, **never graded**). The break
 expired, and the session was flipped to `abandoned` with `total_score = 0`.
 Genuine work, scored zero, results hidden.
 
-**Root cause chain — three separate defects, all needed for the fix:**
+**Root cause chain - three separate defects, all needed for the fix:**
 
 1. **`abandonSession()` in `src/lib/pmq/mock-domain.ts` (~line 240)** hard-writes
    `total_score: 0, passed: false` and never scores existing attempts, never
@@ -43,7 +43,7 @@ sitting must never be able to produce a certificate.
 
 ---
 
-## Design decisions — follow these, don't re-litigate them
+## Design decisions - follow these, don't re-litigate them
 
 **D1. New status value `expired`.** Verified: `exam_sessions_status_check`
 currently allows exactly `active, break, self_assessing, grading, finalized,
@@ -57,11 +57,11 @@ mislabels a manual abandon as "Time expired", which this fixes as a side effect.
 
 **D2. Both terminal states get scored.** Expired and abandoned alike. The
 principle Sim gave: *if the exam was left midway it must clearly state the
-result and the status.* Zero answers legitimately scores 0 — but as a real
+result and the status.* Zero answers legitimately scores 0 - but as a real
 result, not a hidden one.
 
 **D3. Score is always out of the full paper (`config.total_marks`, 90).** Do not
-scale to "out of what was attempted" — that would flatter the learner and make
+scale to "out of what was attempted" - that would flatter the learner and make
 scores incomparable between sittings. Show the part breakdown alongside it so
 the honest context is visible.
 
@@ -72,13 +72,13 @@ marks earned. Certificate insertion stays exclusively inside `finalizeMockExam`.
 
 **D5. `finalized_at` stops being the "results are ready" signal.** It currently
 does double duty and that is what hides the results. Introduce an explicit
-concept — a session is readable when `status` is one of
+concept - a session is readable when `status` is one of
 `finalized | expired | abandoned`. Set `finalized_at` on expiry too (it means
 "scoring completed at", and leaving it null is what broke the review gate).
 
 ---
 
-## Task 1 — Migration
+## Task 1 - Migration
 
 New migration file. Add `expired` to the status constraint:
 
@@ -96,25 +96,25 @@ alter table public.exam_sessions
 
 **Then grep the whole repo for every `.in("status", [...])` and every
 `status === "abandoned"` / `"finalized"` comparison and decide each one
-explicitly.** Known sites that must be updated — verify there are no others:
+explicitly.** Known sites that must be updated - verify there are no others:
 
-- `mock-actions.ts` line 199 — the "already have an active session" guard.
+- `mock-actions.ts` line 199 - the "already have an active session" guard.
   `expired` is terminal, so it must **not** appear here.
-- `mock-actions.ts` line 883 (`abandonMockExamSession`) — the `.in()` of
+- `mock-actions.ts` line 883 (`abandonMockExamSession`) - the `.in()` of
   statuses eligible to be abandoned. Terminal states excluded.
-- `mock-domain.ts` line 133 and line 144 — `isTerminal` and the action label.
+- `mock-domain.ts` line 133 and line 144 - `isTerminal` and the action label.
   Both must include `expired`.
-- `mock-domain.ts` ~line 111 — the status label map. `expired` → `"Time
+- `mock-domain.ts` ~line 111 - the status label map. `expired` → `"Time
   expired"`, and `abandoned` → change to `"Ended early"` (it currently
   incorrectly reads "Time expired").
-- `mock-domain.ts` `canFinalizeStatus` (line 391) — `expired` must **not** be
+- `mock-domain.ts` `canFinalizeStatus` (line 391) - `expired` must **not** be
   finalizable.
-- `MockExamRunner.tsx` line 104 — the "show the result screen" branch. Must
+- `MockExamRunner.tsx` line 104 - the "show the result screen" branch. Must
   include `expired`.
 
 ---
 
-## Task 2 — Extract the scorer
+## Task 2 - Extract the scorer
 
 Pull the loop at `mock-actions.ts` lines 748–763 into a reusable function.
 Suggested home: `src/lib/pmq/mock-domain.ts` (or a new
@@ -133,23 +133,23 @@ export type MockScoreBreakdown = {
 
 Behaviour must match the existing loop exactly so finalized scores don't shift:
 objective questions award `question.marks` when `is_correct`, written questions
-award `ai_score ?? 0`. **Refactor `finalizeMockExam` to call this too** — one
+award `ai_score ?? 0`. **Refactor `finalizeMockExam` to call this too** - one
 scorer, or the two paths will drift apart within a month.
 
 `available` per part comes from the questions in `config_snapshot.question_ids`,
-not from the attempts — otherwise an unanswered question silently vanishes from
+not from the attempts - otherwise an unanswered question silently vanishes from
 the denominator.
 
 ---
 
-## Task 3 — Replace `abandonSession` with `expireSession`
+## Task 3 - Replace `abandonSession` with `expireSession`
 
 In `mock-domain.ts`. New behaviour:
 
 1. Grade any submitted-but-ungraded written answers by calling the existing
    `gradeWrittenAttempts`. **Wrap it in try/catch.** If grading fails or times
    out, continue with objective-only scoring and leave those attempts at
-   `grading_status = 'error'` — **never leave the session stuck in a non-terminal
+   `grading_status = 'error'` - **never leave the session stuck in a non-terminal
    state because grading failed.** A session that can't reach a terminal state
    is a worse bug than an unmarked short answer.
 2. Score via the Task 2 function.
@@ -159,18 +159,18 @@ In `mock-domain.ts`. New behaviour:
 4. Never touch `certificates`.
 
 **Performance note, and it matters:** `expireBreakIfNeeded` is called from
-`getActiveExamSession` and `getMockExamSetSummaries` — i.e. on page load. AI
+`getActiveExamSession` and `getMockExamSetSummaries` - i.e. on page load. AI
 grading on a page load is slow. Acceptable because it happens at most once per
 session and the alternative (a cron) doesn't exist in this app. But put a
 sensible timeout on the grading call and let it fail open per step 1.
 
 Keep the existing three expiry triggers exactly as they are (180-minute
-backstop, Part 1 deadline, Part 2 deadline, break expiry) — that logic was
+backstop, Part 1 deadline, Part 2 deadline, break expiry) - that logic was
 fixed on 2026-07-29 and is correct. **Only the terminal write changes.**
 
 ---
 
-## Task 4 — Open the review gate
+## Task 4 - Open the review gate
 
 `mock-actions.ts` line 807. Replace the `!== "finalized"` check:
 
@@ -181,7 +181,7 @@ if (!session || !READABLE_STATUSES.includes(session.status)) {
 }
 ```
 
-Note the message change too — the old string was also just wrong for a session
+Note the message change too - the old string was also just wrong for a session
 that will never be finalized.
 
 Unanswered questions already fall through correctly: `attemptByQuestion.get()`
@@ -190,9 +190,9 @@ renders that as "Not answered" rather than blank.
 
 ---
 
-## Task 5 — Results UI (`MockExamRunner.tsx`)
+## Task 5 - Results UI (`MockExamRunner.tsx`)
 
-**5a. Button copy — Sim asked for this specifically.** Lines ~1196 and ~1213:
+**5a. Button copy - Sim asked for this specifically.** Lines ~1196 and ~1213:
 `"Review all 40 answers"` → `"Review answers"`. Both the `aria-label` and the
 visible text. The hardcoded 40 was already wrong for a partial sitting.
 
@@ -204,24 +204,24 @@ visible text. The hardcoded 40 was already wrong for a partial sitting.
 - `abandoned` → `Incomplete · ended early`
 
 **5c. Show the breakdown.** Under the `X / 90` figure, for non-finalized
-statuses, render the part split — e.g. *"Part 1: 1 / 45 (14 of 20 answered) ·
+statuses, render the part split - e.g. *"Part 1: 1 / 45 (14 of 20 answered) ·
 Part 2: not attempted"*. This is the difference between a number that looks
 broken and a number the learner understands.
 
 **5d. Verdict line.** `passed ? "Pass" : "Refer - keep going."` is misleading on
-an incomplete paper — it implies they were assessed and fell short. For
+an incomplete paper - it implies they were assessed and fell short. For
 `expired` / `abandoned`, replace with something accurate:
-*"Not assessed — this sitting wasn't completed."*
+*"Not assessed - this sitting wasn't completed."*
 
 **5e.** If `ungradedWritten > 0`, say so plainly: *"2 written answers couldn't be
 marked and scored 0."* Silent zeroes are how users lose trust in a score.
 
 ---
 
-## Task 6 — Repair the two live sessions
+## Task 6 - Repair the two live sessions
 
 **Only after Tasks 1–5 are merged and deployed.** Do not hand-write scores into
-these rows — let the fixed code produce them, so the repair and the runtime path
+these rows - let the fixed code produce them, so the repair and the runtime path
 can't disagree.
 
 Both rows are terminal already, so the new expiry logic won't pick them up.
@@ -230,11 +230,11 @@ long-lived route) that, for sessions where
 `status = 'abandoned' and finalized_at is null`:
 
 1. Sets `status = 'expired'` where the session ended on a clock rather than a
-   user action — for these two, `submitted_at` is hours after `deadline_at` /
+   user action - for these two, `submitted_at` is hours after `deadline_at` /
    `break_ends_at`, so both are genuine expiries.
 2. Runs the Task 2/3 scoring path.
 
-Expected outcomes (verify against these — if you get different numbers, stop and
+Expected outcomes (verify against these - if you get different numbers, stop and
 report rather than shipping):
 
 - `6491b66a…` (exam 1): 0 attempts → `total_score = 0`, `max_score = 90`,
@@ -244,14 +244,14 @@ report rather than shipping):
   `passed = false`, status `expired`. Part 1 breakdown should read 14 of 20
   answered.
 
-Run against these two rows only — scope the script by `user_id` for the first
+Run against these two rows only - scope the script by `user_id` for the first
 run, confirm the numbers, then decide whether to widen it. Per `OPERATIONS.md`,
 cross-check the account with
 `select id, email from auth.users where email ilike '%sim.samaar%'` first.
 
 ---
 
-## Task 7 — Legal doc date enforcement
+## Task 7 - Legal doc date enforcement
 
 Sim's requirement: the "Last updated" date must change whenever a legal doc
 changes. `PRIVACY_POLICY.md` line 77 already *promises* users this happens, so a
@@ -266,7 +266,7 @@ version bump:
   `Last updated:` line differs from `HEAD`'s.
 - If it doesn't, **either** auto-update it to today's date in `D Month YYYY`
   format (matching the existing style) and re-stage, **or** abort the commit
-  with a clear message. Prefer auto-update — a hook that blocks gets bypassed;
+  with a clear message. Prefer auto-update - a hook that blocks gets bypassed;
   a hook that fixes gets kept.
 - Same treatment for `COOKIE_NOTICE.md` and any other dated doc in `legal/`.
 - Respect the existing `LIC_SKIP_VERSION`-style escape hatch pattern for the
@@ -283,7 +283,7 @@ version bump:
   the review opens showing every question as unanswered.
 - A session expired after Part 1 shows the real earned marks, the part
   breakdown, and the review opens showing the submitted answers.
-- No certificate row is created for any `expired` or `abandoned` session —
+- No certificate row is created for any `expired` or `abandoned` session  - 
   check `public.certificates` after testing.
 - Finalized-exam scores are **unchanged** by the scorer refactor. Verify against
   an existing finalized session if one exists before/after.

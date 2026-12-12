@@ -21,7 +21,7 @@ type ActivityPlayStatusProps = {
   hint?: string | null;
 };
 
-/** Bottom status — progress + wrong turns, never a timer. */
+/** Bottom status - progress + wrong turns, never a timer. */
 export function ActivityPlayStatus({
   done,
   doneLabel,

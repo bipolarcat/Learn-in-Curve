@@ -1,8 +1,8 @@
-# Cursor prompt — remove Shelf sample questions, publish 8 new library pages
+# Cursor prompt - remove Shelf sample questions, publish 8 new library pages
 
 **Written 19 Aug 2026.** Two changes in one pass: delete the library sample-question subsystem, and register eight new library pages whose content files are already in the repo (seven syllabus, one exam-prep).
 
-Do them in the order below. **Task 1 must land before anything typechecks** — the eight new page files deliberately omit `sampleQuestionLos`, so the build will fail until the field is removed from the type.
+Do them in the order below. **Task 1 must land before anything typechecks** - the eight new page files deliberately omit `sampleQuestionLos`, so the build will fail until the field is removed from the type.
 
 ## Why
 
@@ -12,7 +12,7 @@ Separately, the Shelf's syllabus group goes from 3 pages to 10, and the exam-pre
 
 ---
 
-## Task 1 — remove the sample-question subsystem
+## Task 1 - remove the sample-question subsystem
 
 **1a. Verify before deleting.** Grep the whole of `src/` for consumers of each of the following, and report what you find before removing anything:
 
@@ -21,7 +21,7 @@ Separately, the Shelf's syllabus group goes from 3 pages to 10, and the exam-pre
 - `LibrarySampleQuestions`
 - `sampleQuestionLos`
 
-If any of these is imported by something outside `/library` — a script under `scripts/`, a test, the free mock exam, an admin route — **stop and report instead of deleting.** Do not assume the only consumers are the ones named below.
+If any of these is imported by something outside `/library` - a script under `scripts/`, a test, the free mock exam, an admin route - **stop and report instead of deleting.** Do not assume the only consumers are the ones named below.
 
 **1b. If nothing else consumes them, delete:**
 
@@ -37,15 +37,15 @@ If any of these is imported by something outside `/library` — a script under `
 - `apm-pmq-business-case.ts` (`[4]`), `apm-pmq-risk-management.ts` (`[23]`), `apm-pmq-stakeholder-management.ts` (`[10]`)
 - `apm-pmq-exam-format.ts`, `apm-pmq-pass-mark.ts`, `apm-pmq-vs-pfq.ts`, `apm-pmq-vs-pmp.ts`, `apm-pmq-vs-prince2.ts`, `how-hard-is-apm-pmq.ts`, `how-long-to-revise-for-apm-pmq.ts`, `is-apm-pmq-worth-it.ts` (all `[]`)
 
-**1e. Strip the render path.** In `src/components/library/LibraryArticle.tsx`, remove the `samples` const, the `page.group === "syllabus"` gate, the `pickLibrarySamples` import, the `LibrarySampleQuestions` import, and the `{samples.length > 0 ? … : null}` block. Delete the explanatory comment above the const with it — it documents a decision that no longer applies.
+**1e. Strip the render path.** In `src/components/library/LibraryArticle.tsx`, remove the `samples` const, the `page.group === "syllabus"` gate, the `pickLibrarySamples` import, the `LibrarySampleQuestions` import, and the `{samples.length > 0 ? … : null}` block. Delete the explanatory comment above the const with it - it documents a decision that no longer applies.
 
 The reading card then ends on the markdown body. Check the spacing still looks right, since the body was previously followed by a `mt-12` block.
 
 ---
 
-## Task 2 — register the eight new pages
+## Task 2 - register the eight new pages
 
-The content files already exist at `src/content/library/pages/`. Do not rewrite their copy — it is final and voice-checked against `VOICE_GUIDE.md`.
+The content files already exist at `src/content/library/pages/`. Do not rewrite their copy - it is final and voice-checked against `VOICE_GUIDE.md`.
 
 Seven in the syllabus group:
 
@@ -91,29 +91,29 @@ All eight are `status: "published"` with real copy, so they become indexable and
 
 ---
 
-## Task 3 — wire the cluster both ways
+## Task 3 - wire the cluster both ways
 
 The new pages already point at siblings. The three existing syllabus pages still point only at each other, which leaves the cluster one-directional. Update their `related` arrays:
 
-- `apm-pmq-business-case.ts` — add `"apm-pmq-governance"` and `"apm-pmq-change-control"`
-- `apm-pmq-risk-management.ts` — add `"apm-pmq-scheduling-and-critical-path"` and `"apm-pmq-quality-management"`
-- `apm-pmq-stakeholder-management.ts` — add `"apm-pmq-leadership-and-teams"` and `"apm-pmq-governance"`
-- `apm-pmq-exam-format.ts` — add `"how-to-answer-apm-pmq-exam-questions"`
-- `how-hard-is-apm-pmq.ts` — add `"how-to-answer-apm-pmq-exam-questions"`
-- `apm-pmq-pass-mark.ts` — add `"how-to-answer-apm-pmq-exam-questions"`
+- `apm-pmq-business-case.ts` - add `"apm-pmq-governance"` and `"apm-pmq-change-control"`
+- `apm-pmq-risk-management.ts` - add `"apm-pmq-scheduling-and-critical-path"` and `"apm-pmq-quality-management"`
+- `apm-pmq-stakeholder-management.ts` - add `"apm-pmq-leadership-and-teams"` and `"apm-pmq-governance"`
+- `apm-pmq-exam-format.ts` - add `"how-to-answer-apm-pmq-exam-questions"`
+- `how-hard-is-apm-pmq.ts` - add `"how-to-answer-apm-pmq-exam-questions"`
+- `apm-pmq-pass-mark.ts` - add `"how-to-answer-apm-pmq-exam-questions"`
 
 Keep each array to at most five entries; drop the least relevant existing entry if that limit is reached rather than letting the block grow.
 
 ---
 
-## Task 4 — verify
+## Task 4 - verify
 
 Report actual output for each, not a claim that it passed.
 
 1. `npx tsc --noEmit` clean.
 2. `npm run build` clean, and `generateStaticParams` produces 19 library routes.
 3. Fetch `/sitemap.xml` from a local build and confirm the library entry count goes from 11 to 19, with the eight new slugs present and no `sampleQuestionLos` references anywhere in the tree.
-4. Load two of the new pages in a browser, one syllabus and the exam-prep one, and confirm: the answer-first box renders, the markdown body renders with headings, there is no sample-question block, the FAQ accordion works, the related links render as **real `<a href>` anchors** and not buttons — this is the orphan-page regression fixed on 19 Aug, do not reintroduce it.
+4. Load two of the new pages in a browser, one syllabus and the exam-prep one, and confirm: the answer-first box renders, the markdown body renders with headings, there is no sample-question block, the FAQ accordion works, the related links render as **real `<a href>` anchors** and not buttons - this is the orphan-page regression fixed on 19 Aug, do not reintroduce it.
 5. Confirm the three JSON-LD blocks (FAQPage, Article, BreadcrumbList) still emit on a new page, and that `dateModified` reads `2026-08-19`.
 6. Confirm no page shows the "Draft / placeholder copy" banner.
 

@@ -61,7 +61,7 @@ export async function getPfqFreeSampleQuestionIds(
   return cachedIds;
 }
 
-/** Test helper — clears the module-level free-sample id cache. */
+/** Test helper - clears the module-level free-sample id cache. */
 export function __clearPfqFreeSampleCacheForTests(): void {
   cachedIds = null;
 }

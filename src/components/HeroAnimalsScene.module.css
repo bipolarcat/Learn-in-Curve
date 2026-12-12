@@ -1,5 +1,5 @@
 .scene {
-  /* Sizing also inlined on the element — this mirrors for cascade/media queries. */
+  /* Sizing also inlined on the element - this mirrors for cascade/media queries. */
   position: relative;
   z-index: 1;
   width: min(260px, 70vw);
@@ -60,7 +60,7 @@
 
 .canvas {
   /* Always fill the reserved box. Bitmap is DPR; CSS scales it down.
-     Never use width:auto — that paints buffer pixels as CSS pixels (giant flash). */
+     Never use width:auto - that paints buffer pixels as CSS pixels (giant flash). */
   object-fit: fill;
   z-index: 0;
 }

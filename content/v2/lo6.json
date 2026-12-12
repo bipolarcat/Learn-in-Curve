@@ -93,7 +93,7 @@
           "placement": "after_section",
           "heading": "Gate questions: the two every gate asks",
           "file": null,
-          "spec": "A single gate shown in the middle with two arrows: one pointing back over completed work labelled 'has it achieved what it should?', one pointing forward labelled 'is the business case still viable — benefits for acceptable cost and risk?'. Below, the three possible outcomes: go, conditional go, no-go (pause, replan or terminate). Keep it simple — this is a memorisation aid.",
+          "spec": "A single gate shown in the middle with two arrows: one pointing back over completed work labelled 'has it achieved what it should?', one pointing forward labelled 'is the business case still viable - benefits for acceptable cost and risk?'. Below, the three possible outcomes: go, conditional go, no-go (pause, replan or terminate). Keep it simple - this is a memorisation aid.",
           "alt": "A decision gate with a backward-looking question about completed work and a forward-looking question about business case viability, leading to go, conditional go or no-go outcomes."
         }
       ],
@@ -280,7 +280,7 @@
           "placement": "after_section",
           "heading": "Reporting: the core set",
           "file": null,
-          "spec": "A left-to-right flow in five grouped stages, each with its sub-elements stacked beneath: (1) Plan the review — scheduling, format, stakeholders, requirements; (2) Data — gathering, analysis, information; (3) Deviations — recording, reasons, responses; (4) Governance oversight — scrutiny, approval, reporting; (5) Response implementation and lessons learned — implementing, monitoring, control, sharing. The argument: a review is a pipeline ending in action and learning, not a status meeting.",
+          "spec": "A left-to-right flow in five grouped stages, each with its sub-elements stacked beneath: (1) Plan the review - scheduling, format, stakeholders, requirements; (2) Data - gathering, analysis, information; (3) Deviations - recording, reasons, responses; (4) Governance oversight - scrutiny, approval, reporting; (5) Response implementation and lessons learned - implementing, monitoring, control, sharing. The argument: a review is a pipeline ending in action and learning, not a status meeting.",
           "alt": "The project review process shown as five grouped stages: planning the review, gathering and analysing data, recording deviations with reasons and responses, governance scrutiny and approval, then implementing responses and sharing lessons."
         }
       ],
@@ -602,21 +602,21 @@
       "claim": "Benefits reviews, post-project reviews and audits as review types across the extended life cycle.",
       "sub_outcome": "6a",
       "level": "assembled",
-      "basis": "The PMQ 2024 syllabus names decision gates, benefits reviews and audits explicitly in 6a. BoK 8e 3.5 covers decision gates in depth at 3.5.3 but does not give benefits reviews or audits their own treatment in the reviews section — post-project review and benefits review appear as labels in Figure 3.5.3 (p153), and audit is covered under assurance at 3.4 rather than reviews.",
+      "basis": "The PMQ 2024 syllabus names decision gates, benefits reviews and audits explicitly in 6a. BoK 8e 3.5 covers decision gates in depth at 3.5.3 but does not give benefits reviews or audits their own treatment in the reviews section - post-project review and benefits review appear as labels in Figure 3.5.3 (p153), and audit is covered under assurance at 3.4 rather than reviews.",
       "risk": "Moderate. Two of the three review types the syllabus names for 6a are barely developed in the reviews section. Content places them correctly on the life cycle and cross-references LO7 and LO9 where the substance lives, but a question asking specifically about benefits reviews or audits under LO6 would be answered from those other sections."
     },
     {
       "claim": "The consolidated list of 'factors typically reported on' for 6b.",
       "sub_outcome": "6b",
       "level": "assembled",
-      "basis": "Deviations from plan, budget, scope and quality are stated directly at BoK 8e 3.5.1 (p148), as are tolerances, reasons and responses. The additional items — validity of benefits assumptions, alignment with policy and strategy, risks and issues, progress against milestones, business case viability — are drawn from across 3.5.1, 3.5.2 and 3.5.3 rather than from a single reporting list.",
+      "basis": "Deviations from plan, budget, scope and quality are stated directly at BoK 8e 3.5.1 (p148), as are tolerances, reasons and responses. The additional items - validity of benefits assumptions, alignment with policy and strategy, risks and issues, progress against milestones, business case viability - are drawn from across 3.5.1, 3.5.2 and 3.5.3 rather than from a single reporting list.",
       "risk": "Low. Every item is sourced; only the consolidation into one reporting set is ours. The syllabus asks for factors 'typically' reported, so a composed list is the appropriate answer shape."
     },
     {
       "claim": "The eight reasons activities are re-planned after a review.",
       "sub_outcome": "6d",
       "level": "assembled",
-      "basis": "Each trigger is sourced — remedial actions and resource diversion at 3.5.1 (p148), invalid assumptions and strategy alignment at 3.5 (p147), conditional go at 3.5.3 (p152), adaptive planning and WIP reviews at 3.5.2 (p150-151). BoK does not present them as a list of re-planning reasons.",
+      "basis": "Each trigger is sourced - remedial actions and resource diversion at 3.5.1 (p148), invalid assumptions and strategy alignment at 3.5 (p147), conditional go at 3.5.3 (p152), adaptive planning and WIP reviews at 3.5.2 (p150-151). BoK does not present them as a list of re-planning reasons.",
       "risk": "Low. Composition is ours; substance is sourced throughout."
     },
     {

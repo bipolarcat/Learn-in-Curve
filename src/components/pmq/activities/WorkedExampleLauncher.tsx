@@ -14,7 +14,7 @@ type WorkedExampleLauncherProps = {
   className?: string;
 };
 
-/** Icon on a single table row — opens situation / ask / answer. */
+/** Icon on a single table row - opens situation / ask / answer. */
 export function WorkedExampleLauncher({
   example,
   className,
@@ -124,7 +124,7 @@ export function WorkedExampleLauncher({
 
 /**
  * Find a worked example for a row by trimmed first-column text.
- * Returns null (render nothing) when there is no match — never throws.
+ * Returns null (render nothing) when there is no match - never throws.
  */
 export function workedExampleForRow(
   examples: WorkedExampleCard[] | undefined,

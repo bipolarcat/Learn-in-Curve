@@ -72,7 +72,7 @@
           "placement": "after_section",
           "heading": "Change control: the six stages",
           "file": null,
-          "spec": "A left-to-right flow: raise change request → log in change register → initial evaluation → detailed evaluation (impact assessment) → decision → update plans → implement and monitor. Show two exit routes off the main line: rejection at initial evaluation, and approve/reject/defer at the decision point, with defer looping back to the register rather than terminating. Mark the sponsor as the decision owner. The two exits and the defer loop are what the diagram must convey — most change requests do not travel the full path.",
+          "spec": "A left-to-right flow: raise change request → log in change register → initial evaluation → detailed evaluation (impact assessment) → decision → update plans → implement and monitor. Show two exit routes off the main line: rejection at initial evaluation, and approve/reject/defer at the decision point, with defer looping back to the register rather than terminating. Mark the sponsor as the decision owner. The two exits and the defer loop are what the diagram must convey - most change requests do not travel the full path.",
           "alt": "The change control process from raising and logging a request through initial evaluation, detailed impact assessment, sponsor decision, plan updates and implementation, with rejection possible at initial evaluation and approve, reject or defer at the decision point."
         }
       ],
@@ -668,7 +668,7 @@
   ],
   "source_confidence": [
     {
-      "claim": "All content for 24a, 24c and 24e — the six process stages, the change control versus change management distinction, sources of change requests, retrospective management, change freeze, the impact assessment sequence, the three sizing characteristics, the eight impact areas, options presentation, and plan propagation including configuration.",
+      "claim": "All content for 24a, 24c and 24e - the six process stages, the change control versus change management distinction, sources of change requests, retrospective management, change freeze, the impact assessment sequence, the three sizing characteristics, the eight impact areas, options presentation, and plan propagation including configuration.",
       "sub_outcome": "24a",
       "level": "sourced",
       "basis": "BoK 8e 5.11 (p319), 5.11.1 (p320-321), 5.11.2 (p322-323), 5.11.3 (p324-325). The eight impact areas are stated as questions verbatim at 5.11.2 (p322), and the change control versus change management distinction at 5.11.1 (p321).",
@@ -678,22 +678,22 @@
       "claim": "The change request contents list in 24b.",
       "sub_outcome": "24b",
       "level": "assembled",
-      "basis": "The syllabus asks what should be captured and recorded in change requests. **BoK 8e does not give a change request contents list** — it states that a change register records all requested changes (5.11.1, p320) and describes what each process stage produces. The fields are derived from what the six stages and the impact assessment demonstrably require.",
+      "basis": "The syllabus asks what should be captured and recorded in change requests. **BoK 8e does not give a change request contents list** - it states that a change register records all requested changes (5.11.1, p320) and describes what each process stage produces. The fields are derived from what the six stages and the impact assessment demonstrably require.",
       "risk": "Moderate, and the main flag in this LO. Every field traces to a documented process need rather than being invented, and the list is consistent with standard practice, but it is our composition. If an APM-published change request template becomes available, check the field set against it."
     },
     {
       "claim": "The linear versus iterative comparison for where change control stages differ.",
       "sub_outcome": "24a",
       "level": "assembled",
-      "basis": "The syllabus asks where stages differ by life cycle. BoK 8e 5.11.1 (p320) states only that a clear process is needed 'regardless of the project's approach or chosen life cycle'. The comparison is built from sourced life cycle characteristics elsewhere — scope fixed at the deployment baseline and changes going through change control at 5.5.3 (p270), timeboxes and returned backlog work at 5.5.3 (p270), team authority to reprioritise at 5.5.3 (p270), and the product backlog at 5.2.1 (p237).",
-      "risk": "Moderate. Same pattern as the LO23 life cycle comparison — every element is sourced but BoK does not draw the comparison the syllabus asks for. The content deliberately closes by stating that formal change control still exists in iterative work, to prevent it being read as 'iterative means no change control'."
+      "basis": "The syllabus asks where stages differ by life cycle. BoK 8e 5.11.1 (p320) states only that a clear process is needed 'regardless of the project's approach or chosen life cycle'. The comparison is built from sourced life cycle characteristics elsewhere - scope fixed at the deployment baseline and changes going through change control at 5.5.3 (p270), timeboxes and returned backlog work at 5.5.3 (p270), team authority to reprioritise at 5.5.3 (p270), and the product backlog at 5.2.1 (p237).",
+      "risk": "Moderate. Same pattern as the LO23 life cycle comparison - every element is sourced but BoK does not draw the comparison the syllabus asks for. The content deliberately closes by stating that formal change control still exists in iterative work, to prevent it being read as 'iterative means no change control'."
     },
     {
       "claim": "The option types for framing a change (do nothing, full, partial, defer, alternative solution) and the justification framings for approve, reject and defer.",
       "sub_outcome": "24c",
       "level": "constructed",
-      "basis": "BoK 8e 5.11.2 (p323) states that several options may be evaluated each with its own level of impact, and 5.11.1 (p320) gives the three decision outcomes — but neither enumerates option types nor sets out how to justify each decision. 'Do nothing' as a standing option is sourced from 5.2.2 (p238). The rest is our synthesis from the assessment criteria the source does give.",
-      "risk": "Moderate. Defensible and directly useful for 24c and 24d, both of which ask for something BoK does not lay out. Every criterion used in the justifications is sourced — strategic alignment, risk appetite, feasibility, benefits, cross-project impact — only the arrangement into approve/reject/defer arguments is ours."
+      "basis": "BoK 8e 5.11.2 (p323) states that several options may be evaluated each with its own level of impact, and 5.11.1 (p320) gives the three decision outcomes - but neither enumerates option types nor sets out how to justify each decision. 'Do nothing' as a standing option is sourced from 5.2.2 (p238). The rest is our synthesis from the assessment criteria the source does give.",
+      "risk": "Moderate. Defensible and directly useful for 24c and 24d, both of which ask for something BoK does not lay out. Every criterion used in the justifications is sourced - strategic alignment, risk appetite, feasibility, benefits, cross-project impact - only the arrangement into approve/reject/defer arguments is ours."
     }
   ]
 }

@@ -22,7 +22,7 @@ type PmqOverviewProps = {
    *
    * Was `hasTutorEntitlement: boolean`, which fed BOTH the mock exam list and
    * the end-of-course report from one flag. Those now belong to different tiers
-   * — mocks 2-3 are Pro, the report is AI Pro — so a single boolean would either
+   * - mocks 2-3 are Pro, the report is AI Pro - so a single boolean would either
    * lock Pro out of its own mock papers or hand it the AI Pro report.
    */
   userTier?: PmqTier;
@@ -30,7 +30,7 @@ type PmqOverviewProps = {
   mockExamSummaries?: MockExamSetSummary[];
   courseId?: string;
   hasCourseReport?: boolean;
-  /** DB-backed pathway-reached count (0…7) per section id — see PmqDayPlan. */
+  /** DB-backed pathway-reached count (0…7) per section id - see PmqDayPlan. */
   stageReachedBySectionId?: Record<string, number>;
 };
 

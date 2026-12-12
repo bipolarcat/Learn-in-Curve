@@ -7,7 +7,7 @@ import {
 import { SITE_VERSION } from "@/lib/site-version";
 
 /**
- * Full-bleed footer band — flickering grid spelling “Be Curious.”,
+ * Full-bleed footer band - flickering grid spelling “Be Curious.”,
  * with © + version overlay.
  */
 export function FooterFlickerBand() {

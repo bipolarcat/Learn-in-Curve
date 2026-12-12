@@ -79,17 +79,17 @@
           "placement": "after_section",
           "heading": "Tracking: what disturbs a benefit forecast",
           "file": null,
-          "spec": "Four disturbance inputs on the left — economic instability, business performance, organisational changes, timeline changes — feeding into a single 'assess impact to benefits' box, then a decision diamond 'is the project still viable?'. Yes branch leads to 'plan action and re-baseline'; No branch leads to 'escalate to sponsor'. The decision diamond is the point of the diagram: tracking is not reporting, it is a repeated viability test.",
+          "spec": "Four disturbance inputs on the left - economic instability, business performance, organisational changes, timeline changes - feeding into a single 'assess impact to benefits' box, then a decision diamond 'is the project still viable?'. Yes branch leads to 'plan action and re-baseline'; No branch leads to 'escalate to sponsor'. The decision diamond is the point of the diagram: tracking is not reporting, it is a repeated viability test.",
           "alt": "Four disturbance events feeding into an assessment of impact on benefits, leading to a viability decision that either results in re-baselining or escalation to the sponsor."
         },
         {
           "id": "lo9-output-outcome-benefit",
           "figure_number": "9.2",
-          "caption": "Output, outcome, benefit — and adoption as the mechanism between them",
+          "caption": "Output, outcome, benefit - and adoption as the mechanism between them",
           "placement": "after_section",
           "heading": "Realisation: adoption is the mechanism",
           "file": null,
-          "spec": "Three linked stages left to right — output (new software tool), outcome (customer usage increases), benefit (service delivery costs fall) — with the connectors between them explicitly labelled 'adoption' and 'measurement' rather than left as plain arrows. The teaching point is that the arrows are the work: nothing moves from one box to the next automatically.",
+          "spec": "Three linked stages left to right - output (new software tool), outcome (customer usage increases), benefit (service delivery costs fall) - with the connectors between them explicitly labelled 'adoption' and 'measurement' rather than left as plain arrows. The teaching point is that the arrows are the work: nothing moves from one box to the next automatically.",
           "alt": "Output leading to outcome leading to benefit, with adoption and measurement labelled on the connecting arrows to show these transitions require deliberate work."
         }
       ],
@@ -516,7 +516,7 @@
   ],
   "source_confidence": [
     {
-      "claim": "All substantive content for 9a — the five processes, benefit profile contents, planning levels, tracking disturbances and health check, adoption and realisation, measurement techniques, and life cycle timing.",
+      "claim": "All substantive content for 9a - the five processes, benefit profile contents, planning levels, tracking disturbances and health check, adoption and realisation, measurement techniques, and life cycle timing.",
       "sub_outcome": "9a",
       "level": "sourced",
       "basis": "BoK 8e 3.1 (p113), 3.1.1 (p114-115), 3.1.2 (p116-117), 3.1.3 (p118-119) and 2.5.4 (p98-99). Coverage maps closely onto the syllabus wording, including the five named processes.",
@@ -526,7 +526,7 @@
       "claim": "The consolidated list of channels through which benefits are communicated to stakeholders.",
       "sub_outcome": "9b",
       "level": "assembled",
-      "basis": "Every channel is sourced — reporting cycle and benefit dashboard at 3.1.2 (p116), benefit health checks at governance points at 3.1.2 (p116), immediate escalation to sponsor at 3.1.2 (p116), formal benefits realisation reviews at 3.1.3 (p118), benefit profile agreement at 3.1.1 (p114). BoK does not present them as a communication list, which is what the syllabus asks for in 9b.",
+      "basis": "Every channel is sourced - reporting cycle and benefit dashboard at 3.1.2 (p116), benefit health checks at governance points at 3.1.2 (p116), immediate escalation to sponsor at 3.1.2 (p116), formal benefits realisation reviews at 3.1.3 (p118), benefit profile agreement at 3.1.1 (p114). BoK does not present them as a communication list, which is what the syllabus asks for in 9b.",
       "risk": "Low. Substance sourced throughout; only the framing as communication channels is ours, and that framing follows the syllabus wording."
     },
     {
@@ -534,7 +534,7 @@
       "sub_outcome": "9b",
       "level": "sourced",
       "basis": "BoK 8e Figure 3.1.1 (p115), which shows multiple initiatives feeding project benefits that map to strategic objectives A and B.",
-      "risk": "None on substance. Recorded because LO9 deliberately carries no diagram of this chain — it duplicates content better placed in LO1, and the figure's arrangement should not be reproduced."
+      "risk": "None on substance. Recorded because LO9 deliberately carries no diagram of this chain - it duplicates content better placed in LO1, and the figure's arrangement should not be reproduced."
     },
     {
       "claim": "Guidance that benefits realisation is often what determines whether stakeholders judge a project successful.",

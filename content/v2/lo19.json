@@ -3,7 +3,7 @@
   "lo_code": "19a, 19b",
   "title": "Integrated planning",
   "competence_area": "D. Planning and managing deployment",
-  "exam_coverage_note": "Area D (LOs 16-24) accounts for 30-40% of exam marks — the heaviest weighted area in the course.",
+  "exam_coverage_note": "Area D (LOs 16-24) accounts for 30-40% of exam marks - the heaviest weighted area in the course.",
   "source_ref": "APM BoK 8e s5.4 (p255), s5.4.1 (p256-257), s5.4.2 (p258-259), s5.4.3 (p260-261), s5.4.4 (p262-263), s5.5.3 (p270-271); APM PMQ Handbook 2024, LO19",
   "authored_on": "2026-08-02",
   "review_status": "reviewed",
@@ -84,7 +84,7 @@
           "placement": "after_section",
           "heading": "The PMP: typical contents",
           "file": null,
-          "spec": "The integrated PMP at the centre with its constituent plans arranged around it — scope, schedule, cost, resources, risk and issues, quality, success and completion criteria, benefits, procurement. Draw connecting lines between the constituent plans themselves, not just to the centre, to show they constrain each other. The interconnection is the point: this is integration, not collation.",
+          "spec": "The integrated PMP at the centre with its constituent plans arranged around it - scope, schedule, cost, resources, risk and issues, quality, success and completion criteria, benefits, procurement. Draw connecting lines between the constituent plans themselves, not just to the centre, to show they constrain each other. The interconnection is the point: this is integration, not collation.",
           "alt": "The integrated project management plan at the centre surrounded by its constituent plans for scope, schedule, cost, resources, risk, quality, success criteria, benefits and procurement, interconnected to show they constrain each other."
         },
         {
@@ -94,7 +94,7 @@
           "placement": "after_section",
           "heading": "Estimation: time, resource and money",
           "file": null,
-          "spec": "Two groups. Top-down: parametric and analogous, marked as suited to the early life cycle when detail is scarce. Bottom-up: analytical and Delphi, marked as validating top-down once detail exists. Show a confidence axis increasing as methods are combined — a single method giving a wide cost-and-time spread, combined methods narrowing it. The narrowing spread is the argument for combining techniques.",
+          "spec": "Two groups. Top-down: parametric and analogous, marked as suited to the early life cycle when detail is scarce. Bottom-up: analytical and Delphi, marked as validating top-down once detail exists. Show a confidence axis increasing as methods are combined - a single method giving a wide cost-and-time spread, combined methods narrowing it. The narrowing spread is the argument for combining techniques.",
           "alt": "Top-down parametric and analogous estimating methods alongside bottom-up analytical and Delphi methods, with confidence increasing and the estimate range narrowing as techniques are combined."
         },
         {
@@ -104,7 +104,7 @@
           "placement": "after_section",
           "heading": "Dependency management: how activities relate",
           "file": null,
-          "spec": "Three paired task bars showing the link types: finish-to-start (task 2 starts only when task 1 finishes), start-to-start (task 4 starts only when task 3 has started), finish-to-finish (task 6 finishes only when task 5 has finished). Label each link with its constraint in plain words. Keep it visually simple — this is a reference diagram learners will come back to when studying LO20.",
+          "spec": "Three paired task bars showing the link types: finish-to-start (task 2 starts only when task 1 finishes), start-to-start (task 4 starts only when task 3 has started), finish-to-finish (task 6 finishes only when task 5 has finished). Label each link with its constraint in plain words. Keep it visually simple - this is a reference diagram learners will come back to when studying LO20.",
           "alt": "Three dependency link types shown as paired task bars: finish-to-start, start-to-start and finish-to-finish, each labelled with the constraint it imposes."
         },
         {
@@ -114,8 +114,8 @@
           "placement": "after_section",
           "heading": "Risk identification: describing risks clearly",
           "file": null,
-          "spec": "A three-part horizontal structure: cause (underlying circumstances) → uncertain event, shown with a probability marker → impact on project objectives, shown with an extent-of-effect marker. Use the worked example beneath it — general election, rising inflation, resource costs increase. Show that the same structure describes both a threat (downside impact) and an opportunity (upside impact), since that dual use carries into LO23.",
-          "alt": "A risk described in three parts — cause as underlying circumstances, an uncertain event with a probability, and an impact on project objectives — shown working for both threats and opportunities."
+          "spec": "A three-part horizontal structure: cause (underlying circumstances) → uncertain event, shown with a probability marker → impact on project objectives, shown with an extent-of-effect marker. Use the worked example beneath it - general election, rising inflation, resource costs increase. Show that the same structure describes both a threat (downside impact) and an opportunity (upside impact), since that dual use carries into LO23.",
+          "alt": "A risk described in three parts - cause as underlying circumstances, an uncertain event with a probability, and an impact on project objectives - shown working for both threats and opportunities."
         }
       ],
       "exam_tips": [
@@ -511,28 +511,28 @@
   ],
   "source_confidence": [
     {
-      "claim": "All substantive content across 19a and 19b — the definition and aim of integrated planning, PMP contents and format, life cycle differences, estimation methods, dependency types and links, risk cause/event/impact, contingency planning, and the deployment baseline.",
+      "claim": "All substantive content across 19a and 19b - the definition and aim of integrated planning, PMP contents and format, life cycle differences, estimation methods, dependency types and links, risk cause/event/impact, contingency planning, and the deployment baseline.",
       "sub_outcome": "19a",
       "level": "sourced",
       "basis": "BoK 8e 5.4 (p255), 5.4.1 (p256-257), 5.4.2 (p258-259), 5.4.3 (p260-261), 5.4.4 (p262-263), 5.5.3 (p270-271). Coverage is thorough, including the worked estimating examples and the general-election risk example quoted directly.",
       "risk": "None."
     },
     {
-      "claim": "The mapping of PMP components onto the LOs that cover each, and the additional plans named as sitting inside the PMP — procurement plan, quality plan, benefits realisation plan, information management approach.",
+      "claim": "The mapping of PMP components onto the LOs that cover each, and the additional plans named as sitting inside the PMP - procurement plan, quality plan, benefits realisation plan, information management approach.",
       "sub_outcome": "19a",
       "level": "assembled",
-      "basis": "The component list is stated at BoK 8e 5.4 (p255). The additional plans are each identified as forming part of the integrated PMP in their own sections — procurement at 3.3.2 (p134), quality at 5.3.1 (p247), benefits realisation at 3.1.1 (p114), information management at 3.5.5 (p156). Drawing them together into one list is ours.",
+      "basis": "The component list is stated at BoK 8e 5.4 (p255). The additional plans are each identified as forming part of the integrated PMP in their own sections - procurement at 3.3.2 (p134), quality at 5.3.1 (p247), benefits realisation at 3.1.1 (p114), information management at 3.5.5 (p156). Drawing them together into one list is ours.",
       "risk": "Low. Every element is sourced from the section that owns it; only the consolidation is added, and it directly serves 19a's request for typical contents."
     },
     {
       "claim": "The consolidated list of benefits of producing an integrated PMP in 19b.",
       "sub_outcome": "19b",
       "level": "assembled",
-      "basis": "Each benefit is sourced — confidence in the business case and sign-off at 5.4 (p255), governance forum use at 5.4 (p255), progress monitoring baseline and boundary reconfirmation at 5.5.3 (p270), monitoring to demonstrate control at 5.4 (p255), the cost of unmanaged dependencies at 5.4.2 (p258). BoK does not present a benefits list, which is what 19b asks for.",
+      "basis": "Each benefit is sourced - confidence in the business case and sign-off at 5.4 (p255), governance forum use at 5.4 (p255), progress monitoring baseline and boundary reconfirmation at 5.5.3 (p270), monitoring to demonstrate control at 5.4 (p255), the cost of unmanaged dependencies at 5.4.2 (p258). BoK does not present a benefits list, which is what 19b asks for.",
       "risk": "Low. Substance sourced throughout; framing as a benefits list follows the syllabus wording."
     },
     {
-      "claim": "The three dependency link types — finish-to-start, start-to-start, finish-to-finish.",
+      "claim": "The three dependency link types - finish-to-start, start-to-start, finish-to-finish.",
       "sub_outcome": "19a",
       "level": "sourced",
       "basis": "BoK 8e Figure 5.4.2 (p259), which shows all three with their constraints stated.",

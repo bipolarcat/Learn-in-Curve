@@ -31,7 +31,7 @@ async function buildMan() {
     const r = data[i],
       g = data[i + 1],
       b = data[i + 2];
-    // ~#F6F5F0 baked bg — generous, but stop short of mid-grey ink AA
+    // ~#F6F5F0 baked bg - generous, but stop short of mid-grey ink AA
     return (
       r >= 228 &&
       g >= 226 &&

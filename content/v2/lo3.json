@@ -84,7 +84,7 @@
           "placement": "after_section",
           "heading": "Sustainability frameworks: the ones to be able to name",
           "file": "lo3-triple-bottom-line.svg",
-          "spec": "Three overlapping circles labelled economic (profit), social (people) and environmental (planet), with the centre overlap marked as sustainable. A v1 asset exists at `PMQ in 5 days/public/diagrams/sustainability-venn.svg` — note it is a four-circle Venn, so it will need reducing to three or the fourth dimension explaining, since BoK 8e frames the triple bottom line as three.",
+          "spec": "Three overlapping circles labelled economic (profit), social (people) and environmental (planet), with the centre overlap marked as sustainable. A v1 asset exists at `PMQ in 5 days/public/diagrams/sustainability-venn.svg` - note it is a four-circle Venn, so it will need reducing to three or the fourth dimension explaining, since BoK 8e frames the triple bottom line as three.",
           "alt": "Three overlapping circles representing economic, social and environmental dimensions, with sustainability at the point where all three meet.",
           "width": 1024,
           "height": 705
@@ -96,7 +96,7 @@
           "placement": "after_section",
           "heading": "Sustainability across the life cycle: the impact at each stage",
           "file": null,
-          "spec": "A horizontal band of the six phases — Concept, Definition, Deployment, Transition, Adoption, Benefits realisation — sitting above a continuous bar listing the themes that run underneath all of them: leadership, governance, stakeholder engagement, collaboration, risk and opportunity management, monitoring and reporting, communication, continual improvement. The argument: sustainability is a continuous underlay, not a gate you pass once.",
+          "spec": "A horizontal band of the six phases - Concept, Definition, Deployment, Transition, Adoption, Benefits realisation - sitting above a continuous bar listing the themes that run underneath all of them: leadership, governance, stakeholder engagement, collaboration, risk and opportunity management, monitoring and reporting, communication, continual improvement. The argument: sustainability is a continuous underlay, not a gate you pass once.",
           "alt": "The six life cycle phases shown in sequence above a continuous band of enabling themes that run across all of them, showing sustainability embedded throughout rather than at a single point."
         }
       ],
@@ -240,7 +240,7 @@
           "placement": "after_section",
           "heading": "Materiality: how the assessment actually works",
           "file": null,
-          "spec": "A 2x2 grid, x-axis 'business impact' low to very high, y-axis 'importance to stakeholders' low to very high. Plot example issues across the space — climate action and labour conditions high on both, water use and waste reduction mid, anti-corruption and community engagement low. Colour-code the points by environmental / social / governance category. The argument: the top-right corner is where reporting and action concentrate.",
+          "spec": "A 2x2 grid, x-axis 'business impact' low to very high, y-axis 'importance to stakeholders' low to very high. Plot example issues across the space - climate action and labour conditions high on both, water use and waste reduction mid, anti-corruption and community engagement low. Colour-code the points by environmental / social / governance category. The argument: the top-right corner is where reporting and action concentrate.",
           "alt": "A two-axis grid plotting sustainability issues by business impact against importance to stakeholders, with the most material issues appearing in the high-high corner."
         }
       ],
@@ -494,11 +494,11 @@
       "claim": "The APM learning objective statement describes sustainability as balancing 'environmental, social, economic and administrative' considerations.",
       "sub_outcome": "3a",
       "level": "sourced",
-      "basis": "Quoted verbatim from the PMQ 2024 Handbook LO3 statement. Note the mismatch: BoK 8e 2.2 (p65) frames the dimensions as economic, environmental, social, human and governance — five factors, and no 'administrative'.",
+      "basis": "Quoted verbatim from the PMQ 2024 Handbook LO3 statement. Note the mismatch: BoK 8e 2.2 (p65) frames the dimensions as economic, environmental, social, human and governance - five factors, and no 'administrative'.",
       "risk": "Real teaching risk. A candidate who learns only the BoK five will not recognise the Handbook's four, and vice versa. Content teaches the BoK framing because that is where the substance is, and carries the Handbook wording in the learning objective field. Worth a deliberate call on whether to surface the discrepancy to learners explicitly."
     },
     {
-      "claim": "The five-step measurement chain — KPIs at definition, assessments commissioned, monitoring through deployment, evaluation and certification at transition, continued monitoring in adoption.",
+      "claim": "The five-step measurement chain - KPIs at definition, assessments commissioned, monitoring through deployment, evaluation and certification at transition, continued monitoring in adoption.",
       "sub_outcome": "3b",
       "level": "assembled",
       "basis": "Every step is stated in BoK 8e 2.2.2 (p68-69) and 2.2.4 (p72-73), but scattered across the phase narrative. No single passage presents it as a chain.",

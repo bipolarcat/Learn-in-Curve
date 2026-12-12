@@ -9,7 +9,7 @@ type LoCheckpointCelebrationProps = {
   onDone: () => void;
 };
 
-/** Brand palette — matches LO chrome (olive / gold / orange / teal / rust). */
+/** Brand palette - matches LO chrome (olive / gold / orange / teal / rust). */
 const COLORS = ["#5f7a3d", "#d9a441", "#d5501f", "#1b6560", "#b3341c"] as const;
 
 const DURATION_MS = 5_000;
@@ -19,7 +19,7 @@ function randomInRange(min: number, max: number) {
 }
 
 /**
- * Checklist-complete celebration — Magic UI / canvas-confetti fireworks.
+ * Checklist-complete celebration - Magic UI / canvas-confetti fireworks.
  * Complete badge lives on the checkpoint panel; reduced-motion skips particles.
  */
 export function LoCheckpointCelebration({

@@ -4,13 +4,13 @@
   "title": "Schedule management",
   "competence_area": "D. Planning and managing deployment",
   "exam_coverage_note": "Area D (LOs 16-24) accounts for 30-40% of exam marks, the heaviest weighted area in the course.",
-  "source_ref": "APM BoK 8e s5.5 (p265), s5.5.1 (p266-267), s5.5.2 (p268-269), s5.5.3 (p270-271), s5.5.4 (p272-273), s5.2.1 (p236-237), s5.4.1 (p256-257), s5.4.2 (p258-259); APM PMQ Handbook 2024, LO20. Worked critical path example is original and arithmetically verified — see source_confidence.",
+  "source_ref": "APM BoK 8e s5.5 (p265), s5.5.1 (p266-267), s5.5.2 (p268-269), s5.5.3 (p270-271), s5.5.4 (p272-273), s5.2.1 (p236-237), s5.4.1 (p256-257), s5.4.2 (p258-259); APM PMQ Handbook 2024, LO20. Worked critical path example is original and arithmetically verified - see source_confidence.",
   "authored_on": "2026-08-02",
   "review_status": "reviewed",
   "apm_learning_objective": "Understand schedule management as the ability to undertake time-based planning with an emphasis on activities and resource.",
   "learning_outcomes": [
     "20a) Know how to define scope in terms of outputs, outcomes and benefits (including use of product, work and cost breakdown structures).",
-    "20b) Understand there are links and dependencies between activities within a project and business-as-usual activities — for example business-as-usual activities, costs, quality, risks and scope can all impact the schedule for the project.",
+    "20b) Understand there are links and dependencies between activities within a project and business-as-usual activities - for example business-as-usual activities, costs, quality, risks and scope can all impact the schedule for the project.",
     "20c) Understand the reasons for and benefits of re-estimating, and schedule optimisation, throughout the project life cycle."
   ],
   "where_this_fits": "The schedule is where every other plan gets tested against time. Scope from LO17 becomes activities, dependencies from LO19 become a network, resources from LO21 constrain it, and risk from LO23 buys contingency in it. The distinction the exam wants is critical path versus critical chain: one emphasises activities and ignores resource constraints, the other starts from resources. Learn to calculate float by hand, because it is the one piece of arithmetic in this LO that gets tested directly.",
@@ -170,7 +170,7 @@
           "placement": "after_section",
           "heading": "Critical path analysis: a worked example",
           "file": "lo20-critical-path.svg",
-          "spec": "A precedence network of the seven worked activities — A survey (4), B design (6), C procure (5), D build frame (7), E order fittings (3), F install services (4), G inspect (2) — with A→B, A→C, B→D, B→E, C→F, D→F, E→G, F→G. Each node shows duration, ES, EF, LS, LF and float in a consistent box layout. Highlight the critical path A→B→D→F→G in a distinct colour and mark it as 23 weeks. Show C and E with float 8 annotated. The node box layout is the teaching device — learners will copy it when working problems by hand.",
+          "spec": "A precedence network of the seven worked activities - A survey (4), B design (6), C procure (5), D build frame (7), E order fittings (3), F install services (4), G inspect (2) - with A→B, A→C, B→D, B→E, C→F, D→F, E→G, F→G. Each node shows duration, ES, EF, LS, LF and float in a consistent box layout. Highlight the critical path A→B→D→F→G in a distinct colour and mark it as 23 weeks. Show C and E with float 8 annotated. The node box layout is the teaching device - learners will copy it when working problems by hand.",
           "alt": "A precedence network of seven activities with earliest and latest start and finish dates and float on each node, showing the critical path A to B to D to F to G totalling 23 weeks and eight weeks of float on activities C and E.",
           "width": 1024,
           "height": 705
@@ -182,7 +182,7 @@
           "placement": "after_section",
           "heading": "Critical path vs critical chain: the difference",
           "file": null,
-          "spec": "Two stacked timelines of the same chain of tasks. Top — critical path: each task bar drawn with its own safety margin shaded inside it, so the padding is distributed and invisible. Bottom — critical chain: the same tasks drawn at their optimistic durations, shorter, with all the removed safety aggregated into a single buffer bar at the end. Show the total length being similar or shorter for critical chain. The visual argument is that pooled contingency goes further than contingency hidden in every task.",
+          "spec": "Two stacked timelines of the same chain of tasks. Top - critical path: each task bar drawn with its own safety margin shaded inside it, so the padding is distributed and invisible. Bottom - critical chain: the same tasks drawn at their optimistic durations, shorter, with all the removed safety aggregated into a single buffer bar at the end. Show the total length being similar or shorter for critical chain. The visual argument is that pooled contingency goes further than contingency hidden in every task.",
           "alt": "Two timelines comparing critical path, where safety time is hidden inside each task estimate, with critical chain, where tasks run to optimistic estimates and the safety time is pooled into a single buffer at the end of the chain."
         },
         {
@@ -192,7 +192,7 @@
           "placement": "after_section",
           "heading": "Schedule drivers: what else shapes it",
           "file": null,
-          "spec": "The activity network at the centre with five constraining forces pressing on it from around the edge: business-as-usual activities, costs, quality, risks, scope. Each labelled with its specific mechanism — BAU competing for the same people, funding released at gates, QA and QC consuming time, risk responses needing schedule contingency, scope changes reshaping the network. The point: the network is necessary but not sufficient.",
+          "spec": "The activity network at the centre with five constraining forces pressing on it from around the edge: business-as-usual activities, costs, quality, risks, scope. Each labelled with its specific mechanism - BAU competing for the same people, funding released at gates, QA and QC consuming time, risk responses needing schedule contingency, scope changes reshaping the network. The point: the network is necessary but not sufficient.",
           "alt": "An activity network at the centre constrained by business-as-usual activities, costs, quality, risks and scope, each shown with the mechanism by which it affects the schedule."
         }
       ],
@@ -676,10 +676,10 @@
       "sub_outcome": "20b",
       "level": "constructed",
       "basis": "**The example is entirely ours.** BoK 8e 5.5.1 (p266-267) describes critical path analysis, three-point estimates, precedence networks and float, but gives no worked calculation. The method applied is the standard forward pass / backward pass / float calculation.",
-      "risk": "**Arithmetic verified independently before writing.** Every figure was computed programmatically and cross-checked two ways: by forward and backward pass, and by exhaustively enumerating all three network paths (23, 15, 15 weeks). The float of 8 on activities C and E reconciles exactly with 23 − 15. Any future edit to the durations must re-verify, because the numbers are interdependent — this is the single highest-risk content in the course for silent error."
+      "risk": "**Arithmetic verified independently before writing.** Every figure was computed programmatically and cross-checked two ways: by forward and backward pass, and by exhaustively enumerating all three network paths (23, 15, 15 weeks). The float of 8 on activities C and E reconciles exactly with 23 − 15. Any future edit to the durations must re-verify, because the numbers are interdependent - this is the single highest-risk content in the course for silent error."
     },
     {
-      "claim": "All sourced content in 20a, 20b and 20c — breakdown structures, critical path and critical chain characteristics, timeboxing, rolling wave, master schedules, progress monitoring elements and areas, reporting frequency and format, and replanning.",
+      "claim": "All sourced content in 20a, 20b and 20c - breakdown structures, critical path and critical chain characteristics, timeboxing, rolling wave, master schedules, progress monitoring elements and areas, reporting frequency and format, and replanning.",
       "sub_outcome": "20a",
       "level": "sourced",
       "basis": "BoK 8e 5.2.1 (p236-237) for breakdown structures; 5.5 (p265), 5.5.1 (p266-267), 5.5.2 (p268-269), 5.5.4 (p272-273) for scheduling and monitoring; 5.4.1 (p256-257) and 5.4.2 (p258-259) for estimating and dependencies.",
@@ -689,7 +689,7 @@
       "claim": "The schedule optimisation techniques table.",
       "sub_outcome": "20c",
       "level": "assembled",
-      "basis": "Individual elements are sourced — reducing preferential and resource dependencies at 5.4.2 (p258), levelling and smoothing at 5.7 (LO21), scope change through change control at 5.11, timeboxing at 5.5.1 (p267). BoK does not present a consolidated list of schedule compression techniques, which is what 20c's 'schedule optimisation' wording implies.",
+      "basis": "Individual elements are sourced - reducing preferential and resource dependencies at 5.4.2 (p258), levelling and smoothing at 5.7 (LO21), scope change through change control at 5.11, timeboxing at 5.5.1 (p267). BoK does not present a consolidated list of schedule compression techniques, which is what 20c's 'schedule optimisation' wording implies.",
       "risk": "Low to moderate. Every technique is standard practice and each traces to a sourced concept, but the consolidation and the cost column are ours. The warning that compressing a non-critical activity achieves nothing is a mathematical consequence of the method rather than a BoK statement."
     },
     {

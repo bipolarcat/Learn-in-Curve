@@ -11,7 +11,7 @@ type PfqNotifyDialogProps = {
 /**
  * PFQ in 2 Days launch waitlist.
  *
- * Thin wrapper — the dialog itself now lives in `NotifyDialog` so the AI Pro
+ * Thin wrapper - the dialog itself now lives in `NotifyDialog` so the AI Pro
  * Bundle card can reuse the same capture, `/api/notify` endpoint and marketing
  * consent handling rather than growing a second near-identical dialog. Kept as
  * its own named component so existing callers (`CoursesCatalog`) don't change

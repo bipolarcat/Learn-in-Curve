@@ -1,6 +1,6 @@
 /**
  * PFQ pathway stages (parity with PMQ Apply for misconceptions / memory aids).
- * Trap school stays a global module — no per-objective traps stage.
+ * Trap school stays a global module - no per-objective traps stage.
  */
 
 import {
@@ -44,7 +44,7 @@ export function buildPfqStages(): PfqStageDef[] {
 
 /**
  * Columns written when Continue leaves a stage. Checkpoint uses
- * `completed_at` via the checklist (same as PMQ) — not on Continue.
+ * `completed_at` via the checklist (same as PMQ) - not on Continue.
  */
 export const PFQ_STAGE_REACHED_COLUMN: Partial<
   Record<PfqStageId, PfqStageSignalColumn>
@@ -75,7 +75,7 @@ export type PfqStageSignals = {
 /**
  * Stages the DB confirms as reached for optimistic progress / done ticks.
  *
- * Legacy rule: a non-null `completed_at` means every stage was reached —
+ * Legacy rule: a non-null `completed_at` means every stage was reached  - 
  * resolve on read, do not backfill columns.
  *
  * Inserted-stage rule: if a later pre-checkpoint timestamp is set, earlier

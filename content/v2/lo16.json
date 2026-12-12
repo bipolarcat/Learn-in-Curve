@@ -84,7 +84,7 @@
           "placement": "after_section",
           "heading": "Requirements management: the four-step process",
           "file": null,
-          "spec": "Four steps in sequence — identify stakeholders and gather, analyse and validate and align, prioritise, review and reprioritise — with the fourth step looping back into the second, because new requirements re-enter the analysis. Mark where the baseline is set (after prioritisation). The loop and the baseline marker are the two things the diagram must convey.",
+          "spec": "Four steps in sequence - identify stakeholders and gather, analyse and validate and align, prioritise, review and reprioritise - with the fourth step looping back into the second, because new requirements re-enter the analysis. Mark where the baseline is set (after prioritisation). The loop and the baseline marker are the two things the diagram must convey.",
           "alt": "The four-step requirements management process from gathering through analysis and prioritisation to regular review, with the baseline set after prioritisation and new requirements re-entering analysis."
         },
         {
@@ -94,7 +94,7 @@
           "placement": "after_section",
           "heading": "Requirements and acceptance: the V model",
           "file": null,
-          "spec": "A V shape. Descending left arm: user requirements, system requirements, system design, component design, unit design. Ascending right arm: build at the base, then unit integration and testing, component testing, system integration and testing, acceptance. Horizontal arrows across the V linking each requirement level to its corresponding test level, labelled verification for the lower pairs and validation for the top pair. The horizontal links are the argument — each requirement is written knowing how it will later be tested.",
+          "spec": "A V shape. Descending left arm: user requirements, system requirements, system design, component design, unit design. Ascending right arm: build at the base, then unit integration and testing, component testing, system integration and testing, acceptance. Horizontal arrows across the V linking each requirement level to its corresponding test level, labelled verification for the lower pairs and validation for the top pair. The horizontal links are the argument - each requirement is written knowing how it will later be tested.",
           "alt": "A V-shaped life cycle with requirements descending the left arm and corresponding test levels ascending the right, linked horizontally by verification and validation."
         },
         {
@@ -104,8 +104,8 @@
           "placement": "after_section",
           "heading": "MoSCoW: prioritising requirements",
           "file": null,
-          "spec": "Four bands — Must have, Should have, Could have, Won't have — descending in priority, with the criteria used to place a requirement (value, benefit, cost, risk, size) shown alongside. Give 'Won't have' equal visual weight rather than fading it out: the teaching point is that it is a recorded decision, not an omission.",
-          "alt": "The four MoSCoW categories — must have, should have, could have and won't have — with the criteria used to prioritise requirements between them."
+          "spec": "Four bands - Must have, Should have, Could have, Won't have - descending in priority, with the criteria used to place a requirement (value, benefit, cost, risk, size) shown alongside. Give 'Won't have' equal visual weight rather than fading it out: the teaching point is that it is a recorded decision, not an omission.",
+          "alt": "The four MoSCoW categories - must have, should have, could have and won't have - with the criteria used to prioritise requirements between them."
         }
       ],
       "exam_tips": [
@@ -272,7 +272,7 @@
           "placement": "after_section",
           "heading": "Configuration management: the five steps",
           "file": "lo16-configuration-cycle.svg",
-          "spec": "Five stages as a closed cycle: plan the configuration management processes and activities; identify configuration items and dependencies; apply change control to configuration item changes; create records and reports demonstrating traceability; verify integrity of the configuration before use. Draw the change control step as an input arriving from outside the cycle, since approval happens in the change control process rather than inside configuration management — that boundary is the teaching point.",
+          "spec": "Five stages as a closed cycle: plan the configuration management processes and activities; identify configuration items and dependencies; apply change control to configuration item changes; create records and reports demonstrating traceability; verify integrity of the configuration before use. Draw the change control step as an input arriving from outside the cycle, since approval happens in the change control process rather than inside configuration management - that boundary is the teaching point.",
           "alt": "A five-stage configuration management cycle from planning through identification, change control application, status reporting and verification of integrity before use.",
           "width": 1024,
           "height": 705
@@ -478,14 +478,14 @@
   ],
   "source_confidence": [
     {
-      "claim": "All substantive content across 16a and 16b — the requirements management process, success criteria versus benefits and their accountability split, SMART, MoSCoW, user stories, the V model, and the five configuration management steps.",
+      "claim": "All substantive content across 16a and 16b - the requirements management process, success criteria versus benefits and their accountability split, SMART, MoSCoW, user stories, the V model, and the five configuration management steps.",
       "sub_outcome": "16a",
       "level": "sourced",
       "basis": "BoK 8e 5.1 (p227), 5.1.1 (p228-229), 5.1.2 (p230-231), 5.1.3 (p232-233) for requirements; 5.11.3 (p324-325) for configuration management. SOURCE_MAP correctly flagged that configuration management sits in the change control chapter rather than with requirements. Coverage matches the syllabus wording closely, including MoSCoW at p233.",
       "risk": "None."
     },
     {
-      "claim": "The mapping of the syllabus's 16a wording — 'gather, analysis, justifying requirements and baseline needs' — onto BoK's four-step process.",
+      "claim": "The mapping of the syllabus's 16a wording - 'gather, analysis, justifying requirements and baseline needs' - onto BoK's four-step process.",
       "sub_outcome": "16a",
       "level": "assembled",
       "basis": "BoK 8e 5.1.3 (p232) gives four steps under different labels: identify and gather, analyse/validate/align, prioritise, review and reprioritise. The syllabus uses 'justifying' where BoK uses validation and alignment. The mapping between the two vocabularies is ours.",
@@ -503,7 +503,7 @@
       "sub_outcome": "16b",
       "level": "sourced",
       "basis": "BoK 8e 5.11.3 (p324) states that when changes are approved through the change control process, configuration control ensures they are reflected in the latest configuration version.",
-      "risk": "None. Recorded because the distinction reads as our emphasis and is directly stated in the source — and because LO24 covers change control, so the two LOs must stay consistent."
+      "risk": "None. Recorded because the distinction reads as our emphasis and is directly stated in the source - and because LO24 covers change control, so the two LOs must stay consistent."
     }
   ]
 }

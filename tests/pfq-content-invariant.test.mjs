@@ -73,7 +73,7 @@ test("objective 1 fixture validates today", () => {
 
 test("invariant fails on em dash in body_markdown", () => {
   const raw = loadObjective(1);
-  raw.core_content[0].body_markdown = "A project — unique and transient.";
+  raw.core_content[0].body_markdown = "A project - unique and transient.";
   const { failures } = validatePfqObjectiveLesson(raw, "objective-01.json");
   assert.ok(failures.some((f) => f.code === "em_dash"));
 });

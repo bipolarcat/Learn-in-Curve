@@ -42,7 +42,7 @@ export function LoStagePanel({
 }
 
 /**
- * Pathway-matched stage header — Lucide-scale glyph + Figtree title
+ * Pathway-matched stage header - Lucide-scale glyph + Figtree title
  * (same dialect as Orient; eyebrow prop kept for call-site compat, unused).
  */
 export function LoStageHeader({

@@ -53,24 +53,24 @@ export function WorkedExampleIcon({ className }: WorkedExampleIconProps) {
         </clipPath>
       </defs>
 
-      {/* Top-left — orange: tab right, tab down */}
+      {/* Top-left - orange: tab right, tab down */}
       <rect x="1.5" y="1.5" width="8.7" height="8.7" rx="0.35" fill="#D5501F" />
       <circle cx="10.2" cy="5.85" r="1.5" fill="#D5501F" />
       <circle cx="5.85" cy="10.2" r="1.5" fill="#D5501F" />
 
-      {/* Top-right — teal: socket left, tab down */}
+      {/* Top-right - teal: socket left, tab down */}
       <g clipPath={`url(#${trClip})`}>
         <rect x="13.8" y="1.5" width="8.7" height="9.7" fill="#1B6560" />
         <circle cx="18.15" cy="11.2" r="1.5" fill="#1B6560" />
       </g>
 
-      {/* Bottom-left — gold: socket up, tab right */}
+      {/* Bottom-left - gold: socket up, tab right */}
       <g clipPath={`url(#${blClip})`}>
         <rect x="1.5" y="13.8" width="8.7" height="8.7" fill="#D9A441" />
         <circle cx="10.2" cy="18.15" r="1.5" fill="#D9A441" />
       </g>
 
-      {/* Bottom-right — olive: socket left, socket up */}
+      {/* Bottom-right - olive: socket left, socket up */}
       <g clipPath={`url(#${brClip})`}>
         <rect x="13.8" y="13.8" width="8.7" height="8.7" fill="#5F7A3D" />
       </g>

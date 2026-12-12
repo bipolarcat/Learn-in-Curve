@@ -1,7 +1,7 @@
 /**
  * Blank stage for homepage / marketing spikes.
  * Inherits the live site shell (header, footer) and body cream + dot grid.
- * Mount experiment components inside — never edit the live home route here.
+ * Mount experiment components inside - never edit the live home route here.
  */
 export function LabCanvas({ children }: { children?: React.ReactNode }) {
   const empty = children == null;

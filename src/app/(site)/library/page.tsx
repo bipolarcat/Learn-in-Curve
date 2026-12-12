@@ -11,7 +11,7 @@ const SITE_URL =
 export const metadata: Metadata = {
   title: buildTitle("Guides"),
   description:
-    "Plain-English project management guides — exam preparation, qualification comparisons, and syllabus topics.",
+    "Plain-English project management guides - exam preparation, qualification comparisons, and syllabus topics.",
   alternates: { canonical: `${SITE_URL}/library` },
   openGraph: {
     title: "APM PMQ Guides | Learn in Curve",

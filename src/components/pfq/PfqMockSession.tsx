@@ -15,7 +15,7 @@ type PfqMockSessionProps = {
 };
 
 /**
- * Client shell so overall exam time lives in the course sub-header — same
+ * Client shell so overall exam time lives in the course sub-header - same
  * pattern as PMQ `MockExamSession`.
  */
 export function PfqMockSession({

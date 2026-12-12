@@ -13,7 +13,7 @@ const APP_ID = process.env.NEXT_PUBLIC_INTERCOM_APP_ID;
 
 /**
  * Boots Intercom Messenger when NEXT_PUBLIC_INTERCOM_APP_ID is set.
- * No-ops entirely if the env var is missing — safe for local/dev builds.
+ * No-ops entirely if the env var is missing - safe for local/dev builds.
  * Default launcher bubble is hidden; use SendFeedbackButton → Intercom('show').
  */
 export function IntercomProvider() {

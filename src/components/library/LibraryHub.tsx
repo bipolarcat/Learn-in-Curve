@@ -19,7 +19,7 @@ import styles from "./LibraryHub.module.css";
 
 const VIEW_STORAGE_KEY = "lic-library-view";
 
-/** Soft brand washes for card art plates (editorial mock — not purple). */
+/** Soft brand washes for card art plates (editorial mock - not purple). */
 const ART_TONES = [
   "color-mix(in srgb, var(--teal) 26%, rgb(var(--paper-rgb)))",
   "color-mix(in srgb, var(--orange) 22%, rgb(var(--paper-rgb)))",
@@ -271,7 +271,7 @@ export function LibraryHub({ pages, draftCount }: LibraryHubProps) {
                                   {dateLabel}
                                 </time>
                               ) : (
-                                <span className={styles.listDate}>—</span>
+                                <span className={styles.listDate}> - </span>
                               )}
                               <span className={styles.listCategory}>
                                 {LIBRARY_GROUP_LABELS[page.group]}

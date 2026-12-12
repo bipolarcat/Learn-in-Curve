@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 
-// course-report.ts is TypeScript — load via compiled path isn't available in
+// course-report.ts is TypeScript - load via compiled path isn't available in
 // plain node:test without ts-node. Duplicate the pure function here for the
 // build gate, and keep the source of truth in src/lib/tutor/course-report.ts.
 // The assertions below must match that file exactly.

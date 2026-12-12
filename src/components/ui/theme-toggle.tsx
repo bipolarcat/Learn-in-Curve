@@ -10,12 +10,12 @@ export interface ThemeToggleProps {
   className?: string;
 }
 
-/** Fixed Curve ink/paper — must not follow inverted dark tokens. */
+/** Fixed Curve ink/paper - must not follow inverted dark tokens. */
 const INK = "#241A12";
 const PAPER = "#FBF3E1";
 
 /**
- * Header dark-mode switch — wide, low pill (sleeker than h-8 icon chrome).
+ * Header dark-mode switch - wide, low pill (sleeker than h-8 icon chrome).
  * First paint is always the light-mode shell so SSR HTML matches hydration.
  */
 export function ThemeToggle({ className }: ThemeToggleProps) {
@@ -38,7 +38,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
    * `setDocumentTheme` flips `.dark` and the mirror cookie immediately so the
    * switch feels instant and a navigation in the same breath resolves the same
    * way. `saveThemePreference` writes `profiles.theme_preference`, which is
-   * what carries the choice across logout and devices — without it this would
+   * what carries the choice across logout and devices - without it this would
    * be a per-browser setting again.
    */
   const toggle = () => {

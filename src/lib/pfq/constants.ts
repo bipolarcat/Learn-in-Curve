@@ -1,7 +1,7 @@
 /**
- * PFQ course constants. Starter is the absence of an entitlement — never stored.
+ * PFQ course constants. Starter is the absence of an entitlement - never stored.
  *
- * Price / id / slug come from `src/lib/courses/registry.ts` — do not restate them.
+ * Price / id / slug come from `src/lib/courses/registry.ts` - do not restate them.
  */
 
 import {
@@ -36,7 +36,7 @@ export const PFQ_AI_PRO_UPGRADE_PRICE_CENTS =
  */
 export const PFQ_AI_PRO_CHECKOUT_ENABLED = false;
 
-/** Base path under `/courses` — every PFQ route hangs off this. */
+/** Base path under `/courses` - every PFQ route hangs off this. */
 export const PFQ_BASE_HREF = `/courses/${PFQ_SLUG}`;
 
 export const PFQ_PRICING_HREF = `${PFQ_BASE_HREF}/pricing`;

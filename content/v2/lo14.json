@@ -3,8 +3,8 @@
   "lo_code": "14a, 14b, 14c",
   "title": "Diversity and inclusion",
   "competence_area": "C. People and behaviours",
-  "exam_coverage_note": "Area C (LOs 10-15) accounts for 20-25% of exam marks — the largest single area.",
-  "source_ref": "APM BoK 8e s4.5 (p209), s4.5.1 (p210-211), s4.5.2 (p212-213), s4.5.3 (p214-215); APM PMQ Handbook 2024, LO14. Protected characteristics framing from the Equality Act 2010 — see source_confidence.",
+  "exam_coverage_note": "Area C (LOs 10-15) accounts for 20-25% of exam marks - the largest single area.",
+  "source_ref": "APM BoK 8e s4.5 (p209), s4.5.1 (p210-211), s4.5.2 (p212-213), s4.5.3 (p214-215); APM PMQ Handbook 2024, LO14. Protected characteristics framing from the Equality Act 2010 - see source_confidence.",
   "authored_on": "2026-08-02",
   "review_status": "reviewed",
   "apm_learning_objective": "Understand diversity and inclusion as the ability to build and maintain an inclusive environment that embraces a diverse culture.",
@@ -75,7 +75,7 @@
     {
       "outcome_code": "14a",
       "outcome_title": "What diversity covers, and the characteristics that attract less favourable treatment",
-      "source_ref": "BoK 8e 4.5 (p209), 4.5.1 (p210); protected characteristics from the Equality Act 2010 — see source_confidence",
+      "source_ref": "BoK 8e 4.5 (p209), 4.5.1 (p210); protected characteristics from the Equality Act 2010 - see source_confidence",
       "body_markdown": "## Diversity: what it means here\nDiversity is about spanning the widest possible range of people. The dimensions APM names:\n\n- ethnicity and race\n- social class\n- age\n- gender, and gender identity\n- sexual orientation\n- the languages people speak\n- mental health\n- faith or religion\n- ability, both physical and mental\n- neurodivergence\n\nNote how wide that is. Class, language and neurodivergence all appear, and none of them is a legally protected characteristic in the UK. Diversity as a concept is broader than the law's list.\n\n## Diversity terms: five to keep separate\nAPM uses five terms, and they are not interchangeable.\n\n| Term | Meaning |\n|---|---|\n| Diversity | Having the broadest range of different people |\n| Inclusion | Creating an environment where everyone feels welcome |\n| Belonging | Everyone feeling the environment is *theirs*, not somewhere they were let into |\n| Advocacy | Using your voice on behalf of a group being marginalised or discriminated against |\n| Allyship | Backing people from marginalised groups |\n\nThe progression from diversity → inclusion → belonging is the one to hold. Each is a step further, and each is harder.\n\n## Protected characteristics: the ones the syllabus names\nThe syllabus lists characteristics which may cause a person to be treated less favourably:\n\n| Characteristic |\n|---|\n| Age |\n| Disability |\n| Marriage and civil partnership |\n| Pregnancy and maternity |\n| Race |\n| Religion or belief |\n| Sex |\n| Sexual orientation |\n\nThese are protected characteristics under the Equality Act 2010, which is where the framing comes from, not from the Body of Knowledge.\n\nTwo things worth knowing precisely:\n\n1. The Act protects nine characteristics; the syllabus list names eight. The one not listed is gender reassignment. The syllabus says 'such as', so the list is illustrative rather than complete.\n2. This is the legal floor, not the goal. Plenty of countries make discrimination unlawful, and the expectation on a project professional runs past that, into owning inclusion and belonging. Compliance with the Act stops you being unlawful. It does not produce a team where people can contribute.\n\n## The legal frame: why it is not enough on its own\nAPM's position is that teams are stronger for their differences, and that they do best where people are valued for their capabilities instead of being run down for their weak spots.\n\nThat is a performance argument rather than a compliance one, and it is the stronger of the two. LO14b and 14c both build on it.\n\n## Jurisdiction: why location matters\nWorth carrying, because scenarios can be set anywhere: some jurisdictions require diversity, inclusion and cultural-difference training by law, and in many places certain expressions of conscious bias are themselves unlawful, putting both the individual and the organisation at risk of prosecution.\n\nAPM's own instruction where that arises: if unsure, project professionals should always seek advice.",
       "exam_tips": [
         {
@@ -196,7 +196,7 @@
           "placement": "after_section",
           "heading": "Diversity benefits: what they are",
           "file": null,
-          "spec": "Eight benefit nodes feeding into a central 'higher performance' outcome: more perspectives, broader skills, more effective problem-solving, more robust decision-making, deeper empathy with end users, strong community, greater adaptability, greater resilience to setbacks. Show inclusion as a gate the benefits must pass through — diversity alone does not reach the outcome. That gate is the argument.",
+          "spec": "Eight benefit nodes feeding into a central 'higher performance' outcome: more perspectives, broader skills, more effective problem-solving, more robust decision-making, deeper empathy with end users, strong community, greater adaptability, greater resilience to setbacks. Show inclusion as a gate the benefits must pass through - diversity alone does not reach the outcome. That gate is the argument.",
           "alt": "Eight benefits of diversity feeding through inclusion into higher performance, showing that diversity alone does not deliver the outcome without inclusion."
         },
         {
@@ -206,7 +206,7 @@
           "placement": "after_section",
           "heading": "Diversity plus inclusion: the equation behind it all",
           "file": null,
-          "spec": "A two-by-two grid, diversity low to high on one axis, inclusion low to high on the other. Four cells: low/low (homogeneous and unwelcoming); high diversity, low inclusion (perspectives present but unheard — cannot get the best from people); low diversity, high inclusion (comfortable, few new ideas, little challenge, poor understanding of the society served); high/high (enhanced performance and better results). The low-diversity, high-inclusion cell should be visually flagged as a trap, because it feels like success.",
+          "spec": "A two-by-two grid, diversity low to high on one axis, inclusion low to high on the other. Four cells: low/low (homogeneous and unwelcoming); high diversity, low inclusion (perspectives present but unheard - cannot get the best from people); low diversity, high inclusion (comfortable, few new ideas, little challenge, poor understanding of the society served); high/high (enhanced performance and better results). The low-diversity, high-inclusion cell should be visually flagged as a trap, because it feels like success.",
           "alt": "A grid plotting diversity against inclusion, showing that a comfortable but homogeneous team and a diverse but non-inclusive team both fail, and only high diversity with high inclusion delivers performance."
         }
       ],
@@ -365,7 +365,7 @@
           "placement": "after_section",
           "heading": "Conscious vs unconscious bias: the difference",
           "file": null,
-          "spec": "Two source boxes converging on a single 'discrimination' outcome. Conscious bias fed by social conditioning, upbringing, cultural norms. Unconscious bias fed by experiences, fears, perceptions. Show the conscious route as visible or solid and the unconscious route as faint or dashed, since the difference in detectability is the teaching point — both arrive at the same place, but only one can be seen coming.",
+          "spec": "Two source boxes converging on a single 'discrimination' outcome. Conscious bias fed by social conditioning, upbringing, cultural norms. Unconscious bias fed by experiences, fears, perceptions. Show the conscious route as visible or solid and the unconscious route as faint or dashed, since the difference in detectability is the teaching point - both arrive at the same place, but only one can be seen coming.",
           "alt": "Conscious bias arising from social conditioning, upbringing and cultural norms, and unconscious bias arising from experiences, fears and perceptions, both leading to discrimination."
         }
       ],
@@ -595,11 +595,11 @@
       "claim": "The characteristics listed in 14a as attracting less favourable treatment, and their identification with the Equality Act 2010.",
       "sub_outcome": "14a",
       "level": "inferred",
-      "basis": "The eight characteristics are listed verbatim in the PMQ 2024 syllabus for 14a. **BoK 8e does not list protected characteristics anywhere** — 4.5.1 (p210) gives a broader and differently-framed list of diversity dimensions. The identification with the Equality Act 2010, and the observation that the Act protects nine characteristics rather than eight, is ours.",
-      "risk": "Content-accurate and legally correct as stated. Two points recorded deliberately. First, **the syllabus list omits gender reassignment**, which is the ninth protected characteristic under the Act; the syllabus says 'such as', so the list is illustrative, and the content teaches all nine. Second, this is UK law — a scenario set in another jurisdiction has a different legal frame, which is why the content carries the source's own instruction to seek advice where unsure. This is educational content about the law, not legal advice, and the content is framed accordingly."
+      "basis": "The eight characteristics are listed verbatim in the PMQ 2024 syllabus for 14a. **BoK 8e does not list protected characteristics anywhere** - 4.5.1 (p210) gives a broader and differently-framed list of diversity dimensions. The identification with the Equality Act 2010, and the observation that the Act protects nine characteristics rather than eight, is ours.",
+      "risk": "Content-accurate and legally correct as stated. Two points recorded deliberately. First, **the syllabus list omits gender reassignment**, which is the ninth protected characteristic under the Act; the syllabus says 'such as', so the list is illustrative, and the content teaches all nine. Second, this is UK law - a scenario set in another jurisdiction has a different legal frame, which is why the content carries the source's own instruction to seek advice where unsure. This is educational content about the law, not legal advice, and the content is framed accordingly."
     },
     {
-      "claim": "All content for 14b and 14c — benefits of diversity, the diversity/inclusion combinations, building inclusive environments, conscious and unconscious bias, the three strategies, and the definition of fairness.",
+      "claim": "All content for 14b and 14c - benefits of diversity, the diversity/inclusion combinations, building inclusive environments, conscious and unconscious bias, the three strategies, and the definition of fairness.",
       "sub_outcome": "14b",
       "level": "sourced",
       "basis": "BoK 8e 4.5 (p209), 4.5.1 (p210-211), 4.5.2 (p212-213), 4.5.3 (p214-215). Coverage is strong and maps closely onto the syllabus wording, including 'fairness is not about treating everybody in the same way' which answers 14c directly.",

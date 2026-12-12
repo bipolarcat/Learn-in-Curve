@@ -42,7 +42,7 @@ export type SessionScorePreview = {
 
 /**
  * Read attempts/questions and compute the score expireSession would write.
- * No DB writes and no AI grading — ungradedWritten reflects current rows.
+ * No DB writes and no AI grading - ungradedWritten reflects current rows.
  */
 export async function previewSessionScore(
   supabase: SupabaseClient,
@@ -202,13 +202,13 @@ export async function expireSession<T extends TerminableSession>(
  * things this catches, checked in order:
  *
  * 1. Hard 180-minute backstop (75 + 30 + 75) from `started_at`. No matter
- *    what state the session is stuck in — active, break, self_assessing,
- *    grading — once 180 minutes have passed since it started, it's
+ *    what state the session is stuck in - active, break, self_assessing,
+ *    grading - once 180 minutes have passed since it started, it's
  *    expired. Added 2026-07-30 per explicit requirement: nothing should
  *    ever be able to run a sitting past its intended total budget again.
  *
  * 2. Part 1 left open past its own 75-minute deadline (tab closed, never
- *    clicked submit). Before this fix, nothing caught this server-side —
+ *    clicked submit). Before this fix, nothing caught this server-side  - 
  *    reopening the exam let the client's own "time's up" handler call
  *    submitMockPart at click-time, which anchored break_started_at /
  *    break_ends_at to "now" instead of the deadline that had actually
@@ -218,14 +218,14 @@ export async function expireSession<T extends TerminableSession>(
  *    here first, anchored to the true `part_1_deadline_at`, before the
  *    client ever gets a chance to run its own click-time logic.
  *
- * 3. Part 2 left open past its own 75-minute deadline — expires with a
+ * 3. Part 2 left open past its own 75-minute deadline - expires with a
  *    scored result (objective marks + best-effort written grading).
  *
  * Plus the original check this function started as: an unattended break
  * window (`break_ends_at` expired) expires rather than letting Part 2
  * start days later.
  *
- * This is a lazy, on-read check (no cron in this app) — a stuck session
+ * This is a lazy, on-read check (no cron in this app) - a stuck session
  * only flips state the next time something touches it via one of this
  * function's call sites, not the instant a deadline elapses.
  *

@@ -1,12 +1,12 @@
 import type { SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** Shared menu glyph size — matches Lucide 16px in the overflow panel. */
+/** Shared menu glyph size - matches Lucide 16px in the overflow panel. */
 export const menuIconClass = "h-4 w-4 shrink-0";
 
 type MenuSvgProps = SVGProps<SVGSVGElement>;
 
-/** Monoline stroke attrs — same language as Lucide / Mobbin settings sidebars. */
+/** Monoline stroke attrs - same language as Lucide / Mobbin settings sidebars. */
 function menuStrokeProps({ className, ...rest }: MenuSvgProps = {}) {
   return {
     viewBox: "0 0 24 24",
@@ -21,7 +21,7 @@ function menuStrokeProps({ className, ...rest }: MenuSvgProps = {}) {
   };
 }
 
-/** Rocket — Explore Courses. */
+/** Rocket - Explore Courses. */
 export function MenuCoursesIcon(props: MenuSvgProps) {
   return (
     <svg {...menuStrokeProps(props)}>
@@ -33,7 +33,7 @@ export function MenuCoursesIcon(props: MenuSvgProps) {
   );
 }
 
-/** Mac-style folder — The Shelf. */
+/** Mac-style folder - The Shelf. */
 export function MenuShelfIcon(props: MenuSvgProps) {
   return (
     <svg {...menuStrokeProps(props)}>
@@ -42,7 +42,7 @@ export function MenuShelfIcon(props: MenuSvgProps) {
   );
 }
 
-/** Dice — Mock Me. */
+/** Dice - Mock Me. */
 export function MenuMockMeIcon(props: MenuSvgProps) {
   return (
     <svg {...menuStrokeProps(props)}>
@@ -57,7 +57,7 @@ export function MenuMockMeIcon(props: MenuSvgProps) {
 }
 
 /**
- * Learn in Curve logo mark — Behind the Curve.
+ * Learn in Curve logo mark - Behind the Curve.
  * Real asset (`fox-logo-png.png`) masked so the silhouette fills with currentColor (solid ink).
  */
 export function MenuLicMarkIcon({
@@ -83,7 +83,7 @@ export function MenuLicMarkIcon({
   );
 }
 
-/** House with chimney — Home Page. */
+/** House with chimney - Home Page. */
 export function MenuHomeIcon(props: MenuSvgProps) {
   return (
     <svg {...menuStrokeProps(props)}>
@@ -96,7 +96,7 @@ export function MenuHomeIcon(props: MenuSvgProps) {
   );
 }
 
-/** Workstation / desk + monitor — My dashboard. */
+/** Workstation / desk + monitor - My dashboard. */
 export function MenuBoardIcon(props: MenuSvgProps) {
   return (
     <svg {...menuStrokeProps(props)}>
@@ -108,7 +108,7 @@ export function MenuBoardIcon(props: MenuSvgProps) {
   );
 }
 
-/** Speech bubble — Let's Talk. */
+/** Speech bubble - Let's Talk. */
 export function MenuTalkIcon(props: MenuSvgProps) {
   return (
     <svg {...menuStrokeProps(props)}>
@@ -117,7 +117,7 @@ export function MenuTalkIcon(props: MenuSvgProps) {
   );
 }
 
-/** Palette — Theme row label. */
+/** Palette - Theme row label. */
 export function MenuThemeIcon(props: MenuSvgProps) {
   return (
     <svg {...menuStrokeProps(props)}>
@@ -130,7 +130,7 @@ export function MenuThemeIcon(props: MenuSvgProps) {
   );
 }
 
-/** Power off — Sign out. */
+/** Power off - Sign out. */
 export function MenuSignOutIcon(props: MenuSvgProps) {
   return (
     <svg {...menuStrokeProps(props)}>

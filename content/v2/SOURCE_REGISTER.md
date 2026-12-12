@@ -1,4 +1,4 @@
-# Source Register — Learn in Curve PMQ content (v2 rebuild)
+# Source Register - Learn in Curve PMQ content (v2 rebuild)
 
 **Status:** active
 **Established:** 2026-08-01
@@ -31,7 +31,7 @@ used for identification. Both must be clearly marked as APM definitions in the c
 
 ---
 
-## Excluded sources — must not be used
+## Excluded sources - must not be used
 
 | Source | Reason |
 |---|---|
@@ -41,8 +41,8 @@ used for identification. Both must be clearly marked as APM definitions in the c
 
 ### Note on v1 reuse
 
-The v1 **pedagogy layer** — the *shape* of misconceptions, worked examples, command-word
-tables, progress checkpoints, memory aids — is Learn in Curve's own original work and may
+The v1 **pedagogy layer** - the *shape* of misconceptions, worked examples, command-word
+tables, progress checkpoints, memory aids - is Learn in Curve's own original work and may
 be carried forward as a structural pattern. The v1 **substance** may not be copied into v2.
 Rebuild the substance; keep the teaching method.
 
@@ -54,7 +54,7 @@ All diagrams are original works depicting factual content. No published figure i
 screenshotted, redrawn over, or "adapted from".
 
 1. Author from the concept, not from the page. Understand it, close the source, then draw.
-2. Use Learn in Curve's own visual system — brand colours, typeface, box and arrow styles —
+2. Use Learn in Curve's own visual system - brand colours, typeface, box and arrow styles  - 
    consistently across all 24 LOs.
 3. Never reproduce a source figure's distinctive arrangement, groupings or invented axes.
    Where a layout is dictated by the underlying fact (e.g. four phases in sequence), that
@@ -94,8 +94,8 @@ Before any diagram or passage ships:
 
 > If the source's version had never existed, would I have produced something roughly like this anyway?
 
-**Yes** — it is dictated by the underlying facts. Ship it.
-**No** — a distinctive choice here exists only because theirs did. Rewrite or redraw it.
+**Yes** - it is dictated by the underlying facts. Ship it.
+**No** - a distinctive choice here exists only because theirs did. Rewrite or redraw it.
 
 ---
 
@@ -103,6 +103,6 @@ Before any diagram or passage ships:
 
 This register reflects informal guidance, not legal advice. The diagram and content-authoring
 approach set out here is how legitimate exam-prep publishers routinely operate and is low risk
-when followed. The broader commercial positioning — selling preparation for another body's
-certification, and any wording that could imply accreditation — is the item that warrants
+when followed. The broader commercial positioning - selling preparation for another body's
+certification, and any wording that could imply accreditation - is the item that warrants
 review by a qualified solicitor. Tracked in `legal/PRE_LAUNCH_CHECKLIST.md`.

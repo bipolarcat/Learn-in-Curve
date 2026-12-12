@@ -1,5 +1,5 @@
 /**
- * List hygiene — classify founder/test addresses so they never pollute
+ * List hygiene - classify founder/test addresses so they never pollute
  * counts, exports, or marketing sends.
  *
  * Founder addresses and extra internal domains come from env

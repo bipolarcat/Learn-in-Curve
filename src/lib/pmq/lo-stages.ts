@@ -37,7 +37,7 @@ const STAGE_META: Record<
   checkpoint: { label: "Lock in", continueLabel: "Done" },
 };
 
-/** Every LO uses the full pathway — same interface as LO1. */
+/** Every LO uses the full pathway - same interface as LO1. */
 export const LO_STAGE_ORDER: LoStageId[] = [
   "orient",
   "learn",
@@ -46,7 +46,7 @@ export const LO_STAGE_ORDER: LoStageId[] = [
   "checkpoint",
 ];
 
-/** @deprecated Prefer `LO_STAGE_ORDER` — kept as alias for existing imports. */
+/** @deprecated Prefer `LO_STAGE_ORDER` - kept as alias for existing imports. */
 const STAGE_ORDER = LO_STAGE_ORDER;
 
 export const LO_STAGE_COUNT = LO_STAGE_ORDER.length;
@@ -74,7 +74,7 @@ export function collectUnlockedLoStages(
 export const PMQ_TOTAL_PROGRESS_UNITS = PMQ_SECTION_COUNT * LO_STAGE_COUNT;
 
 /**
- * What one pathway stage is worth on the 0–100 course bar — 100/120 ≈ 0.833%.
+ * What one pathway stage is worth on the 0–100 course bar - 100/120 ≈ 0.833%.
  *
  * Keep this un-rounded everywhere it's summed. Rounding per stage is what made
  * the header bar look frozen: five consecutive tabs are only ~3 points, so an
@@ -93,7 +93,7 @@ export function buildLoStages(_input?: {
 export function canSealLo(input: {
   checkpointTotal: number;
   completedCheckpointCount: number;
-  /** @deprecated Ignored — quiz no longer required to seal. */
+  /** @deprecated Ignored - quiz no longer required to seal. */
   quizCompleted?: boolean;
 }): boolean {
   return canSealCourse(input);
@@ -102,7 +102,7 @@ export function canSealLo(input: {
 export function sealBlockedReason(input: {
   checkpointTotal: number;
   completedCheckpointCount: number;
-  /** @deprecated Ignored — quiz no longer required to seal. */
+  /** @deprecated Ignored - quiz no longer required to seal. */
   quizCompleted?: boolean;
 }): string | null {
   return sealBlockedReasonGeneric(input);
@@ -111,7 +111,7 @@ export function sealBlockedReason(input: {
 /**
  * Pre-quiz pathway stages that get their own DB timestamp column on
  * `section_progress`. Quiz and Checkpoint reuse existing columns
- * (`quiz_completed_at`, `completed_at`) rather than new ones — see
+ * (`quiz_completed_at`, `completed_at`) rather than new ones - see
  * `getLoReachedCountFromProgress` below.
  */
 export const STAGE_REACHED_COLUMN: Partial<Record<LoStageId, keyof LoStageSignals>> = {
@@ -123,9 +123,9 @@ export const STAGE_REACHED_COLUMN: Partial<Record<LoStageId, keyof LoStageSignal
 export type LoStageSignals = {
   orient_reached_at?: string | null;
   learn_reached_at?: string | null;
-  /** Legacy — unused after video/audio stages were removed. */
+  /** Legacy - unused after video/audio stages were removed. */
   video_reached_at?: string | null;
-  /** Legacy — unused after video/audio stages were removed. */
+  /** Legacy - unused after video/audio stages were removed. */
   audio_reached_at?: string | null;
   apply_reached_at?: string | null;
   quiz_completed_at?: string | null;
@@ -136,7 +136,7 @@ export type LoStageSignals = {
  * DB-backed count of pathway stages reached, out of `LO_STAGE_COUNT` (5)
  * equally-weighted segments: Orient, Learn, Apply, Quiz, Checkpoint.
  * Checkpoint only counts once the full checklist is done
- * (`completed_at` set by `tryMarkSectionCompleteIfReady` in actions.ts) —
+ * (`completed_at` set by `tryMarkSectionCompleteIfReady` in actions.ts)  - 
  * reaching the Checkpoint *page* isn't itself a milestone; finishing every
  * checklist item is. This replaces the old client-only sessionStorage
  * count (`getLoJourneyReachedCount`) as the source of truth for progress

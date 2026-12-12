@@ -11,7 +11,7 @@ type OutcomeOption = {
 };
 
 /**
- * LO2 mobile outcome switcher — Apple-like segmented control.
+ * LO2 mobile outcome switcher - Apple-like segmented control.
  * Compact track + quiet type; soft sliding thumb. No ticket/stamp chrome.
  */
 export function OutcomeStampSwitcher({

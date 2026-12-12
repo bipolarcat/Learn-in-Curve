@@ -36,14 +36,14 @@ export function SignOutButton({
     await supabase.auth.signOut();
 
     // Drop the theme mirror cookie with the session. The preference itself
-    // stays on the account — this only stops a dark plate being left behind for
+    // stays on the account - this only stops a dark plate being left behind for
     // whoever signs in next on a shared machine. See LIC-114.
     setDocumentTheme("light");
     await syncThemeCookieFromProfile().catch(() => {
       /* the client-side clear above already removed the visible effect */
     });
 
-    // Full navigation — avoids refresh()-on-dashboard racing into /auth/sign-in
+    // Full navigation - avoids refresh()-on-dashboard racing into /auth/sign-in
     // and guarantees the header menu unmounts with the signed-out shell.
     window.location.assign("/");
   }

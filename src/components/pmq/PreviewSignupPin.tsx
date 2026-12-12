@@ -11,7 +11,7 @@ type PreviewSignupPinProps = {
 
 /**
  * Formerly pinned the preview signup beside a compare column.
- * Preview is now a centered AuthDeskPanel only — this is a thin wrapper
+ * Preview is now a centered AuthDeskPanel only - this is a thin wrapper
  * retained for any leftover call sites.
  */
 export function PreviewSignupPin({

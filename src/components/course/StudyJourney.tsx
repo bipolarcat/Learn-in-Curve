@@ -109,7 +109,7 @@ export type StudyJourneyChromeContext<TId extends string> = {
 };
 
 type StudyJourneyProps<TId extends string> = {
-  /** Stable key for this unit (LO number / objective) — init once per key. */
+  /** Stable key for this unit (LO number / objective) - init once per key. */
   unitKey: string | number;
   stages: CourseStageDef<TId>[];
   sealed: boolean;
@@ -150,7 +150,7 @@ type StudyJourneyProps<TId extends string> = {
       selectStage: (id: TId) => void;
       /**
        * Jump to a later stage, marking every stage from the current one up to
-       * (but not including) the target as Continue-done — same unlock effect as
+       * (but not including) the target as Continue-done - same unlock effect as
        * tapping Continue, without requiring the bottom button.
        */
       jumpToStage: (id: TId) => void;
@@ -161,7 +161,7 @@ type StudyJourneyProps<TId extends string> = {
 /**
  * Course-agnostic pathway shell: unlock, continue, scroll, optimistic %.
  * Opens on the first stage (Orient) every visit; DB reached stages still mark
- * progress. PMQ and PFQ supply stage lists and render functions — this file
+ * progress. PMQ and PFQ supply stage lists and render functions - this file
  * must not import either course's content components.
  */
 export function StudyJourney<TId extends string>({
@@ -229,7 +229,7 @@ export function StudyJourney<TId extends string>({
     });
 
     // Always land on the first pathway stage (Orient) when opening a unit.
-    // Do not jump to the next incomplete stage — progress ticks stay in doneIds.
+    // Do not jump to the next incomplete stage - progress ticks stay in doneIds.
     // Sealed units: the seal effect sends them to Checkpoint instead.
     if (openedForUnitRef.current === unitKey) return;
     openedForUnitRef.current = unitKey;

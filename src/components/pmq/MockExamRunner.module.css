@@ -1,4 +1,4 @@
-/* Mock exam runner — quiet SaaS density */
+/* Mock exam runner - quiet SaaS density */
 
 .startCard {
   width: 100%;
@@ -87,7 +87,7 @@
   box-shadow: 0 0 0 2px rgb(var(--paper-rgb)), 0 0 0 4px var(--orange);
 }
 
-/* Optional break — quiet product card */
+/* Optional break - quiet product card */
 
 .breakCard {
   width: 100%;
@@ -177,7 +177,7 @@
   box-shadow: 0 0 0 2px rgb(var(--paper-rgb)), 0 0 0 4px var(--orange);
 }
 
-/* Final result / grading — quiet product card */
+/* Final result / grading - quiet product card */
 
 .resultWrap {
   width: 100%;
@@ -499,7 +499,7 @@
   box-shadow: 0 0 0 2px rgb(var(--paper-rgb)), 0 0 0 4px var(--orange);
 }
 
-/* Part-submit confirm — quiet product dialog */
+/* Part-submit confirm - quiet product dialog */
 
 .dialogScrim {
   position: fixed;

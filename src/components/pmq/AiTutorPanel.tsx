@@ -36,7 +36,7 @@ type AiTutorPanelProps = {
   courseId: string;
   /** Stripe return path after checkout. */
   returnPath?: string;
-  /** True when all 24 LOs have quiz_completed_at — shows locked summary for free users (LIC-52). */
+  /** True when all 24 LOs have quiz_completed_at - shows locked summary for free users (LIC-52). */
   courseComplete?: boolean;
   /** First name for user face pill; defaults to "You". */
   userFirstName?: string;
@@ -58,7 +58,7 @@ const WALLPAPER_SRC = "/brand/inspo/AItutor-window-wallpaper.jpg";
 
 const SLY_LAUNCHER_LABEL = "Sly · your AI tutor";
 
-/** Frosted launcher — matches dashboard card / LO glass panels. */
+/** Frosted launcher - matches dashboard card / LO glass panels. */
 const slyLauncherSurface =
   "border border-teal-deep/35 bg-teal shadow-[0_1px_2px_rgb(var(--ink-rgb)_/_0.04),0_4px_16px_rgb(var(--ink-rgb)_/_0.08)]";
 
@@ -798,7 +798,7 @@ export function AiTutorPanel({
         {showLockedSummary ? (
           <p className="border-b border-ink/10 bg-cream/95 px-4 py-2 text-[13px] leading-snug text-ink/75">
             You&apos;ve finished all 24 learning objectives. Unlock Sly for
-            your personalised weak-area summary — same one-time unlock.
+            your personalised weak-area summary - same one-time unlock.
           </p>
         ) : null}
         <SlyUnlockInvite
@@ -825,7 +825,7 @@ export function AiTutorPanel({
             aria-disabled="true"
           >
             <p className="mb-3 rounded-xl bg-cream/95 px-3 py-2 text-[13px] font-medium leading-snug text-ink ring-1 ring-ink/10">
-              Chat is paused — unlock or top up below to keep talking with Sly.
+              Chat is paused - unlock or top up below to keep talking with Sly.
             </p>
             <div className="pointer-events-none select-none" aria-hidden>
               {renderMessageList()}
@@ -850,7 +850,7 @@ export function AiTutorPanel({
               <LockedFeature unlocked={false} label="Fair usage reached">
                 <p className="text-[14px] leading-relaxed text-ink/70">
                   You&apos;ve reached the fair-usage limit for Sly on this
-                  course. Top up anytime — 70% of what you pay goes back into
+                  course. Top up anytime - 70% of what you pay goes back into
                   your metre.
                 </p>
                 <button
@@ -965,7 +965,7 @@ export function AiTutorPanel({
                         Coming soon
                   </p>
                     <p className="text-[15px] leading-relaxed text-ink/85">
-                    Sly, your personal PMQ tutor, is on the way — scoped to the
+                    Sly, your personal PMQ tutor, is on the way - scoped to the
                     topic you&apos;re studying, grounded in the APM syllabus,
                     and aware of your quiz attempts so it can explain what you
                     got wrong.
@@ -1072,7 +1072,7 @@ function CloseIcon() {
   );
 }
 
-/** Transparent sticker plates — public/brand/inspo/thumbs-{up,down}.png */
+/** Transparent sticker plates - public/brand/inspo/thumbs-{up,down}.png */
 function ThumbIcon({ side }: { side: "up" | "down" }) {
   return (
     <Image

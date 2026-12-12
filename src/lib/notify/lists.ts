@@ -12,7 +12,7 @@
  * is the only place a list is defined.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * Consent model — read before adding a list
+ * Consent model - read before adding a list
  *
  * Two separate permissions, deliberately not merged:
  *
@@ -23,7 +23,7 @@
  *      act) or tick the optional, unticked box on a launch waitlist.
  *
  * Under UK GDPR / PECR these must be separately given and separately
- * withdrawable — a pre-ticked box, or bundling (2) into (1), is not valid
+ * withdrawable - a pre-ticked box, or bundling (2) into (1), is not valid
  * consent. So ticking marketing on any form adds a SECOND row for `newsletter`;
  * it never rewrites the launch row, and leaving one list never forces leaving
  * the other.
@@ -32,7 +32,7 @@
 export type NotifyListKind = "launch" | "newsletter";
 
 export type NotifyList = {
-  /** Stored in `waitlist_signups.list_key`. Never rename — it's persisted data. */
+  /** Stored in `waitlist_signups.list_key`. Never rename - it's persisted data. */
   key: string;
   kind: NotifyListKind;
   /** Human label for admin/export and email subject lines. */
@@ -45,12 +45,12 @@ export type NotifyList = {
   body: string[];
   /**
    * Public URL of this list's illustration, served from Supabase Storage.
-   * Left empty until Sim supplies the artwork — `renderIllustration` reserves
+   * Left empty until Sim supplies the artwork - `renderIllustration` reserves
    * the vertical space either way so adding the file later can't reflow the
    * layout or require re-testing every client.
    */
   illustrationUrl: string;
-  /** Alt text for the illustration. Required — emails are read by screen readers too. */
+  /** Alt text for the illustration. Required - emails are read by screen readers too. */
   illustrationAlt: string;
 };
 
@@ -150,7 +150,7 @@ export const NOTIFY_LISTS: NotifyList[] = [
 /**
  * Fourth illustration: the account sign-up confirmation email.
  *
- * NOT a list — it's transactional, sent by Supabase Auth ("Confirm signup"), so
+ * NOT a list - it's transactional, sent by Supabase Auth ("Confirm signup"), so
  * it is NOT rendered by this codebase. Its template lives in the Supabase
  * dashboard under Authentication → Email Templates, and the artwork has to be
  * pasted into that template as an absolute <img src>. Recorded here so all four
@@ -175,7 +175,7 @@ export function isNotifyListKey(key: string | null | undefined): boolean {
   return getNotifyList(key) !== null;
 }
 
-/** Every launch list — used by admin exports and the unsubscribe screen. */
+/** Every launch list - used by admin exports and the unsubscribe screen. */
 export const LAUNCH_LIST_KEYS = NOTIFY_LISTS.filter(
   (l) => l.kind === "launch",
 ).map((l) => l.key);

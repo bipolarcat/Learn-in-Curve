@@ -216,7 +216,7 @@ export function DashboardProfileMenu({
     setAvatarId(nextAvatar);
     setBaseline(profileSnapshot(initial, nextAvatar));
     setFormKey((k) => k + 1);
-    // Reset panel form only when the dialog opens — not on every profile refresh.
+    // Reset panel form only when the dialog opens - not on every profile refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- open-gated
   }, [open]);
 
@@ -327,11 +327,11 @@ export function DashboardProfileMenu({
 
     // Capture the form element BEFORE any await.
     //
-    // `e.currentTarget` is only valid while the event is dispatching — the DOM
+    // `e.currentTarget` is only valid while the event is dispatching - the DOM
     // sets it to null once the handler's synchronous portion returns. Reading it
     // after `await saveUserProfile(...)` therefore yields null, and
     // `readFormSnapshot(null)` throws inside `new FormData(null)`. That throw was
-    // caught below and shown as "Couldn't save your profile" — even though the
+    // caught below and shown as "Couldn't save your profile" - even though the
     // save had already succeeded. Root cause of the OPERATIONS.md entry
     // "Profile save failed with no server-side trace" (confirmed 2026-07-30:
     // the row was written while the user saw the error).
@@ -355,7 +355,7 @@ export function DashboardProfileMenu({
       router.refresh();
     } catch (err) {
       // This branch means saveUserProfile() itself threw (network failure,
-      // or — likely in dev — a stale Server Action reference after a hot
+      // or - likely in dev - a stale Server Action reference after a hot
       // reload), not a graceful `{ok:false}` from the action. Previously
       // silent; log it so the real cause is visible in DevTools next time
       // instead of just this generic message. See OPERATIONS.md, "Profile

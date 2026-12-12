@@ -22,9 +22,9 @@ function loNumberFromOutcomeCode(outcomeCode: string): number | null {
   return match ? parseInt(match[0], 10) : null;
 }
 
-/** Leading codes like “1a.” / “1b)” / “2.1 —” — strip for display only. */
+/** Leading codes like “1a.” / “1b)” / “2.1  - ” - strip for display only. */
 const LEADING_OUTCOME_CODE =
-  /^\s*(?:\d+[a-z]|\d+(?:\.\d+)+)\s*(?:[.):\-–—]|\s+)\s*/i;
+  /^\s*(?:\d+[a-z]|\d+(?:\.\d+)+)\s*(?:[.):\-– - ]|\s+)\s*/i;
 
 function headingText(children: ReactNode): string {
   if (typeof children === "string") return children.trim();
@@ -363,7 +363,7 @@ export function CoreContentBlock({
             >
               {section.markdown}
             </ReactMarkdown>
-            {/* Fallback only when heading chrome is off — icons belong on ##. */}
+            {/* Fallback only when heading chrome is off - icons belong on ##. */}
             {!toolbarOnHeading &&
             !sectionHasTable &&
             sectionActivities.length > 0 ? (

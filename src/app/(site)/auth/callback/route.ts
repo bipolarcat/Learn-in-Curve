@@ -9,7 +9,7 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /**
  * Remember which Google account completed this flow so the next sign-in can pass
- * it to Google as a `login_hint` and skip the account chooser. Only for Google —
+ * it to Google as a `login_hint` and skip the account chooser. Only for Google  - 
  * a password or magic-link user has no chooser to skip.
  *
  * Readable by JS (the sign-in form needs it) and survives sign-out by design, so

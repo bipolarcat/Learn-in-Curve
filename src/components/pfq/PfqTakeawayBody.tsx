@@ -12,7 +12,7 @@ import type { CoreContentBlock as CoreContentBlockType } from "@/types/pmq";
  * PFQ Learn body: key takeaway always visible; deeper explanation behind the
  * shared Insights chip (lightbulb, chevron flip, underline→rail) as PMQ.
  *
- * When `insightsLocked`, teaching text was stripped server-side — same Insights
+ * When `insightsLocked`, teaching text was stripped server-side - same Insights
  * label with a Pro badge that includes the padlock. Tap → Pro unlock toast.
  */
 export function PfqTakeawayBody({

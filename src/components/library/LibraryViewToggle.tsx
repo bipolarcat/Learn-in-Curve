@@ -23,7 +23,7 @@ type LibraryViewToggleProps = {
 };
 
 /**
- * Grid / List switch — CSS-module sizing + translate3d thumb.
+ * Grid / List switch - CSS-module sizing + translate3d thumb.
  * Avoids Framer % transforms / layoutId, which collapse on iOS Safari.
  */
 export function LibraryViewToggle({

@@ -10,7 +10,7 @@ const DOT_CENTER = 1.25;
 /** Boxes span two dots so corners land on the lattice. */
 const CELL = DOT * 2;
 
-/** Deterministic PRNG — same boxes across remounts. */
+/** Deterministic PRNG - same boxes across remounts. */
 function mulberry32(seed: number) {
   return () => {
     let t = (seed += 0x6d2b79f5);
@@ -61,7 +61,7 @@ type Scene = {
 };
 
 /**
- * Lab hero background — geometric boxes locked to the cream-dot lattice
+ * Lab hero background - geometric boxes locked to the cream-dot lattice
  * (corners sit on dot centres; 1 CSS px = 1 SVG unit).
  */
 export function LabBackgroundPaths() {

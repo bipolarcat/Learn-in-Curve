@@ -39,7 +39,7 @@ type LoStudyJourneyProps = {
     { submittedAnswer: string | Record<string, string>; isCorrect: boolean | null }
   >;
   initialLoXp?: number;
-  /** Starter / Pro / AI Pro — drives Practise Generate gates. */
+  /** Starter / Pro / AI Pro - drives Practise Generate gates. */
   userTier: PmqTier;
   priceCents: number;
   completedCheckpoints: number[];
@@ -52,7 +52,7 @@ type LoStudyJourneyProps = {
   /**
    * Pre-quiz pathway stages the DB confirms as reached (from
    * `section_progress`'s `*_reached_at` columns). Source of truth for
-   * which stages count as done — the LO still opens on Orient.
+   * which stages count as done - the LO still opens on Orient.
    */
   dbReachedStageIds?: LoStageId[];
 };
@@ -60,7 +60,7 @@ type LoStudyJourneyProps = {
 /**
  * Within-LO study journey: pathway + one focused stage.
  * Free navigation until seal; sealed LOs are review-only.
- * Composes shared `StudyJourney` — PMQ stage bodies stay here.
+ * Composes shared `StudyJourney` - PMQ stage bodies stay here.
  */
 export function LoStudyJourney({
   loNumber,

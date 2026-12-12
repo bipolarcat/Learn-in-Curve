@@ -30,10 +30,10 @@ type LoOrientStageProps = {
   outcomesSubtitle?: string;
 };
 
-/** Shared type — headings, body, and outcome codes all Figtree at these sizes. */
+/** Shared type - headings, body, and outcome codes all Figtree at these sizes. */
 const headingClass =
   "min-w-0 w-full text-left font-body text-lg font-semibold leading-none tracking-tight text-balance text-ink";
-/** Shared body — Context prose and outcome lines use the exact same size. */
+/** Shared body - Context prose and outcome lines use the exact same size. */
 const bodyClass =
   "w-full min-w-0 text-left font-body text-[15px] font-normal leading-[1.65] text-pretty text-ink/85";
 /** Outcome lines: wrap at the full row (no text-pretty early breaks). */
@@ -142,7 +142,7 @@ function OrientCard({
 }
 
 /**
- * Orient — Learning outcomes, Context, then Key definitions as opaque cards.
+ * Orient - Learning outcomes, Context, then Key definitions as opaque cards.
  *
  * Learning outcomes: ListChecks + 1A/1B/1C stack in the icon column;
  * heading + outcome sentences stack in the text column.

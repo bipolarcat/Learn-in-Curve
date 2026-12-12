@@ -39,7 +39,7 @@ const pfqConstantsPath = join(root, "src", "lib", "pfq", "constants.ts");
 const NON_COURSE_SECTIONS = new Set(["Sly Solo", "Free mock exams"]);
 
 function scheduleHeadings(markdown) {
-  const scheduleIdx = markdown.indexOf("# Schedule — Courses");
+  const scheduleIdx = markdown.indexOf("# Schedule - Courses");
   assert.ok(scheduleIdx >= 0, "Terms must contain a Schedule heading");
   const schedule = markdown.slice(scheduleIdx);
   return [...schedule.matchAll(/^### (.+)$/gm)].map((m) => m[1].trim());

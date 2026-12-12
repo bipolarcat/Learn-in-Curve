@@ -86,7 +86,7 @@
           "heading": "Closure activities: the rest of the list",
           "file": null,
           "spec": "Four strands arranged around a central 'project closure report' node: commercial settlement and contract closure, team reassignment, project review leading to close-out report, document archiving. Mark the sponsor as accountable across all four. The argument: closure is four parallel workstreams, not one document.",
-          "alt": "Four strands of administrative closure — contract closure, team reassignment, project review and close-out report, and document archiving — arranged around the project closure report with the sponsor accountable."
+          "alt": "Four strands of administrative closure - contract closure, team reassignment, project review and close-out report, and document archiving - arranged around the project closure report with the sponsor accountable."
         }
       ],
       "exam_tips": [
@@ -210,7 +210,7 @@
           "placement": "after_section",
           "heading": "Knowledge objectives: two aims, two environments",
           "file": null,
-          "spec": "Two contrasting panels. Left — 'use existing knowledge': standard processes, control, order. Right — 'create new knowledge': shared purpose, autonomy, trust. Show them as opposite ends of one axis rather than two separate boxes, since the point is that the same environment cannot do both well. Note BoK Figure 3.2.4 carries a third-party source credit (Payne, Roden and Simister 2019), so ours must be an original depiction.",
+          "spec": "Two contrasting panels. Left - 'use existing knowledge': standard processes, control, order. Right - 'create new knowledge': shared purpose, autonomy, trust. Show them as opposite ends of one axis rather than two separate boxes, since the point is that the same environment cannot do both well. Note BoK Figure 3.2.4 carries a third-party source credit (Payne, Roden and Simister 2019), so ours must be an original depiction.",
           "alt": "Two ends of a spectrum contrasting the ordered, controlled environment suited to using existing knowledge with the shared purpose, autonomy and trust needed to create new knowledge."
         }
       ],
@@ -520,7 +520,7 @@
   ],
   "source_confidence": [
     {
-      "claim": "All substantive content for 8a and 8b — transition planning from the outset, the acceptance sequence, transition strategy factors, administrative closure, and knowledge management principles.",
+      "claim": "All substantive content for 8a and 8b - transition planning from the outset, the acceptance sequence, transition strategy factors, administrative closure, and knowledge management principles.",
       "sub_outcome": "8a",
       "level": "sourced",
       "basis": "BoK 8e 3.6 (p159), 3.6.1 (p160-161), 3.6.3 (p164-165) for transition and closure; 3.2.4 (p128-129) for knowledge management. Coverage is thorough and matches the syllabus closely.",
@@ -530,11 +530,11 @@
       "claim": "The identification of 'transfer of risks' with assigning ownership of outputs, and the framing that transition relocates risk rather than removing it.",
       "sub_outcome": "8c",
       "level": "constructed",
-      "basis": "The syllabus names 'transfer of risks' explicitly in 8c. BoK 8e 3.6 (p159) states a transition plan assigns ownership of outputs; 3.6.1 (p161) lists transfer of responsibility, formal transfer of ownership, acceptance certificates, and contingency or warranty arrangements on high-risk projects. BoK does not connect these into a statement about risk transfer — that synthesis is ours.",
-      "risk": "Moderate. The components are all sourced and the reasoning is sound, but a candidate should not present 'transition relocates risk' as an APM formulation. If a sample paper phrases risk transfer at transition differently, follow the paper. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean — not verification against a published sample paper. Content checked against that standard and accepted."
+      "basis": "The syllabus names 'transfer of risks' explicitly in 8c. BoK 8e 3.6 (p159) states a transition plan assigns ownership of outputs; 3.6.1 (p161) lists transfer of responsibility, formal transfer of ownership, acceptance certificates, and contingency or warranty arrangements on high-risk projects. BoK does not connect these into a statement about risk transfer - that synthesis is ours.",
+      "risk": "Moderate. The components are all sourced and the reasoning is sound, but a candidate should not present 'transition relocates risk' as an APM formulation. If a sample paper phrases risk transfer at transition differently, follow the paper. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean - not verification against a published sample paper. Content checked against that standard and accepted."
     },
     {
-      "claim": "The consolidated stakeholder table for 8c — who must be engaged and their part in agreeing the transition plan.",
+      "claim": "The consolidated stakeholder table for 8c - who must be engaged and their part in agreeing the transition plan.",
       "sub_outcome": "8c",
       "level": "assembled",
       "basis": "Every role is sourced across 3.6.1 (sponsor, users, product owner) and 3.6.3 (suppliers, HR, legal and commercial). BoK does not present them as a transition-plan stakeholder list.",

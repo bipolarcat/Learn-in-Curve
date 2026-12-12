@@ -14,7 +14,7 @@
   gap: 2rem;
 }
 
-/* —— Hero —— */
+/* - -  Hero - -  */
 .hero {
   max-width: none;
   padding: 0;
@@ -42,7 +42,7 @@
   text-wrap: pretty;
 }
 
-/* —— Layout —— */
+/* - -  Layout - -  */
 .layout {
   display: grid;
   gap: 1.5rem;
@@ -56,7 +56,7 @@
   }
 }
 
-/* —— Sidebar (flat accordion, Claude Shelf format) —— */
+/* - -  Sidebar (flat accordion, Claude Shelf format) - -  */
 .side {
   display: none;
 }
@@ -157,7 +157,7 @@
   color: rgb(var(--ink-rgb) / 0.55);
 }
 
-/* —— Main —— */
+/* - -  Main - -  */
 .main {
   min-width: 0;
   display: flex;
@@ -304,7 +304,7 @@
   color: rgb(var(--paper-rgb));
 }
 
-/* —— Grid / list —— */
+/* - -  Grid / list - -  */
 .grid {
   margin: 0;
   padding: 0;

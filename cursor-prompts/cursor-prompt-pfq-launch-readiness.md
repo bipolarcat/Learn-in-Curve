@@ -1,10 +1,10 @@
-# Cursor prompt — PFQ launch readiness
+# Cursor prompt - PFQ launch readiness
 
 **Written 13 Aug 2026.** The last build prompt before PFQ can be sold. Everything here is small; the point is that none of it can be skipped.
 
 ## Where things stand, verified against the live database
 
-- `pfq_questions` — 306 rows, 60 mock-eligible, all 59 outcomes covered
+- `pfq_questions` - 306 rows, 60 mock-eligible, all 59 outcomes covered
 - Course row and 10 section rows applied and confirmed
 - Practice, mock, coverage and lesson tables all live
 - Registry consolidated, prices defined once
@@ -14,7 +14,7 @@ There are no unapplied PFQ migrations. If this task creates one, say so explicit
 
 ---
 
-## Task 1 — Rebuild the `/pfq` landing page
+## Task 1 - Rebuild the `/pfq` landing page
 
 The current page was built before the copy was rewritten. `PFQ in 2 days/PFQ_LANDING_COPY.md` is now final and reflects the paid-only product.
 
@@ -25,7 +25,7 @@ Two things in that file are deliberate and must survive:
 - The hero says the exam "asks 59 questions you can see in advance". That is a claim about the published syllabus, not a claim to hold exam questions. Keep the wording exactly.
 - The price section states that the APM exam costs £278.40 separately and that this is not the exam and not a qualification. That paragraph is doing legal work, not marketing work.
 
-## Task 2 — Courses card
+## Task 2 - Courses card
 
 In `CoursesCatalog.tsx`, for the `pfq-in-2-days` card:
 
@@ -38,19 +38,19 @@ In `CoursesCatalog.tsx`, for the `pfq-in-2-days` card:
 
 The old subhead promised to "Pass Your APM PFQ Exam", which is an outcome claim we do not make.
 
-## Task 3 — Gate Trap School
+## Task 3 - Gate Trap School
 
 **Decision, 13 Aug 2026: Trap School is part of the paid course.** Gate it behind the same Pro check as lessons and practice. It is not a free sample.
 
 Content is final in `PFQ in 2 days/PFQ_TRAP_SCHOOL.md`. Every figure in it is counted from the published sample paper; do not round, restate or embellish them.
 
-## Task 4 — Remove the hardcoded price
+## Task 4 - Remove the hardcoded price
 
 `src/app/(site)/pfq/pricing/page.tsx` line 24 hardcodes "£5" in the meta description while the visible price reads from the registry. That is exactly the drift the registry exists to prevent, and a stale price in a meta description is a misleading-price problem rather than a typo.
 
 Derive it from the registry, or remove the figure from the prose entirely. Then grep the whole repo for other hardcoded course prices in copy and report anything you find rather than fixing silently.
 
-## Task 5 — Verify the purchase email carries the acknowledgement *(legal, do not skip)*
+## Task 5 - Verify the purchase email carries the acknowledgement *(legal, do not skip)*
 
 Under the Consumer Contracts Regulations, the buyer loses the 14-day cancellation right only if three things happen: they expressly consent to immediate supply, they acknowledge losing the right, **and they receive confirmation in a durable medium**.
 
@@ -58,7 +58,7 @@ Checkout covers the first two. The third depends on `send-purchase-email.ts` act
 
 Check it. If the email does not carry the acknowledgement, add it. If it is not reliably sent on successful payment, that is a blocker and must be reported as one, not worked around. A consent captured at checkout and never confirmed in writing leaves the customer's full statutory right intact, whatever the Terms say.
 
-## Task 6 — End-to-end pass with checkout in test mode
+## Task 6 - End-to-end pass with checkout in test mode
 
 Locally, with `PFQ_CHECKOUT_ENABLED` true and Stripe test keys, walk the whole journey and report what you observe rather than what should happen:
 

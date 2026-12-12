@@ -33,7 +33,7 @@
  *
  * The 90% is a contrast floor, not a taste call. Paper label text over the plate
  * has to clear WCAG AA 4.5:1, and a translucent plate's effective colour depends
- * on whatever artwork happens to sit behind it — which changes per slide and,
+ * on whatever artwork happens to sit behind it - which changes per slide and,
  * on mobile, as the deck scrolls. Measured against pure white, the brightest
  * backdrop physically possible and therefore the worst case for light-on-dark:
  *
@@ -43,7 +43,7 @@
  *   85% over white .................... 4.29:1  ✗
  *
  * So 90% is the most transparency this can carry and still pass everywhere.
- * Don't lower it for a glassier look without redoing that maths — and note the
+ * Don't lower it for a glassier look without redoing that maths - and note the
  * old opaque mix was 4.70:1, so this is a slight contrast *improvement*, not a
  * trade.
  */
@@ -54,13 +54,13 @@
   background: color-mix(in srgb, var(--orange-action) 90%, transparent);
   /*
    * Prefixed first, standard last. Reversing these lets the CSS pipeline's
-   * dedupe keep only `-webkit-backdrop-filter`, which Chromium ignores — the
+   * dedupe keep only `-webkit-backdrop-filter`, which Chromium ignores - the
    * blur silently disappears while the translucency stays, which looks like a
    * flat washed-out plate rather than glass.
    */
   -webkit-backdrop-filter: blur(12px) saturate(1.3);
   backdrop-filter: blur(12px) saturate(1.3);
-  /* Hairline lip — reads as the edge of a pane of glass, not a flat fill. */
+  /* Hairline lip - reads as the edge of a pane of glass, not a flat fill. */
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.16),
     inset 0 0 0 1px rgb(255 255 255 / 0.06);
@@ -188,12 +188,12 @@
  * explicitly-scoped breakpoints rather than "unconditional desktop rule +
  * mobile override of equal specificity." The previous version relied on
  * source order to make the mobile block win over an unconditional
- * `.card { height: 100% }` — correct per spec, but one stray reorder (a CSS
+ * `.card { height: 100% }` - correct per spec, but one stray reorder (a CSS
  * Modules chunk re-split, a duplicate class injection, anything that changes
  * which declaration is "later") silently breaks it with no visual warning
  * until someone loads it on a phone. Scoping both sides removes the
  * ambiguity entirely: at any given viewport, exactly one block's height
- * rules exist in the cascade for `.card` — there is nothing for the other
+ * rules exist in the cascade for `.card` - there is nothing for the other
  * breakpoint to lose a specificity/order tie against.
  */
 @media (min-width: 768px) {
@@ -232,7 +232,7 @@
  * Fixed px, not rem, on purpose. The old `48rem`/`47.99rem` breakpoints could
  * resolve to a different real pixel width on an actual phone than in a
  * simulated/devtools mobile check, depending on the device's text-size
- * setting — landing a real iPhone in the desktop flex-row branch above while
+ * setting - landing a real iPhone in the desktop flex-row branch above while
  * every simulated check showed the correct stacked layout. Fixed px removes
  * that drift entirely.
  */

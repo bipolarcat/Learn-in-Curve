@@ -10,7 +10,7 @@ import {
   writeConsent,
 } from "@/lib/analytics/consent";
 
-/** Flat cookie mark — same stamp vocabulary as Notify mailbox / course chrome. */
+/** Flat cookie mark - same stamp vocabulary as Notify mailbox / course chrome. */
 function CookieMark({ className = "" }: { className?: string }) {
   return (
     <svg

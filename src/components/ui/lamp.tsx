@@ -33,11 +33,11 @@ export function LampContainer({ children, className }: LampContainerProps) {
       <div className="h-8 w-full shrink-0 sm:h-10" aria-hidden />
 
       {/*
-        Horizon stage — fixed height so the line isn’t lost in a flex-1
+        Horizon stage - fixed height so the line isn’t lost in a flex-1
         absolute stack on short phone viewports.
       */}
       <div className="relative isolate z-0 h-[11rem] w-full sm:h-[14rem]">
-        {/* Always-visible wash — no blur, no conic (phones) */}
+        {/* Always-visible wash - no blur, no conic (phones) */}
         <motion.div
           initial={reduceMotion ? false : { opacity: 0.35, scaleX: 0.55 }}
           whileInView={{ opacity: 1, scaleX: 1 }}
@@ -63,7 +63,7 @@ export function LampContainer({ children, className }: LampContainerProps) {
           aria-hidden
         />
 
-        {/* Desktop conic beams (hidden on small screens — unreliable on iOS) */}
+        {/* Desktop conic beams (hidden on small screens - unreliable on iOS) */}
         <div className="pointer-events-none absolute inset-0 z-0 hidden scale-y-125 sm:block" aria-hidden>
           <motion.div
             initial={reduceMotion ? false : { opacity: 0.5, width: "15rem" }}
@@ -104,13 +104,13 @@ export function LampContainer({ children, className }: LampContainerProps) {
           <div className="absolute left-1/2 top-0 z-30 h-28 w-64 -translate-x-1/2 -translate-y-4 rounded-full bg-orange/80 blur-2xl" />
         </div>
 
-        {/* Soft bloom — bonus when the GPU keeps blur */}
+        {/* Soft bloom - bonus when the GPU keeps blur */}
         <div
           className="pointer-events-none absolute left-1/2 top-0 z-20 h-20 w-[min(20rem,70vw)] -translate-x-1/2 -translate-y-2 rounded-full bg-orange/60 blur-xl sm:h-28 sm:blur-2xl"
           aria-hidden
         />
 
-        {/* Horizon line — solid, always on top */}
+        {/* Horizon line - solid, always on top */}
         <motion.div
           initial={reduceMotion ? false : { opacity: 0.5, scaleX: 0.5 }}
           whileInView={{ opacity: 1, scaleX: 1 }}

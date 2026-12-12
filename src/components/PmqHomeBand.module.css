@@ -1,4 +1,4 @@
-/* Home PMQ proof — teal-deep framed band (Wispr-style inset stadium, not full-bleed). */
+/* Home PMQ proof - teal-deep framed band (Wispr-style inset stadium, not full-bleed). */
 
 .section {
   position: relative;
@@ -60,7 +60,7 @@
   color: var(--orange);
 }
 
-/* Cream compare cards already isolate ink text — leave their own card shadows. */
+/* Cream compare cards already isolate ink text - leave their own card shadows. */
 .compare {
   min-width: 0;
 }

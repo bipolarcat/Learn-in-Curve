@@ -1,6 +1,6 @@
 /**
- * Shared stamp-chip button styles — header + landing CTAs.
- * Rounded-xl, flat (no sticker shadow) — matches landing hero CTAs.
+ * Shared stamp-chip button styles - header + landing CTAs.
+ * Rounded-xl, flat (no sticker shadow) - matches landing hero CTAs.
  */
 
 import type { ReactNode } from "react";
@@ -24,7 +24,7 @@ export const stampChipActive = `${stampChipBase} bg-ink text-paper hover:bg-ink 
 export const stampChipPrimary = `${stampChipBase} bg-action text-paper border-ink/30 hover:bg-action-hover hover:text-paper`;
 export const stampChipTeal = `${stampChipBase} bg-teal text-paper border-ink/30 hover:bg-teal hover:text-paper`;
 
-/** Labeled stamp — header Courses / Sign up. */
+/** Labeled stamp - header Courses / Sign up. */
 export const stampChipLabeled = `group inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-ink/25 px-3 font-body text-[10px] font-bold uppercase tracking-[0.06em] ${stampMotion} sm:gap-2 sm:px-3.5 sm:text-[11px]`;
 
 export const stampChipLabeledIdle = `${stampChipLabeled} bg-paper text-ink hover:bg-cream`;
@@ -32,7 +32,7 @@ export const stampChipLabeledPrimary = `${stampChipLabeled} bg-action text-paper
 export const stampChipLabeledTeal = `${stampChipLabeled} bg-teal text-paper border-ink/30 hover:bg-teal hover:text-paper`;
 
 /**
- * Page CTAs (hero / Meet Sly) — same stamp language as header labeled primary,
+ * Page CTAs (hero / Meet Sly) - same stamp language as header labeled primary,
  * slightly taller for conversion.
  */
 export const stampCtaPrimary = marketingActionPrimary;
@@ -41,7 +41,7 @@ export const stampCtaPrimary = marketingActionPrimary;
 export const stampCtaSecondary = marketingActionSecondary;
 
 /**
- * Compact stamp size — course cards, dialogs, dense chrome.
+ * Compact stamp size - course cards, dialogs, dense chrome.
  * Use this (or `*Compact` aliases) for any CTA inside a card or popup.
  */
 export const stampCtaCompact =
@@ -56,7 +56,7 @@ export const stampCtaSecondaryFlat = marketingActionSecondaryFlat;
 export const stampCtaTeal = marketingActionTeal;
 export const stampCtaTealFlat = marketingActionTealFlat;
 
-/** Right arrow for landing / page CTAs — nudges on group hover. */
+/** Right arrow for landing / page CTAs - nudges on group hover. */
 export function CtaArrow({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -75,7 +75,7 @@ export function CtaArrow({ className = "" }: { className?: string }) {
   );
 }
 
-/** Left arrow — Previous / back CTAs; nudges left on group hover. */
+/** Left arrow - Previous / back CTAs; nudges left on group hover. */
 export function CtaArrowLeft({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -94,7 +94,7 @@ export function CtaArrowLeft({ className = "" }: { className?: string }) {
   );
 }
 
-/** Top-right (↗) arrow — explore / external-path CTAs. */
+/** Top-right (↗) arrow - explore / external-path CTAs. */
 export function CtaArrowUpRight({ className = "" }: { className?: string }) {
   return (
     <svg

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Global 404 — unknown URLs and `notFound()` from any route.
+ * Global 404 - unknown URLs and `notFound()` from any route.
  * Preview: visit any missing path, e.g. /this-is-not-a-page
  */
 export default function NotFound() {

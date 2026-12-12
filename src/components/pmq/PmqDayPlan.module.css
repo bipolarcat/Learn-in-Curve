@@ -1,4 +1,4 @@
-/* Study plan console — sleek flat, no inner dividers, snappy */
+/* Study plan console - sleek flat, no inner dividers, snappy */
 
 .panel {
   position: relative;
@@ -13,7 +13,7 @@
   border-radius: 0.875rem;
 }
 
-/* —— Title bar —— */
+/* - -  Title bar - -  */
 .titleBar {
   display: flex;
   flex-wrap: wrap;
@@ -62,7 +62,7 @@
   margin-left: auto;
 }
 
-/* —— Day rail (no bottom rule — flows into LO list) —— */
+/* - -  Day rail (no bottom rule - flows into LO list) - -  */
 .dayRail {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -136,7 +136,7 @@
   opacity: 0.72;
 }
 
-/* —— Body / LO list —— */
+/* - -  Body / LO list - -  */
 .panelBody {
   padding: 0.15rem 0.45rem 0.55rem;
 }

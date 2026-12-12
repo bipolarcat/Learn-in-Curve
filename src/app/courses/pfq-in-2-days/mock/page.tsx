@@ -77,7 +77,7 @@ export default async function PfqMockStartPage({ searchParams }: Props) {
             <PfqCheckoutButton
               isSignedIn
               returnPath={`${PFQ_MOCK_HREF}?set=${mockSet}`}
-              label={`Get Pro — ${formatPfqPriceGbp()}`}
+              label={`Get Pro - ${formatPfqPriceGbp()}`}
               className="btn btn-primary inline-flex !min-h-9 !w-auto !rounded-xl !px-3.5 !text-[13px]"
             />
             <Link href={PFQ_PRICING_HREF} className={stampCtaSecondary}>

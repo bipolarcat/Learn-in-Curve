@@ -106,7 +106,7 @@ type ActivityLauncherProps = {
   locked?: boolean;
 };
 
-/** Icon in a study table rowhead — opens the recall activity modal. */
+/** Icon in a study table rowhead - opens the recall activity modal. */
 export function ActivityLauncher({
   activity,
   className,
@@ -339,8 +339,8 @@ export function ActivityLauncher({
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/55",
           className,
         )}
-        title={`${label} — Pro`}
-        aria-label={`${label} locked — Pro. Unlock recall activities with the Pro bundle.`}
+        title={`${label} - Pro`}
+        aria-label={`${label} locked - Pro. Unlock recall activities with the Pro bundle.`}
       >
         <Icon active={false} className={cn("size-6", iconClassName)} />
       </button>

@@ -36,7 +36,7 @@ type SlyMacConsoleProps = {
 
 /**
  * Landing product demo: Mac-style SaaS chat window with typed send/reply loop.
- * Decorative only (aria-hidden) — it never fetches or accepts user input.
+ * Decorative only (aria-hidden) - it never fetches or accepts user input.
  */
 export function SlyMacConsole({ compact = false }: SlyMacConsoleProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -241,7 +241,7 @@ export function SlyMacConsole({ compact = false }: SlyMacConsoleProps) {
         </div>
       </div>
 
-      {/* Chat body — fixed height; demo advances programmatically, no user scroll */}
+      {/* Chat body - fixed height; demo advances programmatically, no user scroll */}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden"

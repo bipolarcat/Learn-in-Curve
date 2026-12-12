@@ -26,7 +26,7 @@ const TONE: Record<
   { plate: string; border: string }
 > = {
   cream: {
-    /* Opaque — cream/90 lets the teal stadium show through and halo contain-fit art. */
+    /* Opaque - cream/90 lets the teal stadium show through and halo contain-fit art. */
     plate: "bg-[#f2e8d5]",
     border: "border-[#f2e8d5]",
   },
@@ -45,7 +45,7 @@ const TONE: Record<
 };
 
 /**
- * Illustrated plate for lab landing sections — main art + optional animal sticker.
+ * Illustrated plate for lab landing sections - main art + optional animal sticker.
  */
 export function LabArtPlate({
   src,

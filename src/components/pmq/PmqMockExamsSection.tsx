@@ -20,7 +20,7 @@ import styles from "@/components/pmq/PmqMockExamsSection.module.css";
 type PmqMockExamsSectionProps = {
   /**
    * The viewer's tier. Was a single `hasEntitlement` boolean, which could not
-   * express "Pro gets papers 2-3 but not 4" — it unlocked all three together.
+   * express "Pro gets papers 2-3 but not 4" - it unlocked all three together.
    */
   userTier: PmqTier;
   summaries: MockExamSetSummary[];
@@ -48,7 +48,7 @@ function emptySummary(examSet: MockExamSet): MockExamSetSummary {
 }
 
 function MockExamConsoleTimer({ summary }: { summary: MockExamSetSummary }) {
-  // Don't seed with Date.now() — SSR vs client clock skew hydrates mismatched aria/text.
+  // Don't seed with Date.now() - SSR vs client clock skew hydrates mismatched aria/text.
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -60,7 +60,7 @@ function MockExamConsoleTimer({ summary }: { summary: MockExamSetSummary }) {
     if (mockExamConsoleSecondsRemaining(summary, Date.now()) == null) return;
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
-    // Restart when the active session/deadline identity changes — not on every tick.
+    // Restart when the active session/deadline identity changes - not on every tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
   }, [
     now == null,
@@ -123,7 +123,7 @@ export function MockExamRowStatus({
 
 /**
  * Exam 1 free (LIC-39). Exams 2–3 Pro, exam 4 AI Pro (LIC-40 / LIC-98).
- * Flat console paired with the 5-day plan — PFQ-parity Start / Resume / View result.
+ * Flat console paired with the 5-day plan - PFQ-parity Start / Resume / View result.
  */
 export function PmqMockExamsSection({
   userTier,
@@ -195,7 +195,7 @@ export function PmqMockExamsSection({
                 <li
                   key={examSet}
                   className={`${styles.row} ${styles.rowLocked}`}
-                  aria-label={`Mock exam ${examSet}, locked — ${lockLabel}`}
+                  aria-label={`Mock exam ${examSet}, locked - ${lockLabel}`}
                 >
                   <div className={styles.rowMain}>
                     <p className={styles.rowTitle}>

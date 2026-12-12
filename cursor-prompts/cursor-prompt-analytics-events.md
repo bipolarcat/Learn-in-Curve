@@ -1,7 +1,7 @@
-# Cursor prompt — wire PostHog v1 event taxonomy (LIC-19)
+# Cursor prompt - wire PostHog v1 event taxonomy (LIC-19)
 
 **Written 2026-08-07 by Claude. Verified against actual repo state, not against
-`ANALYTICS_SPEC.md` alone — that spec has drifted in places and this file wins
+`ANALYTICS_SPEC.md` alone - that spec has drifted in places and this file wins
 where they disagree.**
 
 ## Context you need before touching anything
@@ -27,14 +27,14 @@ Three constraints that shape the design:
    sets `person_profiles: "identified_only"`. Net effect: PostHog is creating
    **no person profiles at all**, so retention, cohorts and per-user funnels are
    currently impossible. Task 1 below fixes this and is the highest-value item
-   here — wire it even if you ship nothing else.
+   here - wire it even if you ship nothing else.
 3. **`submitQuizAttempt` has five call sites in `QuizRunner.tsx`** (lines ~268,
    ~353, ~464, ~553, ~639). Do not copy-paste a `capture()` block five times.
    Route them through one shared helper (Task 3).
 
 ---
 
-## Task 1 — Identify signed-in users
+## Task 1 - Identify signed-in users
 
 ### 1a. Add an `identify` export to `src/components/PostHogProvider.tsx`
 
@@ -43,7 +43,7 @@ Alongside the existing `capture()` export at the bottom of the file:
 ```ts
 /**
  * Associates subsequent events with a stable user. Required for retention,
- * cohorts and any per-user funnel — with `person_profiles: "identified_only"`
+ * cohorts and any per-user funnel - with `person_profiles: "identified_only"`
  * PostHog creates no profile at all until this fires.
  *
  * Pass the Supabase user UUID only. Never email, never name: ANALYTICS_SPEC.md
@@ -68,7 +68,7 @@ import { identify } from "@/components/PostHogProvider";
 
 /**
  * Mounted in the authenticated layout so every signed-in page view is attached
- * to a person. Safe to mount repeatedly — posthog.identify is idempotent for
+ * to a person. Safe to mount repeatedly - posthog.identify is idempotent for
  * the same distinct_id.
  *
  * Deliberately takes only the UUID and the tier. Tier is a person property
@@ -105,7 +105,7 @@ intentional.
 
 ---
 
-## Task 2 — Central event module `src/lib/analytics/events.ts`
+## Task 2 - Central event module `src/lib/analytics/events.ts`
 
 Single source of truth so event names can never drift via typo. Every event
 below is fired through a named function, never a raw string at the call site.
@@ -175,18 +175,18 @@ export function trackAiTutorUnlockClicked(props: {
 
 ---
 
-## Task 3 — Quiz attempt, streak, LO completion
+## Task 3 - Quiz attempt, streak, LO completion
 
 ### 3a. Extend the `submitQuizAttempt` return value
 
 `src/lib/pmq/actions.ts` line 128. It currently returns `xpAwarded`, `totalXp`,
-`currentStreak` — enough for XP, **not** enough to know whether the streak
+`currentStreak` - enough for XP, **not** enough to know whether the streak
 actually *incremented* this call or whether an LO completed. Without that the
 client would fire `streak_incremented` on every single answer, which makes the
 retention signal meaningless.
 
 Change `awardXpAndUpdateStreak` (line 65) to also return
-`streakIncremented: boolean` — true only when the streak value it wrote is
+`streakIncremented: boolean` - true only when the streak value it wrote is
 greater than the value it read. Then extend the final return at line 228:
 
 ```ts
@@ -195,7 +195,7 @@ return {
   xpAwarded: gamification.xpAwarded,
   totalXp: gamification.totalXp,
   currentStreak: gamification.currentStreak,
-  // Analytics only — lets the client fire the right event without re-deriving
+  // Analytics only - lets the client fire the right event without re-deriving
   // state it can't see. Both default false so existing callers are unaffected.
   streakIncremented: gamification.streakIncremented,
   loCompleted: /* true when tryMarkSectionCompleteIfReady actually completed
@@ -205,7 +205,7 @@ return {
 ```
 
 `tryMarkSectionCompleteIfReady` (called at line 217) must return a boolean for
-this. **Read that function before changing it** — per `OPERATIONS.md`,
+this. **Read that function before changing it** - per `OPERATIONS.md`,
 `section_progress` has two completion signals (timestamps *and*
 `checklist_state`), so "did this call complete the LO" is not as simple as it
 looks. If it is ambiguous, return `false` and flag it to Sim rather than
@@ -245,23 +245,23 @@ after each of the five `await submitQuizAttempt(...)` calls at lines ~268, ~353,
 
 ---
 
-## Task 4 — Homepage funnel events
+## Task 4 - Homepage funnel events
 
 ### 4a. `src/components/QuizDemo.tsx`
 
 - Line ~182, inside `handleAnswer`: fire
   `trackQuizDemoQuestionAnswered({ question_index: i, correct })`.
 - When the demo reaches its final state (the branch that renders the
-  `enrolHref` Link at line ~215): fire `trackQuizDemoCompleted` **once** — guard
+  `enrolHref` Link at line ~215): fire `trackQuizDemoCompleted` **once** - guard
   it with a `useRef` so a re-render does not double-count.
 - On the `enrolHref` Link click (line ~215): fire
   `trackCtaClicked({ variant: "enrol", location: "quiz_demo" })`.
 
-### 4b. Homepage hero/header CTAs — `src/app/(site)/page.tsx`
+### 4b. Homepage hero/header CTAs - `src/app/(site)/page.tsx`
 
 Fire `trackCtaClicked({ variant: <the button's copy>, location: "hero" | "header" })`
 on each primary CTA. This is the input to the `homepage-cta-copy` experiment in
-`ANALYTICS_SPEC.md` §4 — **do not build the feature flag itself in this pass**,
+`ANALYTICS_SPEC.md` §4 - **do not build the feature flag itself in this pass**,
 just the event, so the flag has data waiting for it when Sim turns it on.
 
 ### 4c. AI tutor paywall
@@ -269,7 +269,7 @@ just the event, so the flag has data waiting for it when Sim turns it on.
 Wherever `createAiTutorCheckout` (`actions.ts` line 751) is triggered from the
 UI, fire `trackAiTutorUnlockClicked({ location, price_cents: SLY_UNLOCK_PRICE_CENTS })`
 **before** the redirect to Stripe. Fire on the click, not on successful
-checkout — the whole point is measuring intent that does not convert.
+checkout - the whole point is measuring intent that does not convert.
 
 ---
 
@@ -290,6 +290,6 @@ checkout — the whole point is measuring intent that does not convert.
 
 ## Explicitly not in this pass
 
-- The `homepage-cta-copy` feature flag / experiment (LIC-5) — events only.
+- The `homepage-cta-copy` feature flag / experiment (LIC-5) - events only.
 - Server-side capture via `posthog-node`.
 - Any change to session replay configuration.

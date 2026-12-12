@@ -2,7 +2,7 @@
   "meta": {
     "purpose": "Short display labels for the 59 learning-outcome chips on the results/coverage map. Machine-readable so the UI never invents its own wording.",
     "source": "APM PFQ Handbook APM-QS-PFQ-8 V5, §11d",
-    "rule": "Labels are display text only. The authoritative outcome wording is the handbook — do not paraphrase these back into teaching content."
+    "rule": "Labels are display text only. The authoritative outcome wording is the handbook - do not paraphrase these back into teaching content."
   },
   "objectives": {
     "1": "Project management and the operating environment",

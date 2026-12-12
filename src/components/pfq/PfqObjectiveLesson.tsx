@@ -46,7 +46,7 @@ type Props = {
   /**
    * True when this viewer's tier does not include insights for this objective,
    * so `lesson.core_content[].body_markdown` arrived already emptied by
-   * redactPfqInsights on the server. Learn chrome stays identical to Pro —
+   * redactPfqInsights on the server. Learn chrome stays identical to Pro  - 
    * only the Insights expandable is locked.
    */
   insightsLocked?: boolean;
@@ -73,7 +73,7 @@ function toPmqCoreBlocks(
 }
 
 /**
- * PFQ objective pathway — Orient → Learn → Polish → Drill → Lock in.
+ * PFQ objective pathway - Orient → Learn → Polish → Drill → Lock in.
  * Misconceptions + memory aids live on Polish (same dialect as PMQ).
  * Does not write pfq_coverage_signals.
  */

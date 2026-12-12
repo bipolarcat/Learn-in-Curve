@@ -75,7 +75,7 @@
           "placement": "after_section",
           "heading": "The CPD cycle: a repeating loop",
           "file": "lo15-cpd-cycle.svg",
-          "spec": "A four-stage closed loop: reflection on practice ('what do I need to know or be able to do?'), planning ('how can I learn?'), action (learning and implementation), evaluation ('what have I learned, and how is it benefiting my practice?'), returning to reflection. Include the question under each stage — the questions are what make the cycle usable. Note BoK Figure 4.6.1 is credited 'adapted from Friedman (2012)', so ours must be an original depiction.",
+          "spec": "A four-stage closed loop: reflection on practice ('what do I need to know or be able to do?'), planning ('how can I learn?'), action (learning and implementation), evaluation ('what have I learned, and how is it benefiting my practice?'), returning to reflection. Include the question under each stage - the questions are what make the cycle usable. Note BoK Figure 4.6.1 is credited 'adapted from Friedman (2012)', so ours must be an original depiction.",
           "alt": "A four-stage CPD cycle running from reflection on practice through planning and action to evaluation, then back to reflection.",
           "width": 1024,
           "height": 705
@@ -267,7 +267,7 @@
           "placement": "after_section",
           "heading": "The hierarchy of standards: how they stack",
           "file": "lo15-regulatory-hierarchy.svg",
-          "spec": "A layered stack, most binding at the top descending to most local: laws, regulations, international directives, government or industry guidance, discretionary standards, organisational policy and procedure. Mark clearly which layers are binding and which are adopted by choice — that boundary is the teaching point. If drawn as a pyramid, check it does not duplicate the existing v1 `compliance-pyramid.svg`.",
+          "spec": "A layered stack, most binding at the top descending to most local: laws, regulations, international directives, government or industry guidance, discretionary standards, organisational policy and procedure. Mark clearly which layers are binding and which are adopted by choice - that boundary is the teaching point. If drawn as a pyramid, check it does not duplicate the existing v1 `compliance-pyramid.svg`.",
           "alt": "A layered hierarchy of legal and regulatory influences from laws and regulations at the top through international directives and guidance to discretionary standards and organisational policy.",
           "width": 1024,
           "height": 705
@@ -279,7 +279,7 @@
           "placement": "after_section",
           "heading": "The duty to speak up: reporting wrongdoing",
           "file": "lo15-scope-of-ethics.svg",
-          "spec": "Ethics at the centre with its components arranged around it: moral principles, values, rules and policies, codes of practice, ethical practices, rules of conduct — with society as the outer context. The argument: ethics is broader than compliance, and rules are only one part of it. A v1 asset exists covering the scope of ethics; check it before drawing new.",
+          "spec": "Ethics at the centre with its components arranged around it: moral principles, values, rules and policies, codes of practice, ethical practices, rules of conduct - with society as the outer context. The argument: ethics is broader than compliance, and rules are only one part of it. A v1 asset exists covering the scope of ethics; check it before drawing new.",
           "alt": "Ethics shown at the centre of moral principles, values, rules and policies, codes of practice and rules of conduct, set within the wider context of society.",
           "width": 1024,
           "height": 705
@@ -620,10 +620,10 @@
   ],
   "source_confidence": [
     {
-      "claim": "All substantive content across 15a, 15b and 15c — the CPD cycle and participants, the qualification ladder, sources of specialist advice, the standards hierarchy, the FIVE Dimensions, the Code of Professional Conduct's four areas, the three categories of regulation, affected processes, sanction factors and jurisdictional conflict.",
+      "claim": "All substantive content across 15a, 15b and 15c - the CPD cycle and participants, the qualification ladder, sources of specialist advice, the standards hierarchy, the FIVE Dimensions, the Code of Professional Conduct's four areas, the three categories of regulation, affected processes, sanction factors and jurisdictional conflict.",
       "sub_outcome": "15a",
       "level": "sourced",
-      "basis": "BoK 8e 4.6 (p217), 4.6.1 (p218-219), 4.6.2 (p220-221), 4.6.3 (p222-223). Coverage is thorough and maps closely onto the syllabus — this is among the best-sourced LOs in the course, alongside LO7 and LO11.",
+      "basis": "BoK 8e 4.6 (p217), 4.6.1 (p218-219), 4.6.2 (p220-221), 4.6.3 (p222-223). Coverage is thorough and maps closely onto the syllabus - this is among the best-sourced LOs in the course, alongside LO7 and LO11.",
       "risk": "None."
     },
     {
@@ -637,7 +637,7 @@
       "claim": "The table mapping regulatory impact onto specific project processes, and the linkage to working conditions, governance and sustainability named in the syllabus.",
       "sub_outcome": "15c",
       "level": "assembled",
-      "basis": "The affected processes are listed directly at BoK 8e 4.6.2 (p220) — requirements capture, quality planning, integrated planning, scheduling, risk and issue management, change control, project audit and assurance. How each is shaped, and the cross-references to LO2 governance and LO3 sustainability, are ours.",
+      "basis": "The affected processes are listed directly at BoK 8e 4.6.2 (p220) - requirements capture, quality planning, integrated planning, scheduling, risk and issue management, change control, project audit and assurance. How each is shaped, and the cross-references to LO2 governance and LO3 sustainability, are ours.",
       "risk": "Low. The list is sourced; the explanation of each and the cross-referencing are composition."
     },
     {

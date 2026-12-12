@@ -6,7 +6,7 @@ import { ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Learn-stage “Back to Top” — up arrow stacked above the label, left edge of
+ * Learn-stage “Back to Top” - up arrow stacked above the label, left edge of
  * the Continue row. Magnetic pull from 21st.dev Button Magnetic.
  */
 

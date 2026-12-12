@@ -19,13 +19,13 @@ const nextConfig: NextConfig = {
   /*
    * Testing on a real phone means loading the dev server over the LAN IP, which
    * Next treats as a cross-origin request to /_next/* and warns about in the
-   * overlay. Private ranges only — this never applies to a production build.
+   * overlay. Private ranges only - this never applies to a production build.
    */
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.16.*.*", "*.local"],
   /**
    * Safari on LAN aggressively caches /_next/* during `next dev`, so phone
    * previews look "stuck" after CSS/JS edits. Force no-store in development
-   * only — production keeps normal static caching.
+   * only - production keeps normal static caching.
    */
   async headers() {
     if (process.env.NODE_ENV !== "development") return [];
@@ -92,7 +92,7 @@ const nextConfig: NextConfig = {
         statusCode: 301 as const,
       },
       {
-        // Public course overviews retired — plans page is the marketing surface.
+        // Public course overviews retired - plans page is the marketing surface.
         source: "/pmq",
         destination: "/courses/pmq-in-5-days/pricing",
         statusCode: 301 as const,

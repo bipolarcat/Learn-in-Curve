@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * Both now render this, which is why the classes live here rather than being
  * pasted per call site.
  *
- * The price is always `formatGbp(priceCents)` — never a literal. Callers pass
+ * The price is always `formatGbp(priceCents)` - never a literal. Callers pass
  * the same constant Stripe charges. See the comment in plans.ts for why that
  * matters beyond tidiness.
  *

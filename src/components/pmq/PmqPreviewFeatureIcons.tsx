@@ -19,7 +19,7 @@ function LoIconTile({
   );
 }
 
-/** Learn — core content stack (`LoLearnStage` LessonStackIcon) */
+/** Learn - core content stack (`LoLearnStage` LessonStackIcon) */
 export function IconCore({ className }: IconProps) {
   return (
     <LoIconTile className={className}>
@@ -53,7 +53,7 @@ export function IconCore({ className }: IconProps) {
   );
 }
 
-/** Practise — quiz pad (`PracticeQuizSection` QuizIcon) */
+/** Practise - quiz pad (`PracticeQuizSection` QuizIcon) */
 export function IconPractice({ className }: IconProps) {
   return (
     <LoIconTile className={className}>
@@ -79,7 +79,7 @@ export function IconPractice({ className }: IconProps) {
   );
 }
 
-/** Computer screen — mock exam */
+/** Computer screen - mock exam */
 export function IconMock({ className }: IconProps) {
   return (
     <LoIconTile className={className}>
@@ -105,7 +105,7 @@ export function IconMock({ className }: IconProps) {
   );
 }
 
-/** Apply — misconceptions (`LoApplyStage` MisconceptionIcon) */
+/** Apply - misconceptions (`LoApplyStage` MisconceptionIcon) */
 export function IconMisconceptions({ className }: IconProps) {
   return (
     <LoIconTile className={className}>
@@ -122,7 +122,7 @@ export function IconMisconceptions({ className }: IconProps) {
   );
 }
 
-/** Memory aids / takeaways — same Brain as `LoApplyStage` memory section */
+/** Memory aids / takeaways - same Brain as `LoApplyStage` memory section */
 export function IconMemory({ className }: IconProps) {
   return (
     <LoIconTile className={className}>
@@ -135,7 +135,7 @@ export function IconMemory({ className }: IconProps) {
   );
 }
 
-/** Insights — lightbulb (same metaphor as LO Insights chip / ExamTipCallout) */
+/** Insights - lightbulb (same metaphor as LO Insights chip / ExamTipCallout) */
 export function IconInsights({ className }: IconProps) {
   return (
     <LoIconTile className={className}>
@@ -148,7 +148,7 @@ export function IconInsights({ className }: IconProps) {
   );
 }
 
-/** Recall activities (Pair Up / Line Up / Group Up) — distinct from practice pad */
+/** Recall activities (Pair Up / Line Up / Group Up) - distinct from practice pad */
 export function IconRecall({ className }: IconProps) {
   return (
     <LoIconTile className={className}>
@@ -161,7 +161,7 @@ export function IconRecall({ className }: IconProps) {
   );
 }
 
-/** Exam structure / mark weighting — pie slices (distinct from report bars) */
+/** Exam structure / mark weighting - pie slices (distinct from report bars) */
 export function IconStructure({ className }: IconProps) {
   return (
     <LoIconTile className={className}>
@@ -192,7 +192,7 @@ export function IconStructure({ className }: IconProps) {
   );
 }
 
-/** End-of-course report — clipboard with a rising bar chart (AI Pro tier) */
+/** End-of-course report - clipboard with a rising bar chart (AI Pro tier) */
 export function IconReport({ className }: IconProps) {
   return (
     <LoIconTile className={className}>
@@ -220,7 +220,7 @@ export function IconReport({ className }: IconProps) {
   );
 }
 
-/** Sly — same portrait crop as the landing AI tutor demo (`SlyTutorWindow`) */
+/** Sly - same portrait crop as the landing AI tutor demo (`SlyTutorWindow`) */
 export function IconSly({ className }: IconProps) {
   return (
     <LoIconTile className={className}>

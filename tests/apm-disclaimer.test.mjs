@@ -11,12 +11,12 @@
  *
  * Placement (2026-07-30, tightened 2026-09-12; PFQ learn 2026-09-15): disclaimer
  * is opt-in on `SiteFooter` and enabled for `/courses/pmq-in-5-days` and
- * `/courses/pfq-in-2-days/learn` via `CoursesSiteFooter` — not site-wide, and
+ * `/courses/pfq-in-2-days/learn` via `CoursesSiteFooter` - not site-wide, and
  * not duplicated on marketing page bottoms (`/pmq`, `/free-mock-exam`).
  *
  * There's no DOM renderer in this repo (tests are plain `node --test`), so these
  * are source-level assertions. That's sufficient for the failure mode we've
- * actually hit — the string being deleted outright.
+ * actually hit - the string being deleted outright.
  */
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -64,12 +64,12 @@ test("site footer can render the disclaimer constant", async () => {
   assert.match(
     source,
     /showApmDisclaimer/,
-    "SiteFooter must gate the disclaimer with showApmDisclaimer — do not delete the render path",
+    "SiteFooter must gate the disclaimer with showApmDisclaimer - do not delete the render path",
   );
   assert.match(
     source,
     /\{APM_DISCLAIMER\}/,
-    "SiteFooter must render {APM_DISCLAIMER} when enabled — do not remove during a redesign, gate it",
+    "SiteFooter must render {APM_DISCLAIMER} when enabled - do not remove during a redesign, gate it",
   );
 });
 
@@ -115,7 +115,7 @@ test("APM_DISCLAIMER is not duplicated on marketing page bottoms", async () => {
   assert.doesNotMatch(
     pmq,
     /APM_DISCLAIMER/,
-    "public /pmq must not render APM_DISCLAIMER — SiteFooter (courses overview) is the sole footer home",
+    "public /pmq must not render APM_DISCLAIMER - SiteFooter (courses overview) is the sole footer home",
   );
   assert.doesNotMatch(
     freeMock,
@@ -138,7 +138,7 @@ test("footer wording stays consistent with TERMS_OF_SERVICE.md", async () => {
 
   // The Terms must carry the same substantive claim. If someone softens or
   // removes it there, the footer would be asserting something the contract
-  // doesn't — which is the drift that caused this ticket in the first place.
+  // doesn't - which is the drift that caused this ticket in the first place.
   assert.match(
     terms,
     /not affiliated with, endorsed by, or acting on behalf of[\s\S]*\bAPM\b/i,

@@ -14,7 +14,7 @@ import styles from "./purchase-cta.module.css";
  *
  * Inspired by 21st.dev Native Button (spring whileHover / whileTap + loading
  * calm) and Subtle / Interactive Hover CTAs, but LIC-specific: ink→teal press,
- * ticket specular sheen, Pro chip stamp-lift — not glassmorphism or purple glow.
+ * ticket specular sheen, Pro chip stamp-lift - not glassmorphism or purple glow.
  *
  * Framer owns physics; CSS owns colour/sheen so reduced-motion can kill both.
  */
@@ -67,7 +67,7 @@ export const PurchaseCtaButton = forwardRef<
   );
 });
 
-/** Shared Pro mark — chip lifts via `[data-pro-chip]` CSS on the purchase CTA. */
+/** Shared Pro mark - chip lifts via `[data-pro-chip]` CSS on the purchase CTA. */
 export function ProBundleChip({ className }: { className?: string }) {
   return (
     <span

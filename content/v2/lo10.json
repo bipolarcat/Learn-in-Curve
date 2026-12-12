@@ -83,7 +83,7 @@
           "placement": "after_section",
           "heading": "Stakeholder analysis: what it looks at",
           "file": "lo10-power-interest.svg",
-          "spec": "A power (vertical, low to high) against interest (horizontal, low to high) grid — but split into two halves, 'against the project' on the left and 'for the project' on the right, so attitude is a visible third dimension rather than an afterthought. Plot a few example stakeholders across both halves. The teaching point is that a high-power, high-interest opponent and a high-power, high-interest supporter occupy the same grid square on a conventional power-interest matrix but need opposite strategies.",
+          "spec": "A power (vertical, low to high) against interest (horizontal, low to high) grid - but split into two halves, 'against the project' on the left and 'for the project' on the right, so attitude is a visible third dimension rather than an afterthought. Plot a few example stakeholders across both halves. The teaching point is that a high-power, high-interest opponent and a high-power, high-interest supporter occupy the same grid square on a conventional power-interest matrix but need opposite strategies.",
           "alt": "A power against interest grid divided into stakeholders opposed to and in favour of the project, showing attitude alongside power and interest.",
           "width": 1024,
           "height": 705
@@ -96,7 +96,7 @@
           "heading": "Stakeholder engagement: the five steps",
           "file": null,
           "spec": "Identify, analyse, plan, act, review shown as a closed loop rather than a line, with the review step feeding back into identify and analyse. The loop is the argument: analysis is dynamic and the stakeholder landscape shifts throughout the life cycle.",
-          "alt": "The five stakeholder engagement steps — identify, analyse, plan, act, review — drawn as a continuous loop with review feeding back into identification and analysis."
+          "alt": "The five stakeholder engagement steps - identify, analyse, plan, act, review - drawn as a continuous loop with review feeding back into identification and analysis."
         },
         {
           "id": "lo10-social-network",
@@ -105,7 +105,7 @@
           "placement": "after_section",
           "heading": "Social and political context: where engagement happens",
           "file": null,
-          "spec": "Six or so named actors connected by labelled arrows showing the type of relationship — command, funding, information, advice. Deliberately not a hierarchy: the point is that influence routes cut across the org chart. Note BoK Figure 4.1.2 carries a third-party source credit (APM/INCOSE UK Systems Thinking SIG), so ours must be an original arrangement with our own example actors.",
+          "spec": "Six or so named actors connected by labelled arrows showing the type of relationship - command, funding, information, advice. Deliberately not a hierarchy: the point is that influence routes cut across the org chart. Note BoK Figure 4.1.2 carries a third-party source credit (APM/INCOSE UK Systems Thinking SIG), so ours must be an original arrangement with our own example actors.",
           "alt": "A network of actors connected by labelled arrows showing command, funding, information and advice relationships that cut across formal hierarchy."
         }
       ],
@@ -453,12 +453,12 @@
         {
           "id": "lo10-media-clues",
           "figure_number": "10.4",
-          "caption": "What each communication channel carries — and what it strips out",
+          "caption": "What each communication channel carries - and what it strips out",
           "placement": "after_section",
           "heading": "Communication methods: the range",
           "file": "lo10-media-clues.svg",
-          "spec": "Three nested or stepped columns — face to face, voice only, words only — showing the clue sets each carries. Face to face: appearance, expression, posture, movement, touch (tactile); pitch, pace, tone, volume (auditory); syntax, words, symbols (written). Voice only: auditory and written clue sets. Words only: written clue set. Show the stripping visually, so the reader sees clue layers disappearing as you move away from face to face. That loss is the whole argument.",
-          "alt": "Three communication channels compared — face to face, voice only and words only — showing which tactile, auditory and written interpretation clues each one carries.",
+          "spec": "Three nested or stepped columns - face to face, voice only, words only - showing the clue sets each carries. Face to face: appearance, expression, posture, movement, touch (tactile); pitch, pace, tone, volume (auditory); syntax, words, symbols (written). Voice only: auditory and written clue sets. Words only: written clue set. Show the stripping visually, so the reader sees clue layers disappearing as you move away from face to face. That loss is the whole argument.",
+          "alt": "Three communication channels compared - face to face, voice only and words only - showing which tactile, auditory and written interpretation clues each one carries.",
           "width": 1024,
           "height": 705
         }
@@ -738,7 +738,7 @@
   ],
   "source_confidence": [
     {
-      "claim": "All content for 10a, 10e and 10f — five engagement steps, analysis factors, engagement objectives, sources of power, social context, facilitation, communication media and clue sets, choice factors, and factors affecting communication.",
+      "claim": "All content for 10a, 10e and 10f - five engagement steps, analysis factors, engagement objectives, sources of power, social context, facilitation, communication media and clue sets, choice factors, and factors affecting communication.",
       "sub_outcome": "10a",
       "level": "sourced",
       "basis": "BoK 8e 4.1 (p171), 4.1.1 (p172-173), 4.1.2 (p174-175), 4.1.3 (p176-177), 4.1.4 (p178-179). Coverage is strong and maps closely onto the syllabus.",
@@ -748,21 +748,21 @@
       "claim": "The consolidated list of benefits of a communication plan (10c).",
       "sub_outcome": "10c",
       "level": "assembled",
-      "basis": "Each benefit is sourced — shared understanding, alignment, motivation and embedded knowledge at 4.1.4 (p178); coordination avoiding missed or conflicting messages at 4.1.1 (p172); feedback channels surfacing issues earlier and measuring effectiveness at 4.1.4 (p178); protocols and standards at 4.1.4 (p179). BoK does not present a list of communication plan benefits, which is what 10c asks for.",
+      "basis": "Each benefit is sourced - shared understanding, alignment, motivation and embedded knowledge at 4.1.4 (p178); coordination avoiding missed or conflicting messages at 4.1.1 (p172); feedback channels surfacing issues earlier and measuring effectiveness at 4.1.4 (p178); protocols and standards at 4.1.4 (p179). BoK does not present a list of communication plan benefits, which is what 10c asks for.",
       "risk": "Low. Substance sourced throughout; only the framing as a benefits list is ours, following the syllabus wording."
     },
     {
       "claim": "The 10d treatment of managing stakeholder expectations as a distinct discipline.",
       "sub_outcome": "10d",
       "level": "assembled",
-      "basis": "BoK 8e has no section on managing expectations. The components are sourced — stakeholders determining success at 4.1.1 (p172), genuine versus coercive engagement at 4.1 (p171), inclusion in articulation improving delivery at 4.1 (p171), dynamic analysis at 4.1.1 (p172), feedback channels at 4.1.4 (p178). The 'proactively secured rather than managed' framing comes from 2.2.1 (p66) in the sustainability chapter.",
+      "basis": "BoK 8e has no section on managing expectations. The components are sourced - stakeholders determining success at 4.1.1 (p172), genuine versus coercive engagement at 4.1 (p171), inclusion in articulation improving delivery at 4.1 (p171), dynamic analysis at 4.1.1 (p172), feedback channels at 4.1.4 (p178). The 'proactively secured rather than managed' framing comes from 2.2.1 (p66) in the sustainability chapter.",
       "risk": "Moderate. The syllabus treats expectation management as its own sub-outcome; BoK distributes the material and never uses the phrase. Content is defensible and every element traces to the source, but it is our composition rather than a BoK topic."
     },
     {
       "claim": "The dispersed and virtual working paragraph in 10f.",
       "sub_outcome": "10f",
       "level": "assembled",
-      "basis": "SOURCE_MAP flags dispersed and virtual communications at BoK 4.1.4 (p178), but the extracted text for that section does not develop it — dispersed teams are covered at 4.4.2 (p204-205), which belongs to LO13. The reasoning here is extrapolated from the media clue-set content.",
+      "basis": "SOURCE_MAP flags dispersed and virtual communications at BoK 4.1.4 (p178), but the extracted text for that section does not develop it - dispersed teams are covered at 4.4.2 (p204-205), which belongs to LO13. The reasoning here is extrapolated from the media clue-set content.",
       "risk": "RESOLVED 2026-08-02. LO13c was authored from BoK 4.4.2 (p204-205) and now carries the full dispersed-teams treatment. This paragraph was cut back to a cross-reference plus the communication-specific point, so the two LOs cannot diverge."
     }
   ]

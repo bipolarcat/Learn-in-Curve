@@ -1,7 +1,7 @@
 /**
  * Ring-fenced free mock bank (15 auto-marked items).
  * Sourced from practice quiz inventory with mock_suitable=false and prompts
- * not present in paid Exam 1 (mock.json). Fixed order — deterministic retakes.
+ * not present in paid Exam 1 (mock.json). Fixed order - deterministic retakes.
  * Do not add items that appear in mock Exams 1–4.
  */
 
@@ -72,9 +72,9 @@ export const FREE_MOCK_QUESTIONS: FreeMockQuestion[] = [
     "type": "mcq",
     "prompt": "A colleague claims iterative life cycles have no financial controls at all. What's the correct position?",
     "marks": 1,
-    "explanation": "Iterative life cycles still have financial control — it's exercised through smaller, more frequent releases rather than large gate-based drawdowns.",
+    "explanation": "Iterative life cycles still have financial control - it's exercised through smaller, more frequent releases rather than large gate-based drawdowns.",
     "options": [
-      "Iterative life cycles use smaller, more frequent funding releases — control is present, just at a different cadence",
+      "Iterative life cycles use smaller, more frequent funding releases - control is present, just at a different cadence",
       "Iterative life cycles never require any budget approval",
       "Iterative life cycles are always cheaper than linear ones",
       "Iterative life cycles remove the need for a business case"
@@ -261,9 +261,9 @@ export const FREE_MOCK_QUESTIONS: FreeMockQuestion[] = [
     "lo_code": "LO10",
     "lo_title": "Stakeholder Engagement and Communications Management",
     "type": "dropdown",
-    "prompt": "A colleague claims tailoring messages is dishonest. Correcting this: tailoring is about level of __(a)__, channel and __(b)__ — not saying different things to different people.",
+    "prompt": "A colleague claims tailoring messages is dishonest. Correcting this: tailoring is about level of __(a)__, channel and __(b)__ - not saying different things to different people.",
     "marks": 2,
-    "explanation": "Tailoring adjusts detail, channel and timing — the underlying message content stays honest and consistent.",
+    "explanation": "Tailoring adjusts detail, channel and timing - the underlying message content stays honest and consistent.",
     "dropdowns": {
       "a": [
         "detail",

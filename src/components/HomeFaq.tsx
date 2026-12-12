@@ -56,7 +56,7 @@ const HOME_FAQS = [
   },
 ] as const;
 
-/** Compact home FAQ — trust answers without sending people hunting. */
+/** Compact home FAQ - trust answers without sending people hunting. */
 export function HomeFaq() {
   return (
     <section className="wrap py-10 sm:py-12" aria-label="Frequently asked questions">

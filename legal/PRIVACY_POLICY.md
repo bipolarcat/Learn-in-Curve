@@ -27,7 +27,7 @@ leave it unticked and we will not add you to our mailing list.
 - **Job Applications:** If you apply for a role via our Careers section, we process your submitted CV and cover note to assess your application.
 
 ## 3. Cookies and Analytics
-We use strictly necessary cookies, and — only with your consent — product analytics cookies. We also count anonymous visits without cookies, as described below.
+We use strictly necessary cookies, and - only with your consent - product analytics cookies. We also count anonymous visits without cookies, as described below.
 
 **Strictly necessary.** This includes Supabase's authentication session cookie, which securely keeps you signed in. Because it is strictly necessary for the service to function, UK/EU guidance does not require a prior consent choice for it.
 
@@ -58,10 +58,10 @@ We do not sell your personal data to anyone, under any circumstances. We share d
 - **Resend:** Our email provider, which delivers the email we send you: sign-in and
 confirmation emails, purchase confirmations, replies to anything you send us, and the
 newsletter if you opted in. It processes your email address and the contents of those messages.
-- **Google (Gemini API):** Our AI service provider, used for the homepage guest trial, AI grading of written answers in mock exams, and — when a signed-in AI tutor is available to your account — those tutor replies. Relevant text from your messages or written mock exam answers, plus any marking rubric needed for grading, may be sent to Gemini to generate a reply or feedback. We use Google's Enterprise Gemini API; your messages and mock exam answers are used strictly to generate real-time feedback and are not used by Google to train their foundational AI models.
+- **Google (Gemini API):** Our AI service provider, used for the homepage guest trial, AI grading of written answers in mock exams, and - when a signed-in AI tutor is available to your account - those tutor replies. Relevant text from your messages or written mock exam answers, plus any marking rubric needed for grading, may be sent to Gemini to generate a reply or feedback. We use Google's Enterprise Gemini API; your messages and mock exam answers are used strictly to generate real-time feedback and are not used by Google to train their foundational AI models.
 
 ## 5. International Transfers
-Your core personal data and learning progress are stored in our primary database hosted in the EU (Ireland). When utilizing the Gemini API for exam marking or guest trials, data may be processed securely outside the UK/EU. We ensure our third-party providers rely on appropriate legal safeguards—such as Standard Contractual Clauses or certified data protection frameworks—before any processing takes place.
+Your core personal data and learning progress are stored in our primary database hosted in the EU (Ireland). When utilizing the Gemini API for exam marking or guest trials, data may be processed securely outside the UK/EU. We ensure our third-party providers rely on appropriate legal safeguards - such as Standard Contractual Clauses or certified data protection frameworks - before any processing takes place.
 
 ## 6. How Long We Keep Your Data
 - **Account, Progress, and Exam Data:** Kept securely for as long as your account remains active so you can review previous attempts and track your learning.

@@ -1,7 +1,7 @@
 /**
  * Guard: the PFQ ATP / trademark disclaimer stays defined and is used on the
  * PFQ course overview and pricing pages.
- * Informal legal hygiene — mirrors tests/apm-disclaimer.test.mjs.
+ * Informal legal hygiene - mirrors tests/apm-disclaimer.test.mjs.
  */
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -31,7 +31,7 @@ test("PFQ overview imports the PFQ disclaimer", async () => {
 
 test("PFQ pricing matches PMQ footer (ATP disclaimer stays on overview)", async () => {
   const page = await read("src/app/courses/pfq-in-2-days/pricing/page.tsx");
-  // Pricing chrome was aligned to PMQ on 2026-09-21 — same legal footer line,
+  // Pricing chrome was aligned to PMQ on 2026-09-21 - same legal footer line,
   // no ATP block. The disclaimer remains on the public PFQ overview.
   assert.doesNotMatch(page, /PFQ_ATP_DISCLAIMER/);
   assert.match(page, /Prices in GBP and include any applicable tax/);

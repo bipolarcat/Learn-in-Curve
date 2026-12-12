@@ -120,5 +120,5 @@ if (fail) {
   console.error(`\n${fail} ring-fence violations`);
   process.exit(1);
 }
-console.log("\nOK — no sample-pool item overlaps mock.json or FREE_MOCK_QUESTIONS");
+console.log("\nOK - no sample-pool item overlaps mock.json or FREE_MOCK_QUESTIONS");
 void require;

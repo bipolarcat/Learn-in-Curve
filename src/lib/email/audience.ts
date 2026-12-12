@@ -6,7 +6,7 @@
  * Do **not** use it on insert, unsubscribe-by-token, or admin debug queries
  * that need to see internal rows.
  *
- * Internal rows stay in the tables — they are excluded from metrics and
+ * Internal rows stay in the tables - they are excluded from metrics and
  * marketing, not deleted.
  */
 
@@ -18,7 +18,7 @@ export function publicAudience<Q>(query: EqChain<Q>): Q {
   return query.eq("is_internal", false);
 }
 
-/** Admin/debug only — the complement of `publicAudience`. */
+/** Admin/debug only - the complement of `publicAudience`. */
 export function internalAudience<Q>(query: EqChain<Q>): Q {
   return query.eq("is_internal", true);
 }

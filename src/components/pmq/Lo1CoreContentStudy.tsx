@@ -75,7 +75,7 @@ const LEARN_OUTCOME_SPY_PX = LEARN_OUTCOME_ANCHOR_PX + 10;
 const LEARN_JUMP_SETTLE_MS = 160;
 
 /**
- * easeOutQuint — Apple/21st Motion Primitives feel (fast start, soft settle).
+ * easeOutQuint - Apple/21st Motion Primitives feel (fast start, soft settle).
  * Tween, not spring: no bounce lag. Implemented locally so the first frame
  * can run synchronously (Framer's animate waits a rAF → visible hitch).
  */
@@ -282,7 +282,7 @@ function OutcomeLearnChrome({
           transition={morph}
           style={{
             // Compact Contents pill needs a uniform radius + clip.
-            // Expanded must not clip the stamp track — that made its bottom
+            // Expanded must not clip the stamp track - that made its bottom
             // corners pick up the nav's 12px while the top stayed at 7px.
             borderRadius: compact ? chromeRadius : 0,
             overflow: compact ? "hidden" : "visible",
@@ -508,7 +508,7 @@ export function Lo1CoreContentStudy({
       lockJump(index, durationMs + LEARN_JUMP_SETTLE_MS);
 
       // Back-date start by one frame so the synchronous first `step` already
-      // moves the page — no dead tick before the tween is visible.
+      // moves the page - no dead tick before the tween is visible.
       const start = performance.now() - 16.67;
       const delta = targetTop - from;
 
@@ -520,7 +520,7 @@ export function Lo1CoreContentStudy({
           return;
         }
         jumpRafRef.current = 0;
-        // Exact snap — kills subpixel drift that made spy pick the previous LO.
+        // Exact snap - kills subpixel drift that made spy pick the previous LO.
         writeScrollY(targetTop);
       };
 

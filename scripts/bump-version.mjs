@@ -23,7 +23,7 @@ const packageFile = path.join(root, "package.json");
 function parseVersion(raw) {
   const m = /^(\d+)\.(\d+)$/.exec(String(raw).trim());
   if (!m) {
-    throw new Error(`Invalid site version "${raw}" — expected major.minor (e.g. 2.0)`);
+    throw new Error(`Invalid site version "${raw}" - expected major.minor (e.g. 2.0)`);
   }
   return { major: Number(m[1]), minor: Number(m[2]) };
 }
@@ -84,7 +84,7 @@ if (printOnly) {
 
 if (commitMode && !current.autoBump && !setTo) {
   process.stdout.write(
-    `site-version: auto-bump off — staying at ${current.version}\n`,
+    `site-version: auto-bump off - staying at ${current.version}\n`,
   );
   process.exit(0);
 }

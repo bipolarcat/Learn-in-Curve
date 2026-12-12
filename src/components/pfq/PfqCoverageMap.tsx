@@ -36,8 +36,8 @@ export function PfqCoverageMap({
       {!preview ? (
         <p className={styles.sub}>
           {combined
-            ? "One chip per syllabus outcome. Colour is your most recent answer across practice and mocks — not a percentage."
-            : "One chip per syllabus outcome. Colour shows this sitting — not a percentage."}
+            ? "One chip per syllabus outcome. Colour is your most recent answer across practice and mocks - not a percentage."
+            : "One chip per syllabus outcome. Colour shows this sitting - not a percentage."}
         </p>
       ) : (
         <p className={styles.sub}>

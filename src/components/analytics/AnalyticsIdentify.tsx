@@ -6,7 +6,7 @@ import { CONSENT_EVENT, readConsent } from "@/lib/analytics/consent";
 
 /**
  * Mounted in the authenticated layout so every signed-in page view is attached
- * to a person. Safe to mount repeatedly — posthog.identify is idempotent for
+ * to a person. Safe to mount repeatedly - posthog.identify is idempotent for
  * the same distinct_id.
  *
  * Deliberately takes only the UUID and the tier. Tier is a person property

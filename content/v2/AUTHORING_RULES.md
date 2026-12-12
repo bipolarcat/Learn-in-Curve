@@ -19,24 +19,24 @@ Top-level keys, in order:
 `where_this_fits`, `key_definitions`, `core_content`, `misconceptions`, `memory_aids`,
 `progress_checkpoint`, `source_confidence`
 
-All LOs must carry the same key set. Parity is checked mechanically — see Verification below.
+All LOs must carry the same key set. Parity is checked mechanically - see Verification below.
 
 ---
 
-## Rule 1 — Progress checkpoints: maximum eight
+## Rule 1 - Progress checkpoints: maximum eight
 
 **Set 2026-08-02.** `progress_checkpoint` holds **no more than 8 entries**.
 
 Why: a checkpoint list is a self-assessment tool, not a coverage audit. LO2 was drafted with 18
 and became something a learner skims rather than uses. Where an LO has more than eight things
 worth checking, **combine related items into one compound checkpoint** rather than dropping
-coverage — for example, four factors *and* the culture model in a single line.
+coverage - for example, four factors *and* the culture model in a single line.
 
 Applies retrospectively: `lo1.json` was trimmed from 12 to 8 on the same date.
 
 ---
 
-## Rule 2 — Diagrams are placeholders, not code
+## Rule 2 - Diagrams are placeholders, not code
 
 **Set 2026-08-02.** Sim supplies the diagram assets. Claude does not author Mermaid, inline SVG,
 or any other renderable diagram code into the JSON.
@@ -55,7 +55,7 @@ Each diagram object carries:
 | `alt` | Accessibility text. Always required |
 
 `spec` is a brief to a designer, not a description of a picture. State the elements, their
-arrangement, and **the argument the diagram is making** — a reader who only looks at the figure
+arrangement, and **the argument the diagram is making** - a reader who only looks at the figure
 should get the point. Where a v1 asset already exists that could be reused, name its path in the
 `spec`.
 
@@ -65,13 +65,13 @@ but no Mermaid is authored into v2 JSON. Nothing in `src/` renders Mermaid.
 
 ---
 
-## Rule 3 — Source confidence must be declared
+## Rule 3 - Source confidence must be declared
 
 **Set 2026-08-02.** Every LO carries a `source_confidence` array flagging claims where the
 relationship between the syllabus, the permitted sources and what we wrote is not one-to-one.
 
 This exists because the PMQ 2024 syllabus examines things BoK 8e does not fully cover. LO2 hit
-three in one LO. Those gaps get filled by reasoning, which is legitimate — but the reasoning must
+three in one LO. Those gaps get filled by reasoning, which is legitimate - but the reasoning must
 be visible, not buried in a chat log that the next session will not have.
 
 Each entry:
@@ -81,7 +81,7 @@ Each entry:
   "claim": "What we asserted, in one sentence.",
   "sub_outcome": "2b",
   "level": "sourced | assembled | inferred | constructed",
-  "basis": "Exactly which source text supports it, with page refs — or the plain statement that none does.",
+  "basis": "Exactly which source text supports it, with page refs - or the plain statement that none does.",
   "risk": "What could go wrong, and what would resolve it."
 }
 ```
@@ -97,7 +97,7 @@ Each entry:
 
 **Set 2026-08-02 by Sim, replacing an earlier stricter gate.**
 
-The syllabus names techniques BoK 8e does not carry — SWOT, PESTLE, Maslow, Herzberg, McGregor,
+The syllabus names techniques BoK 8e does not carry - SWOT, PESTLE, Maslow, Herzberg, McGregor,
 Belbin, Myers-Briggs, Margerison McCann, Katzenbach and Smith, and others. These are established
 techniques **adopted by APM and published by other authors**. They do not need verification
 against a published sample paper.
@@ -119,7 +119,7 @@ An `inferred` or `constructed` entry is therefore **not a blocker**. It is a rec
 
 ---
 
-## Rule 4 — Memory aids must encode, not just name
+## Rule 4 - Memory aids must encode, not just name
 
 A cue that lists items without telling the learner *which is which* is worse than no cue, because
 it feels like knowledge. LO1 shipped `"Earth, water, fire, air"` with an expansion that gave a
@@ -131,7 +131,7 @@ body to do the work.
 
 ---
 
-## Rule 5 — Own voice, mechanically checked
+## Rule 5 - Own voice, mechanically checked
 
 Per `SOURCE_REGISTER.md`, facts and terminology are free; sentences and structure are not. The
 working threshold: **no run of 9 or more consecutive words shared with a source**, outside
@@ -151,7 +151,7 @@ Run all of these. LO2 failed three of them on first draft.
    `misconceptions`, `memory_aids`.
 3. **Checkpoint count ≤ 8.**
 4. **Every diagram** has either a real `file` or a `spec`, plus `alt` in both cases.
-5. **Syllabus term sweep** — every noun the Handbook names for this LO appears somewhere in the
+5. **Syllabus term sweep** - every noun the Handbook names for this LO appears somewhere in the
    JSON.
 6. **9-word overlap scan** against the extracted source text.
 7. **Memory aids** pass Rule 4.
@@ -166,12 +166,12 @@ Run all of these. LO2 failed three of them on first draft.
    +1 = PDF page in `sources/APM PMBOK 8th edition.pdf`.
 3. Author the JSON.
 4. Run the verification list.
-5. Hand to Sim with the `source_confidence` entries called out. One LO at a time — Sim reviews
+5. Hand to Sim with the `source_confidence` entries called out. One LO at a time - Sim reviews
    before the next starts (decided 2026-08-02).
 
 ---
 
-## Rule 6 — Bold is structural only
+## Rule 6 - Bold is structural only
 
 **Set 2026-09-08 by Sim, during the LO3 style pass.**
 
@@ -200,7 +200,7 @@ Check it mechanically: `grep -c '\*\*' content/v2/loN.json` must return 0.
 
 ---
 
-## Rule 7 — Exam tips are separate from study prose
+## Rule 7 - Exam tips are separate from study prose
 
 **Set 2026-09-08 by Sim, during the LO3 style pass.**
 
@@ -227,7 +227,7 @@ Rules:
 
 ---
 
-## Rule 8 — Recall activities and worked examples
+## Rule 8 - Recall activities and worked examples
 
 **Set 2026-09-08 by Sim.** Both live inside the `core_content` block, so they survive
 `toLessonBody` in `scripts/migrate-v2-content.mjs` without a schema change there.

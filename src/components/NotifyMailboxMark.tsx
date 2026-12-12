@@ -1,5 +1,5 @@
 /**
- * Flat mailbox mark — same stamp vocabulary as the footer newsletter and NotifyDialog.
+ * Flat mailbox mark - same stamp vocabulary as the footer newsletter and NotifyDialog.
  * Flag is tipped (delivered) so it reads as “post ready” in the footer.
  */
 export function NotifyMailboxMark({ className = "" }: { className?: string }) {

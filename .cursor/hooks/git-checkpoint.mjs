@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cursor "stop" hook — runs once per completed agent turn.
+ * Cursor "stop" hook - runs once per completed agent turn.
  *
  * Purpose: this project went 2026-07-03 -> 2026-07-06 with ZERO git commits
  * despite substantial shipped work (legal docs, gamification, native LO
@@ -12,7 +12,7 @@
  * remembered to commit or log the change in prose.
  *
  * It does NOT try to write good commit messages or decide what's
- * "significant" — that's still BUSINESS_STATE.md's job (see
+ * "significant" - that's still BUSINESS_STATE.md's job (see
  * .cursor/rules/documentation-discipline.mdc). This is purely a safety net:
  * frequent small checkpoint commits are an acceptable tradeoff for never
  * losing work. Squash/clean up history later if you want a tidier log for a
@@ -39,7 +39,7 @@ function log(root, line) {
     mkdirSync(dirname(logPath), { recursive: true });
     appendFileSync(logPath, `${new Date().toISOString()} ${line}\n`);
   } catch {
-    // logging is best-effort only — never let it break the hook
+    // logging is best-effort only - never let it break the hook
   }
 }
 
@@ -47,7 +47,7 @@ let payload = {};
 try {
   payload = JSON.parse(readStdin() || "{}");
 } catch {
-  // malformed/empty stdin — still attempt a checkpoint using cwd below
+  // malformed/empty stdin - still attempt a checkpoint using cwd below
 }
 
 const root = payload.workspace_roots?.[0] || process.cwd();
@@ -59,7 +59,7 @@ try {
   });
 
   if (!status.trim()) {
-    log(root, "stop hook: no changes — nothing to checkpoint");
+    log(root, "stop hook: no changes - nothing to checkpoint");
     process.exit(0);
   }
 
@@ -74,7 +74,7 @@ try {
   const fileList = changedFiles.slice(0, 20).join("\n- ");
   const more =
     changedFiles.length > 20 ? `\n...and ${changedFiles.length - 20} more` : "";
-  const message = `Cursor checkpoint: ${stamp}\n\nFiles touched (${changedFiles.length}):\n- ${fileList}${more}\n\nAuto-committed by .cursor/hooks/git-checkpoint.mjs (stop hook) — not a curated commit message.`;
+  const message = `Cursor checkpoint: ${stamp}\n\nFiles touched (${changedFiles.length}):\n- ${fileList}${more}\n\nAuto-committed by .cursor/hooks/git-checkpoint.mjs (stop hook) - not a curated commit message.`;
 
   // Write message to a temp file to avoid shell-escaping issues with quotes/newlines.
   const tmpMsgPath = join(root, ".cursor", ".checkpoint-msg.tmp");
@@ -92,7 +92,7 @@ try {
 
   log(root, `checkpoint committed (${changedFiles.length} files)`);
 
-  // Mechanical doc-drift nudge (informational only — this hook can't block
+  // Mechanical doc-drift nudge (informational only - this hook can't block
   // or message the agent back per Cursor's current stop-hook contract, so
   // this just leaves a visible trail in the log for the next session/user).
   const touchesTrackedArea = changedFiles.some(
@@ -107,11 +107,11 @@ try {
   if (touchesTrackedArea && !docUpdated) {
     log(
       root,
-      `WARNING: src/legal/docs files changed this turn but BUSINESS_STATE.md was NOT updated — possible undocumented drift. Changed: ${changedFiles.join(", ")}`,
+      `WARNING: src/legal/docs files changed this turn but BUSINESS_STATE.md was NOT updated - possible undocumented drift. Changed: ${changedFiles.join(", ")}`,
     );
   }
 } catch (err) {
-  log(root, `ERROR: checkpoint failed — ${err?.message ?? String(err)}`);
+  log(root, `ERROR: checkpoint failed - ${err?.message ?? String(err)}`);
 }
 
 process.exit(0);

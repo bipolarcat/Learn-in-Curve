@@ -47,12 +47,12 @@ export type LibraryPage = {
    * Used to sort the syllabus shelf LO1 → LO24.
    */
   loNumber?: number;
-  /** ≤40 words. Direct answer — first thing after H1 for AI extraction. */
+  /** ≤40 words. Direct answer - first thing after H1 for AI extraction. */
   answerFirst: string;
   /** Markdown body, target 600–900 words when copy lands. */
   body: string;
   /**
-   * Structured "Test yourself" MCQs. Rendered by LibraryPracticeQuiz —
+   * Structured "Test yourself" MCQs. Rendered by LibraryPracticeQuiz  - 
    * do not leave answers as plain markdown in `body`.
    */
   practice?: LibraryPracticeQuestion[];
@@ -60,7 +60,7 @@ export type LibraryPage = {
   /** Sibling slugs for the related-links block. Omit or leave empty for none. */
   related?: string[];
   status: "draft" | "published";
-  /** ISO date — Article dateModified freshness signal. */
+  /** ISO date - Article dateModified freshness signal. */
   updatedAt: string;
   /** Primary sources backing the factual claims. Omit when none apply. */
   sources?: LibrarySource[];
@@ -74,7 +74,7 @@ export const LIBRARY_GROUP_LABELS: Record<LibraryGroup, string> = {
 
 /** Placeholder Sim/Claude replace before flipping status to published. */
 export const TODO_COPY =
-  "TODO_COPY — see VOICE_GUIDE.md. Do not ship.";
+  "TODO_COPY - see VOICE_GUIDE.md. Do not ship.";
 
 export function pageHasTodoCopy(page: LibraryPage): boolean {
   if (page.answerFirst.includes("TODO_COPY")) return true;

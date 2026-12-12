@@ -9,7 +9,7 @@ import { NEWSLETTER_LIST_KEY } from "@/lib/notify/lists";
 import styles from "@/components/NewsletterSignup.module.css";
 
 type NewsletterSignupProps = {
-  /** @deprecated rust — prefer notify (paper ticket band) or footer */
+  /** @deprecated rust - prefer notify (paper ticket band) or footer */
   variant?: "default" | "rust" | "notify" | "footer";
 };
 
@@ -21,7 +21,7 @@ type SubmitState = "idle" | "submitting" | "ready" | "error";
  * course-card popups.
  *
  * Sends `marketingConsent: true` because subscribing to a marketing newsletter
- * IS the consent — the act of submitting this form is the affirmative opt-in.
+ * IS the consent - the act of submitting this form is the affirmative opt-in.
  * That's different from the course popups, where the launch notice is the
  * primary purpose and marketing is a separate, unticked box.
  */
@@ -143,7 +143,7 @@ export function NewsletterSignup({ variant = "default" }: NewsletterSignupProps)
             role="status"
             className={`${styles.success} font-body text-[12px] font-bold text-[var(--olive-on-ink)]`}
           >
-            Check your inbox — we&apos;ve sent a confirmation.
+            Check your inbox - we&apos;ve sent a confirmation.
           </p>
         )}
       </form>
@@ -225,7 +225,7 @@ export function NewsletterSignup({ variant = "default" }: NewsletterSignupProps)
             role="status"
             className={`${styles.success} font-body text-[11px] font-bold text-olive`}
           >
-            Check your inbox — we&apos;ve sent a confirmation.
+            Check your inbox - we&apos;ve sent a confirmation.
           </p>
         )}
       </form>
@@ -286,7 +286,7 @@ export function NewsletterSignup({ variant = "default" }: NewsletterSignupProps)
         <p
           className={`mt-3 font-body text-xs font-bold ${isRust ? "text-cream" : "text-olive"}`}
         >
-          Check your inbox — we&apos;ve sent a confirmation.
+          Check your inbox - we&apos;ve sent a confirmation.
         </p>
       )}
       {status === "error" && (

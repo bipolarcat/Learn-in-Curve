@@ -9,7 +9,7 @@ import { canAccessSly } from "../src/lib/pmq/tiers.ts";
  * Two rules that pull in opposite directions and are easy to break together:
  *
  *  1. The DEMO must work for everyone. It used to 400 any request carrying a
- *     session, which made signing in break it — and the route it redirected
+ *     session, which made signing in break it - and the route it redirected
  *     people to is the in-app tutor they cannot reach either.
  *  2. IN-APP Sly must stay ai_pro-only and completely hidden below that. Not
  *     locked-with-a-teaser: a padlocked tutor for Starter/Pro would be the
@@ -33,7 +33,7 @@ const guestCode = guestRoute
 test("the demo endpoint does not gate on auth in either direction", () => {
   assert.ok(
     !/auth\.getUser/.test(guestCode),
-    "guest-chat must not branch on session state — the allowance is per IP, " +
+    "guest-chat must not branch on session state - the allowance is per IP, " +
       "identical signed in or out",
   );
   assert.ok(
@@ -77,7 +77,7 @@ test("the exhausted state offers Sly Solo and AI Pro checkout, not waitlist", ()
   );
   assert.ok(
     !panel.includes("JoinWaitlistButton"),
-    "PMQ AI Pro is buyable — guest trial must not keep the waitlist CTA",
+    "PMQ AI Pro is buyable - guest trial must not keep the waitlist CTA",
   );
   assert.ok(
     !panel.includes("AI Pro Bundle launching soon"),

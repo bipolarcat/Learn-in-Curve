@@ -1,4 +1,4 @@
-/* Practise — question-first card; sets + Q rail are quiet navigation chrome. */
+/* Practise - question-first card; sets + Q rail are quiet navigation chrome. */
 
 .card {
   position: relative;
@@ -80,7 +80,7 @@
   color: rgb(var(--ink-rgb) / 0.55);
 }
 
-/* Row 3 — set pills with “+N more” immediately beside the last pill. */
+/* Row 3 - set pills with “+N more” immediately beside the last pill. */
 .setsChrome {
   margin-top: 0.45rem;
 }
@@ -138,7 +138,7 @@
   box-shadow: 0 0 0 2px rgb(var(--paper-rgb)), 0 0 0 4px var(--orange);
 }
 
-/* Boxy chip — same language as course sub-header streak / % progress. */
+/* Boxy chip - same language as course sub-header streak / % progress. */
 .setTabSelected {
   background: rgb(var(--ink-rgb) / 0.05);
   color: rgb(var(--ink-rgb));
@@ -204,7 +204,7 @@
   box-shadow: 0 0 0 2px rgb(var(--paper-rgb)), 0 0 0 4px var(--orange);
 }
 
-/* Free — boxy chip like selected set, quieter ink. */
+/* Free - boxy chip like selected set, quieter ink. */
 .generateBtnMuted {
   background: rgb(var(--ink-rgb) / 0.05);
   color: rgb(var(--ink-rgb) / 0.45);
@@ -226,7 +226,7 @@
   cursor: default;
 }
 
-/* Pro — teal chip language matching the Pro badge. */
+/* Pro - teal chip language matching the Pro badge. */
 .generateBtnPro {
   background: rgb(var(--teal-rgb) / 0.14);
   color: var(--teal);
@@ -312,7 +312,7 @@
   min-width: 0;
 }
 
-/* Secondary: compact one-line Q index — full card width */
+/* Secondary: compact one-line Q index - full card width */
 .qRail {
   width: 100%;
   margin-bottom: 0.7rem;
@@ -378,7 +378,7 @@
 }
 
 .qCellCorrect {
-  /* Match mock quiz console railCellPass — fill only, no inset outline */
+  /* Match mock quiz console railCellPass - fill only, no inset outline */
   border-color: transparent;
   color: var(--olive);
   background: color-mix(in srgb, var(--olive) 16%, transparent);
@@ -386,7 +386,7 @@
 }
 
 .qCellIncorrect {
-  /* Match mock quiz console railCellMiss — orange fill, no inset outline */
+  /* Match mock quiz console railCellMiss - orange fill, no inset outline */
   border-color: transparent;
   color: var(--orange);
   background: color-mix(in srgb, var(--orange) 14%, transparent);

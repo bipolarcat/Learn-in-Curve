@@ -3,7 +3,7 @@
  * `src/lib/notify/lists.ts`.
  *
  * Calls Resend's REST API directly via fetch (same pattern as
- * src/lib/tutor/guest-budget-alert.ts) — no new npm dependency. Requires
+ * src/lib/tutor/guest-budget-alert.ts) - no new npm dependency. Requires
  * RESEND_API_KEY. If it's missing, logs loudly and returns false without
  * throwing: a missing confirmation email must never fail the signup itself,
  * since the row is already saved by the time this is called.
@@ -25,7 +25,7 @@ type SendNotifyConfirmationInput = {
 
 // Fraunces is the site's actual display/logo font (next/font/google in
 // layout.tsx, --font-fraunces). Email clients that block web fonts (mainly
-// Outlook desktop) silently fall back to Georgia — same fallback the site
+// Outlook desktop) silently fall back to Georgia - same fallback the site
 // itself uses in `fontFamily.display`.
 const DISPLAY_FONT_STACK = "'Fraunces', Georgia, 'Times New Roman', serif";
 
@@ -83,7 +83,7 @@ function renderHtml(input: SendNotifyConfirmationInput, list: NotifyList): strin
       <tr>
         <td align="center">
           <table role="presentation" width="100%" style="max-width:480px;background-color:#FBF3E1;border-radius:16px;border:1px solid rgba(36,26,18,0.08);overflow:hidden;">
-            <!-- ILLUSTRATION SLOT — artwork per list, from lists.ts -->
+            <!-- ILLUSTRATION SLOT - artwork per list, from lists.ts -->
             <tr>
               <td style="padding:24px 32px 0 32px;text-align:center;">
                 ${renderIllustration(list)}
@@ -113,7 +113,7 @@ function renderHtml(input: SendNotifyConfirmationInput, list: NotifyList): strin
 }
 
 /**
- * Returns true only if Resend confirmed the send. Never throws — a failed or
+ * Returns true only if Resend confirmed the send. Never throws - a failed or
  * skipped confirmation email must not break the calling flow, but /api/notify
  * uses the result to decide whether to stamp `confirmation_sent_at`, so it must
  * not report "sent" unconditionally.
@@ -131,14 +131,14 @@ export async function sendNotifyConfirmationEmail(
   const list = getNotifyList(input.listKey);
   if (!list) {
     console.error(
-      `[notify] no list registered for "${input.listKey}" — email not sent to ${input.email}. The signup row was still saved.`,
+      `[notify] no list registered for "${input.listKey}" - email not sent to ${input.email}. The signup row was still saved.`,
     );
     return false;
   }
 
   if (!apiKey) {
     console.error(
-      `[notify] confirmation email NOT sent to ${input.email} — RESEND_API_KEY is not configured. ` +
+      `[notify] confirmation email NOT sent to ${input.email} - RESEND_API_KEY is not configured. ` +
         "The signup row was still saved.",
     );
     return false;

@@ -4,7 +4,7 @@
   "title": "Team management",
   "competence_area": "C. People and behaviours",
   "exam_coverage_note": "Area C (LOs 10-15) accounts for 20-25% of exam marks, the largest single area.",
-  "source_ref": "APM BoK 8e s4.4 (p201), s4.4.1 (p202-203), s4.4.2 (p204-205), s4.4.3 (p206-207), s3.6.3 (p164); APM PMQ Handbook 2024, LO13. Team development models (Belbin, Margerison McCann, Myers-Briggs, Katzenbach and Smith) written from general management theory — see source_confidence.",
+  "source_ref": "APM BoK 8e s4.4 (p201), s4.4.1 (p202-203), s4.4.2 (p204-205), s4.4.3 (p206-207), s3.6.3 (p164); APM PMQ Handbook 2024, LO13. Team development models (Belbin, Margerison McCann, Myers-Briggs, Katzenbach and Smith) written from general management theory - see source_confidence.",
   "authored_on": "2026-08-02",
   "review_status": "reviewed",
   "apm_learning_objective": "Understand team management as the ability to work with team members to create and sustain teams.",
@@ -70,7 +70,7 @@
           "placement": "after_section",
           "heading": "Team development: the five stages",
           "file": "lo13-team-stages.svg",
-          "spec": "Five stages progressing left to right: unstructured group, asserting individuality, starting to get on, effective team, reintegration. Show the leader's changing role beneath each stage. Include a backward arrow from effective team to asserting individuality, marked 'membership or objective changes' — teams regress, and the diagram should say so. Note BoK Figure 4.4.1 is credited 'inspired by Tuckman's 5 stages', so ours must be an original depiction.",
+          "spec": "Five stages progressing left to right: unstructured group, asserting individuality, starting to get on, effective team, reintegration. Show the leader's changing role beneath each stage. Include a backward arrow from effective team to asserting individuality, marked 'membership or objective changes' - teams regress, and the diagram should say so. Note BoK Figure 4.4.1 is credited 'inspired by Tuckman's 5 stages', so ours must be an original depiction.",
           "alt": "Five stages of team development from unstructured group through asserting individuality, starting to get on and effective team to reintegration, with a backward arrow showing teams can regress.",
           "width": 1024,
           "height": 705
@@ -82,7 +82,7 @@
           "placement": "after_section",
           "heading": "Team models: the ones the syllabus names",
           "file": null,
-          "spec": "Nine roles arranged under three headings — Thinking (Plant, Monitor Evaluator, Specialist), Action (Shaper, Implementer, Completer Finisher), People (Coordinator, Teamworker, Resource Investigator). Add a visible caption noting this is general management theory, not APM Body of Knowledge content. NOTE: the v1 diagram audit flagged that v1's caption said nine roles in four categories, which is wrong — standard Belbin is nine roles in three groups. Do not reuse the v1 asset without correcting that.",
+          "spec": "Nine roles arranged under three headings - Thinking (Plant, Monitor Evaluator, Specialist), Action (Shaper, Implementer, Completer Finisher), People (Coordinator, Teamworker, Resource Investigator). Add a visible caption noting this is general management theory, not APM Body of Knowledge content. NOTE: the v1 diagram audit flagged that v1's caption said nine roles in four categories, which is wrong - standard Belbin is nine roles in three groups. Do not reuse the v1 asset without correcting that.",
           "alt": "Belbin's nine team roles grouped under thinking, action and people headings."
         }
       ],
@@ -344,7 +344,7 @@
           "placement": "after_section",
           "heading": "Virtual leadership: why the approach must differ",
           "file": null,
-          "spec": "Concentric rings. Centre: leadership style and virtual mindset — facilitative approach, understanding preferences and skills, building trust. Middle ring: agreed team norms for communication, collaboration and challenge. Outer ring: technology for virtual meetings, workload management and collaboration. Around the edge, the contextual pressures: time zones, language, culture, generational differences. The argument is the ordering — start at the centre, not the outside. Note BoK Figure 4.4.2 is credited to Pullan (2016), so ours must be an original depiction.",
+          "spec": "Concentric rings. Centre: leadership style and virtual mindset - facilitative approach, understanding preferences and skills, building trust. Middle ring: agreed team norms for communication, collaboration and challenge. Outer ring: technology for virtual meetings, workload management and collaboration. Around the edge, the contextual pressures: time zones, language, culture, generational differences. The argument is the ordering - start at the centre, not the outside. Note BoK Figure 4.4.2 is credited to Pullan (2016), so ours must be an original depiction.",
           "alt": "Concentric rings showing virtual leadership development from a central core of leadership style and virtual mindset, outward through agreed team norms to technology, surrounded by contextual pressures of time zone, language, culture and generation."
         }
       ],
@@ -572,13 +572,13 @@
       "sub_outcome": "13a",
       "level": "inferred",
       "basis": "**Belbin, Margerison McCann, Myers-Briggs and Katzenbach all return zero occurrences in a full-text search of BoK 8e.** Hackman appears only inside a recommended-reading book title at 4.4.1 (p203). All are named explicitly in the PMQ 2024 syllabus for 13a. Content written from standard management theory.",
-      "risk": "**Highest-risk item in this LO and comparable to LO12's motivation models** — four to five examinable models named by the syllabus with no coverage in the permitted source. Mitigated as elsewhere: the content states plainly that these are general management theory rather than APM doctrine. The models are stable and widely documented, but the specific depth the exam expects is unknown. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean — not verification against a published sample paper. Content checked against that standard and accepted."
+      "risk": "**Highest-risk item in this LO and comparable to LO12's motivation models** - four to five examinable models named by the syllabus with no coverage in the permitted source. Mitigated as elsewhere: the content states plainly that these are general management theory rather than APM doctrine. The models are stable and widely documented, but the specific depth the exam expects is unknown. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean - not verification against a published sample paper. Content checked against that standard and accepted."
     },
     {
       "claim": "Tuckman's forming, storming, norming, performing, adjourning and its mapping onto the five BoK stages.",
       "sub_outcome": "13a",
       "level": "assembled",
-      "basis": "BoK 8e 4.4.1 (p202-203) gives all five stages with the leader's role at each, and Figure 4.4.1 is credited 'inspired by Tuckman's 5 stages of team development model'. The Tuckman stage names themselves are not stated in BoK — the mapping between the two is ours.",
+      "basis": "BoK 8e 4.4.1 (p202-203) gives all five stages with the leader's role at each, and Figure 4.4.1 is credited 'inspired by Tuckman's 5 stages of team development model'. The Tuckman stage names themselves are not stated in BoK - the mapping between the two is ours.",
       "risk": "Low. The five stages and leader behaviours are fully sourced; only the Tuckman labels and the mapping are added. The BoK attribution makes the connection explicit, so this is a well-grounded inference rather than a guess."
     },
     {
@@ -589,10 +589,10 @@
       "risk": "Low but real. It is included in the diagram spec as well as the body. Uncontroversial as theory; flagged because a candidate might present it as BoK content."
     },
     {
-      "claim": "All content for 13b and 13c — effective team characteristics, temporary team challenges, wellbeing, dispersed team challenges, the hybrid rule, and the mindset-norms-technology ordering.",
+      "claim": "All content for 13b and 13c - effective team characteristics, temporary team challenges, wellbeing, dispersed team challenges, the hybrid rule, and the mindset-norms-technology ordering.",
       "sub_outcome": "13c",
       "level": "sourced",
-      "basis": "BoK 8e 4.4 (p201), 4.4.1 (p202-203), 4.4.2 (p204-205). Coverage here is strong — the dispersed teams section in particular maps closely onto what 13c asks for.",
+      "basis": "BoK 8e 4.4 (p201), 4.4.1 (p202-203), 4.4.2 (p204-205). Coverage here is strong - the dispersed teams section in particular maps closely onto what 13c asks for.",
       "risk": "None. Note that LO10f currently carries a short dispersed-working paragraph written before this LO existed; it should now be cut or reduced to a cross-reference so the two do not diverge."
     }
   ]

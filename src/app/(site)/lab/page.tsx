@@ -10,7 +10,7 @@ import { PmqLaunchProof } from "@/components/PmqLaunchProof";
 import { buildTitle } from "@/lib/seo/title";
 
 /**
- * Design sandbox — illustrated landing redesign spike.
+ * Design sandbox - illustrated landing redesign spike.
  * Order: Hero → Activity demo → Feature tiles → What's included → PMQ live →
  * standalone TrialQuiz → Sly.
  * Testing method + exam paths (`LabExamPaths`) live on `/`.

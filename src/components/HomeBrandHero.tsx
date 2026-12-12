@@ -29,7 +29,7 @@ const SUBCOPY =
   "Stop re-reading. Start revising with 1,000+ practice questions and full mock exams for the APM PFQ and PMQ.";
 const EYEBROW = "Project Management Exam Revision";
 
-/** Category line — lab style: body bold teal, open tracking (static). */
+/** Category line - lab style: body bold teal, open tracking (static). */
 function CategoryStamp() {
   return (
     <p className="text-center font-body text-[15px] font-bold leading-none tracking-[0.12em] text-teal sm:text-[19px] sm:tracking-[0.1em]">
@@ -39,7 +39,7 @@ function CategoryStamp() {
 }
 
 /**
- * “curve.” — short ease-out settle (no bounce/elastic overshoot).
+ * “curve.” - short ease-out settle (no bounce/elastic overshoot).
  * Reduced-motion / persist paths unchanged.
  */
 function CurveAccent() {
@@ -84,7 +84,7 @@ function Headline() {
 }
 
 /**
- * Home brand hero — animals + copy; only “curve” animates in the headline.
+ * Home brand hero - animals + copy; only “curve” animates in the headline.
  * Two ranked CTAs: free PMQ mock (primary) + Explore Courses (secondary).
  */
 export function HomeBrandHero() {
@@ -97,7 +97,7 @@ export function HomeBrandHero() {
       <div className="relative">
         <div className="wrap relative z-[1]">
           <div className="mx-auto flex w-full max-w-[min(100%,52rem)] flex-col items-center text-center xl:max-w-[58rem]">
-            {/* Move animals only via margin — do not touch HeroAnimalsScene motion. */}
+            {/* Move animals only via margin - do not touch HeroAnimalsScene motion. */}
             <div className="relative mb-4 w-full sm:mb-5 [&_[data-hero-animals]]:!mb-0">
               <HeroAnimalsScene />
             </div>

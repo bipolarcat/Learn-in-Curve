@@ -1,7 +1,7 @@
-# Cursor prompt — LIC-17: fix LO-per-day grouping
+# Cursor prompt - LIC-17: fix LO-per-day grouping
 
 Quick, isolated bug fix. Safe to run in parallel with
-`cursor-prompt-quiz-content-rerun.md` (different repo/files — this touches
+`cursor-prompt-quiz-content-rerun.md` (different repo/files - this touches
 the native app's LO/day grouping logic, not the `PMQ in 5 days/content/*.json`
 files).
 
@@ -10,12 +10,12 @@ live `PMQ in 5 days` reference site.
 
 **Fix:**
 1. Find the live site's authoritative day→LO grouping. `PMQ in 5 days/`
-   content or its rendered pages are the source of truth — each `loN.json`
+   content or its rendered pages are the source of truth - each `loN.json`
    has a `day` field; confirm that's what the live site actually groups by
    (spot-check a couple of days against the deployed site if you can reach
    it, or against `content/lo*.json`'s `day` values directly if that's
    simpler and equally authoritative).
-2. Find where the native app currently groups LOs by day — likely
+2. Find where the native app currently groups LOs by day - likely
    `src/app/courses/pmq-in-5-days/page.tsx` or a data-fetching layer that
    groups `sections` by `day`. Compare its grouping logic/output against the
    source of truth from step 1.

@@ -1,5 +1,5 @@
 /**
- * Soft-nav `?from=` targets — used so marketing CTAs can show a contextual
+ * Soft-nav `?from=` targets - used so marketing CTAs can show a contextual
  * back control on the destination page (same language as PricingBackLink).
  */
 export type SoftNavFrom =
@@ -49,7 +49,7 @@ export const SOFT_NAV_BACK: Record<SoftNavFrom, SoftNavBackTarget> = {
   },
 };
 
-/** Free mock exam page — “Go back to …” wording. */
+/** Free mock exam page - “Go back to …” wording. */
 export type FreeMockSoftNavFrom = "home" | "library";
 
 export const FREE_MOCK_SOFT_NAV_BACK: Record<

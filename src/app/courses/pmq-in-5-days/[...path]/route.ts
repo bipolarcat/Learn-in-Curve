@@ -28,7 +28,7 @@ function resolvePmqPath(segments: string[]): string {
   return path.join(PMQ_ROOT, ...safeParts);
 }
 
-/** Legacy static asset fallback — native pages live at page.tsx and lo/[loNumber]. */
+/** Legacy static asset fallback - native pages live at page.tsx and lo/[loNumber]. */
 export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ path: string[] }> },

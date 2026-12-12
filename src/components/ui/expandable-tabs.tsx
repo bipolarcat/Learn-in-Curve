@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 interface Tab {
   title: string;
-  /** Lucide glyph — used when `mark` is omitted. */
+  /** Lucide glyph - used when `mark` is omitted. */
   icon?: LucideIcon;
   /**
    * Custom leading mark (e.g. outcome code badge). Replaces `icon` when set.
@@ -23,7 +23,7 @@ interface Tab {
   mark?: React.ReactNode;
   type?: never;
   disabled?: boolean;
-  /** Optional trailing glyph (e.g. Pro lock) — no wrapper chrome. */
+  /** Optional trailing glyph (e.g. Pro lock) - no wrapper chrome. */
   trailing?: React.ReactNode;
 }
 
@@ -63,7 +63,7 @@ interface ExpandableTabsProps {
    */
   onDisabledActivate?: (index: number) => void;
   /**
-   * Compact tip below a disabled tab on click — portals so it never covers
+   * Compact tip below a disabled tab on click - portals so it never covers
    * the pathway row; auto-hides after a couple seconds.
    */
   disabledHint?: string;
@@ -97,18 +97,18 @@ const labelEnter = {
   /**
    * Leaves instantly. An animated exit would keep the old tab's label
    * occupying width while the new one expands, so the row would briefly need
-   * space for two expanded tabs — which the nowrap compact row cannot give it.
+   * space for two expanded tabs - which the nowrap compact row cannot give it.
    */
   exit: { opacity: 0, transition: { duration: 0 } },
 };
 
-/** Pathway tip — visible briefly, then self-dismisses. */
+/** Pathway tip - visible briefly, then self-dismisses. */
 const DISABLED_HINT_MS = 2500;
 
 /** Gap between icon bottom and tip top (keeps clear of the pathway row). */
 const HINT_GAP_PX = 8;
 
-/** Viewport edge padding — tip never paints past this. */
+/** Viewport edge padding - tip never paints past this. */
 const HINT_VIEWPORT_PAD_PX = 12;
 
 type HintAnchor = { left: number; top: number };
@@ -116,7 +116,7 @@ type HintAnchor = { left: number; top: number };
 /**
  * Tip sits directly under the icon. Fixed `left` is the tip’s left edge
  * (icon-centered, then clamped to the viewport). Never use CSS `transform`
- * for X placement — Framer’s `y` animation would overwrite it and shove
+ * for X placement - Framer’s `y` animation would overwrite it and shove
  * right-side tips off-screen on mobile.
  */
 function PathwayDisabledHint({
@@ -329,7 +329,7 @@ export function ExpandableTabs({
             aria-current={isSelected ? "true" : undefined}
             aria-disabled={isDisabled || undefined}
             aria-label={
-              isDisabled ? `${tab.title} — not available yet` : tab.title
+              isDisabled ? `${tab.title} - not available yet` : tab.title
             }
             title={isDisabled ? undefined : tab.title}
             className={cn(
@@ -339,7 +339,7 @@ export function ExpandableTabs({
                 : touch
                   ? "min-h-11 min-w-0 rounded-lg text-[12px]"
                   : "rounded-lg py-1.5 text-[12px]",
-              // Sizing is static CSS — LIC-106. The spring lives on the pill.
+              // Sizing is static CSS - LIC-106. The spring lives on the pill.
               dense
                 ? showLabel
                   ? touch
@@ -357,7 +357,7 @@ export function ExpandableTabs({
                 ? cn(
                     dense && showLabel && "shrink-0",
                     activeColor,
-                    // Selected tab is already “here” — don’t eat dead clicks.
+                    // Selected tab is already “here” - don’t eat dead clicks.
                     "pointer-events-none",
                   )
                 : isDisabled

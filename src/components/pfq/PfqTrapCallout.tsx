@@ -7,7 +7,7 @@ type Props = {
 
 /**
  * Inline corrective feedback after a wrong answer on a trap-tagged question.
- * One callout only — never stack.
+ * One callout only - never stack.
  */
 export function PfqTrapCallout({ callout }: Props) {
   return (

@@ -4,17 +4,17 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "@/components/HeroAnimalsScene.module.css";
 
 const VIDEO_SRC = "/brand/hero/hero-animals-2.mp4";
-/** First keyed/cropped video frame — must match canvas framing 1:1 (cache-bust when regenerated). */
+/** First keyed/cropped video frame - must match canvas framing 1:1 (cache-bust when regenerated). */
 const POSTER_SRC = "/brand/hero/hero-animals-poster.png?v=1011";
 
-/** Side pillarbox — trim past black rails without eating character ink. */
+/** Side pillarbox - trim past black rails without eating character ink. */
 const CROP_X = 0.105;
 
 /** Skip sizing until the laid-out box is big enough to avoid stretch flash. */
 const MIN_READY_CSS = 64;
 
 /**
- * Hard ceiling — anything larger is a FOUC / DPR flash, not a real layout.
+ * Hard ceiling - anything larger is a FOUC / DPR flash, not a real layout.
  * Desktop max scene width is min(380px, 42vw).
  */
 const MAX_READY_CSS = 420;
@@ -30,7 +30,7 @@ const SCENE_STYLE = {
   position: "relative" as const,
   zIndex: 1,
   maxWidth: "100%",
-  // Matches cropped source: 1280*(1-2*CROP_X) × 720 — same as poster + canvas.
+  // Matches cropped source: 1280*(1-2*CROP_X) × 720 - same as poster + canvas.
   aspectRatio: "1011 / 720",
   margin: "0 auto 0.75rem",
   overflow: "hidden" as const,
@@ -48,7 +48,7 @@ const FILL_STYLE = {
   display: "block" as const,
 };
 
-/** True cream plate only — loose thresholds punched holes in anti-aliased strokes. */
+/** True cream plate only - loose thresholds punched holes in anti-aliased strokes. */
 function isStrongPlate(r: number, g: number, b: number): boolean {
   if (r >= 248 && g >= 245 && b >= 230) return true;
   return (
@@ -109,12 +109,12 @@ function isSaneBox(cssW: number, cssH: number) {
 }
 
 /**
- * Brand-hero animals — source mp4 through cream key (exact outline fidelity).
+ * Brand-hero animals - source mp4 through cream key (exact outline fidelity).
  *
  * Load / remount contract (no distortion flash):
  * 1. Poster is the only visible layer until motion has 3 stable keyed paints.
  * 2. Canvas stays visibility:hidden + opacity:0 during every buffer resize.
- * 3. Scene reveals on poster+box (never waits on canvas) — soft-nav shows poster, not a warped frame.
+ * 3. Scene reveals on poster+box (never waits on canvas) - soft-nav shows poster, not a warped frame.
  * 4. After first show, canvas bitmap size is frozen (CSS scales) so resize can't flash DPR px.
  */
 export function HeroAnimalsScene() {
@@ -149,7 +149,7 @@ export function HeroAnimalsScene() {
     return () => ro.disconnect();
   }, []);
 
-  // Reveal scene on poster only — never gate first paint on canvas.
+  // Reveal scene on poster only - never gate first paint on canvas.
   useLayoutEffect(() => {
     if (!boxReady || !posterReady) {
       setSceneVisible(false);
@@ -211,7 +211,7 @@ export function HeroAnimalsScene() {
       canvas.style.removeProperty("opacity");
     };
 
-    // Start fully hidden — never paint an unsized buffer to the user.
+    // Start fully hidden - never paint an unsized buffer to the user.
     hideCanvasHard();
     canvas.style.setProperty("width", "100%", "important");
     canvas.style.setProperty("height", "100%", "important");
@@ -236,7 +236,7 @@ export function HeroAnimalsScene() {
       const bw = Math.max(1, Math.round(cssW * dpr));
       const bh = Math.max(1, Math.round(cssH * dpr));
 
-      // After first public show, freeze bitmap size — CSS 100% scales it.
+      // After first public show, freeze bitmap size - CSS 100% scales it.
       // Changing canvas.width while visible is what caused the soft-nav flash.
       if (bufferFrozenRef.current) {
         return { bw: canvas.width, bh: canvas.height, cssW, cssH };
@@ -244,7 +244,7 @@ export function HeroAnimalsScene() {
 
       if (canvas.width !== bw || canvas.height !== bh) {
         hideCanvasHard();
-        // CSS size stays 100% of parent (already sane) — never set buffer px as layout.
+        // CSS size stays 100% of parent (already sane) - never set buffer px as layout.
         canvas.width = bw;
         canvas.height = bh;
         goodPaints = 0;
@@ -466,7 +466,7 @@ export function HeroAnimalsScene() {
           className={styles.poster}
           style={{
             ...FILL_STYLE,
-            // Same fill as canvas — poster is the keyed first frame at identical aspect.
+            // Same fill as canvas - poster is the keyed first frame at identical aspect.
             objectFit: "fill",
             objectPosition: "center",
             opacity: showPoster ? 1 : 0,

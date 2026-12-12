@@ -2,7 +2,7 @@ import { PFQ_TRAP_SCHOOL } from "@/lib/pfq/trap-school-content";
 import styles from "./PfqTrapSchool.module.css";
 
 /**
- * Paid Trap School module. Content from PFQ_TRAP_SCHOOL.md — figures verbatim.
+ * Paid Trap School module. Content from PFQ_TRAP_SCHOOL.md - figures verbatim.
  */
 export default function PfqTrapSchool() {
   const c = PFQ_TRAP_SCHOOL;
@@ -45,7 +45,7 @@ export default function PfqTrapSchool() {
               {trap.pairs.map((pair) => (
                 <li key={pair.confused}>
                   <strong>{pair.confused}</strong>
-                  <span> — {pair.holdApart}</span>
+                  <span> - {pair.holdApart}</span>
                 </li>
               ))}
             </ul>

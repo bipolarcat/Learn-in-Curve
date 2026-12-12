@@ -29,7 +29,7 @@ import { trackCtaClicked } from "@/lib/analytics/events";
 import { isSoftNavClick } from "@/lib/soft-nav-back";
 import styles from "@/components/CoursesCatalog.module.css";
 
-/** Homepage catalogue CTAs — shared min-h-11 tokens, no compact !min-h overrides. */
+/** Homepage catalogue CTAs - shared min-h-11 tokens, no compact !min-h overrides. */
 const CARD_PRIMARY = `${stampCtaPrimary} !normal-case !tracking-[-0.01em]`;
 const CARD_SECONDARY = `${stampCtaSecondary} !normal-case !tracking-[-0.01em]`;
 
@@ -377,8 +377,8 @@ export function CoursesCatalog({
                         src={artSrc}
                         alt={
                           isPmq
-                            ? "PMQ course illustration — animals studying at a desk"
-                            : "PFQ course illustration — animals with study materials"
+                            ? "PMQ course illustration - animals studying at a desk"
+                            : "PFQ course illustration - animals with study materials"
                         }
                         fill
                         sizes="(max-width: 47.99rem) 92vw, 26rem"

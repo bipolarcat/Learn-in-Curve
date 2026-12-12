@@ -101,18 +101,18 @@ type DashboardPmqCourseCardProps = {
   overviewHref?: string;
   continueHref: string;
   continueLabel?: string;
-  /** Next incomplete LO number — shown on Continue/Start; null when course complete. */
+  /** Next incomplete LO number - shown on Continue/Start; null when course complete. */
   nextLoNumber?: number | null;
   /** False when that LO has no pathway stages reached yet → "Start · LO N". */
   nextLoStarted?: boolean;
   streak: number;
   completionPercent: number;
-  /** True when Sly (AI Pro) is unlocked — drives meter vs upgrade CTA. */
+  /** True when Sly (AI Pro) is unlocked - drives meter vs upgrade CTA. */
   tutorUnlocked?: boolean;
   /**
    * Paid-tier mark beside the course name.
    * Prefer this over inferring from `tutorUnlocked` (Sly ≠ Pro).
-   * Accepts PMQ or PFQ tiers — same ladder labels, independent entitlements.
+   * Accepts PMQ or PFQ tiers - same ladder labels, independent entitlements.
    */
   userTier?: PmqTier | PfqTier;
   tutorPriceCents?: number;
@@ -121,7 +121,7 @@ type DashboardPmqCourseCardProps = {
   /** YYYY-MM-DD from profiles.target_exam_date */
   examDeadline?: string | null;
   /**
-   * PMQ shows the Sly meter / Pro upsell footer. PFQ has no tutor on the card —
+   * PMQ shows the Sly meter / Pro upsell footer. PFQ has no tutor on the card  - 
    * pass false to keep the same chrome without that strip.
    */
   showTutorFooter?: boolean;
@@ -325,7 +325,7 @@ function ExamDeadlinePicker({
 }
 
 /**
- * Dashboard course card — quiet SaaS console (next task → continue → meta → optional Pro/Sly).
+ * Dashboard course card - quiet SaaS console (next task → continue → meta → optional Pro/Sly).
  * Shared chrome for PMQ and PFQ; tutor footer is PMQ-only.
  */
 export function DashboardPmqCourseCard({
@@ -528,7 +528,7 @@ export function DashboardPmqCourseCard({
             />
           ) : (
             <p className="text-[12px] leading-snug text-ink/55">
-              Fair-usage metre unavailable — refresh the page.
+              Fair-usage metre unavailable - refresh the page.
             </p>
           )}
         </div>
@@ -620,5 +620,5 @@ export function DashboardPmqCourseCard({
   );
 }
 
-/** Parity §5 name — same component. */
+/** Parity §5 name - same component. */
 export const DashboardCourseCard = DashboardPmqCourseCard;

@@ -1,5 +1,5 @@
 /**
- * PFQ lesson content — build-time load + schema validation.
+ * PFQ lesson content - build-time load + schema validation.
  * Source: PFQ in 2 days/lessons/objective-*.json
  *
  * source_confidence is loaded for validation only and never exposed on
@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { PFQ_EXPECTED_OUTCOMES, PFQ_OBJECTIVES } from "./outcomes.ts";
 
 const LESSONS_DIR = join(process.cwd(), "PFQ in 2 days", "lessons");
-const EM_DASH_RE = /—/;
+const EM_DASH_RE = / - /;
 const BOLD_MD_RE = /\*\*/;
 
 export type PfqKeyDefinition = {
@@ -25,7 +25,7 @@ export type PfqCoreContentBlock = {
   outcome_title: string;
   key_takeaway: string;
   body_markdown: string;
-  /** Optional — diagrams decision pending; treat as absent for now. */
+  /** Optional - diagrams decision pending; treat as absent for now. */
   diagrams?: unknown;
 };
 
@@ -40,7 +40,7 @@ export type PfqMemoryAid = {
   expansion: string;
 };
 
-/** Learner-safe lesson body — no source_confidence. */
+/** Learner-safe lesson body - no source_confidence. */
 export type PfqObjectiveLesson = {
   objective_number: number;
   objective_code: string;
@@ -177,7 +177,7 @@ export function validatePfqObjectiveLesson(
     });
   }
 
-  // competence_area is deliberately null — allow null only.
+  // competence_area is deliberately null - allow null only.
   if (o.competence_area !== null && o.competence_area !== undefined) {
     if (typeof o.competence_area !== "string") {
       failures.push({
@@ -398,7 +398,7 @@ function loadAllLessonsOrThrow(): PfqObjectiveLesson[] {
   return lessons.sort((a, b) => a.objective_number - b.objective_number);
 }
 
-/** Validated corpus — throws at import/build time if malformed. */
+/** Validated corpus - throws at import/build time if malformed. */
 export const PFQ_LESSONS: readonly PfqObjectiveLesson[] =
   loadAllLessonsOrThrow();
 

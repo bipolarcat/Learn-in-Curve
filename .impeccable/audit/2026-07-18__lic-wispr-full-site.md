@@ -1,4 +1,4 @@
-# Learn in Curve × Wispr Flow — full-site audit
+# Learn in Curve × Wispr Flow - full-site audit
 
 **Date:** 18 July 2026  
 **Scope:** 16 LIC route patterns; 45 rendered route/viewport checks; source review of authenticated product states; comparative review of [Wispr Flow](https://wisprflow.ai/) at 375px and 1440px.  
@@ -6,7 +6,7 @@
 
 ## Post-fix verification
 
-**Current score: 17/20 (Good)** — up from the 14/20 baseline below.
+**Current score: 17/20 (Good)** - up from the 14/20 baseline below.
 
 | Dimension | Current | Verified result |
 |---|---:|---|
@@ -36,7 +36,7 @@ The original findings below are retained as the historical baseline. Their recom
 | 3 | Theming | 3/4 | Coherent tokens and deliberate route-scoped dark mode; auth and illustration subsystems still hard-code colors |
 | 4 | Responsive design | 3/4 | 44/45 rendered checks had no horizontal overflow; Privacy Policy fails at 375px and several frequent controls are below 44px |
 | 5 | Anti-patterns | 3/4 | LIC is distinctive, not generic AI output; repeated glass, nested surfaces, tiny uppercase labels and numbered beats are creeping in |
-| **Total** |  | **14/20** | **Good — address the P1 accessibility and flow failures before visual restaging** |
+| **Total** |  | **14/20** | **Good - address the P1 accessibility and flow failures before visual restaging** |
 
 ## Anti-pattern verdict
 
@@ -66,18 +66,18 @@ Wispr should be used as a **calmness and product-proof reference**, not a new sk
 
 ### Evidence snapshots
 
-- [LIC homepage — desktop](../audit-home-desktop.png)
-- [LIC homepage — mobile](../audit-home-mobile.png)
-- [Guest Sly — mobile](../audit-guest-sly-mobile.png)
-- [LIC courses — desktop](../audit-courses-desktop.png)
-- [PMQ preview — desktop](../audit-preview-desktop.png)
-- [Auth sign-up — mobile](../audit-auth-sign-up-mobile.png)
-- [Privacy Policy overflow — mobile](../audit-privacy-mobile.png)
-- [Wispr Flow reference — desktop](../audit-wispr-desktop.png)
-- [Wispr Flow reference — mobile](../audit-wispr-mobile.png)
+- [LIC homepage - desktop](../audit-home-desktop.png)
+- [LIC homepage - mobile](../audit-home-mobile.png)
+- [Guest Sly - mobile](../audit-guest-sly-mobile.png)
+- [LIC courses - desktop](../audit-courses-desktop.png)
+- [PMQ preview - desktop](../audit-preview-desktop.png)
+- [Auth sign-up - mobile](../audit-auth-sign-up-mobile.png)
+- [Privacy Policy overflow - mobile](../audit-privacy-mobile.png)
+- [Wispr Flow reference - desktop](../audit-wispr-desktop.png)
+- [Wispr Flow reference - mobile](../audit-wispr-mobile.png)
 - [Measured route evidence JSON](../lic-wispr-audit-evidence.json)
 
-## P1 — major findings
+## P1 - major findings
 
 ### 1. Primary orange CTAs fail small-text contrast
 
@@ -103,7 +103,7 @@ Wispr should be used as a **calmness and product-proof reference**, not a new sk
 
 - **Location:** `src/app/(site)/privacy/page.tsx:15-18`; generic table styles at `src/app/globals.css:234-236`; `MarkdownBlock` does not isolate wide artifacts unless explicitly requested.
 - **Category:** Accessibility / Responsive
-- **Evidence:** At 375px, document width is **459px** — **84px overflow**. The four-column data table is the source. The other 44 route/viewport checks had no overflow.
+- **Evidence:** At 375px, document width is **459px** - **84px overflow**. The four-column data table is the source. The other 44 route/viewport checks had no overflow.
 - **Impact:** Users must pan the whole legal page horizontally and can lose reading position.
 - **Standard:** WCAG 2.2 1.4.10 Reflow
 - **Recommendation:** Wrap legal markdown tables in a labelled horizontal-scroll region or transform policy rows into stacked definition blocks below the tablet breakpoint.
@@ -166,7 +166,7 @@ Wispr should be used as a **calmness and product-proof reference**, not a new sk
 - **Recommendation:** Pass an explicit mode and enforce entitlement server-side before rendering Full-only questions/marking.
 - **Suggested command:** `/impeccable harden`
 
-## P2 — minor findings
+## P2 - minor findings
 
 ### 10. Heading structure is incomplete on course acquisition pages
 
@@ -201,7 +201,7 @@ Wispr should be used as a **calmness and product-proof reference**, not a new sk
 - **Category:** Interaction / Responsive
 - **Evidence:** “Continue with Google” is disabled until Terms consent, but the checkbox appears below the email CTA.
 - **Impact:** A user can encounter an unexplained disabled first action before discovering the requirement.
-- **Recommendation:** Keep legal copy near the bottom if desired, but add a concise inline reason/focus transfer when a gated CTA is pressed—or move consent before provider choice.
+- **Recommendation:** Keep legal copy near the bottom if desired, but add a concise inline reason/focus transfer when a gated CTA is pressed - or move consent before provider choice.
 - **Suggested command:** `/impeccable clarify`
 
 ### 14. Surface and CTA primitives are fragmenting
@@ -240,7 +240,7 @@ Wispr should be used as a **calmness and product-proof reference**, not a new sk
 - **Recommendation:** Standardize async states: pending label, inline alert, retry and focus management.
 - **Suggested command:** `/impeccable harden`
 
-## P3 — polish findings
+## P3 - polish findings
 
 ### 18. Legacy components preserve obsolete visual precedents
 
@@ -304,7 +304,7 @@ Wispr should be used as a **calmness and product-proof reference**, not a new sk
 
 ## Phased adoption roadmap
 
-### Phase 1 — Foundation and trust
+### Phase 1 - Foundation and trust
 
 1. Fix orange/auth contrast tokens.
 2. Fix Privacy table reflow.
@@ -313,14 +313,14 @@ Wispr should be used as a **calmness and product-proof reference**, not a new sk
 5. Ship captions.
 6. Enforce mock timer and tiers server-side.
 
-### Phase 2 — System consolidation
+### Phase 2 - System consolidation
 
 1. Extract four semantic surface families.
 2. Consolidate async/error patterns.
 3. Move component-specific animation/style ownership out of `globals.css`.
 4. Remove confirmed legacy components.
 
-### Phase 3 — Wispr-informed restaging
+### Phase 3 - Wispr-informed restaging
 
 1. Pull live product proof into the Home first fold.
 2. Simplify course/preview hierarchy.
@@ -330,14 +330,14 @@ Wispr should be used as a **calmness and product-proof reference**, not a new sk
 
 ## Baseline recommended commands (completed)
 
-1. **[P1] `/impeccable harden`** — fix focus, keyboard, auth-return, caption and mock contract failures.
-2. **[P1] `/impeccable colorize`** — rebuild orange/auth text roles to pass AA without losing LIC identity.
-3. **[P1] `/impeccable adapt`** — repair legal tables and mobile control sizing.
-4. **[P2] `/impeccable extract`** — consolidate stamp, product, form and chat surface primitives.
-5. **[P2] `/impeccable optimize`** — reduce global CSS/motion ownership.
-6. **[P3] `/impeccable layout`** — bring product proof into the Home first fold.
-7. **[P3] `/impeccable quieter`** — reduce repeated eyebrows, numbered beats and nested chrome.
-8. **[Final] `/impeccable polish`** — verify the integrated system across routes and viewports.
+1. **[P1] `/impeccable harden`** - fix focus, keyboard, auth-return, caption and mock contract failures.
+2. **[P1] `/impeccable colorize`** - rebuild orange/auth text roles to pass AA without losing LIC identity.
+3. **[P1] `/impeccable adapt`** - repair legal tables and mobile control sizing.
+4. **[P2] `/impeccable extract`** - consolidate stamp, product, form and chat surface primitives.
+5. **[P2] `/impeccable optimize`** - reduce global CSS/motion ownership.
+6. **[P3] `/impeccable layout`** - bring product proof into the Home first fold.
+7. **[P3] `/impeccable quieter`** - reduce repeated eyebrows, numbered beats and nested chrome.
+8. **[Final] `/impeccable polish`** - verify the integrated system across routes and viewports.
 
 These passes were completed in the post-fix implementation. Re-run `/impeccable audit` after the caption and migration release gates close to verify the remaining two points.
 

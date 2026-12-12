@@ -1,4 +1,4 @@
-# Landing Page Art Brief — Nano Banana → Veo
+# Landing Page Art Brief - Nano Banana → Veo
 
 **Created:** 2026-07-31 · **Revised:** feature illustrations, not a day journey
 **For:** the landing page feature showcase + Sly section
@@ -8,13 +8,13 @@
 
 ## Why this changed
 
-The five-day version illustrated Day 1 → Day 5. That turned **"PMQ in 5 Days"** — a product
-name — into an implied promise about how long the course takes. Plenty of people will take
+The five-day version illustrated Day 1 → Day 5. That turned **"PMQ in 5 Days"** - a product
+name - into an implied promise about how long the course takes. Plenty of people will take
 longer, and an implied timeline you can't guarantee is exactly the kind of claim that causes
 trouble. The day copy also had nothing to do with days; it was describing features.
 
 So: **seven features, seven illustrations.** One character per image, doing something that
-connects to the feature. No numbers in the art or the captions — counts live in
+connects to the feature. No numbers in the art or the captions - counts live in
 `plans.ts`, which is the single provable source, and duplicating them here would guarantee
 they drift.
 
@@ -23,13 +23,13 @@ they drift.
 ## How to run this
 
 1. **Attach the group photo of the characters to every prompt.** It carries the style, line
-   weight, palette and cast — none of that needs describing.
+   weight, palette and cast - none of that needs describing.
 2. Generate all seven **in one session**, back to back.
 3. For each after the first: *"same style as the previous image."*
 4. Then take each still into Veo for the loop.
 
 **The one thing the reference image gets wrong:** its background is white. Your site is
-cream. Every prompt restates it — don't drop that line.
+cream. Every prompt restates it - don't drop that line.
 
 **Balance the palette across the set.** Roughly half the characters in orange, half in
 teal. The reference skews teal, and a set that's all teal reads flat.
@@ -38,11 +38,11 @@ teal. The reference skews teal, and a set that's all teal reads flat.
 
 ## The seven features
 
-### 1 — Core study content · *no badge, free*
+### 1 - Core study content · *no badge, free*
 
 ```
 Use the attached image as the style and character reference.
-Solid cream background, hex #F4E9D6 — not white. Flat, no texture, no gradient.
+Solid cream background, hex #F4E9D6 - not white. Flat, no texture, no gradient.
 16:9 landscape. No text, no letters, no numbers, no watermark.
 
 Scene: the cat with round glasses and a moustache, in an orange jacket, sitting at a
@@ -50,11 +50,11 @@ simple desk reading a large open book held in both paws. A small stack of two cl
 books beside him. Calm and absorbed. Lots of empty cream space around the desk.
 ```
 
-### 2 — Practice questions · *Pro badge*
+### 2 - Practice questions · *Pro badge*
 
 ```
 Use the attached image as the style and character reference.
-Solid cream background, hex #F4E9D6 — not white. Flat, no texture, no gradient.
+Solid cream background, hex #F4E9D6 - not white. Flat, no texture, no gradient.
 16:9 landscape. No text, no letters, no numbers, no watermark.
 
 Scene: the labrador in a teal jacket sitting with a laptop open in front of him, one paw
@@ -63,11 +63,11 @@ laptop screen is blank cream with three simple rounded rectangles stacked on it.
 cream space around him.
 ```
 
-### 3 — Mock exams · *Pro badge*
+### 3 - Mock exams · *Pro badge*
 
 ```
 Use the attached image as the style and character reference.
-Solid cream background, hex #F4E9D6 — not white. Flat, no texture, no gradient.
+Solid cream background, hex #F4E9D6 - not white. Flat, no texture, no gradient.
 16:9 landscape. No text, no letters, no numbers, no watermark.
 
 Scene: the bear with square glasses, in an orange jacket, sitting upright at a bare desk
@@ -75,11 +75,11 @@ writing on a single sheet of paper, focused. A simple round wall clock hangs on 
 behind him, drawn in thin outline. Quiet, exam-room stillness. Generous cream space.
 ```
 
-### 4 — Common misconceptions · *no badge, free*
+### 4 - Common misconceptions · *no badge, free*
 
 ```
 Use the attached image as the style and character reference.
-Solid cream background, hex #F4E9D6 — not white. Flat, no texture, no gradient.
+Solid cream background, hex #F4E9D6 - not white. Flat, no texture, no gradient.
 16:9 landscape. No text, no letters, no numbers, no watermark.
 
 Scene: the grey wolf in the orange jacket standing at a fork in a path, facing two
@@ -88,11 +88,11 @@ A small orange marker sits on the correct path. Thin outlined ground line. Empty
 space filling the upper two thirds.
 ```
 
-### 5 — Memory aids · *no badge, free*
+### 5 - Memory aids · *no badge, free*
 
 ```
 Use the attached image as the style and character reference.
-Solid cream background, hex #F4E9D6 — not white. Flat, no texture, no gradient.
+Solid cream background, hex #F4E9D6 - not white. Flat, no texture, no gradient.
 16:9 landscape. No text, no letters, no numbers, no watermark.
 
 Scene: the rabbit in sunglasses and a teal jacket standing beside a small board covered
@@ -101,11 +101,11 @@ and looking pleased. The notes are blank. Simple thin outline board. Empty cream
 around it.
 ```
 
-### 6 — Video and audio overviews · *Pro badge*
+### 6 - Video and audio overviews · *Pro badge*
 
 ```
 Use the attached image as the style and character reference.
-Solid cream background, hex #F4E9D6 — not white. Flat, no texture, no gradient.
+Solid cream background, hex #F4E9D6 - not white. Flat, no texture, no gradient.
 16:9 landscape. No text, no letters, no numbers, no watermark.
 
 Scene: the giraffe with black sunglasses, in a teal jacket, wearing large over-ear
@@ -114,15 +114,15 @@ cream with a single orange triangular play shape in the centre. Relaxed posture,
 long neck curving up. Generous cream space.
 ```
 
-### 7 — Sly, your personal tutor · *AI Pro badge · launching soon*
+### 7 - Sly, your personal tutor · *AI Pro badge · launching soon*
 
 **Use `brand/Mascot/sly fox png.png` as the reference for this one, not the group photo.**
-Sly stays canon and is deliberately not in the cast's visual system — they're learners,
+Sly stays canon and is deliberately not in the cast's visual system - they're learners,
 he's the tutor.
 
 ```
 Use the attached image as the character reference for Sly the fox.
-Solid cream background, hex #F4E9D6. Flat 2D, no shading, no gradients, no drop shadows —
+Solid cream background, hex #F4E9D6. Flat 2D, no shading, no gradients, no drop shadows  - 
 flat single-hue fills only, suitable for animation.
 He wears a teal necktie. Round wire glasses always on. Black gloved paws.
 16:9 landscape. No text, no letters, no numbers, no watermark.
@@ -132,16 +132,16 @@ mid-explanation, warm and encouraging. Generous empty cream space around him.
 ```
 
 Also generate a **wave** still (paw raised in greeting) and a **thinking** still (paw to
-chin, head tilted) for the Sly section — `GuestSlyPanel.tsx` already has a literal
+chin, head tilted) for the Sly section - `GuestSlyPanel.tsx` already has a literal
 "Sly is thinking" state the second one maps onto.
 
 > Canon reminder: the teal necktie was canonised 2026-07-18 because it appeared unprompted
-> in 3/3 generations. The master PNG predates it and doesn't show it — the tie is current
+> in 3/3 generations. The master PNG predates it and doesn't show it - the tie is current
 > canon, that file isn't.
 
 ---
 
-## Sly's avatar — passport photo
+## Sly's avatar - passport photo
 
 The current icon is `/mascot/fox-face.svg`, which is a raster PNG wrapped in an SVG
 container (not a real vector, 0 path elements) and an older fox design. It's used at
@@ -155,7 +155,7 @@ Head fills the frame, ears clearly separated, glasses readable as two circles, n
 detail, no thin lines that vanish.
 
 **It has to work in dark mode.** The site has a theme toggle. A passport-photo frame solves
-this — a printed photo with a border reads deliberately on either background, where a
+this - a printed photo with a border reads deliberately on either background, where a
 floating cream head on dark would look like a mistake. It also fits the ticket-stub and
 boarding-pass language the brand already uses.
 
@@ -185,17 +185,17 @@ if the first crops the ears.
 
 ## Veo looping
 
-Veo takes the still plus a motion instruction. Keep the motion tiny — these sit behind
+Veo takes the still plus a motion instruction. Keep the motion tiny - these sit behind
 text and loop forever, so anything energetic becomes irritating within thirty seconds.
 
-**Shared instruction — put this on every clip:**
+**Shared instruction - put this on every clip:**
 
 ```
 Animate this illustration as a seamless perfect loop, 4 seconds.
 The camera never moves. The composition never changes. The character stays in exactly
 the same position within the frame and never walks, exits, or is replaced.
 Only the specific small motion described below moves. Everything else is completely still.
-Flat 2D animation matching the source image exactly — no added shading, no added depth,
+Flat 2D animation matching the source image exactly - no added shading, no added depth,
 no parallax, no 3D, no style change. First and last frame identical.
 ```
 
@@ -214,7 +214,7 @@ no parallax, no 3D, no style change. First and last frame identical.
 | Sly thinking | The paw at the chin shifts slightly. Head tilts a few degrees and returns. |
 
 **Amplitude, per `DESIGN.md`:** float ±18px over 9–11s, mascot bob ±4° / 9px over 4.5s.
-If a clip comes back livelier than that, regenerate rather than accept it — a busy loop
+If a clip comes back livelier than that, regenerate rather than accept it - a busy loop
 behind body copy makes the page feel cheap, which is the exact opposite of the brief.
 
 **Export** a web variant alongside full-res, matching the existing
@@ -226,7 +226,7 @@ the section renders correctly before video loads and for `prefers-reduced-motion
 ## Where the files go
 
 Anything the site serves must live under `public/`. The existing Sly clips sit in
-`brand/Mascot/` at the repo root and are **not being served** — fix that when the Sly
+`brand/Mascot/` at the repo root and are **not being served** - fix that when the Sly
 section is built.
 
 ```
@@ -239,6 +239,6 @@ public/mascot/sly-avatar.png            512×512, replaces fox-face.svg
 ```
 
 **Avatar swap is a real change, not a drop-in.** `/mascot/fox-face.svg` is referenced in at
-least four components. Replace the references rather than overwriting the file — per
+least four components. Replace the references rather than overwriting the file - per
 `SLY_CHARACTER_BIBLE.md`, the old fake-vector fox files are still in active use elsewhere
 in LIC and shouldn't be deleted without checking every call site.

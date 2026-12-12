@@ -22,7 +22,7 @@ type PmqProCheckoutButtonProps = {
   className?: string;
   /** Where Stripe returns the buyer; defaults to the pricing page itself. */
   returnPath?: string;
-  /** Guests are sent to sign-up first — checkout has no user to grant to. */
+  /** Guests are sent to sign-up first - checkout has no user to grant to. */
   isSignedIn: boolean;
   /** Set by the pricing page when the user has just returned with buy intent. */
   autoStart?: boolean;
@@ -32,7 +32,7 @@ type PmqProCheckoutButtonProps = {
  * Pro Bundle checkout button.
  *
  * Deliberately NOT `AiTutorUpgradeCta`. That component returns `null` when
- * `AI_TUTOR_LAUNCHED` is false — wrong here. Pro is no longer "the AI tutor
+ * `AI_TUTOR_LAUNCHED` is false - wrong here. Pro is no longer "the AI tutor
  * tier" (Sly moved to AI Pro), so gating this CTA on the tutor flag would
  * silently leave the Pro card with no way to buy. Fill colour matches
  * `.btn-primary` (`--orange-action`); the plan card keeps its own compact chrome.

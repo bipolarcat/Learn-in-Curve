@@ -4,7 +4,7 @@ import type { ExamPaceSignal, MistakeDetail, SpacedReviewSignal } from "./types"
 import { summarizeFairUsage } from "./fair-usage";
 import { loadLoContent } from "./loadLoContent";
 
-/** Contexts that count as "practice" for mistake recall — mock_exam is deliberately excluded (separate AI-graded flow, LIC-40). */
+/** Contexts that count as "practice" for mistake recall - mock_exam is deliberately excluded (separate AI-graded flow, LIC-40). */
 const PRACTICE_CONTEXT_FILTER = "context.eq.practice_quiz,context.like.quiz_set_%";
 
 export type TutorMessageRow = {
@@ -80,7 +80,7 @@ export async function sumTutorCreditGbpCents(
     .eq("course_id", courseId);
 
   if (error) {
-    // Migration not applied yet — treat as zero credits (legacy unlock fallback still works).
+    // Migration not applied yet - treat as zero credits (legacy unlock fallback still works).
     console.error("tutor_usage_credits query failed:", error.message);
     return 0;
   }
@@ -143,10 +143,10 @@ export async function getWeakAreasForLo(
 /**
  * Recent wrong practice-quiz answers for this LO, with full question detail
  * (prompt, options, correct answer, what the learner actually submitted,
- * explanation) — not just a wrong/total count. Lets Sly say "you picked X
+ * explanation) - not just a wrong/total count. Lets Sly say "you picked X
  * on the hybrid life-cycle question, but it's actually Y" instead of only
  * "you've struggled on this LO." Covers practice_quiz + quiz_set_N (the
- * Pro question bank) — mock_exam attempts are excluded, different flow.
+ * Pro question bank) - mock_exam attempts are excluded, different flow.
  */
 export async function getRecentMistakesForLo(
   supabase: SupabaseClient,
@@ -319,7 +319,7 @@ export async function countQuizCompletedSections(
 
 /**
  * Completed LOs in the order the learner actually finished them (not raw LO
- * number order) — `sections.order_index` doubles as the LO number in this
+ * number order) - `sections.order_index` doubles as the LO number in this
  * course. Used for both spaced-repetition eligibility and exam-pace timing.
  */
 async function getCompletedLoTimeline(
@@ -357,7 +357,7 @@ async function getCompletedLoTimeline(
  * Spacing rule: a completed LO's mistakes become eligible for resurfacing
  * once 5 further LOs have been completed after it (by completion order, not
  * raw LO number, so it also works if the learner studies out of sequence).
- * Each source LO only ever fires once — tracked via `tutor_spaced_reviews`.
+ * Each source LO only ever fires once - tracked via `tutor_spaced_reviews`.
  * Returns null if nothing is eligible, or the eligible LO had no mistakes.
  */
 export async function getEligibleSpacedReview(

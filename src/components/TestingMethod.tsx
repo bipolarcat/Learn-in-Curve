@@ -11,7 +11,7 @@ const STEPS = [
     lead: "Every learning objective, covered.",
     body: "Over 1,000 questions mapped to the syllabus. Practise by topic, test your recall, reveal answers when you need them, and keep going until what you’ve learned sticks.",
     src: "/brand/features/practice.webp",
-    alt: "Illustrated practice scene — answering syllabus-mapped questions.",
+    alt: "Illustrated practice scene - answering syllabus-mapped questions.",
     objectPosition: "center 40%",
     objectFit: "cover" as const,
     imageClassName: "",
@@ -24,7 +24,7 @@ const STEPS = [
     lead: "Put your knowledge to the test.",
     body: "Full-length mock exams built around the real question types, marking approach and time pressure. Practise under exam conditions and find out where you stand before exam day.",
     src: "/brand/features/misconceptions.webp",
-    alt: "Illustrated mock-exam scene — practising under exam conditions.",
+    alt: "Illustrated mock-exam scene - practising under exam conditions.",
     objectPosition: "center 45%",
     objectFit: "cover" as const,
     imageClassName: "",
@@ -37,8 +37,8 @@ const STEPS = [
     lead: "Pair Up. Line Up. Group Up.",
     body: "Recall activities sit throughout the course material, so the moment you learn something you turn around and retrieve it. Get one wrong and you try again, and again, until it is right.",
     src: "/brand/features/memory.webp",
-    alt: "Illustrated recall activities — Pair Up, Line Up, Group Up practice.",
-    // Full 5:4 art — contain so ears + board aren’t cropped on the 4:3 mobile plate.
+    alt: "Illustrated recall activities - Pair Up, Line Up, Group Up practice.",
+    // Full 5:4 art - contain so ears + board aren’t cropped on the 4:3 mobile plate.
     objectPosition: "center",
     objectFit: "contain" as const,
     imageClassName: "scale-[0.75]",
@@ -55,7 +55,7 @@ type TestingMethodProps = {
 };
 
 /**
- * Illustrated testing method — three active-recall beats with brand art.
+ * Illustrated testing method - three active-recall beats with brand art.
  * Home: inside Method band (with practice console). Mobile stacked; desktop 3-up.
  */
 export function TestingMethod({ embedded = false }: TestingMethodProps) {

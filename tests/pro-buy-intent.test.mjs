@@ -18,7 +18,7 @@ import {
  * `metadata.user_id`), so a guest clicking "Get Pro Bundle" is routed through
  * auth with the pricing page as `next`. If the intent marker is dropped anywhere
  * in that round trip, the buyer lands back on pricing with no idea why and the
- * sale is silently lost — hence tests rather than a manual click-through.
+ * sale is silently lost - hence tests rather than a manual click-through.
  */
 
 test("buy-intent survives the auth round trip", () => {
@@ -50,7 +50,7 @@ test("hasProIntent only fires for the pricing page carrying intent=pro", () => {
   assert.ok(hasProIntent(`${PMQ_PRICING_HREF}?ref=email&intent=pro`));
 
   const shouldNotFire = [
-    PMQ_PRICING_HREF, // pricing, but no intent — plain browsing
+    PMQ_PRICING_HREF, // pricing, but no intent - plain browsing
     "/dashboard?intent=pro", // intent marker on an unrelated page
     "/courses/pmq-in-5-days?intent=pro",
     `${PMQ_PRICING_HREF}?intent=ai_pro`, // AI Pro intent is a different marker

@@ -1,6 +1,6 @@
 /**
  * Maps pfq_questions.traps[] tag values → PFQ_TRAP_SCHOOL module ids.
- * DB tags and module ids disagree on purpose — do not rename existing rows.
+ * DB tags and module ids disagree on purpose - do not rename existing rows.
  * Used by the trap backfill script and by inline Drill callouts (parity §3b).
  *
  * Declaration order is the callout priority: near_miss > negative_stem >

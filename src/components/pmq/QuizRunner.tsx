@@ -52,7 +52,7 @@ function isGamifiedResult(
 
 /**
  * Shared PostHog wiring for every submitQuizAttempt call site in this file.
- * Keep event firing here — do not paste capture blocks at each await.
+ * Keep event firing here - do not paste capture blocks at each await.
  */
 function trackAttempt(
   result: Awaited<ReturnType<typeof submitQuizAttempt>>,
@@ -102,15 +102,15 @@ type QuizRunnerProps = {
   initialStreak?: number;
   checkpointTotal?: number;
   attemptContext?: AttemptContext;
-  /** Active set index — used for aria (heading lives on Practise stage). */
+  /** Active set index - used for aria (heading lives on Practise stage). */
   setNumber?: number;
   /** @deprecated Use setNumber. */
   title?: string;
-  /** Prior one-shot attempts — answered questions stay locked for review. */
+  /** Prior one-shot attempts - answered questions stay locked for review. */
   priorAttempts?: Record<string, QuizPriorAttempt>;
   onXpGained?: (amount: number) => void;
   defaultExpanded?: boolean;
-  /** Inside Practise glass panel — no nested card chrome. */
+  /** Inside Practise glass panel - no nested card chrome. */
   embedded?: boolean;
 };
 
@@ -174,7 +174,7 @@ function blankIsCorrect(
 /**
  * Dropdown questions can have more than one blank (this app currently only
  * ships 2). A single pass/fail "Not quite" was misleading when one blank
- * was right and the other wrong — it read as "both wrong." This gives each
+ * was right and the other wrong - it read as "both wrong." This gives each
  * outcome its own message instead of collapsing partial credit into a
  * blanket fail. No em dashes per Sim's request 2026-07-30.
  */
@@ -206,10 +206,10 @@ function feedbackFromAttempt(
     return "";
   }
   if (isCorrect === true) {
-    return `Correct — ${question.explanation ?? "Nice work."}`;
+    return `Correct - ${question.explanation ?? "Nice work."}`;
   }
   if (isCorrect === false) {
-    return `Not quite — ${question.explanation ?? "Review and try the next one."}`;
+    return `Not quite - ${question.explanation ?? "Review and try the next one."}`;
   }
   return "Already answered.";
 }
@@ -326,8 +326,8 @@ function McqQuestion({
     setSubmitted(true);
     setFeedback(
       isCorrect
-        ? `Correct — ${question.explanation ?? "Nice work."}`
-        : `Not quite — ${question.explanation ?? "Review and try the next one."}`,
+        ? `Correct - ${question.explanation ?? "Nice work."}`
+        : `Not quite - ${question.explanation ?? "Review and try the next one."}`,
     );
     onAnswered({ submittedAnswer: selected, isCorrect });
 
@@ -829,7 +829,7 @@ function QuestionBody({
 /**
  * One question at a time. Answered questions stay locked for review
  * (selection + feedback visible, not editable). Navigate freely among
- * completed questions and the current frontier — never skip ahead unanswered.
+ * completed questions and the current frontier - never skip ahead unanswered.
  */
 export function QuizRunner({
   questions,
@@ -981,7 +981,7 @@ export function QuizRunner({
         tabIndex={current ? 0 : -1}
         aria-label={
           resultLabel
-            ? `Q${idx + 1}, ${resultLabel}${current ? ", current" : " — review"}`
+            ? `Q${idx + 1}, ${resultLabel}${current ? ", current" : " - review"}`
             : current
               ? `Q${idx + 1}, current`
               : `Q${idx + 1}${reachable ? "" : ", locked"}`
@@ -996,7 +996,7 @@ export function QuizRunner({
     );
   };
 
-  /** Single compact row — scrolls horizontally if the set is long. */
+  /** Single compact row - scrolls horizontally if the set is long. */
   return (
     <div
       data-quiz-card=""

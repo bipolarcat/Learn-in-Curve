@@ -1,4 +1,4 @@
-# Terms of Service — changes required before PFQ can be sold
+# Terms of Service - changes required before PFQ can be sold
 Last updated: 22 September 2026
 
 
@@ -9,7 +9,7 @@ Last updated: 22 September 2026
 `TERMS_OF_SERVICE.md` currently contains no mention of PFQ. It was written for PMQ in 5 Days, and two of its clauses are actively wrong for the PFQ product:
 
 1. **§5 states that core course content, standard quizzes and Mock Exam 1 are free.** That is true of PMQ. PFQ has no free tier at all. A customer reading the current terms could reasonably believe some part of PFQ is free.
-2. **§7's 14-Day Unused Guarantee defines "unused" in PMQ terms** — not messaging the AI tutor, not opening a paid quiz set, not starting Mock Exams 2 to 4. None of those events exist in PFQ. As written, a PFQ buyer could complete the entire course and still satisfy the literal definition of "unused", because they never did any of the three listed things.
+2. **§7's 14-Day Unused Guarantee defines "unused" in PMQ terms** - not messaging the AI tutor, not opening a paid quiz set, not starting Mock Exams 2 to 4. None of those events exist in PFQ. As written, a PFQ buyer could complete the entire course and still satisfy the literal definition of "unused", because they never did any of the three listed things.
 
 Point 2 is the commercially significant one. The guarantee is generous by design, but it needs a definition that maps to the product being sold.
 
@@ -17,7 +17,7 @@ The good news: the machinery is already right. `src/lib/pfq/checkout.ts` reuses 
 
 ---
 
-## Change 1 — §5 Access, Paid Features, and Payments
+## Change 1 - §5 Access, Paid Features, and Payments
 
 **Replace the "Free Access" bullet** so it is scoped to PMQ rather than the platform:
 
@@ -31,7 +31,7 @@ Rationale: "Future Courses" in §5 already anticipates separately purchasable co
 
 ---
 
-## Change 2 — §7 Refunds and Digital Content Waiver
+## Change 2 - §7 Refunds and Digital Content Waiver
 
 The existing waiver paragraph needs no change. It is product-neutral and already correct.
 
@@ -52,11 +52,11 @@ The existing waiver paragraph needs no change. It is product-neutral and already
 
 ---
 
-## Change 3 — the statutory position, unchanged
+## Change 3 - the statutory position, unchanged
 
 Nothing in the Unused Guarantee replaces the statutory right. Under the Consumer Contracts Regulations 2013 a UK consumer loses the 14-day cancellation right for digital content **only if** all three of the following happen before supply begins: they expressly consent to immediate supply, they acknowledge losing the right, and they receive confirmation in a durable medium.
 
-The checkout consent block in `src/lib/pfq/checkout.ts` covers the first two. The third depends on the purchase confirmation email actually being sent and containing the acknowledgement — worth verifying against `send-purchase-email.ts` before going live, because a consent captured at checkout and never confirmed in writing leaves the right intact.
+The checkout consent block in `src/lib/pfq/checkout.ts` covers the first two. The third depends on the purchase confirmation email actually being sent and containing the acknowledgement - worth verifying against `send-purchase-email.ts` before going live, because a consent captured at checkout and never confirmed in writing leaves the right intact.
 
 If any of the three fails, the buyer keeps the full 14-day unconditional right **even after consuming the course**, whatever §7 says.
 
@@ -65,7 +65,7 @@ If any of the three fails, the buyer keeps the full 14-day unconditional right *
 ## What still needs a human
 
 1. **Solicitor review** of the two clause changes above, and specifically of whether the per-product "unused" definition holds up.
-2. **Confirm the durable-medium step** — that the purchase email is sent and carries the acknowledgement.
+2. **Confirm the durable-medium step** - that the purchase email is sent and carries the acknowledgement.
 3. **VAT position.** PFQ is £6 to UK consumers. Whether that £6 is VAT-inclusive depends on registration status, which is Sim's to confirm. It affects the price displayed, not just the accounting.
 4. **Then, and only then**, flip `PFQ_CHECKOUT_ENABLED` to true.
 

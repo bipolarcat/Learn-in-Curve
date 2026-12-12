@@ -1,4 +1,4 @@
-# LinkedIn post — Cursor workflow / build-in-public
+# LinkedIn post - Cursor workflow / build-in-public
 
 **Topic:** AI & Tools · **Tone tags:** Build in public, AI tools, Personal story
 **Status:** Draft · **Drafted:** 2026-08-10
@@ -38,9 +38,9 @@ All content drawn from LIC journey 1–3 brain dumps (Notion, 2026-08-10). No ex
 
 Own numbers cross-checked: 192 v1 sign-ups, 1 paid user, ~10 days for v1, 3-week v2 build, Next.js/Supabase stack, Sly (AI tutor, fox mascot).
 
-Deliberately not included — available if you want a different cut:
+Deliberately not included - available if you want a different cut:
 - Cursor usage ran out 8 days before the 30 July deadline; finished on Gemini/Antigravity
 - The three-tier pricing decoy, brainstormed with Pooja in an hour
 - Reddit shadow-ban killing the v1 marketing channel
 - Impeccable skill, Lovable prototyping, Nano Banana, Linear, Wispr Flow
-- 60/20/10/10 split — design, planning, content, UX
+- 60/20/10/10 split - design, planning, content, UX

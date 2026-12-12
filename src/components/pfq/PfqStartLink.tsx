@@ -34,7 +34,7 @@ const GUEST_PATH = PFQ_PREVIEW_HREF;
 const SIGNED_IN_PATH = "/dashboard";
 
 /**
- * PFQ "Enrol for Free" — account creation only.
+ * PFQ "Enrol for Free" - account creation only.
  * Guest → PFQ preview sign-up. Signed-in → dashboard.
  * Does not unlock the Pro-gated course.
  */

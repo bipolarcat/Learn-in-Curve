@@ -9,7 +9,7 @@ type LabExamPathsProps = {
 };
 
 /**
- * Home exam/course paths — same catalogue tiles as `/courses`, under a
+ * Home exam/course paths - same catalogue tiles as `/courses`, under a
  * landing section heading. CTAs go to course overview + plans (not mock-first).
  */
 export function LabExamPaths({ isSignedIn }: LabExamPathsProps) {
@@ -28,7 +28,7 @@ export function LabExamPaths({ isSignedIn }: LabExamPathsProps) {
             id="lab-exams-heading"
             className="font-display text-[clamp(1.65rem,3.5vw,2.35rem)] font-bold leading-[1.05] tracking-[-0.03em] text-ink"
           >
-            PFQ or PMQ — same curve
+            PFQ or PMQ - same curve
           </h2>
           <p className="mx-auto mt-3 max-w-[34rem] text-pretty font-body text-[15px] leading-relaxed text-ink/65 sm:text-[16px]">
             Same courses as Explore. Open the overview for your exam, or check

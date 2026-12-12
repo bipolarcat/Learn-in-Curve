@@ -23,7 +23,7 @@ type SiteHeaderProps = {
    * Always unpinned on PMQ/PFQ overview + study pages.
    */
   pinned?: boolean;
-  /** Per-course paid tier — drives the Pro / AI Pro mark beside the course name. */
+  /** Per-course paid tier - drives the Pro / AI Pro mark beside the course name. */
   courseTiers?: Partial<Record<CourseSlug, PaidTier>>;
   /** Nav hrefs that currently show a New chip (from the release registry). */
   newBadgeHrefs?: readonly string[];
@@ -41,7 +41,7 @@ function courseContextFromPath(
 ): { slug: CourseSlug; displayName: string } | null {
   if (!pathname?.startsWith("/courses/")) return null;
   const parts = pathname.split("/").filter(Boolean);
-  // courses / {slug} / … — overview is exactly two segments
+  // courses / {slug} / … - overview is exactly two segments
   if (parts.length < 3) return null;
 
   const slug = parts[1] as CourseSlug;

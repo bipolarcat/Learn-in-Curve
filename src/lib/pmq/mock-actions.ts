@@ -96,7 +96,7 @@ async function ownedSession(
   const session = (data as SessionRow | null) ?? null;
   if (!session) return null;
   // Self-heal a session left stuck past a deadline before any action reads
-  // or mutates it — same lazy on-read reconciliation getActiveExamSession
+  // or mutates it - same lazy on-read reconciliation getActiveExamSession
   // and getMockExamSetSummaries already apply (see expireBreakIfNeeded in
   // mock-terminate.ts). Every server action in this file goes through
   // ownedSession, so this covers all of them in one place.
@@ -158,7 +158,7 @@ export async function startMockExamSession(input: {
   if (!course) return { error: "Course not found." };
 
   // Gate on the PAPER, not the lite/full tier. "full" buckets papers 2, 3 and 4
-  // together, so an entitlement check here would let a Pro buyer start paper 4 —
+  // together, so an entitlement check here would let a Pro buyer start paper 4  - 
   // which belongs to AI Pro. Every paper is AI-graded, so this gate is also the
   // spend cap: it's the only thing stopping a Pro user from running more grading
   // passes than £15 covers.
@@ -472,7 +472,7 @@ export async function startMockPartTwo(sessionId: string) {
     !session.part_1_submitted_at
   ) {
     return session?.status === "abandoned" || session?.status === "expired"
-      ? { error: "Break time ran out — this exam is now complete." }
+      ? { error: "Break time ran out - this exam is now complete." }
       : { error: "Break unavailable." };
   }
   const startedAt = new Date().toISOString();

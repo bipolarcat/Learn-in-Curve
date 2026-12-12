@@ -7,7 +7,7 @@ const SITE_URL =
 
 /**
  * Real last-modified dates for static public URLs.
- * Update a path's date when that page's indexable content actually changes —
+ * Update a path's date when that page's indexable content actually changes  - 
  * not on every deploy. `/courses/pmq-in-5-days` is omitted: signed-out visitors
  * get a 3XX to sign-in; public marketing for PMQ/PFQ is the pricing page.
  */
@@ -29,7 +29,7 @@ const STATIC_LAST_MODIFIED: Record<string, string> = {
 };
 
 /**
- * Public indexable URLs only — exclude dashboard, auth, gated study routes,
+ * Public indexable URLs only - exclude dashboard, auth, gated study routes,
  * and /library pages that are draft or still carry TODO_COPY.
  */
 export default function sitemap(): MetadataRoute.Sitemap {

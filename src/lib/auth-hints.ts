@@ -1,6 +1,6 @@
 export const HAS_ACCOUNT_KEY = "lic_has_account";
 
-/** Which sign-in path this browser used last — drives the “Last used” pill. */
+/** Which sign-in path this browser used last - drives the “Last used” pill. */
 export const LAST_AUTH_METHOD_KEY = "lic_last_auth_method";
 
 export type LastAuthMethod = "google" | "email";
@@ -58,7 +58,7 @@ export function readLastAuthMethod(): LastAuthMethod | null {
  * Deliberately NOT httpOnly: the sign-in form has to read it.
  *
  * Privacy: this is an email address on the device. It survives sign-out on
- * purpose — that is the whole feature — so it must stay clearable from the UI
+ * purpose - that is the whole feature - so it must stay clearable from the UI
  * ("Use a different Google account") and be named in the storage policy.
  */
 export const LAST_GOOGLE_EMAIL_COOKIE = "lic_last_google_email";
@@ -71,7 +71,7 @@ export function readLastGoogleEmail(): string | null {
       .find((row) => row.startsWith(`${LAST_GOOGLE_EMAIL_COOKIE}=`));
     if (!match) return null;
     const value = decodeURIComponent(match.slice(match.indexOf("=") + 1));
-    // Cheap sanity check — never hand junk to Google as a login_hint.
+    // Cheap sanity check - never hand junk to Google as a login_hint.
     return value.includes("@") ? value : null;
   } catch {
     return null;

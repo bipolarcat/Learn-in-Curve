@@ -6,7 +6,7 @@ import {
 export const PMQ_COURSE_ID = REGISTRY_PMQ_COURSE_ID;
 export const PMQ_SLUG = REGISTRY_PMQ_SLUG;
 /**
- * @deprecated Entitlement is now a tier — see `PMQ_PAID_TIERS` in ./tiers.ts.
+ * @deprecated Entitlement is now a tier - see `PMQ_PAID_TIERS` in ./tiers.ts.
  * The single 'ai_tutor' row was migrated to 'ai_pro' on 2026-07-30
  * (20260730170000_entitlement_tiers.sql) and the CHECK constraint no longer
  * permits this value. Kept only so any stale import fails loudly at review
@@ -14,13 +14,13 @@ export const PMQ_SLUG = REGISTRY_PMQ_SLUG;
  */
 export const AI_TUTOR_FEATURE = "ai_tutor";
 
-// Launch flag: the AI tutor's chat/grounding experience isn't built yet — only
+// Launch flag: the AI tutor's chat/grounding experience isn't built yet - only
 // the paid unlock UI and Stripe checkout exist. Keep this false so the panel
 // shows "Coming soon" and never triggers a real charge for a feature that
 // doesn't functionally exist yet. Flip to true only once the tutor itself
 // ships (see BUSINESS_STATE.md, 2026-07-06 decision).
 // Flipped true 2026-07-09 for Sim's local trial of the LIC-42 backend
-// (Stripe is in test-mode here, so no real-charge risk) — flip back to
+// (Stripe is in test-mode here, so no real-charge risk) - flip back to
 // false, or gate properly, before any real deploy per LIC-49/50/51.
 export const AI_TUTOR_LAUNCHED = true;
 
@@ -49,7 +49,7 @@ export function pmqMockHref(
 
 export const PMQ_SECTION_COUNT = 24;
 
-/** Authoritative day→LO grouping — matches PMQ in 5 days/scripts/app.js DAY_LOS. */
+/** Authoritative day→LO grouping - matches PMQ in 5 days/scripts/app.js DAY_LOS. */
 export const PMQ_DAY_LOS: Record<number, readonly number[]> = {
   1: [1, 2, 3, 4, 5],
   2: [6, 7, 8, 9, 10],
@@ -58,7 +58,7 @@ export const PMQ_DAY_LOS: Record<number, readonly number[]> = {
   5: [21, 22, 23, 24],
 } as const;
 
-/** First LO of each day — theme label source on the live site (DAY_THEME_LO). */
+/** First LO of each day - theme label source on the live site (DAY_THEME_LO). */
 export const PMQ_DAY_THEME_LO: Record<number, number> = {
   1: 1,
   2: 6,
@@ -74,7 +74,7 @@ export function getDayForLo(loNumber: number): number {
   return Math.ceil(loNumber / 5);
 }
 
-/** Day labels — no theme names (Foundations, Planning, etc.). */
+/** Day labels - no theme names (Foundations, Planning, etc.). */
 export const PMQ_DAY_LABELS: Record<number, string> = {
   1: "Day 1",
   2: "Day 2",

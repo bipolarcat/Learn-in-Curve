@@ -3,7 +3,7 @@
  * Learn in Curve deploy.
  *
  * Pushing `master` is what triggers the Railway production deploy, so the site
- * version is bumped here — once per deploy — and nowhere else. SITE_VERSION
+ * version is bumped here - once per deploy - and nowhere else. SITE_VERSION
  * therefore always equals the version that is actually live.
  *
  * Usage:
@@ -46,10 +46,10 @@ function die(msg) {
 // --- guards ---------------------------------------------------------------
 
 const branch = git("rev-parse", "--abbrev-ref", "HEAD");
-if (branch === "HEAD") die("detached HEAD — check out a branch first.");
+if (branch === "HEAD") die("detached HEAD - check out a branch first.");
 
 if (git("status", "--porcelain")) {
-  die("working tree is dirty — commit or stash first.");
+  die("working tree is dirty - commit or stash first.");
 }
 
 console.log(`deploy: fetching ${REMOTE}…`);
@@ -62,7 +62,7 @@ try {
   });
 } catch {
   die(
-    `${remoteMaster} is not an ancestor of ${branch} — this push would not be a ` +
+    `${remoteMaster} is not an ancestor of ${branch} - this push would not be a ` +
       `fast-forward. Merge ${remoteMaster} into ${branch} first, then retry.`,
   );
 }
@@ -72,7 +72,7 @@ if (behind !== "0") die(`${branch} is ${behind} commit(s) behind ${remoteMaster}
 
 const ahead = git("rev-list", "--count", `${remoteMaster}..HEAD`);
 if (ahead === "0" && !setTo) {
-  die(`nothing to deploy — ${branch} matches ${remoteMaster}.`);
+  die(`nothing to deploy - ${branch} matches ${remoteMaster}.`);
 }
 
 // --- version --------------------------------------------------------------
@@ -120,7 +120,7 @@ if (!assumeYes) {
     `This deploys to PRODUCTION. Type the version (${next}) to confirm: `,
   );
   rl.close();
-  if (answer.trim() !== next) die("confirmation did not match — aborted.");
+  if (answer.trim() !== next) die("confirmation did not match - aborted.");
 }
 
 // --- ship -----------------------------------------------------------------

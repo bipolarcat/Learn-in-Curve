@@ -10,9 +10,9 @@ type SlyShowcaseProps = {
 };
 
 /**
- * Sly — console plus text, one window.
+ * Sly - console plus text, one window.
  *
- * No stadium/panel chrome — sits on page paper. Presence from heading scale +
+ * No stadium/panel chrome - sits on page paper. Presence from heading scale +
  * console lift only (Method band already owns the coloured stage).
  *
  * Compliance note: Sly is a Beta taster of a paid feature, so the free/paid
@@ -20,7 +20,7 @@ type SlyShowcaseProps = {
  * questions here are a taster; unlimited Sly ships with the AI Pro Bundle
  * (`plans.ts` / `createAiProCheckout`). If a visitor could reasonably read
  * "free account" as including the tutor, that's a misleading omission under the
- * CPRs — and in practice it generates refund requests.
+ * CPRs - and in practice it generates refund requests.
  */
 export function SlyShowcase({ isSignedIn }: SlyShowcaseProps) {
   return (

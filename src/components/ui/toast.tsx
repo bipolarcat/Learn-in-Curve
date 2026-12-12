@@ -57,7 +57,7 @@ export interface ToasterRef {
   show: (props: ToasterProps) => void;
 }
 
-/** LIC short toast — paper chip sized to its copy, quiet border, snappy motion. */
+/** LIC short toast - paper chip sized to its copy, quiet border, snappy motion. */
 const toastShellBase =
   "inline-flex w-fit max-w-[min(16rem,calc(100vw-1.5rem))] items-center gap-1.5 rounded-[0.35rem] px-1.5 py-1 shadow-[0_1px_2px_rgb(var(--ink-rgb)_/_0.04),0_4px_14px_rgb(var(--ink-rgb)_/_0.08)]";
 
@@ -65,7 +65,7 @@ const toastShell: Record<Variant, string> = {
   default: `${toastShellBase} border border-ink/10 bg-paper dark:border-white/10`,
   success: `${toastShellBase} border border-olive/35 bg-olive/[0.1] dark:border-olive/40 dark:bg-olive/[0.16]`,
   error: `${toastShellBase} border border-rust/35 bg-rust/[0.1] dark:border-rust/40 dark:bg-rust/[0.16]`,
-  /* Opaque light teal wash — readable on cream, not a translucent outline chip. */
+  /* Opaque light teal wash - readable on cream, not a translucent outline chip. */
   warning: `${toastShellBase} border border-teal/25 bg-[color-mix(in_srgb,var(--teal)_16%,rgb(var(--paper-rgb)))] dark:border-teal/35 dark:bg-[color-mix(in_srgb,var(--teal)_28%,rgb(var(--paper-rgb)))]`,
 };
 
@@ -198,7 +198,7 @@ function ToastCard({
   );
 }
 
-/** Imperative short toast — preferred for one-off product tips. */
+/** Imperative short toast - preferred for one-off product tips. */
 export function showToast({
   title,
   message,
@@ -258,7 +258,7 @@ const Toaster = forwardRef<ToasterRef, { defaultPosition?: Position }>(
 
 Toaster.displayName = "Toaster";
 
-/** Root mount — one per app. Defer until client to avoid Sonner SSR attribute mismatch. */
+/** Root mount - one per app. Defer until client to avoid Sonner SSR attribute mismatch. */
 export function AppToaster() {
   const [ready, setReady] = useState(false);
   useEffect(() => {

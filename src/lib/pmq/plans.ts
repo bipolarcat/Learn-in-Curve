@@ -5,16 +5,16 @@ import {
 import { SLY_UNLOCK_PRICE_CENTS } from "@/lib/tutor/constants";
 
 /**
- * PMQ in 5 days plan ladder — single source of truth for the pricing page.
+ * PMQ in 5 days plan ladder - single source of truth for the pricing page.
  *
  * Three tiers. Pro and AI Pro are both buyable; Pro holders upgrade to AI Pro
  * for `PMQ_AI_PRO_UPGRADE_PRICE_CENTS` rather than paying full AI Pro again.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * IMPORTANT — why prices are derived, not written here
+ * IMPORTANT - why prices are derived, not written here
  *
  * `priceCents` for Pro is taken from `SLY_UNLOCK_PRICE_CENTS` (registry). AI Pro
- * reads `PMQ_AI_PRO_PRICE_CENTS` from the same registry — the values
+ * reads `PMQ_AI_PRO_PRICE_CENTS` from the same registry - the values
  * `createAiTutorCheckout` / `createAiProCheckout` charge. That makes it
  * structurally impossible for the pricing page to advertise one price while
  * Stripe charges another.
@@ -23,7 +23,7 @@ import { SLY_UNLOCK_PRICE_CENTS } from "@/lib/tutor/constants";
  * (if any). Do all three together.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * IMPORTANT — the feature matrix below is MARKETING COPY, not enforcement
+ * IMPORTANT - the feature matrix below is MARKETING COPY, not enforcement
  *
  * `tiers.ts` is the enforcement. Sly and the end-of-course report are ai_pro
  * only. Pro does not include them.
@@ -62,7 +62,7 @@ export type PmqPlanFeature = {
    *   practice_quiz 240 · sets 2-5 240 each · set 6 240 · set 7 239 · set 8 183
    *   → Starter 240 · Pro 1,200 · AI Pro 1,862 · mock_exam 160 (4 x 40)
    *
-   * Typed, not derived — `tests/plan-counts.test.mjs` is the only thing keeping
+   * Typed, not derived - `tests/plan-counts.test.mjs` is the only thing keeping
    * them honest. Advertised figures may sit BELOW the real total (delivering
    * more than promised is fine); they must never sit above it.
    */
@@ -78,11 +78,11 @@ export type PmqPlan = {
   /** Beside the price, e.g. "forever" / "one-off · No subscription". */
   priceNote: string;
   tagline: string;
-  /** Highlighted card — the intended pick. */
+  /** Highlighted card - the intended pick. */
   featured: boolean;
   /** Optional chip beside the plan name (e.g. “For Limited Time”). */
   badge?: string;
-  /** Chip colour — defaults to offer (olive) when omitted. */
+  /** Chip colour - defaults to offer (olive) when omitted. */
   badgeVariant?: "offer" | "value";
   features: PmqPlanFeature[];
   /** What this tier adds over the one to its left, for the "everything in X, plus" line. */
@@ -171,7 +171,7 @@ export const PMQ_PLANS: PmqPlan[] = [
     ctaLabel: "Get AI Pro Bundle",
     features: [
       // Totals for the tier (not increments). Real bank is 1,862 questions and
-      // 4 papers — "1,860" under-states by 2 on purpose. Only ever move DOWN
+      // 4 papers - "1,860" under-states by 2 on purpose. Only ever move DOWN
       // or to the true figure, never above 1,862.
       {
         icon: "practice",
@@ -202,7 +202,7 @@ export const PMQ_PLANS: PmqPlan[] = [
 
 /**
  * Waitlist key sent to `/api/notify` for the AI Pro launch list.
- * Re-exported from the notify registry so there is exactly one definition —
+ * Re-exported from the notify registry so there is exactly one definition  - 
  * a typo'd literal here would create a list nothing can email or export.
  */
 export { AI_PRO_LIST_KEY as PMQ_AI_PRO_NOTIFY_KEY } from "@/lib/notify/lists";
@@ -238,8 +238,8 @@ export function getPmqPlan(id: PmqPlanId): PmqPlan {
  * The advertised quantity for one feature of one plan, e.g. Pro's "1,200"
  * practice questions.
  *
- * Exists so copy that repeats these figures OUTSIDE the pricing card — the
- * Stripe checkout description above all — reads them from here instead of
+ * Exists so copy that repeats these figures OUTSIDE the pricing card - the
+ * Stripe checkout description above all - reads them from here instead of
  * retyping them. Same reasoning as `priceCents` being derived: the pricing page
  * and the payment page must be structurally incapable of showing a buyer two
  * different numbers, because a specific figure quoted to a consumer that turns

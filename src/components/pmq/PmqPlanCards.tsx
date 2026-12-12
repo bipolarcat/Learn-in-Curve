@@ -176,7 +176,7 @@ type PmqPlanCardsProps = {
   proReturnPath?: string;
   /** Highest PMQ tier the signed-in user holds. */
   userTier?: PmqTier;
-  /** @deprecated Prefer userTier — true when tier is Pro or above. */
+  /** @deprecated Prefer userTier - true when tier is Pro or above. */
   hasPro?: boolean;
   /** Set when the user arrived back from auth with Pro buy intent. */
   resumeProCheckout?: boolean;
@@ -195,7 +195,7 @@ type PmqPlanCardsProps = {
  *
  * Pro and AI Pro are buyable. Pro holders see an AI Pro upgrade CTA at the
  * upgrade price rather than a second full Pro charge. Prices come from
- * `PMQ_PLANS` / the course registry — the same constants Stripe charges.
+ * `PMQ_PLANS` / the course registry - the same constants Stripe charges.
  */
 export function PmqPlanCards({
   isSignedIn,

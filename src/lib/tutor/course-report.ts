@@ -1,6 +1,6 @@
 /**
  * Course completion report meters + helpers (LIC-65).
- * Thresholds confirmed Sim 2026-07-28 — do not change without product sign-off.
+ * Thresholds confirmed Sim 2026-07-28 - do not change without product sign-off.
  */
 
 export type MeterTier =
@@ -41,7 +41,7 @@ export function bucketLo(wrongCount: number, totalCount: number): MeterTier {
  * Parse a leading LO number out of `learning_objective` values. Real data in
  * this app is APM sub-point lo_code strings like "1a, 1b, 1c, 1d" or
  * "12a, 12b, 12c" (confirmed against `PMQ in 5 days/content/lo*.json` and
- * live `attempts` rows, 2026-07-28) — the number is always at the START,
+ * live `attempts` rows, 2026-07-28) - the number is always at the START,
  * never the end, so a trailing-digit match (the original implementation)
  * never matched anything and silently dropped every real row. "LO1"/"1"
  * style bare-number inputs still work fine with a leading match.
@@ -111,7 +111,7 @@ export function meterTierLabel(tier: MeterTier): string {
   }
 }
 
-/** Hex colours for PDF / UI — rust / gold / olive / grey. */
+/** Hex colours for PDF / UI - rust / gold / olive / grey. */
 export function meterTierColor(tier: MeterTier): string {
   switch (tier) {
     case "not_enough_data":
@@ -149,7 +149,7 @@ export const COURSE_REPORT_JSON_SCHEMA = {
         required: ["loNumber", "note"],
       },
       description:
-        "One short note per LO that is weak or developing only — never invent scores.",
+        "One short note per LO that is weak or developing only - never invent scores.",
     },
     improvementTips: {
       type: "ARRAY",

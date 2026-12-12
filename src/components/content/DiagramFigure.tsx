@@ -31,7 +31,7 @@ export function DiagramFigure({
         loading="lazy"
       />
       <figcaption className="mt-3 text-center text-sm italic text-ink/60">
-        Figure {figureNumber} — {caption}
+        Figure {figureNumber} - {caption}
       </figcaption>
     </figure>
   );

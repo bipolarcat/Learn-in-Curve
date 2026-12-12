@@ -71,7 +71,7 @@ export default function PodiaHomeLabPage() {
         </p>
       </div>
 
-      {/* Hero — one promise, one primary CTA, product visual */}
+      {/* Hero - one promise, one primary CTA, product visual */}
       <section className="wrap pb-12 pt-8 sm:pb-16 sm:pt-12">
         <div className="mx-auto grid max-w-[68rem] items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
           <div className="text-center lg:text-left">
@@ -86,7 +86,7 @@ export default function PodiaHomeLabPage() {
             </h1>
             <p className="mx-auto mt-4 max-w-[36ch] text-pretty font-body text-[16px] leading-relaxed text-ink/75 lg:mx-0 sm:text-[18px]">
               Free mock, structured lessons, and Sly when you get stuck. Built
-              for the APM exams — not generic project-management fluff.
+              for the APM exams - not generic project-management fluff.
             </p>
             <div className="mt-7 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:justify-start sm:justify-center">
               <FreeMockExamLink
@@ -133,7 +133,7 @@ export default function PodiaHomeLabPage() {
         </div>
       </section>
 
-      {/* Product pillars — alternating, one job each */}
+      {/* Product pillars - alternating, one job each */}
       <section className="wrap space-y-16 py-14 sm:space-y-20 sm:py-20">
         <div className="mx-auto max-w-[40rem] text-center">
           <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.15rem)] font-bold tracking-[-0.03em] text-ink">
@@ -189,7 +189,7 @@ export default function PodiaHomeLabPage() {
 
       <HomeFaq />
 
-      {/* Close — Podia-style final ask */}
+      {/* Close - Podia-style final ask */}
       <section className="border-t border-black/[0.06] bg-ink text-cream">
         <div className="wrap py-14 text-center sm:py-16">
           <h2 className="font-display text-[clamp(1.5rem,3.4vw,2.25rem)] font-bold tracking-[-0.03em]">
@@ -220,7 +220,7 @@ export default function PodiaHomeLabPage() {
   );
 }
 
-/** Hero product visual — score-first mock UI (no mascot in the first viewport). */
+/** Hero product visual - score-first mock UI (no mascot in the first viewport). */
 function ProductScoreVisual() {
   return (
     <div

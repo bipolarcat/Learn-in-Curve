@@ -15,12 +15,12 @@
   pointer-events: none;
   user-select: none;
   image-rendering: -webkit-optimize-contrast;
-  /* Shadow on the static bezel only — parent filter re-rasters every scene/cursor tick and flickers. */
+  /* Shadow on the static bezel only - parent filter re-rasters every scene/cursor tick and flickers. */
   filter: drop-shadow(0 18px 16px rgb(36 26 18 / 0.12));
 }
 
 /*
- * Always render the light course palette inside the Mac — this is a product
+ * Always render the light course palette inside the Mac - this is a product
  * preview, so site dark-mode tokens must not invert cream/paper/ink here.
  */
 .screen {

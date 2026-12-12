@@ -1,4 +1,4 @@
-# PMQ in 5 Days — plan ladder spec sheet
+# PMQ in 5 Days - plan ladder spec sheet
 
 **Rewritten 2026-08-28.** The previous version of this file described the Pro Bundle
 as "£9.99, includes Sly, 1,862 questions, 4 mock exams". Every one of those four
@@ -15,7 +15,7 @@ claims was wrong against the live product. Sly, the end-of-course report, the fu
 That single value is re-exported as `PMQ_PRO_PRICE_CENTS` / `SLY_UNLOCK_PRICE_CENTS`
 (`src/lib/tutor/constants.ts`), read by `src/lib/pmq/plans.ts` for the pricing cards,
 and used by `createAiTutorCheckout` for the Stripe charge. Card and charge cannot
-diverge by construction — which is the point, because advertising one price and
+diverge by construction - which is the point, because advertising one price and
 charging another is a misleading price indication under the CPRs, not a bug.
 
 **To move the price, do all three together:**
@@ -34,15 +34,15 @@ without saying where it was derived from and when.
 | | Starter | **Pro Bundle** | AI Pro Bundle |
 |---|---|---|---|
 | Price | Free | **£20.00** one-off | £30.00 one-off |
-| Status | live | **buyable** | **waitlist — no checkout** |
+| Status | live | **buyable** | **waitlist - no checkout** |
 | Practice quiz sets | 1 | 1–5 | 1–8 |
 | Practice questions (total) | 240 | 1,200 | 1,862 |
-| Advertised increment vs Starter | — | +960 | +1,620 |
+| Advertised increment vs Starter | - | +960 | +1,620 |
 | Mock exam papers | 1 | 3 | 4 |
-| Video per learning objective | — | yes | yes |
-| Audio per learning objective | — | yes | yes |
-| Sly, the AI tutor | — | **no** | yes |
-| End-of-course report | — | **no** | yes |
+| Video per learning objective | - | yes | yes |
+| Audio per learning objective | - | yes | yes |
+| Sly, the AI tutor | - | **no** | yes |
+| End-of-course report | - | **no** | yes |
 
 Enforcement lives in `src/lib/pmq/tiers.ts` (quiz sets 1 / 2–5 / 6–8; mock papers
 1 / 2–3 / 4). `plans.ts` is marketing copy only. If the two ever disagree, `tiers.ts`
@@ -56,7 +56,7 @@ action. Only ever move these figures down or to the true figure.
 
 ## Sly and the fair-usage credit
 
-Sly is **AI Pro only**, and AI Pro is `waitlist` — so no one currently holds Sly
+Sly is **AI Pro only**, and AI Pro is `waitlist` - so no one currently holds Sly
 through a purchase. Do not describe Sly as part of the £20 Pro Bundle.
 
 - `SLY_UNLOCK_CREDIT_GBP_CENTS` = £5 of fair-usage credit, carried by whichever tier
@@ -76,7 +76,7 @@ indicative. Source: `COURSE_STATIC["pfq-in-2-days"].priceCents` and
 
 ---
 
-## Known drift — VERIFIED AGAINST LIVE SUPABASE 2026-08-28
+## Known drift - VERIFIED AGAINST LIVE SUPABASE 2026-08-28
 
 Queried `public.courses` on project `dbjoimidfbftammchnql`. Two stale price values
 are live in `exam_config`, and neither matches the code:
@@ -103,7 +103,7 @@ disagrees with the registry.
 **Not fixed here on purpose.** A price change is code + migration + Stripe together;
 a DB-only edit recreates the same class of drift in the other direction. Reconcile all
 three in one change. Migration files in this repo do not reliably reflect what is
-applied to production — verify the live schema before deploying.
+applied to production - verify the live schema before deploying.
 
 Also note `courses.price_cents` for `pmq-in-5-days` is `0` with `is_free: true`. That is
 correct: PMQ the *course* is free, and £20 buys the Pro Bundle on top. Do not "fix" it.

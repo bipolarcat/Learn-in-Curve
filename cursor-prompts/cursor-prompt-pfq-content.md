@@ -1,4 +1,4 @@
-# Cursor prompt — PFQ lesson content pipeline and renderer
+# Cursor prompt - PFQ lesson content pipeline and renderer
 
 **Written 13 Aug 2026.** Runs alongside `cursor-prompt-pfq-course.md` (entitlement, paywall, pricing). That prompt still stands. This one covers content only, and it is the part that can start immediately because the schema is fixed and objective 1 exists as a reference fixture.
 
@@ -10,15 +10,15 @@ All ten objective files are written and complete: 59 outcomes, every file carryi
 
 Already live in the database, verified:
 
-- `pfq_questions` — **306 rows seeded**, 60 flagged `mock_suitable`, all 59 outcomes covered, 4 to 8 questions each
-- `pfq_practice_sessions`, `pfq_practice_answers`, `pfq_coverage_signals` — created, RLS on, no client grants, `user_id` cascades confirmed
+- `pfq_questions` - **306 rows seeded**, 60 flagged `mock_suitable`, all 59 outcomes covered, 4 to 8 questions each
+- `pfq_practice_sessions`, `pfq_practice_answers`, `pfq_coverage_signals` - created, RLS on, no client grants, `user_id` cascades confirmed
 - Mock runner and practice runner shipped
 
 So the coverage map already exists and already merges practice and mock results. **This prompt's job is to add lessons to it, not to build a second one.**
 
 ---
 
-## Task 0 — Check before you build
+## Task 0 - Check before you build
 
 The PMQ v2 content in `content/v2/lo*.json` uses substantially the same schema, and something already renders it. **Find that renderer and establish whether it can be reused for PFQ.** Reusing it is strongly preferred over a second implementation. Report what you find either way before writing a new component.
 
@@ -29,35 +29,35 @@ Differences to expect between the PMQ files and the PFQ ones:
 | `lo_number`, `lo_code` | `objective_number`, `objective_code` | Renamed because PFQ has 10 objectives containing 59 outcomes, and calling both "LO" caused real confusion |
 | `key_definitions[].apm_definition` | `key_definitions[].definition` | PFQ definitions are originally worded, not quoted from APM |
 | `core_content[].diagrams` | absent for now | Decision pending. Treat as optional |
-| — | `core_content[].watch_for` | New. Exam traps for that outcome |
-| — | `competence_area: null` | Deliberately null. The handbook publishes no per-objective mapping. Do not populate it |
+| - | `core_content[].watch_for` | New. Exam traps for that outcome |
+| - | `competence_area: null` | Deliberately null. The handbook publishes no per-objective mapping. Do not populate it |
 
-## Task 1 — Content loader
+## Task 1 - Content loader
 
 - Load `PFQ in 2 days/lessons/objective-*.json` at build time. Do not read them at request time and do not paste content into components.
 - Type the schema properly in `src/lib/pfq/content.ts`. Every field in objective 1 is required except `competence_area` and `diagrams`.
 - Fail the build on a malformed file. Silent partial content is worse than a broken build.
 
-## Task 2 — Validation test
+## Task 2 - Validation test
 
 Extend `tests/` with a content invariant test. It must fail if:
 
 1. The union of `core_content[].outcome_code` across all ten files is not exactly the 59 syllabus outcomes.
 2. `learning_outcomes` in a file disagrees with the `outcome_code` values in its `core_content`.
-3. Any `body_markdown`, `key_takeaway`, `watch_for`, misconception or checkpoint string contains an **em dash** (`—`, U+2014). House rule, no exceptions.
+3. Any `body_markdown`, `key_takeaway`, `watch_for`, misconception or checkpoint string contains an **em dash** (` - `, U+2014). House rule, no exceptions.
 4. Any `body_markdown` contains bold markers (`**`). Bold is not used in core content. Tables and headings are fine.
 5. Any objective file is missing `where_this_fits`, `key_definitions`, `misconceptions`, `memory_aids`, `progress_checkpoint` or `source_confidence`.
 
 Rules 3 and 4 are Sim's house style for this course. Enforcing them in CI means nobody has to remember them.
 
-## Task 3 — Lesson map at `/pfq/learn`
+## Task 3 - Lesson map at `/pfq/learn`
 
 - Ten objectives, split Day 1 (objectives 1 to 5, 30 marks) and Day 2 (objectives 6 to 10, 30 marks).
 - Each objective shows its title, outcome count, mark count and completion state.
 - Mark weighting must be visible. Objective 4 is 11 marks, objective 3 is 1 mark, and a learner deciding what to revise tonight needs to see that. Do not render ten identical cards.
 - Outcome display names come from `PFQ in 2 days/pfq-outcome-titles.json`. Do not invent strings.
 
-## Task 4 — Objective page
+## Task 4 - Objective page
 
 One page per objective, rendering in this order:
 
@@ -70,7 +70,7 @@ One page per objective, rendering in this order:
 
 `source_confidence` is internal. Do not render it to learners.
 
-## Task 5 — Checkpoints and progress
+## Task 5 - Checkpoints and progress
 
 - Checkpoint items are tickable and persist per user.
 - Use `section_progress`. **Known gotcha:** completion has two signals, timestamps and `checklist_state`. A reset must clear both, or the pathway still reads complete. See `OPERATIONS.md`.
@@ -80,11 +80,11 @@ One page per objective, rendering in this order:
 
 A checkpoint is self-assessed. A practice or mock answer is measured. If a ticked checkbox writes `correct = true` for an outcome under the most-recent-wins rule, a learner can tick their way to "you can answer 59 of 59" without answering a single question, and the headline number stops meaning anything. That number is the product.
 
-So: **do not let a lesson signal overwrite a practice or mock signal for the same outcome.** Either write lesson signals only where no measured signal exists, or track lesson completion separately from the coverage map and show it as a distinct state in the UI. Pick one, implement it, and say which in your report. If neither feels right, flag it rather than guessing — this is a product decision, not a plumbing detail.
+So: **do not let a lesson signal overwrite a practice or mock signal for the same outcome.** Either write lesson signals only where no measured signal exists, or track lesson completion separately from the coverage map and show it as a distinct state in the UI. Pick one, implement it, and say which in your report. If neither feels right, flag it rather than guessing - this is a product decision, not a plumbing detail.
 
 Note that this is a deliberate exception to most-recent-wins, which remains correct between practice and mock because both are measured.
 
-## Task 6 — Deep links
+## Task 6 - Deep links
 
 Every outcome needs a stable anchor, for example `/pfq/learn/4#4.10`. The mock results screen links a missed outcome straight to the passage that teaches it. That link is the main reason the coverage map is worth anything, so it must not break when content is re-authored.
 

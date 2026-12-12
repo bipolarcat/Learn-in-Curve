@@ -1,4 +1,4 @@
-/** Shared frosted surfaces — paired with stamp CTAs for mild LIC retro. */
+/** Shared frosted surfaces - paired with stamp CTAs for mild LIC retro. */
 export const glassPanel =
   "rounded-2xl border border-ink/12 bg-paper/80 shadow-[0_10px_40px_rgb(var(--ink-rgb)_/_0.08)] backdrop-blur-xl supports-[backdrop-filter]:bg-paper/55";
 

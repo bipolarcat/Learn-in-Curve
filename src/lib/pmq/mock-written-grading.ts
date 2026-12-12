@@ -188,7 +188,7 @@ export async function gradeWrittenAttempts(
     : { ok: true as const };
 }
 
-/** Best-effort grade for terminate paths — never throws; failures stay as error rows. */
+/** Best-effort grade for terminate paths - never throws; failures stay as error rows. */
 export async function gradeWrittenAttemptsForTerminate(
   supabase: SupabaseClient,
   userId: string,

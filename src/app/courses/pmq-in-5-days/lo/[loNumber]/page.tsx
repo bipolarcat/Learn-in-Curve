@@ -106,7 +106,7 @@ export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
   ]);
 
   // LIC-31: streak ticks on any LO visit (once per UTC calendar day),
-  // not just after quiz attempts. Not shown in LO chrome — still recorded.
+  // not just after quiz attempts. Not shown in LO chrome - still recorded.
   if (user && courseStats) {
     const today = new Date().toISOString().slice(0, 10);
     const d = new Date();
@@ -189,7 +189,7 @@ export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
       />
 
       {/*
-        Sly is AI Pro only, and the AI Pro Bundle isn't on sale yet — so for
+        Sly is AI Pro only, and the AI Pro Bundle isn't on sale yet - so for
         Starter and Pro the panel is not rendered at all, rather than rendered
         locked. A padlocked tutor advertises something nobody can buy, which
         reads as a broken feature instead of a future one.

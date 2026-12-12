@@ -95,7 +95,7 @@ learn in CURVE is an AI-powered study platform for project management certificat
   * Explanations shown after responses for deeper learning.
   * Mixed modes: Quick review, full-length mock exams.
 * Step 4: User completes mock exams, receives AI-generated score and topic-wise feedback.
-* Step 5: Accountability features—streak updates after each activity, gentle nudges if lapses occur, summary sent via email/push.
+* Step 5: Accountability features - streak updates after each activity, gentle nudges if lapses occur, summary sent via email/push.
 
 **Advanced Features & Edge Cases**
 
@@ -116,7 +116,7 @@ learn in CURVE is an AI-powered study platform for project management certificat
 
 ## Narrative
 
-Ayesha is a 34-year-old professional, juggling her full-time job with preparation for her upcoming PMQ certification. She's eager but overwhelmed: she tried PDFs and YouTube, but found little structure and no clear metric of readiness. With her employer's support, she signs up for learn in CURVE. From day one, the AI tutor pinpoints her weak spots and builds daily plans around the real syllabus. Her study dashboard feels like a coach—reminding her of the exam date, celebrating her progress, and nudging her back on track after busy weeks. Practice sessions adapt intelligently, focusing her energy. She aces several mock exams, gaining confidence. Come exam day, she feels prepared, not just from knowledge, but because the structure and accountability made her journey manageable. She not only passes, but recommends the platform to colleagues—showing it benefits both user and business.
+Ayesha is a 34-year-old professional, juggling her full-time job with preparation for her upcoming PMQ certification. She's eager but overwhelmed: she tried PDFs and YouTube, but found little structure and no clear metric of readiness. With her employer's support, she signs up for learn in CURVE. From day one, the AI tutor pinpoints her weak spots and builds daily plans around the real syllabus. Her study dashboard feels like a coach - reminding her of the exam date, celebrating her progress, and nudging her back on track after busy weeks. Practice sessions adapt intelligently, focusing her energy. She aces several mock exams, gaining confidence. Come exam day, she feels prepared, not just from knowledge, but because the structure and accountability made her journey manageable. She not only passes, but recommends the platform to colleagues - showing it benefits both user and business.
 
 ---
 
@@ -216,4 +216,4 @@ Ayesha is a 34-year-old professional, juggling her full-time job with preparatio
 
 ---
 
-Summary: This PRD provides a focused, actionable roadmap for learn in CURVE Phase 1 launch—delivering a differentiated, exam-specific, adaptive AI-powered study experience for working professionals tackling project management certifications.
+Summary: This PRD provides a focused, actionable roadmap for learn in CURVE Phase 1 launch - delivering a differentiated, exam-specific, adaptive AI-powered study experience for working professionals tackling project management certifications.

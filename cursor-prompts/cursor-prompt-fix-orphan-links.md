@@ -57,7 +57,7 @@ Do not invent relationships. Suggested pairings, for review before you write the
 
 ## Task 4, title tag
 
-`src/app/(site)/library/page.tsx` has the metadata title "Library APM PMQ — guides and exam prep | Learn in Curve". Change it to lead with the search term rather than the section name, for example "APM PMQ guides and exam prep | Learn in Curve". Note that the existing title contains an em dash, which also needs removing.
+`src/app/(site)/library/page.tsx` has the metadata title "Library APM PMQ - guides and exam prep | Learn in Curve". Change it to lead with the search term rather than the section name, for example "APM PMQ guides and exam prep | Learn in Curve". Note that the existing title contains an em dash, which also needs removing.
 
 Do not put the new navigation label into any title tag, H1, URL or canonical.
 

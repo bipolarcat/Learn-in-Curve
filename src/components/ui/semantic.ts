@@ -4,7 +4,7 @@
  * These describe intent, not a universal card/button API: marketing, product,
  * form, and conversation surfaces keep distinct visual contracts.
  *
- * Buttons: rounded-xl, flat (no sticker shadow) — matches landing hero CTAs.
+ * Buttons: rounded-xl, flat (no sticker shadow) - matches landing hero CTAs.
  */
 const reducedTransparency =
   "[@media(prefers-reduced-transparency:reduce)]:bg-paper [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none";
@@ -18,7 +18,7 @@ export const productSurface =
 export const productSurfaceQuiet =
   `rounded-xl border border-black/[0.08] bg-paper/90 shadow-[0_1px_2px_rgb(var(--ink-rgb)_/_0.04),0_6px_20px_rgb(var(--ink-rgb)_/_0.06)] backdrop-blur-xl supports-[backdrop-filter]:bg-paper/75 dark:border-white/[0.12] ${reducedTransparency}`;
 
-/** Opaque paper panel — no glass blur (reading / LO content stages). */
+/** Opaque paper panel - no glass blur (reading / LO content stages). */
 export const productSurfaceOpaque =
   "rounded-xl border border-black/[0.08] bg-paper shadow-[0_1px_2px_rgb(var(--ink-rgb)_/_0.04),0_6px_20px_rgb(var(--ink-rgb)_/_0.06)] dark:border-white/[0.12]";
 
@@ -39,11 +39,11 @@ export const marketingActionPrimary =
 export const marketingActionSecondary =
   `group inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-xl border border-ink/20 bg-cream px-5 font-body text-[11px] font-bold uppercase tracking-[0.06em] text-ink hover:bg-cream-2 sm:min-h-12 sm:px-6 sm:text-[12px] ${actionFocus} ${actionMotion}`;
 
-/** Teal fill CTA — hero free-mock and other teal-accent actions. */
+/** Teal fill CTA - hero free-mock and other teal-accent actions. */
 export const marketingActionTeal =
   `group inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-xl border border-transparent bg-teal px-5 font-body text-[11px] font-bold uppercase tracking-[0.06em] text-paper hover:bg-teal-deep sm:min-h-12 sm:px-6 sm:text-[12px] ${actionFocus} ${actionMotion}`;
 
-/** Flat aliases — same as primary/secondary (hero language is the site default). */
+/** Flat aliases - same as primary/secondary (hero language is the site default). */
 export const marketingActionPrimaryFlat = marketingActionPrimary;
 export const marketingActionSecondaryFlat = marketingActionSecondary;
 export const marketingActionTealFlat = marketingActionTeal;
@@ -62,7 +62,7 @@ export const formActionSecondary =
 
 /**
  * Inline form / field hints (invalid email, save failed, etc.).
- * Quiet body grey — not stamp, not rust. Keep `role="alert"` for a11y.
+ * Quiet body grey - not stamp, not rust. Keep `role="alert"` for a11y.
  */
 export const fieldErrorHint =
   "font-body text-[11px] font-medium leading-snug tracking-tight text-ink/55 text-pretty";

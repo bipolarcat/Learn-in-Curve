@@ -15,7 +15,7 @@ export type ReleaseNote = {
 };
 
 /**
- * Release notes — keep sorted newest first.
+ * Release notes - keep sorted newest first.
  * Adding a future feature is one object in this array and nothing else.
  */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [

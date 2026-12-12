@@ -20,7 +20,7 @@ type CourseReportCardProps = {
    * call sites still compile; ignored when `userTier` is passed.
    */
   hasProEntitlement?: boolean;
-  /** Viewer tier — report is AI Pro only (LIC-206). */
+  /** Viewer tier - report is AI Pro only (LIC-206). */
   userTier?: PmqTier;
   /** True when course_completion_reports row exists (generation done). */
   hasReport: boolean;
@@ -31,7 +31,7 @@ type CourseReportCardProps = {
 };
 
 /**
- * End-of-course report card (LIC-65) — quiet SaaS console language.
+ * End-of-course report card (LIC-65) - quiet SaaS console language.
  *
  * Locked state offers AI Pro checkout (upgrade price for Pro holders), never
  * a second Pro Bundle charge (LIC-206).
@@ -65,7 +65,7 @@ export function CourseReportCard({
           </h3>
           <p className="mt-1.5 max-w-[42ch] text-[13px] leading-relaxed text-ink/60 text-pretty">
             Finish unlocks a weak/strong meter for every LO, key takeaways, and
-            improvement tips — as a downloadable PDF.
+            improvement tips - as a downloadable PDF.
           </p>
           <div className="mt-3.5">
             <AiProUpgradeCta
@@ -124,7 +124,7 @@ export function CourseReportCard({
           Download your report
         </h3>
         <p className="mt-1.5 max-w-[42ch] text-[13px] leading-relaxed text-ink/60 text-pretty">
-          Weak/strong meter for every LO, key takeaways, and tips — scored from
+          Weak/strong meter for every LO, key takeaways, and tips - scored from
           your quizzes.
         </p>
         <button

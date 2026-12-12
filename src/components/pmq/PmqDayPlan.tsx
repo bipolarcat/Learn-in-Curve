@@ -22,22 +22,22 @@ import styles from "@/components/pmq/PmqDayPlan.module.css";
 type PmqDayPlanProps = {
   sections: PmqSection[];
   mode: "linked" | "locked";
-  /** Section IDs with `completed_at` — drives course progress + day tab marks. */
+  /** Section IDs with `completed_at` - drives course progress + day tab marks. */
   completedSectionIds?: string[];
   /** Day number to select on first paint (e.g. day of next incomplete LO). */
   defaultExpandedDay?: number;
-  /** Preview / conversion surfaces — tighter day rows and LO lines. */
+  /** Preview / conversion surfaces - tighter day rows and LO lines. */
   density?: "default" | "compact";
   /**
    * accordion = day-selector console (overview).
    * open = all days listed (preview showcase).
    */
   layout?: "accordion" | "open";
-  /** Console title-bar action (Continue / Start) — top-right. */
+  /** Console title-bar action (Continue / Start) - top-right. */
   titleAction?: ReactNode;
   /**
    * DB-backed pathway-reached count (0…LO_STAGE_COUNT), keyed by section
-   * id — from `getLoStageReachedMap` (queries.ts). Replaces the old
+   * id - from `getLoStageReachedMap` (queries.ts). Replaces the old
    * client-only sessionStorage count as the pie's source of truth.
    */
   stageReachedBySectionId?: Record<string, number>;
@@ -320,7 +320,7 @@ export function PmqDayPlan({
     return (
       <div className={`${productSurface} grid gap-4 p-8 text-center sm:p-10`}>
         <p className="text-[15px] leading-relaxed text-ink/80">
-          Course content isn&apos;t available right now. Refresh the page — if
+          Course content isn&apos;t available right now. Refresh the page - if
           it still looks empty, use Send feedback and we&apos;ll sort it.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">

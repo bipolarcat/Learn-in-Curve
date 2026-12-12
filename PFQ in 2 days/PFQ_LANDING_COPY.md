@@ -1,4 +1,4 @@
-# `/pfq` landing page — final copy
+# `/pfq` landing page - final copy
 
 **Rewritten 13 Aug 2026** for the single paid product. The previous version was built around a free 10-question taster that no longer exists; nothing from it survives.
 
@@ -111,5 +111,5 @@ Note the hero deliberately says the exam "asks 59 questions you can see in advan
 
 ## Meta
 
-**Title:** APM PFQ Course, £6 — 59 Lessons, 306 Practice Questions, Full Mock | Learn in Curve
+**Title:** APM PFQ Course, £6 - 59 Lessons, 306 Practice Questions, Full Mock | Learn in Curve
 **Description:** Prepare for the APM Project Fundamentals Qualification for £6. A lesson for every one of the 59 syllabus learning outcomes, 306 tagged practice questions, and a full 60-question mock. Find out exactly which outcomes you cannot answer yet.

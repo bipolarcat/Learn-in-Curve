@@ -23,12 +23,12 @@ import { sendGuestBudgetAlertEmail } from "@/lib/tutor/guest-budget-alert";
  *
  * Deliberately auth-agnostic. This route used to reject any request with a
  * session ("Signed-in users should use /api/tutor/chat", HTTP 400), which meant
- * a signed-in visitor could not use the demo at all — and the route it pointed
+ * a signed-in visitor could not use the demo at all - and the route it pointed
  * them at is the in-app tutor, gated on `canAccessSly` (ai_pro). AI Pro is
  * status "waitlist" and not on sale, so nobody holds that tier: signing in
  * turned a working demo into a dead end.
  *
- * The allowance is now what LIC-111 specifies — three free messages per IP,
+ * The allowance is now what LIC-111 specifies - three free messages per IP,
  * identical whether or not the caller is signed in. Auth state must not affect
  * it in either direction.
  *
@@ -43,7 +43,7 @@ import { sendGuestBudgetAlertEmail } from "@/lib/tutor/guest-budget-alert";
  *    entitlement stays on the account, via feature_entitlements.
  *
  * The cap is enforced in the database by `claim_guest_tutor_message`, an atomic
- * RPC — not by asking Sly to behave. Soft prompt instructions have already
+ * RPC - not by asking Sly to behave. Soft prompt instructions have already
  * proven unreliable here (LIC-61).
  */
 export const runtime = "nodejs";

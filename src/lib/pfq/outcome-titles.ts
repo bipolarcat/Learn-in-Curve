@@ -1,6 +1,6 @@
 /**
  * Display titles for PFQ outcomes/objectives.
- * Source of truth: PFQ in 2 days/pfq-outcome-titles.json — do not invent strings.
+ * Source of truth: PFQ in 2 days/pfq-outcome-titles.json - do not invent strings.
  */
 
 import { readFileSync } from "node:fs";

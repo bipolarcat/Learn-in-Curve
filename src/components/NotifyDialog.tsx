@@ -14,7 +14,7 @@ type NotifyDialogProps = {
   open: boolean;
   onClose: () => void;
   /**
-   * Value stored in `newsletter_subscribers.course`. Any string up to 64 chars —
+   * Value stored in `newsletter_subscribers.course`. Any string up to 64 chars  - 
    * `/api/notify` doesn't validate against a fixed list, so this doubles as the
    * segment key when the list is exported.
    */
@@ -38,7 +38,7 @@ function normalizeEmailClient(raw: string): string | null {
 
 /**
  * Generic launch-waitlist dialog. Extracted from the PFQ-specific version so the
- * AI Pro Bundle card can reuse the same capture, endpoint and consent handling —
+ * AI Pro Bundle card can reuse the same capture, endpoint and consent handling  - 
  * `PfqNotifyDialog` is now a thin wrapper around this.
  */
 export function NotifyDialog({
@@ -158,10 +158,10 @@ export function NotifyDialog({
       setMessage(
         savedMarketing
           ? data.alreadySubscribed
-            ? `You’re already on the list — we’ll email you about ${courseCopy} and send the occasional PM & AI update.`
+            ? `You’re already on the list - we’ll email you about ${courseCopy} and send the occasional PM & AI update.`
             : `We’ll email you when ${courseCopy} launches, plus occasional PM & AI newsletters.`
           : data.alreadySubscribed
-            ? `You’re already on the list — we’ll email you when ${courseCopy} launches.`
+            ? `You’re already on the list - we’ll email you when ${courseCopy} launches.`
             : `We’ll email you when ${courseCopy} launches.`,
       );
     } catch (err) {

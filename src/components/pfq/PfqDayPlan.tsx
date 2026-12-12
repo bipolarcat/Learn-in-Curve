@@ -108,7 +108,7 @@ function LoRow({
 }
 
 /**
- * PFQ 2-day study plan console — same chrome as PMQ's PmqDayPlan.
+ * PFQ 2-day study plan console - same chrome as PMQ's PmqDayPlan.
  */
 export function PfqDayPlan({
   mode,

@@ -23,13 +23,13 @@ import { cn } from "@/lib/utils";
  *    smoothly chases whatever `value` currently is, every time it changes
  *    (progress can move many times per session). The interval is gone; the
  *    per-digit spring is now the only animation source.
- * 2. **`framer-motion`, not `motion`.** They're the same library — `motion`
+ * 2. **`framer-motion`, not `motion`.** They're the same library - `motion`
  *    is the newer package name for framer-motion v11+. This repo already
  *    depends on `framer-motion@^12`, so importing `motion/react` would pull
  *    a second copy of the animation runtime into the bundle for zero gain.
  *
  * `height` is derived from the `fontSize` prop rather than a module-level
- * constant, so the roll distance always matches the rendered glyph — the
+ * constant, so the roll distance always matches the rendered glyph - the
  * upstream version hard-codes 50px and visibly mis-rolls at any other size.
  */
 
@@ -42,7 +42,7 @@ type AnimatedCounterProps = Omit<
   fontSize?: number;
   /** Vertical breathing room; also the per-digit roll distance. */
   padding?: number;
-  /** Spring feel. Defaults are tuned snappy — settles in ~250ms. */
+  /** Spring feel. Defaults are tuned snappy - settles in ~250ms. */
   stiffness?: number;
   damping?: number;
 };

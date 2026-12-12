@@ -171,7 +171,7 @@ export function GuestSlyPanel({ open, onClose }: GuestSlyPanelProps) {
               <div className="flex h-full min-h-[14rem] flex-col items-center justify-center gap-4 px-1 py-8 text-center">
                 <div className="rounded-2xl bg-cream/92 px-4 py-3 shadow-sm ring-1 ring-ink/10">
                   <p className="max-w-[18rem] text-[14px] font-medium leading-relaxed text-ink text-pretty">
-                    Ask Sly anything about the APM PMQ — live answers,{" "}
+                    Ask Sly anything about the APM PMQ - live answers,{" "}
                     {GUEST_TIER_MESSAGE_CAP} free messages from this network.
                   </p>
                 </div>

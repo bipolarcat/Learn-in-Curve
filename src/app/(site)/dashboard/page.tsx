@@ -99,7 +99,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       ])
     : [null, null, "starter" as const];
 
-  // Sly fair-usage meter is an AI Pro surface — never compute or show it for
+  // Sly fair-usage meter is an AI Pro surface - never compute or show it for
   // Starter/Pro, who have no tutor at all.
   const tutorUsage =
     pmqCourse && slyUnlocked

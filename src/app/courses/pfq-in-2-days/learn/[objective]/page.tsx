@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lesson = getPfqLesson(n);
   return {
     title: lesson
-      ? `LO${n} — ${pfqObjectiveDisplayTitle(n)}`
+      ? `LO${n} - ${pfqObjectiveDisplayTitle(n)}`
       : "PFQ Lesson",
     robots: { index: false, follow: false },
   };

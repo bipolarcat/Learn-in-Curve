@@ -163,12 +163,12 @@ export async function POST(request: Request) {
 
     // LIC-62-adjacent fix (2026-07-28): spacedReview/examPace are topic
     // switches ("by the way, revisit this old mistake" / "here's your exam
-    // pace") — injecting them mid-conversation landed one squarely in the
+    // pace") - injecting them mid-conversation landed one squarely in the
     // middle of a live Socratic quiz exchange in testing, which read as
     // abrupt and confusing. The prompt already said "don't force it if
     // they're clearly mid-thought on something else," but that's a soft
     // instruction and the model doesn't reliably judge conversational
-    // timing (same lesson as LIC-61's bold-emphasis fix) — so gate it in
+    // timing (same lesson as LIC-61's bold-emphasis fix) - so gate it in
     // code instead. Only consider these signals when the user hasn't sent a
     // message in the last 15 minutes, i.e. this reads as the start of a
     // fresh sitting, not a continuation of something already in progress.

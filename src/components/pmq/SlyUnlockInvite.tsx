@@ -26,7 +26,7 @@ type SlyUnlockInviteProps = {
 };
 
 /**
- * Desire-led unlock invite for Sly — ticket stub + quiet price, not a feature dump.
+ * Desire-led unlock invite for Sly - ticket stub + quiet price, not a feature dump.
  * Used inside the AI tutor panel (and as AiTutorUpgradeCta's full variant).
  */
 export function SlyUnlockInvite({
@@ -80,7 +80,7 @@ export function SlyUnlockInvite({
         <div className="flex items-center gap-2.5">
           <p className="min-w-0 flex-1 text-[11.5px] leading-snug text-ink/80">
             {urgency === "cap"
-              ? "Free messages used — unlock to keep chatting."
+              ? "Free messages used - unlock to keep chatting."
               : softCopy}
           </p>
           <button
@@ -147,7 +147,7 @@ export function SlyUnlockInvite({
         <p className="text-[14px] leading-relaxed text-pretty text-ink/80">
           {urgency === "cap"
             ? "Unlock Sly Solo with £5 fair-usage credit, then top up anytime."
-            : `He stays on this exam, reads your quiz mistakes, and explains the bit that actually tripped you up. ${priceLabel} unlock includes £5 of Sly usage — top up anytime.`}
+            : `He stays on this exam, reads your quiz mistakes, and explains the bit that actually tripped you up. ${priceLabel} unlock includes £5 of Sly usage - top up anytime.`}
         </p>
 
         <div className="flex flex-wrap items-end justify-between gap-3 border-t border-dashed border-ink/25 pt-4">
@@ -164,13 +164,13 @@ export function SlyUnlockInvite({
             onClick={handleUnlock}
             disabled={pending}
             aria-busy={pending}
-            aria-label={pending ? "Opening checkout" : `Get Sly Solo — ${priceLabel}`}
+            aria-label={pending ? "Opening checkout" : `Get Sly Solo - ${priceLabel}`}
             className="btn btn-primary !min-h-12 !rounded-xl !px-5 !py-2.5 !text-[12px] !uppercase !tracking-[0.08em] motion-safe:animate-[sly-cta-breathe_2.8s_ease-in-out_infinite]"
           >
             {pending ? (
               <Spinner variant="bars" size={16} className="text-current" aria-hidden />
             ) : (
-              `Get Sly Solo — ${priceLabel}`
+              `Get Sly Solo - ${priceLabel}`
             )}
           </button>
         </div>
@@ -182,7 +182,7 @@ export function SlyUnlockInvite({
             isSignedIn
             returnPath={returnPath}
             className="btn btn-secondary !min-h-10 !w-full !rounded-xl !text-[11px] !uppercase !tracking-[0.06em]"
-            label={`Get AI Pro Bundle — ${formatGbp(getPmqPlan("ai_pro").priceCents ?? 0)}`}
+            label={`Get AI Pro Bundle - ${formatGbp(getPmqPlan("ai_pro").priceCents ?? 0)}`}
           />
         </div>
 

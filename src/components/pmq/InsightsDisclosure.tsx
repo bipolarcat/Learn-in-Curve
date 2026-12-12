@@ -175,7 +175,7 @@ export function InsightsLockedChip({ className }: { className?: string }) {
         "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/55",
         className,
       )}
-      aria-label="Insights locked — Pro. Unlock with the Pro bundle."
+      aria-label="Insights locked - Pro. Unlock with the Pro bundle."
     >
       <LightbulbIcon
         size={14}
@@ -190,7 +190,7 @@ export function InsightsLockedChip({ className }: { className?: string }) {
 }
 
 /**
- * Insights — inline footnote chip (all PMQ Learn LOs).
+ * Insights - inline footnote chip (all PMQ Learn LOs).
  * Underline is a separate motion element (21st.dev underline-animation pattern),
  * not CSS text-decoration. On open it layout-morphs into the vertical tip rail
  * (Motion shared `layoutId`); on close it re-plants under the label.

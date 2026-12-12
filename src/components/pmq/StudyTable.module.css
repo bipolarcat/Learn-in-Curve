@@ -22,7 +22,7 @@
   background-color: transparent !important;
 }
 
-/* Kill learn-core’s default full grid borders — component owns dividers
+/* Kill learn-core’s default full grid borders - component owns dividers
    (two-col only; multi-col keeps a lighter component chrome). */
 .tableTwoCol :is(th, td) {
   border-style: none !important;

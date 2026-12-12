@@ -1,5 +1,5 @@
 /**
- * LIC-150 — recall activity persistence helpers + migration contract.
+ * LIC-150 - recall activity persistence helpers + migration contract.
  * DB integration tests run only when ACTIVITY_PROGRESS_TEST_URL is set
  * (never against the production project in .env.local).
  */

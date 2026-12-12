@@ -7,7 +7,7 @@ import { PFQ_BASE_HREF } from "@/lib/pfq/constants";
 /**
  * Guest destination for PFQ “Start free course”.
  * Same fox + signup card as `/auth/sign-up`, with the course named in-card.
- * Account creation only — does not unlock Pro-gated lessons, practice, or mock.
+ * Account creation only - does not unlock Pro-gated lessons, practice, or mock.
  */
 export const metadata: Metadata = {
   title: buildTitle("Sign up for PFQ in 2 Days"),

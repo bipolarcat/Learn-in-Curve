@@ -3,7 +3,7 @@
  *
  * This number tracks PRODUCTION DEPLOYS, not commits. It is bumped in exactly
  * one place: `npm run deploy` (`scripts/deploy.mjs`), which bumps, commits and
- * pushes `master` — and pushing `master` is what makes Railway deploy. So the
+ * pushes `master` - and pushing `master` is what makes Railway deploy. So the
  * value below is always the version that is actually live.
  *
  * - Normal deploy: `npm run deploy` → minor + 1 (2.43 → 2.44 → … → 2.50;

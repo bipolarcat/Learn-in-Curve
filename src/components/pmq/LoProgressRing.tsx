@@ -4,7 +4,7 @@ type LoProgressRingProps = {
   attemptedCount: number;
   totalCount: number;
   quizCompleted?: boolean;
-  /** LO marked complete — force olive ring + check cue. */
+  /** LO marked complete - force olive ring + check cue. */
   sectionCompleted?: boolean;
 };
 

@@ -47,7 +47,7 @@ export default async function PmqMockExamPage({
   if (!course) redirect("/courses");
 
   // Gate on the PAPER. `tier === "full"` lumps papers 2, 3 and 4 together, but
-  // Pro buys 2-3 and only AI Pro adds 4 — so an entitlement check here would
+  // Pro buys 2-3 and only AI Pro adds 4 - so an entitlement check here would
   // hand paper 4 to every Pro buyer.
   const userTier = await getPmqTier(supabase, user?.id, course.id);
   if (!canAccessMockExam(userTier, examSet)) {
@@ -74,7 +74,7 @@ export default async function PmqMockExamPage({
             </h1>
             <p className="my-3 text-sm leading-relaxed text-ink/75">
               {needsAiPro
-                ? "Your plan includes Mock Exams 1–3, all marked by AI. Mock Exam 4 comes with the AI Pro Bundle — Sly, the report, and the rest of the practice bank."
+                ? "Your plan includes Mock Exams 1–3, all marked by AI. Mock Exam 4 comes with the AI Pro Bundle - Sly, the report, and the rest of the practice bank."
                 : "Mock Exam 1 is free and stays free. The Pro Bundle adds Mock Exams 2 and 3, with written answers marked by AI."}
             </p>
             {needsAiPro ? (

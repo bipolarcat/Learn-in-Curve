@@ -10,7 +10,7 @@ import { trackCtaClicked } from "@/lib/analytics/events";
 
 type ExploreCoursesLinkProps = {
   className?: string;
-  /** Visible label — defaults to sentence-case to match home hero mock. */
+  /** Visible label - defaults to sentence-case to match home hero mock. */
   label?: string;
   showArrow?: boolean;
 };

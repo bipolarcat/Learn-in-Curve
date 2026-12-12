@@ -66,7 +66,7 @@ export const TRIAL_QUESTIONS = [
 type TrialQuizProps = {
   isSignedIn: boolean;
   /**
-   * Lab / nested use — no outer card chrome or marketing header; calls
+   * Lab / nested use - no outer card chrome or marketing header; calls
    * `onComplete` once all three questions are answered.
    */
   embedded?: boolean;
@@ -82,8 +82,8 @@ type Attempt = { letter: string; isCorrect: boolean };
  *
  * Deliberately shares `PracticeQuiz.module.css` with `PracticeQuizSection` /
  * `QuizRunner` so a visitor sees the actual product chrome rather than a
- * marketing approximation of it. Local state only — no fetch, no server
- * action, no DB write. No XP display — XP is being removed from the product
+ * marketing approximation of it. Local state only - no fetch, no server
+ * action, no DB write. No XP display - XP is being removed from the product
  * (2026-07-31), so this taster shouldn't advertise a mechanic that's on its
  * way out.
  */
@@ -169,8 +169,8 @@ export function TrialQuiz({
 
   const feedback = attempt
     ? attempt.isCorrect
-      ? `Correct — ${question.explanation}`
-      : `Not quite — ${question.explanation}`
+      ? `Correct - ${question.explanation}`
+      : `Not quite - ${question.explanation}`
     : "";
 
   const panelId = `${idPrefix}-panel`;
@@ -219,7 +219,7 @@ export function TrialQuiz({
                     tabIndex={current ? 0 : -1}
                     aria-label={
                       done
-                        ? `Q${index + 1}, ${done.isCorrect ? "correct" : "incorrect"}${current ? ", current" : " — review"}`
+                        ? `Q${index + 1}, ${done.isCorrect ? "correct" : "incorrect"}${current ? ", current" : " - review"}`
                         : current
                           ? `Q${index + 1}, current`
                           : `Q${index + 1}${index <= frontier ? "" : ", locked"}`

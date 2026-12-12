@@ -24,7 +24,7 @@ const motionClass: Record<LandingSceneMotion, string> = {
 
 /**
  * Decorative mid-century illustration plane for marketing sections.
- * Always pointer-events-none — never steals CTA clicks.
+ * Always pointer-events-none - never steals CTA clicks.
  */
 export function LandingScene({
   src,

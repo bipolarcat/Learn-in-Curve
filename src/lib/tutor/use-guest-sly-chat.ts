@@ -50,7 +50,7 @@ function readStoredGuestMessages(): GuestChatMessage[] {
 }
 
 /**
- * Guest Sly chat engine — 3 messages per hashed IP, streamed over SSE.
+ * Guest Sly chat engine - 3 messages per hashed IP, streamed over SSE.
  *
  * Extracted from `GuestSlyPanel` so the drawer and the inline landing console
  * share one implementation. Two copies of a streaming reducer drift, and the
@@ -74,7 +74,7 @@ export function useGuestSlyChat({ active }: UseGuestSlyChatOptions) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const liveRegionRef = useRef<HTMLDivElement>(null);
-  /** False once the reader scrolls up — auto-scroll must not yank them back. */
+  /** False once the reader scrolls up - auto-scroll must not yank them back. */
   const stickToBottomRef = useRef(true);
   const loadedRef = useRef(false);
   const skipPersistOnceRef = useRef(true);
@@ -115,7 +115,7 @@ export function useGuestSlyChat({ active }: UseGuestSlyChatOptions) {
         JSON.stringify(durable),
       );
     } catch {
-      /* private mode / quota — ignore */
+      /* private mode / quota - ignore */
     }
   }, [messages]);
 

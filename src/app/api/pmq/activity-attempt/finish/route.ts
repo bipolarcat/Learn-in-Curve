@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 /**
  * Keepalive / sendBeacon target for abandoning an open attempt when the
- * tab dies. Auth only — start was already LO-gated; finish must work for
+ * tab dies. Auth only - start was already LO-gated; finish must work for
  * in-flight LO1 Starter attempts without re-deriving tier from a bare call.
  */
 export async function POST(request: Request) {

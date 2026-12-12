@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { LampContainer } from "@/components/ui/lamp";
 
 /**
- * Home PMQ “now live” lamp — Framer Motion whileInView (no GSAP scroll scrub).
+ * Home PMQ “now live” lamp - Framer Motion whileInView (no GSAP scroll scrub).
  */
 export function PmqLiveLamp() {
   const reduceMotion = useReducedMotion();

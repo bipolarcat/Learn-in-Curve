@@ -22,7 +22,7 @@ export type CheckoutSessionForPurchase = {
 
 export type PurchaseCompletedCapture = {
   distinctId: string;
-  /** Deterministic PostHog event uuid — same session always → same uuid. */
+  /** Deterministic PostHog event uuid - same session always → same uuid. */
   uuid: string;
   /** ISO timestamp from Stripe `event.created`. */
   timestamp: string;

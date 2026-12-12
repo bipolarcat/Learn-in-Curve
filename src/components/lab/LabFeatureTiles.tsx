@@ -6,7 +6,7 @@ const TILES = [
   {
     id: "mocks",
     title: "Full mock exams",
-    body: "Timed papers that mirror exam pressure — so the real sitting feels familiar.",
+    body: "Timed papers that mirror exam pressure - so the real sitting feels familiar.",
     src: "/brand/features/mocks.webp",
     alt: "Illustrated mock exam desk scene.",
     stickerSrc: "/brand/hero/hero-animals-poster.png",
@@ -16,7 +16,7 @@ const TILES = [
   {
     id: "practice",
     title: "Practice quizzes",
-    body: "Short retrieval sets as you learn — catch gaps before they pile up.",
+    body: "Short retrieval sets as you learn - catch gaps before they pile up.",
     src: "/brand/features/practice.webp",
     alt: "Illustrated practice quiz scene.",
     stickerSrc: "/mascot/fox-face.svg",
@@ -26,7 +26,7 @@ const TILES = [
   {
     id: "syllabus",
     title: "Full syllabus",
-    body: "Structured lessons for every learning outcome — built around how the exam works.",
+    body: "Structured lessons for every learning outcome - built around how the exam works.",
     src: "/brand/features/core.webp",
     alt: "Illustrated syllabus study scene.",
     stickerSrc: "/mascot/fox-full-body.svg",
@@ -36,7 +36,7 @@ const TILES = [
   {
     id: "sly",
     title: "Sly, your AI tutor",
-    body: "Ask exam questions in plain English. Beta taster on the page — unlimited with AI Pro later.",
+    body: "Ask exam questions in plain English. Beta taster on the page - unlimited with AI Pro later.",
     src: "/brand/features/sly.webp",
     alt: "Illustrated Sly AI tutor scene.",
     stickerSrc: "/brand/sly/sly-tutor-portrait.png",
@@ -46,7 +46,7 @@ const TILES = [
 ];
 
 /**
- * Product feature tiles — fewer than the old 7-card stack, with brand art + animal stickers.
+ * Product feature tiles - fewer than the old 7-card stack, with brand art + animal stickers.
  * Mobile: 1 col. sm+: 2×2.
  */
 export function LabFeatureTiles() {
@@ -68,7 +68,7 @@ export function LabFeatureTiles() {
             Everything you need before exam day
           </h2>
           <p className="mx-auto mt-3 max-w-[34rem] text-pretty font-body text-[15px] leading-relaxed text-ink/65 sm:text-[16px]">
-            Mocks, quizzes, the syllabus, and Sly — illustrated the LIC way, not
+            Mocks, quizzes, the syllabus, and Sly - illustrated the LIC way, not
             a feature dump.
           </p>
         </ScrollReveal>
@@ -100,7 +100,7 @@ export function LabFeatureTiles() {
           ))}
         </ul>
 
-        {/* Decorative animal strip — same cast as the hero, static poster for perf */}
+        {/* Decorative animal strip - same cast as the hero, static poster for perf */}
         <ScrollReveal delay={0.12} className="mt-8 sm:mt-10">
           <div className="relative mx-auto flex max-w-[28rem] items-end justify-center px-4">
             <div className="relative h-[7.5rem] w-full max-w-[22rem] sm:h-[9rem] sm:max-w-[26rem]">

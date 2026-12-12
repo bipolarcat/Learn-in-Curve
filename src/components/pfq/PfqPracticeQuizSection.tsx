@@ -191,7 +191,7 @@ export function PfqPracticeQuizSection({
                 aria-label={
                   canGenerateMore
                     ? generateLabel
-                    : "Generate quiz sets — Pro Bundle"
+                    : "Generate quiz sets - Pro Bundle"
                 }
                 className={`${styles.generateBtn} ${
                   hasProAccess

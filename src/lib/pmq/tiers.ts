@@ -4,7 +4,7 @@
  * Every gate in the app must derive from this file. The reason is the bug this
  * replaced: entitlement used to be one boolean (`feature = 'ai_tutor'`) checked
  * independently in five places, so the pricing page could promise a split that
- * no gate enforced. If a new gate is added anywhere, it calls a function here —
+ * no gate enforced. If a new gate is added anywhere, it calls a function here  - 
  * it does not re-derive tier from a row lookup of its own.
  *
  * ─────────────────────────────────────────────────────────────────────────────
@@ -20,7 +20,7 @@
  * what Pro unlocks; LO2–24 strip tip text server-side (same pattern as PFQ).
  *
  * Starter is the ABSENCE of an entitlement row, never a stored value. A failed
- * write can therefore never leave someone half-provisioned — worst case they
+ * write can therefore never leave someone half-provisioned - worst case they
  * are Starter, which is exactly what an unpaid user should be.
  *
  * ─────────────────────────────────────────────────────────────────────────────
@@ -28,7 +28,7 @@
  *
  * All mocks are AI-graded (~30p each). Starter's single graded mock is an
  * operating cost. Pro's three at ~90p sit inside the £15 price. There is NO
- * per-user credit ledger for grading — that logic was removed deliberately;
+ * per-user credit ledger for grading - that logic was removed deliberately;
  * the tier cap IS the cost cap, because a tier can only ever unlock a fixed
  * number of papers.
  */
@@ -36,7 +36,7 @@
 /** Highest quiz set number any LO is expected to have. Sets are per-LO; some stop earlier. */
 export const PMQ_MAX_QUIZ_SET = 8;
 
-/** Insights (exam tips) are free on this LO only — same idea as PFQ objective 1. */
+/** Insights (exam tips) are free on this LO only - same idea as PFQ objective 1. */
 export const PMQ_FREE_INSIGHTS_LO = 1;
 
 export type PmqTier = "starter" | "pro" | "ai_pro";
@@ -60,7 +60,7 @@ export function isPaidTier(value: unknown): value is PmqPaidTier {
 
 /**
  * Normalizes whatever came out of the database into a tier.
- * Anything unrecognized — null, a typo, a legacy value — becomes `starter`.
+ * Anything unrecognized - null, a typo, a legacy value - becomes `starter`.
  * Failing closed matters: the alternative is an unknown string accidentally
  * unlocking paid content.
  */
@@ -124,7 +124,7 @@ export function canAccessMockExam(
   return tierAtLeast(tier, tierForMockExam(examSet));
 }
 
-/** How many mock papers this tier includes — drives the pricing page count. */
+/** How many mock papers this tier includes - drives the pricing page count. */
 export function mockExamCountForTier(tier: PmqTier): number {
   if (tier === "starter") return 1;
   if (tier === "pro") return 3;
@@ -145,7 +145,7 @@ export function canAccessPmqInsights(tier: PmqTier, loNumber: number): boolean {
 
 /**
  * Sly, the AI tutor: AI Pro only.
- * Sly stays completely hidden — not locked-with-a-teaser — for Starter and Pro.
+ * Sly stays completely hidden - not locked-with-a-teaser - for Starter and Pro.
  * AI Pro surfaces that *are* visible when locked (report, mock 4) must open
  * AI Pro checkout, never a second Pro charge (LIC-206).
  */
@@ -175,7 +175,7 @@ export function canAccessSlyFromFeature(
  * Recall activities in Learn (pair up, lineup, group up).
  *
  * LO1 is free for every tier (same sampler idea as Insights). LO2–24 need Pro.
- * Starter still *sees* the icons on LO2–24 — locked with a padlock — so the
+ * Starter still *sees* the icons on LO2–24 - locked with a padlock - so the
  * Pro feature is visible without shipping playable content in the payload.
  */
 export function canAccessRecallActivities(

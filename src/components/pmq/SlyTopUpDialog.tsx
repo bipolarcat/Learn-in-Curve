@@ -208,7 +208,7 @@ export function SlyTopUpDialog({
 
         <div className="rounded-xl border border-ink/15 bg-cream/50 px-3.5 py-3">
           <p className="font-display text-lg font-bold tabular-nums tracking-[-0.02em] text-ink">
-            {validAmount ? formatGbp(creditCents) : "—"}
+            {validAmount ? formatGbp(creditCents) : " - "}
             <span className="ml-1.5 font-body text-[10px] font-bold uppercase tracking-[0.05em] text-ink/50">
               to metre
             </span>

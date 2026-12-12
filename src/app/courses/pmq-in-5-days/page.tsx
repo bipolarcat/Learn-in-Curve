@@ -86,7 +86,7 @@ export default async function PmqCourseOverviewPage() {
       : completedSectionIds.length >= 24;
 
   // Backfill report for Pro users who already finished before LIC-65 shipped.
-  // Report is AI Pro only — don't generate one for a Pro buyer who can't open it.
+  // Report is AI Pro only - don't generate one for a Pro buyer who can't open it.
   if (user && canAccessCourseReport(userTier) && courseComplete && !hasCourseReport) {
     void import("@/lib/tutor/course-completion-summary")
       .then(({ maybeDeliverCourseCompletionSummary }) =>
@@ -121,7 +121,7 @@ export default async function PmqCourseOverviewPage() {
       />
       {/*
         Sly is AI Pro only. For Starter and Pro the panel isn't rendered at all
-        — no tab, no launcher, no locked teaser. Locked AI Pro surfaces (report,
+        - no tab, no launcher, no locked teaser. Locked AI Pro surfaces (report,
         mock 4) use AiProUpgradeCta, never Pro checkout (LIC-206).
       */}
       {user && canAccessSlyFromFeature(slyEntitlement?.feature) ? (

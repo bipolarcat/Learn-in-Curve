@@ -8,7 +8,7 @@ export const metadata = pageMetadata({
   path: "/terms",
   title: buildTitle("Terms of Service"),
   description:
-    "The terms that govern use of Learn in Curve — accounts, courses, payments, acceptable use, and what happens if something goes wrong.",
+    "The terms that govern use of Learn in Curve - accounts, courses, payments, acceptable use, and what happens if something goes wrong.",
 });
 
 export default function TermsPage() {

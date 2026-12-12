@@ -1,16 +1,16 @@
-# Cursor prompt — PostHog v2: full product instrumentation
+# Cursor prompt - PostHog v2: full product instrumentation
 
 **Written 2026-08-07 by Claude.** Follows `cursor-prompt-analytics-events.md`
 (v1, shipped). v1 wired 7 events and `identify()`. This extends coverage to the
 whole product surface.
 
-Read `ANALYTICS_SPEC.md` §3 and `src/lib/analytics/events.ts` first — the
+Read `ANALYTICS_SPEC.md` §3 and `src/lib/analytics/events.ts` first - the
 conventions there are already correct and this builds on them, it does not
 replace them.
 
 ---
 
-## Ground rules — apply to every event below
+## Ground rules - apply to every event below
 
 **Naming.** `snake_case`, `object_pastTenseVerb`. `mock_exam_started`, not
 `startMockExam` or `MockExamStart`. Consistency matters more than elegance: in
@@ -22,7 +22,7 @@ grep must keep passing:
 `grep -rn 'capture("' src/` returns only `events.ts` and `PostHogProvider.tsx`.
 
 **No PII in properties. Ever.** Supabase UUIDs only. Never email, name, or any
-free text the learner typed — not a quiz answer, not a tutor message, not a
+free text the learner typed - not a quiz answer, not a tutor message, not a
 written mock answer. `ANALYTICS_SPEC.md` §5 forbids it and the Privacy Policy
 tells users we don't do it. If an event needs "what did they write", the answer
 is no.
@@ -38,7 +38,7 @@ Do not add `posthog-node`.
 
 ---
 
-## Group A — Auth and account (highest priority, blocks the funnel)
+## Group A - Auth and account (highest priority, blocks the funnel)
 
 v1 left a hole in the middle of the core funnel. Fix first.
 
@@ -48,13 +48,13 @@ v1 left a hole in the middle of the core funnel. Fix first.
 | `signed_in` | after successful sign-in | `method` |
 | `sign_up_failed` | auth error branch | `method`, `reason` (mapped code from `auth-errors.ts`, **not** the raw message) |
 | `sign_in_failed` | auth error branch | `method`, `reason` |
-| `password_reset_requested` | `ForgotPasswordForm.tsx` submit | — |
-| `password_reset_completed` | `ResetPasswordForm.tsx` success | — |
+| `password_reset_requested` | `ForgotPasswordForm.tsx` submit | - |
+| `password_reset_completed` | `ResetPasswordForm.tsx` success | - |
 | `password_reset_failed` | `ResetPasswordForm.tsx` error branch | `reason` |
 
 `sign_up_failed` and `password_reset_failed` matter more than the happy paths.
 The "Auth session missing" bug fixed on 2026-08-07 was invisible for exactly
-this reason — nothing counted failures, so a broken reset flow looked identical
+this reason - nothing counted failures, so a broken reset flow looked identical
 to nobody using it.
 
 **Also set `signed_up` as the project's signup event** once it's live:
@@ -63,7 +63,7 @@ when it's shipped and Claude will set it.
 
 ---
 
-## Group B — Course progression
+## Group B - Course progression
 
 | Event | Where | Properties |
 |---|---|---|
@@ -80,7 +80,7 @@ people stop**, which is the actionable version.
 
 ---
 
-## Group C — Practice quizzes and tier gating
+## Group C - Practice quizzes and tier gating
 
 | Event | Where | Properties |
 |---|---|---|
@@ -89,13 +89,13 @@ people stop**, which is the actionable version.
 | `quiz_set_locked_hit` | when `getQuizSet` returns `locked` / `locked_ai_pro` | `lo_number`, `quiz_set`, `lock_reason`, `current_tier` |
 | `hint_viewed` | `CheckAnswerHint.tsx` | `lo_number`, `question_type` |
 
-`quiz_set_locked_hit` is your clearest paywall-demand signal — someone reaching
+`quiz_set_locked_hit` is your clearest paywall-demand signal - someone reaching
 for content they can't have. Fire it on the *hit*, not on the upgrade click;
 people who bounce without clicking are the interesting ones.
 
 ---
 
-## Group D — Mock exams (nothing is instrumented today)
+## Group D - Mock exams (nothing is instrumented today)
 
 Given the two bugs found here on 2026-08-07, this group earns its place.
 
@@ -120,7 +120,7 @@ to the client caller (same pattern as `streakIncremented` in v1) and fire there.
 
 ---
 
-## Group E — Sly (AI tutor) and monetisation
+## Group E - Sly (AI tutor) and monetisation
 
 | Event | Where | Properties |
 |---|---|---|
@@ -142,7 +142,7 @@ That's a discovery question this event answers.
 
 ---
 
-## Group F — Gamification and retention
+## Group F - Gamification and retention
 
 | Event | Where | Properties |
 |---|---|---|
@@ -158,12 +158,12 @@ strongest predictor of engagement.
 
 ---
 
-## Group G — Person properties (set via `identify`)
+## Group G - Person properties (set via `identify`)
 
-Not events — attributes of the person, updated when they change. Extend the
+Not events - attributes of the person, updated when they change. Extend the
 `AnalyticsIdentify` component from v1.
 
-- `tier` — the entitlement tier. **v1 deliberately skipped this** because
+- `tier` - the entitlement tier. **v1 deliberately skipped this** because
   `getPmqTier` would add a query to every page load. Correct call. Add it
   **dashboard-only**, where the tier is already fetched, using
   `posthog.setPersonProperties`. Do not reintroduce a query.
@@ -180,7 +180,7 @@ haven't completed LO1" is a real segment you can act on.
 
 - **Don't instrument every button.** `$autocapture` is on and already records
   clicks generically. Named events are for moments with *meaning*, and each one
-  is a maintenance cost — a renamed prop silently breaks a funnel.
+  is a maintenance cost - a renamed prop silently breaks a funnel.
 - **Don't fire events in loops or on scroll/hover.** You have a free-tier event
   quota and 84-month retention; volume is not free.
 - **Don't add `posthog-node` for server-side capture.** Still out of scope

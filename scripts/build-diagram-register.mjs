@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Regenerates content/v2/DIAGRAM_REGISTER.md from every content/v2/loN.json.
 // Run after authoring or editing any LO:  node scripts/build-diagram-register.mjs
-// Never hand-edit DIAGRAM_REGISTER.md — it is derived, and will be overwritten.
+// Never hand-edit DIAGRAM_REGISTER.md - it is derived, and will be overwritten.
 
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,7 +45,7 @@ for (let i = 1; i <= 24; i += 1) if (!authored.includes(i)) missing.push(i);
 
 const esc = (s) => String(s).replace(/\|/g, '\\|');
 
-let md = `# Diagram register — v2 content
+let md = `# Diagram register - v2 content
 
 **Generated file. Do not edit by hand.** Regenerate with:
 
@@ -90,7 +90,7 @@ ${
     ? supplied
         .map((r) => `| ${r.lo} | ${r.fig} | \`${r.id}\` | ${esc(r.caption)} | \`${r.file}\` |`)
         .join('\n')
-    : '| — | — | — | _none yet_ | — |'
+    : '| - | - | - | _none yet_ | - |'
 }
 
 ---
@@ -109,14 +109,14 @@ ${rows.map((r) => `| \`${r.id}\` | ${r.alt} |`).join('\n')}
 
 Two directions to check whenever a batch of artwork arrives:
 
-1. **Artwork matches a placeholder** — set that diagram's \`file\` to the asset path in the LO
+1. **Artwork matches a placeholder** - set that diagram's \`file\` to the asset path in the LO
    JSON, then regenerate this register. The row moves from Awaiting artwork to Supplied.
-2. **Artwork has no placeholder** — decide which LO and which body heading it belongs under, add a
+2. **Artwork has no placeholder** - decide which LO and which body heading it belongs under, add a
    diagram object there with \`id\`, \`figure_number\`, \`caption\`, \`placement\`, \`heading\`,
    \`file\`, \`alt\`, and renumber that LO's figures in reading order.
 
 A placeholder that will not be drawn should be deleted from the LO JSON, not left sitting in this
-list — the body content it supports may need a table instead.
+list - the body content it supports may need a table instead.
 `;
 
 writeFileSync(OUT, md);

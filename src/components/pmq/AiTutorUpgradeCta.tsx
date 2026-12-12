@@ -22,7 +22,7 @@ type AiTutorUpgradeCtaProps = {
   variant?: "full" | "compact";
   /** Compact-only: smaller secondary affordance. */
   size?: "default" | "sm";
-  /** Override unlock button label (e.g. "Unlock Sly — £15.00"). */
+  /** Override unlock button label (e.g. "Unlock Sly - £15.00"). */
   buttonLabel?: ReactNode;
   /** Accessible name when `buttonLabel` is not a plain string. */
   buttonAriaLabel?: string;
@@ -88,7 +88,7 @@ export function AiTutorUpgradeCta({
         returnPath,
         analytics,
       });
-      // LIC-206: already Pro — no Stripe session; go back to the course.
+      // LIC-206: already Pro - no Stripe session; go back to the course.
       if ("redirectTo" in result && result.redirectTo) {
         window.location.href = result.redirectTo;
         return;
@@ -105,8 +105,8 @@ export function AiTutorUpgradeCta({
 
   const isSm = size === "sm";
   const defaultLabel = isSm
-    ? `Unlock — ${priceLabel}`
-    : `Unlock Sly — ${priceLabel}`;
+    ? `Unlock - ${priceLabel}`
+    : `Unlock Sly - ${priceLabel}`;
   const accessibleLabel =
     buttonAriaLabel ??
     (typeof buttonLabel === "string" ? buttonLabel : undefined) ??

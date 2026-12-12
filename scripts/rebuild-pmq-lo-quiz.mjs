@@ -62,7 +62,7 @@ function mcqFromDefinition({ keyDefs, termIndex }) {
   if (options.length !== 4) throw new Error("Not enough key_definitions to build MCQ options");
 
   const def = keyDefs[termIndex]?.apm_definition ?? keyDefs[termIndex]?.plain_english;
-  const explanation = `${correct} — ${keyDefs[termIndex]?.plain_english ?? def}`;
+  const explanation = `${correct} - ${keyDefs[termIndex]?.plain_english ?? def}`;
 
   return {
     type: "mcq",
@@ -94,7 +94,7 @@ function dropdownFromDefinitionPair({ keyDefs, aIndex, bIndex }) {
   return {
     type: "dropdown",
     marks: 2,
-    question: `Select the correct terms for the definitions: __(a)__ — ${a.plain_english}. __(b)__ — ${b.plain_english}.`,
+    question: `Select the correct terms for the definitions: __(a)__ - ${a.plain_english}. __(b)__ - ${b.plain_english}.`,
     dropdowns: {
       a: optionsA,
       b: optionsB,
@@ -228,11 +228,11 @@ for (let n = LO_START; n <= LO_END; n++) {
 
   fs.writeFileSync(filePath, JSON.stringify(lo, null, 2) + "\n", "utf8");
 
-  // Validate immediately after write — do not proceed if parse fails.
+  // Validate immediately after write - do not proceed if parse fails.
   JSON.parse(fs.readFileSync(filePath, "utf8"));
 
   console.log(
-    `LO${n}: kept=${kept.length}, legacyRemoved=${legacyCount}, added=${generated.length}, final=${rebuiltQuiz.length}, marks=${lo.quiz_total_marks} — OK`
+    `LO${n}: kept=${kept.length}, legacyRemoved=${legacyCount}, added=${generated.length}, final=${rebuiltQuiz.length}, marks=${lo.quiz_total_marks} - OK`
   );
 }
 

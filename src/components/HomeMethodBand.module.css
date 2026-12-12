@@ -1,9 +1,9 @@
-/* Home Method + practice console — Wispr-style teal stadium, full-bleed width. */
+/* Home Method + practice console - Wispr-style teal stadium, full-bleed width. */
 
 .section {
   position: relative;
   overflow-x: clip;
-  /* Vertical breathing only — panel owns the full viewport width. */
+  /* Vertical breathing only - panel owns the full viewport width. */
   padding-block: clamp(1.75rem, 4.5vw, 3rem);
   padding-inline: 0;
 }
@@ -24,7 +24,7 @@
   padding-block:
     clamp(2rem, 5vw, 3.5rem)
     clamp(1.75rem, 4.5vw, 3rem);
-  /* Horizontal pad lives on .inner via .wrap — not on the teal edge. */
+  /* Horizontal pad lives on .inner via .wrap - not on the teal edge. */
   padding-inline: 0;
 }
 

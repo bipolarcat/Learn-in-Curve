@@ -24,7 +24,7 @@ export type BankInvariantFailure = {
 };
 
 const OPTION_LETTER_RE = /\boption [a-d]\b/i;
-const EM_DASH_RE = /—|–/;
+const EM_DASH_RE = / - |–/;
 
 export function validatePfqBank(
   questions: BankQuestion[],

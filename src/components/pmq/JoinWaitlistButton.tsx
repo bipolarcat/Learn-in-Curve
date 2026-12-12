@@ -8,7 +8,7 @@ import styles from "./PmqPlanCards.module.css";
 /**
  * Waitlist capture control (still used for PFQ AI Pro while that rung stays
  * `status: "waitlist"`). PMQ AI Pro is buyable via `PmqAiProCheckoutButton` /
- * `createAiProCheckout` — do not wire this button for PMQ AI Pro commerce.
+ * `createAiProCheckout` - do not wire this button for PMQ AI Pro commerce.
  */
 export function JoinWaitlistButton({
   className,

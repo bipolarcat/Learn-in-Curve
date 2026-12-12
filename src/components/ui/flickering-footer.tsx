@@ -160,7 +160,7 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
       );
       maskCtx.restore();
 
-      // One read for the whole bitmap — not per cell, not per frame.
+      // One read for the whole bitmap - not per cell, not per frame.
       const imageData = maskCtx.getImageData(0, 0, canvasWidth, canvasHeight);
       const { data } = imageData;
       const cell = squareSize * dpr;
@@ -328,7 +328,7 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
     intersectionObserver.observe(canvas);
 
     if (isInView) {
-      // Always show a frame when visible — freeze under reduced motion.
+      // Always show a frame when visible - freeze under reduced motion.
       paint();
       if (!reduceMotion) {
         animationFrameId = requestAnimationFrame(animate);

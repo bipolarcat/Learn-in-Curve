@@ -23,7 +23,7 @@ export const metadata = pageMetadata({
   path: "/courses/pmq-in-5-days/pricing",
   title: buildTitle("Plans & pricing: PMQ in 5 Days"),
   description:
-    "Start free with the complete APM PMQ syllabus. Upgrade for more practice, mock exams, recall activities and Insights — or add Sly with AI Pro.",
+    "Start free with the complete APM PMQ syllabus. Upgrade for more practice, mock exams, recall activities and Insights - or add Sly with AI Pro.",
 });
 
 type PmqPricingPageProps = {
@@ -49,7 +49,7 @@ export default async function PmqPricingPage({
   const intentValue = Array.isArray(intent) ? intent[0] : intent;
 
   // LIC-206: a direct hit on Pro/AI Pro checkout intent while already entitled
-  // must not reopen Stripe — send them back to the course.
+  // must not reopen Stripe - send them back to the course.
   if (user && ownsPro && intentValue === PMQ_PRO_INTENT_VALUE) {
     redirect(PMQ_COURSE_HREF);
   }
@@ -59,7 +59,7 @@ export default async function PmqPricingPage({
 
   // Guests who hit buy are sent to sign-up with this page (carrying ?intent=)
   // as `next`. Coming back signed in and still unentitled means they were
-  // mid-purchase — reopen the matching checkout. Never auto-start for someone
+  // mid-purchase - reopen the matching checkout. Never auto-start for someone
   // who already owns that tier (LIC-206).
   const resumeProCheckout =
     !!user &&

@@ -22,7 +22,7 @@
   color: var(--orange);
 }
 
-/* —— Day path —— */
+/* - -  Day path - -  */
 .path {
   position: relative;
   display: flex;
@@ -108,7 +108,7 @@
   white-space: nowrap;
 }
 
-/* —— Feature stamps —— */
+/* - -  Feature stamps - -  */
 .chips {
   display: flex;
   flex-wrap: wrap;

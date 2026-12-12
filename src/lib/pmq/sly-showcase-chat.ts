@@ -1,7 +1,7 @@
 /**
  * Scripted Sly conversation for the landing console.
  *
- * Decorative only — it is typed out by a timer, never sent anywhere, and is
+ * Decorative only - it is typed out by a timer, never sent anywhere, and is
  * replaced the moment a visitor interacts with the composer. Lives here rather
  * than inside a component so both the legacy `SlyMacConsole` and the merged
  * `SlyTutorWindow` read from one copy.
@@ -25,7 +25,7 @@ export const SLY_SHOWCASE_CHAT = [
   },
   {
     role: "sly" as const,
-    text: "Right — manage those closely. But check attitude too: high power + negative means loop in your sponsor, not just you.",
+    text: "Right - manage those closely. But check attitude too: high power + negative means loop in your sponsor, not just you.",
   },
   {
     role: "user" as const,
@@ -41,7 +41,7 @@ export const SLY_SHOWCASE_CHAT = [
   },
   {
     role: "sly" as const,
-    text: "Almost always — LO10 loves scenarios. Want a quick practice one to lock it in?",
+    text: "Almost always - LO10 loves scenarios. Want a quick practice one to lock it in?",
   },
   {
     role: "user" as const,

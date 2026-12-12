@@ -89,7 +89,7 @@ export async function startActivityAttempt(input: {
     return { ok: false, error: "no_attempt" };
   }
 
-  // attempt_number lives on the row we just inserted — fetch lightly for analytics.
+  // attempt_number lives on the row we just inserted - fetch lightly for analytics.
   const { data: attemptRow } = await gate.supabase
     .from("activity_attempts")
     .select("attempt_number")

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = PFQ_OBJECTIVES.find((o) => o.objective === n);
   return {
     title: meta
-      ? `Practice LO${n} — ${meta.title}`
+      ? `Practice LO${n} - ${meta.title}`
       : "PFQ Practice",
     robots: { index: false, follow: false },
   };

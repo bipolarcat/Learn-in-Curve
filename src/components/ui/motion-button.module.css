@@ -15,7 +15,7 @@
   outline: none;
 }
 
-/* Width animated by Framer Motion — keeps a true circle until it becomes a pill */
+/* Width animated by Framer Motion - keeps a true circle until it becomes a pill */
 .blob {
   position: relative;
   z-index: 0;

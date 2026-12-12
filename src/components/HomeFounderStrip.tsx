@@ -5,7 +5,7 @@ const FOUNDER_NAME = "Sim Samaar Shened";
 const FOUNDER_IMAGE = "/brand/sim-profile.jpg";
 
 /**
- * Short credibility strip for the home page — PMQ holder / founder.
+ * Short credibility strip for the home page - PMQ holder / founder.
  * Full story stays on /about.
  */
 export function HomeFounderStrip() {
@@ -34,7 +34,7 @@ export function HomeFounderStrip() {
             </p>
             <p className="mt-1 font-display text-[1.15rem] font-semibold leading-snug tracking-[-0.02em] text-ink sm:text-[1.25rem]">
               {FOUNDER_NAME} founded Learn in Curve after passing the APM PMQ
-              — so the product is built for how the exam actually works.
+              - so the product is built for how the exam actually works.
             </p>
             <p className="mt-2 font-body text-[14px] leading-relaxed text-ink/65">
               <Link

@@ -7,7 +7,7 @@ import type { AvatarId } from "@/lib/avatars";
 interface AvatarCirclesProps {
   className?: string;
   numPeople?: number;
-  /** Local profile animals (preferred — matches dashboard selector). */
+  /** Local profile animals (preferred - matches dashboard selector). */
   avatarIds?: AvatarId[];
   /** Remote / arbitrary image URLs (fallback). */
   avatarUrls?: string[];

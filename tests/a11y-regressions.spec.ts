@@ -73,7 +73,7 @@ test("course preview starts with the course name as its h1", async ({
 
 /**
  * The collapsed feature tabs are a translucent glass plate, so their effective
- * colour depends on whatever slide artwork sits behind them — which differs per
+ * colour depends on whatever slide artwork sits behind them - which differs per
  * card and shifts as the deck scrolls. There is no single background to assert
  * against, so this composites the plate over pure white: the brightest backdrop
  * physically possible, and therefore the worst case for the paper-coloured
@@ -102,7 +102,7 @@ test("collapsed feature tabs keep AA label contrast over any backdrop", async ({
       };
     });
 
-  // Glassmorphism means the blur has to actually be there — a pipeline that
+  // Glassmorphism means the blur has to actually be there - a pipeline that
   // drops it leaves the translucency behind and the plate reads as a washed-out
   // flat fill instead.
   expect(plate.backdropFilter).toContain("blur");

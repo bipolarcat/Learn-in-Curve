@@ -9,7 +9,7 @@ type ErrorPageProps = {
 };
 
 /**
- * Segment error boundary — unexpected render/runtime failures.
+ * Segment error boundary - unexpected render/runtime failures.
  * Preview: temporarily throw in a page, or call reset after fixing.
  */
 export default function ErrorPage({ error, reset }: ErrorPageProps) {

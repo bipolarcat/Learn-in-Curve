@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Hub card art — character-only plates (no baked marketing copy).
+ * Hub card art - character-only plates (no baked marketing copy).
  */
 const CARD_ART: Record<
   FreeMockExamId,
@@ -65,7 +65,7 @@ const CARD_ART: Record<
   },
 };
 
-/** Hub card titles only — short `mark` stays for the exam runner chrome. */
+/** Hub card titles only - short `mark` stays for the exam runner chrome. */
 const CARD_MARK: Record<FreeMockExamId, string> = {
   "apm-pmq": "APM - PMQ",
   "apm-pfq": "APM - PFQ",

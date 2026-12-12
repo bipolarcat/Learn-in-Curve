@@ -68,7 +68,7 @@ function Headline() {
 }
 
 /**
- * Lab landing hero — dual CTAs with inline exam dropdown (not a modal sheet).
+ * Lab landing hero - dual CTAs with inline exam dropdown (not a modal sheet).
  */
 export function LabHero({ isSignedIn }: LabHeroProps) {
   const [picker, setPicker] = useState<LabExamPickerIntent | null>(null);
@@ -98,7 +98,7 @@ export function LabHero({ isSignedIn }: LabHeroProps) {
 
           <p className="mx-auto mb-4 max-w-[36rem] text-pretty font-body text-[16px] leading-relaxed text-ink/80 sm:mb-5 sm:text-[18px]">
             Stop re-reading. Take a free mock, find your weak spots, then start
-            the free course — built for PMs sitting the APM PFQ or PMQ soon.
+            the free course - built for PMs sitting the APM PFQ or PMQ soon.
           </p>
 
           <p

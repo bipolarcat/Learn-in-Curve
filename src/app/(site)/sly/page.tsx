@@ -79,7 +79,7 @@ export default async function SlyPage({
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
         <section className="rounded-3xl border-2 border-ink bg-paper px-5 py-6 shadow-[6px_6px_0_var(--shadow-ink)] sm:px-8 sm:py-9">
           <p className="text-xs font-semibold uppercase tracking-[0.11em] text-teal">
-            /sly preview — visual skeleton
+            /sly preview - visual skeleton
           </p>
           <h1 className="mt-2 font-display text-4xl font-bold leading-tight tracking-[-0.02em] sm:text-5xl">
             Meet Sly, your exam-focused AI tutor

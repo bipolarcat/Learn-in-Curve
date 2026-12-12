@@ -62,7 +62,7 @@ function FaqAnswer({
 }
 
 /**
- * Shared FAQ accordion — answers stay mounted (CSS collapse only) so SSR HTML
+ * Shared FAQ accordion - answers stay mounted (CSS collapse only) so SSR HTML
  * and FAQPage JSON-LD stay crawler-visible. Open/close is height clip only;
  * answer copy stays fully opaque so it cannot vanish mid-animation.
  */

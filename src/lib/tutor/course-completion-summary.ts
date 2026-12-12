@@ -68,13 +68,13 @@ export async function maybeDeliverCourseCompletionSummary(
     }),
     "",
     "## Structured report output",
-    "Respond ONLY with JSON matching the schema. Do not invent quiz scores — use the meter tiers below.",
+    "Respond ONLY with JSON matching the schema. Do not invent quiz scores - use the meter tiers below.",
     "chatMessage: existing course-completion chat prose; mention their downloadable end-of-course report is ready.",
     "keyTakeaways: 3-5 short bullets.",
-    "weakLoNotes: only for LOs listed as weak or developing below — one short note each.",
+    "weakLoNotes: only for LOs listed as weak or developing below - one short note each.",
     "improvementTips: at most 5 practical tips.",
     "",
-    "## Computed meter tiers (authoritative — never contradict)",
+    "## Computed meter tiers (authoritative - never contradict)",
     perLo
       .map(
         (m) =>
@@ -84,7 +84,7 @@ export async function maybeDeliverCourseCompletionSummary(
     "",
     focusLos.length
       ? `Focus notes on: ${focusLos.map((m) => `LO${m.loNumber}`).join(", ")}`
-      : "No weak/developing LOs — keep weakLoNotes empty and celebrate consistency.",
+      : "No weak/developing LOs - keep weakLoNotes empty and celebrate consistency.",
   ].join("\n");
 
   const result = await callTutorModelJson(
@@ -128,7 +128,7 @@ export async function maybeDeliverCourseCompletionSummary(
       });
 
     if (reportError) {
-      // Unique violation = concurrent insert — treat as success for idempotency.
+      // Unique violation = concurrent insert - treat as success for idempotency.
       if (reportError.code !== "23505") {
         console.error(
           "course completion report insert failed:",

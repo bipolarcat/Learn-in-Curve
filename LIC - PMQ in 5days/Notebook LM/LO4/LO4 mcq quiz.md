@@ -348,4 +348,4 @@ C) Social.
 D) Economic.
 **Answer:** **B**.
 
-I have provided the 50 multiple-choice questions directly in text format as requested. If you would also find it helpful to interact with these concepts as a study tool, I can generate a Quiz artifact based on this material for you—just let me know!
+I have provided the 50 multiple-choice questions directly in text format as requested. If you would also find it helpful to interact with these concepts as a study tool, I can generate a Quiz artifact based on this material for you - just let me know!

@@ -3,7 +3,7 @@
  *
  *   1. Dark mode exists only on the dashboard, the signed-in PMQ course
  *      overview, and individual LO pages.
- *   2. Every other page — the home page and all public/marketing pages — is
+ *   2. Every other page - the home page and all public/marketing pages - is
  *      light, regardless of any stored preference and regardless of auth state.
  *   3. The OS / browser `prefers-color-scheme` setting is NEVER consulted. A
  *      device with system dark mode on still renders this site light. Dark is
@@ -28,7 +28,7 @@ export type ThemeChoice = "light" | "dark";
  *
  * Deliberately NOT httpOnly: the whole point is that the inline script in
  * <head> can read it synchronously before the first paint. It carries no
- * authority — middleware deletes it whenever there is no session, and every
+ * authority - middleware deletes it whenever there is no session, and every
  * dark-capable route is behind auth anyway, so a hand-edited cookie can at
  * worst tint a page the user is about to be redirected off.
  */
@@ -72,7 +72,7 @@ export function readThemeCookie(): ThemeChoice {
  * The single place `.dark` is applied.
  *
  * `color-scheme: only light|dark` rather than plain `light|dark` is load-bearing
- * — without `only`, Chrome and Edge will still auto-darken form controls and
+ * - without `only`, Chrome and Edge will still auto-darken form controls and
  * scrollbars when the OS prefers dark, which reintroduces rule 3 through a side
  * door even though no CSS asks for it.
  */
@@ -94,7 +94,7 @@ export function setDocumentTheme(next: ThemeChoice): void {
   try {
     document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=${THEME_COOKIE_MAX_AGE}; samesite=lax`;
   } catch {
-    /* blocked storage — the in-memory toggle below still works this session */
+    /* blocked storage - the in-memory toggle below still works this session */
   }
   const root = document.documentElement;
   const dark = next === "dark";

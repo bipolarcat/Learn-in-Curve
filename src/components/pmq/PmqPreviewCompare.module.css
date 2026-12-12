@@ -21,7 +21,7 @@
 
 .board {
   display: grid;
-  /* Fit the phone — no 32rem floor that got clipped off-screen */
+  /* Fit the phone - no 32rem floor that got clipped off-screen */
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: auto repeat(8, minmax(2.45rem, auto));
   column-gap: 0.4rem;
@@ -40,7 +40,7 @@
 
 .card {
   position: relative;
-  /* Opaque but quieter cream — ~55% white / 45% paper */
+  /* Opaque but quieter cream - ~55% white / 45% paper */
   background: color-mix(in srgb, white 55%, rgb(var(--paper-rgb)));
   border: 1px solid rgb(0 0 0 / 0.08);
   border-radius: 0.75rem;

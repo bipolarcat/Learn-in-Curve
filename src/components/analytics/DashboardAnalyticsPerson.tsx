@@ -7,7 +7,7 @@ import {
 
 /**
  * Dashboard-only person properties. Tier (and streaks/XP) are already loaded
- * on this page — do not mount this from the root layout (that would force
+ * on this page - do not mount this from the root layout (that would force
  * getPmqTier on every navigation).
  */
 export function DashboardAnalyticsPerson({

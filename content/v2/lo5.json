@@ -90,7 +90,7 @@
           "placement": "after_section",
           "heading": "Procurement strategy: why it comes first",
           "file": "lo5-procurement-process.svg",
-          "spec": "Seven stages in sequence: set procurement strategy, define strategic sourcing approach, agree contract type and contents, complete competitive tender, award contract, manage the supplier, contract closure and handover. Show the first three shaded as 'strategic' and the last four as 'tactical' — the shift from strategic to tactical partway through is the teaching point.",
+          "spec": "Seven stages in sequence: set procurement strategy, define strategic sourcing approach, agree contract type and contents, complete competitive tender, award contract, manage the supplier, contract closure and handover. Show the first three shaded as 'strategic' and the last four as 'tactical' - the shift from strategic to tactical partway through is the teaching point.",
           "alt": "The seven stages of the procurement process in sequence, with the first three marked as strategic and the remaining four as tactical.",
           "width": 1024,
           "height": 705
@@ -220,7 +220,7 @@
           "placement": "after_section",
           "heading": "BATNA, ZOPA and win-win: the negotiation terms",
           "file": null,
-          "spec": "A horizontal cost axis. Buyer's preference at the low end with their BATNA marked as a ceiling; seller's preference at the high end with their BATNA marked as a floor. The overlap between the two BATNAs shaded and labelled ZOPA. Show clearly that if the two BATNAs cross the other way, the shaded zone disappears and no deal exists — that is the concept learners miss.",
+          "spec": "A horizontal cost axis. Buyer's preference at the low end with their BATNA marked as a ceiling; seller's preference at the high end with their BATNA marked as a floor. The overlap between the two BATNAs shaded and labelled ZOPA. Show clearly that if the two BATNAs cross the other way, the shaded zone disappears and no deal exists - that is the concept learners miss.",
           "alt": "A cost axis showing the buyer's and seller's preferences at opposite ends, each with a BATNA marked, and the zone of possible agreement shaded where the two ranges overlap."
         },
         {
@@ -230,7 +230,7 @@
           "placement": "after_section",
           "heading": "Supplier selection: the sequence",
           "file": null,
-          "spec": "Five steps left to right: define requirements, establish criteria, solicit bids, evaluate proposals, select winner. Simple and linear — this one is a memorisation aid, so keep it visually plain and unambiguous.",
+          "spec": "Five steps left to right: define requirements, establish criteria, solicit bids, evaluate proposals, select winner. Simple and linear - this one is a memorisation aid, so keep it visually plain and unambiguous.",
           "alt": "Five sequential steps in contract award: define requirements, establish criteria, solicit bids, evaluate proposals, select winner."
         }
       ],
@@ -329,7 +329,7 @@
           "placement": "after_section",
           "heading": "Reimbursement: who carries the risk",
           "file": null,
-          "spec": "A horizontal spectrum with 'risk on supplier' at one end and 'risk on buyer' at the other. Place fixed price at the supplier end, cost plus and time and materials at the buyer end, per unit quantity between, and target cost in the middle marked as shared. Add a note that the buyer never fully transfers risk — supplier insolvency or walk-away remains. The spectrum is the teaching point, not the individual labels.",
+          "spec": "A horizontal spectrum with 'risk on supplier' at one end and 'risk on buyer' at the other. Place fixed price at the supplier end, cost plus and time and materials at the buyer end, per unit quantity between, and target cost in the middle marked as shared. Add a note that the buyer never fully transfers risk - supplier insolvency or walk-away remains. The spectrum is the teaching point, not the individual labels.",
           "alt": "A spectrum showing where risk sits under each reimbursement method, from fixed price at the supplier end through target cost as shared risk to cost plus at the buyer end."
         }
       ],
@@ -562,11 +562,11 @@
   ],
   "source_confidence": [
     {
-      "claim": "Reimbursement methods 'per unit quantity' and 'target cost' — how each works and when each is appropriate.",
+      "claim": "Reimbursement methods 'per unit quantity' and 'target cost' - how each works and when each is appropriate.",
       "sub_outcome": "5c",
       "level": "inferred",
-      "basis": "The PMQ 2024 syllabus names four methods for 5c: fixed price, cost plus fee, per unit quantity, target cost. BoK 8e 5.9.1 (p302) gives a different set of three — fixed price, time and materials, cost plus. 'Target cost contract' appears only as a label in the contracting-strategy chart at Figure 3.3.2 (p135), with no explanation. 'Per unit quantity' does not appear at all, though 'bill of quantities' and 'schedule of rates' appear as labels in that same figure.",
-      "risk": "Moderate to high, and the main risk in this LO. Two of four examinable reimbursement methods are effectively undefined in the permitted source. Content maps per unit quantity onto the schedule-of-rates concept and explains target cost as a pain/gain share, both standard commercial practice. Content also teaches BoK's time-and-materials method, since it is sourced and closely related to per unit quantity. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean — not verification against a published sample paper. Content checked against that standard and accepted."
+      "basis": "The PMQ 2024 syllabus names four methods for 5c: fixed price, cost plus fee, per unit quantity, target cost. BoK 8e 5.9.1 (p302) gives a different set of three - fixed price, time and materials, cost plus. 'Target cost contract' appears only as a label in the contracting-strategy chart at Figure 3.3.2 (p135), with no explanation. 'Per unit quantity' does not appear at all, though 'bill of quantities' and 'schedule of rates' appear as labels in that same figure.",
+      "risk": "Moderate to high, and the main risk in this LO. Two of four examinable reimbursement methods are effectively undefined in the permitted source. Content maps per unit quantity onto the schedule-of-rates concept and explains target cost as a pain/gain share, both standard commercial practice. Content also teaches BoK's time-and-materials method, since it is sourced and closely related to per unit quantity. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean - not verification against a published sample paper. Content checked against that standard and accepted."
     },
     {
       "claim": "The Kraljic matrix quadrant names (leverage, strategic, non-critical, bottleneck) and their associated responses.",
@@ -583,7 +583,7 @@
       "risk": "Low. The strategic-to-tactical shift is sourced; only the exact boundary is our reading."
     },
     {
-      "claim": "The five-step contract award sequence — define requirements, establish criteria, solicit bids, evaluate proposals, select winner.",
+      "claim": "The five-step contract award sequence - define requirements, establish criteria, solicit bids, evaluate proposals, select winner.",
       "sub_outcome": "5b",
       "level": "sourced",
       "basis": "BoK 8e Figure 5.9.2 (p305).",

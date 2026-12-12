@@ -189,7 +189,7 @@ async function main() {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       summary.errors.push(`LO${n}: ${message}`);
-      console.error(`LO${n}: FAILED —`, message);
+      console.error(`LO${n}: FAILED  - `, message);
     }
   }
 

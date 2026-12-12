@@ -79,8 +79,8 @@
           "placement": "after_section",
           "heading": "The five dimensions: questions every business case must survive",
           "file": null,
-          "spec": "Five linked elements — strategic, economic, commercial, financial, management — each labelled with the question it answers: compelling case for change? optimises value? deal achievable and attractive? affordable? deliverable? Arrangement should show them as five facets of one assessment rather than a sequence, since they are tested together. Note: BoK Figure 2.4.1 is adapted from HM Treasury (2018), so our version must be an original depiction of the same five factual dimensions, not that figure's arrangement.",
-          "alt": "The five business case dimensions — strategic, economic, commercial, financial and management — shown as connected facets of a single assessment, each labelled with the question it answers."
+          "spec": "Five linked elements - strategic, economic, commercial, financial, management - each labelled with the question it answers: compelling case for change? optimises value? deal achievable and attractive? affordable? deliverable? Arrangement should show them as five facets of one assessment rather than a sequence, since they are tested together. Note: BoK Figure 2.4.1 is adapted from HM Treasury (2018), so our version must be an original depiction of the same five factual dimensions, not that figure's arrangement.",
+          "alt": "The five business case dimensions - strategic, economic, commercial, financial and management - shown as connected facets of a single assessment, each labelled with the question it answers."
         },
         {
           "id": "lo4-swot",
@@ -89,7 +89,7 @@
           "placement": "after_section",
           "heading": "SWOT: internal capability against external conditions",
           "file": "lo4-swot.svg",
-          "spec": "Two-by-two grid. Rows internal / external, columns helpful / harmful. Cells: strengths (internal-helpful), weaknesses (internal-harmful), opportunities (external-helpful), threats (external-harmful). Label both axes explicitly — the axis pair is the teaching point, because learners misfile competitors as weaknesses rather than threats. A v1 asset exists at `PMQ in 5 days/public/diagrams/swot.svg`.",
+          "spec": "Two-by-two grid. Rows internal / external, columns helpful / harmful. Cells: strengths (internal-helpful), weaknesses (internal-harmful), opportunities (external-helpful), threats (external-harmful). Label both axes explicitly - the axis pair is the teaching point, because learners misfile competitors as weaknesses rather than threats. A v1 asset exists at `PMQ in 5 days/public/diagrams/swot.svg`.",
           "alt": "A two-by-two grid with internal and external rows against helpful and harmful columns, placing strengths, weaknesses, opportunities and threats in the four cells.",
           "width": 1024,
           "height": 705
@@ -101,8 +101,8 @@
           "placement": "after_section",
           "heading": "VUCA: naming the conditions you are planning under",
           "file": "lo4-vuca.svg",
-          "spec": "Four panels — volatility, uncertainty, complexity, ambiguity — each paired with the planning consequence rather than a generic definition: flexible plans, iterations and prototyping, options evaluation, scenario planning. The argument: VUCA is not a description to memorise, it is a reason to write the business case differently. A v1 asset exists at `PMQ in 5 days/public/diagrams/vuca.svg` — check whether it uses the vision/understanding/clarity/agility response pairing, which is a common framing but is not in BoK 8e and should not be presented as APM content.",
-          "alt": "The four VUCA conditions — volatility, uncertainty, complexity and ambiguity — each paired with the planning response it calls for.",
+          "spec": "Four panels - volatility, uncertainty, complexity, ambiguity - each paired with the planning consequence rather than a generic definition: flexible plans, iterations and prototyping, options evaluation, scenario planning. The argument: VUCA is not a description to memorise, it is a reason to write the business case differently. A v1 asset exists at `PMQ in 5 days/public/diagrams/vuca.svg` - check whether it uses the vision/understanding/clarity/agility response pairing, which is a common framing but is not in BoK 8e and should not be presented as APM content.",
+          "alt": "The four VUCA conditions - volatility, uncertainty, complexity and ambiguity - each paired with the planning response it calls for.",
           "width": 1024,
           "height": 705
         }
@@ -376,7 +376,7 @@
           "placement": "after_section",
           "heading": "When to review it: use the control points you already have",
           "file": "lo4-business-case-gates.svg",
-          "spec": "Life cycle phases left to right — Concept, Definition, Deployment, Transition, Adoption — with verification points marked between them: outline business case verified after concept, detailed business case verified after definition, updated business case verified later. The argument: the same document is re-tested repeatedly at points that already exist, rather than reviewed continuously. Note BoK Figure 2.4.3 is adapted from a third-party PRINCE2 wiki source, so our version must be original.",
+          "spec": "Life cycle phases left to right - Concept, Definition, Deployment, Transition, Adoption - with verification points marked between them: outline business case verified after concept, detailed business case verified after definition, updated business case verified later. The argument: the same document is re-tested repeatedly at points that already exist, rather than reviewed continuously. Note BoK Figure 2.4.3 is adapted from a third-party PRINCE2 wiki source, so our version must be original.",
           "alt": "The life cycle phases in sequence with business case verification points between them, showing the outline case verified after concept, the detailed case after definition, and updated cases verified later.",
           "width": 1024,
           "height": 705
@@ -541,24 +541,24 @@
   ],
   "source_confidence": [
     {
-      "claim": "SWOT — the four quadrants, the internal/external and helpful/harmful axes, and its use in shaping a business case.",
+      "claim": "SWOT - the four quadrants, the internal/external and helpful/harmful axes, and its use in shaping a business case.",
       "sub_outcome": "4a",
       "level": "inferred",
-      "basis": "**SWOT does not appear anywhere in BoK 8e** — zero occurrences across the full text. It is named explicitly in the PMQ 2024 syllabus for 4a. Content written from standard strategic-analysis practice.",
-      "risk": "RESOLVED BY DISCLOSURE 2026-08-02. No APM source exists to check against, so the residual risk is handled in the content itself: 4a now states plainly that PESTLE, SWOT and VUCA are general management techniques the syllabus expects, not APM doctrine, so no learner quotes them back as BoK content. The SWOT definition is stable and uncontroversial across the discipline. Revisit only if an APM-published sample paper becomes available with confirmed provenance. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean — not verification against a published sample paper. Content checked against that standard and accepted."
+      "basis": "**SWOT does not appear anywhere in BoK 8e** - zero occurrences across the full text. It is named explicitly in the PMQ 2024 syllabus for 4a. Content written from standard strategic-analysis practice.",
+      "risk": "RESOLVED BY DISCLOSURE 2026-08-02. No APM source exists to check against, so the residual risk is handled in the content itself: 4a now states plainly that PESTLE, SWOT and VUCA are general management techniques the syllabus expects, not APM doctrine, so no learner quotes them back as BoK content. The SWOT definition is stable and uncontroversial across the discipline. Revisit only if an APM-published sample paper becomes available with confirmed provenance. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean - not verification against a published sample paper. Content checked against that standard and accepted."
     },
     {
       "claim": "PESTLE as a technique for determining factors that influence a business case, and the worked examples of each letter's impact.",
       "sub_outcome": "4a",
       "level": "inferred",
-      "basis": "BoK 8e mentions PESTLE exactly once, at 1.3.2 (p45), where the acronym is expanded — political, economic, societal, technological, legal, environmental — as categories of pressure organisations must respond to. It is **not** presented there as a business case tool, and the per-letter impact examples are ours.",
+      "basis": "BoK 8e mentions PESTLE exactly once, at 1.3.2 (p45), where the acronym is expanded - political, economic, societal, technological, legal, environmental - as categories of pressure organisations must respond to. It is **not** presented there as a business case tool, and the per-letter impact examples are ours.",
       "risk": "RESOLVED BY DISCLOSURE 2026-08-02. Expansion is sourced and correct; application to business cases and worked examples are ours, and 4a now says so. Content also flags the PESTEL variant spelling, since both orderings circulate and a candidate may meet either."
     },
     {
-      "claim": "VUCA — expansion, origin, and the implication that uncertainty defeats accurate prediction and planning.",
+      "claim": "VUCA - expansion, origin, and the implication that uncertainty defeats accurate prediction and planning.",
       "sub_outcome": "4a",
       "level": "sourced",
-      "basis": "BoK 8e 1.1.1 (p22) covers VUCA directly, including the military origin, the four terms, and the stated key implication. The consequences for planning — flexible plans, iteration, prototyping, options evaluation, scenario planning — are also from that section.",
+      "basis": "BoK 8e 1.1.1 (p22) covers VUCA directly, including the military origin, the four terms, and the stated key implication. The consequences for planning - flexible plans, iteration, prototyping, options evaluation, scenario planning - are also from that section.",
       "risk": "None on substance. Recorded because the widely-circulated VUCA response pairing (vision, understanding, clarity, agility) is **not** in BoK 8e. It appears in the v1 diagram library and must not be presented to learners as APM content."
     },
     {
@@ -566,7 +566,7 @@
       "sub_outcome": "4b",
       "level": "constructed",
       "basis": "The syllabus states it directly for 4b. BoK 8e 2.4.3 (p88) refers to change impacts being assessed 'against the project's baseline' without naming the business case as that baseline, and separately identifies the project management plan as the baseline for managed deployment (Figure 5.5.3, p271). The two-baseline distinction is our synthesis reconciling the syllabus wording with the source.",
-      "risk": "Moderate, and worth a second opinion. The distinction is defensible and pedagogically useful, but a candidate quoting it as an APM position would be overstating. If a sample paper phrases this differently, this section should follow the paper. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean — not verification against a published sample paper. Content checked against that standard and accepted."
+      "risk": "Moderate, and worth a second opinion. The distinction is defensible and pedagogically useful, but a candidate quoting it as an APM position would be overstating. If a sample paper phrases this differently, this section should follow the paper. REVIEWED 2026-08-02: Sim confirmed these are established techniques adopted by APM and published by other authors. The standard is that our explanation matches what the term and concept actually mean - not verification against a published sample paper. Content checked against that standard and accepted."
     }
   ]
 }

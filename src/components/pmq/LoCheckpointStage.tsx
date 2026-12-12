@@ -171,7 +171,7 @@ function LoAdjacentNav({
 }
 
 /**
- * Checkpoint — checklist seals the LO; celebration fires on last tick.
+ * Checkpoint - checklist seals the LO; celebration fires on last tick.
  */
 export function LoCheckpointStage({
   checklistItems,

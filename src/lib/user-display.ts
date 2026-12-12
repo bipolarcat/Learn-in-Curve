@@ -42,7 +42,7 @@ export function resolveFirstName(opts: {
   return firstNameFromAuthMeta(opts.user);
 }
 
-/** Label for Sly user face pill — falls back to "You". */
+/** Label for Sly user face pill - falls back to "You". */
 export function getDisplayFirstName(opts: {
   profileFirstName?: string | null;
   user?: UserLike | null;
@@ -50,7 +50,7 @@ export function getDisplayFirstName(opts: {
   return resolveFirstName(opts) ?? "You";
 }
 
-/** Dashboard greeting — first visit vs returning (any LO completed). */
+/** Dashboard greeting - first visit vs returning (any LO completed). */
 export function getWelcomeEyebrow(opts: {
   profileFirstName?: string | null;
   user?: UserLike | null;

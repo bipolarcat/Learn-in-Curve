@@ -11,7 +11,7 @@ const PFQ_LEARN_PATH = PFQ_LEARN_HREF;
 /**
  * Courses-tree footer.
  * APM affiliation disclaimer on PMQ course overview and PFQ learn overview
- * (same wording as PMQ — `APM_DISCLAIMER`).
+ * (same wording as PMQ - `APM_DISCLAIMER`).
  */
 export function CoursesSiteFooter() {
   const pathname = usePathname();

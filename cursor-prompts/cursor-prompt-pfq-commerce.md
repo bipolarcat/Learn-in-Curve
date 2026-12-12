@@ -1,33 +1,33 @@
-# Cursor prompt — PFQ paywall, pricing page and Stripe
+# Cursor prompt - PFQ paywall, pricing page and Stripe
 
 **Written 13 Aug 2026.** Third of three PFQ prompts. Runs independently of `cursor-prompt-pfq-content.md`, so it can be built in parallel.
 
-- `cursor-prompt-pfq-mock.md` — shipped
-- `cursor-prompt-pfq-content.md` — lesson pipeline and renderer
-- **this one** — entitlement, paywall, pricing, payment
+- `cursor-prompt-pfq-mock.md` - shipped
+- `cursor-prompt-pfq-content.md` - lesson pipeline and renderer
+- **this one** - entitlement, paywall, pricing, payment
 
 **Read first:** `PFQ in 2 days/PFQ_COURSE_SPEC.md` §1 and §5.
 
 ---
 
-## Task 1 — Entitlement
+## Task 1 - Entitlement
 
 Read `src/lib/pmq/tiers.ts` and follow its shape. PFQ has two states only:
 
-- `starter` — the absence of an entitlement row. Marketing pages only.
-- `pro` — lessons, practice, mock, coverage map.
+- `starter` - the absence of an entitlement row. Marketing pages only.
+- `pro` - lessons, practice, mock, coverage map.
 
 `starter` stays an absence, never a stored value. That property is load-bearing: a failed payment write must leave someone unpaid rather than half-provisioned. Every gate calls one function in one file; nothing re-derives tier from its own row lookup.
 
 There is no `ai_pro` on PFQ. Do not add one speculatively.
 
-## Task 2 — Paywall the existing mock
+## Task 2 - Paywall the existing mock
 
 `/pfq/mock` currently serves 60 questions to anyone including guests. It now requires `pro`. Unauthorised visitors get `/pfq/pricing`, not a 403.
 
 Leave `guest_token` in the schema. It costs nothing and avoids a migration if a free trial returns.
 
-## Task 3 — Pricing page
+## Task 3 - Pricing page
 
 `/pfq/pricing`. One product, one price. No comparison table, because there is nothing to compare against.
 
@@ -52,7 +52,7 @@ Below the fold, the honest note:
 
 That paragraph stays. It manages the single most likely support question and it keeps us clear of implying we sell the qualification.
 
-## Task 4 — Checkout
+## Task 4 - Checkout
 
 Stripe hosted checkout. Never handle card data.
 
@@ -64,18 +64,18 @@ Without that checkbox and an explicit tick, the 14-day cancellation right surviv
 
 **Do not deploy checkout to production until Sim confirms this wording has been reviewed.** Build it, test it against Stripe test keys, leave it behind a flag.
 
-Link T&Cs and the refund policy from the checkout page. If either does not exist yet, the checkout is not ready to ship, and that is Sim's blocker rather than yours — report it, don't work around it.
+Link T&Cs and the refund policy from the checkout page. If either does not exist yet, the checkout is not ready to ship, and that is Sim's blocker rather than yours - report it, don't work around it.
 
-## Task 5 — Post-purchase
+## Task 5 - Post-purchase
 
 - On successful payment, write the entitlement, then send the user to `/pfq/learn`, not back to the pricing page.
 - Send a receipt and an access email. Reuse the Resend pattern already in `src/lib/notify/`.
 - The entitlement write must be idempotent. A duplicated webhook must not create two rows or double-charge state.
-- If the webhook fails after payment succeeds, the user must still be recoverable — log enough to reconcile manually, and make sure the failure is visible rather than silent.
+- If the webhook fails after payment succeeds, the user must still be recoverable - log enough to reconcile manually, and make sure the failure is visible rather than silent.
 
-## Task 6 — Courses card and landing
+## Task 6 - Courses card and landing
 
-- `/pfq` landing rebuilt from Claude's rewritten copy. **Do not ship the current `PFQ_LANDING_COPY.md`** — it is written around a free mock that no longer exists. Wait for the rewrite.
+- `/pfq` landing rebuilt from Claude's rewritten copy. **Do not ship the current `PFQ_LANDING_COPY.md`** - it is written around a free mock that no longer exists. Wait for the rewrite.
 - Courses card in `CoursesCatalog.tsx`: primary CTA to `/pfq`, not straight into a timed exam. Drop "(coming soon)" when lessons are live. Remove the free-mock CTA. Subhead replaced with Claude's wording; the current "Pass Your APM PFQ Exam" is an outcome claim we don't make.
 - `PFQ_ATP_DISCLAIMER` and the trademark notice on the pricing page as well as the course.
 

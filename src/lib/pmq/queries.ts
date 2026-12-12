@@ -140,7 +140,7 @@ export async function getPmqQuizSetQuestions(
   context: string,
   loNumber?: number,
 ): Promise<PmqQuestion[]> {
-  // Pure JSON sections (no DB) — load from lo*.json.
+  // Pure JSON sections (no DB) - load from lo*.json.
   if (sectionId.startsWith("json-")) {
     return loNumber != null ? loadQuizSetFromJson(loNumber, context) : [];
   }
@@ -166,7 +166,7 @@ export async function getPmqQuizSetQuestions(
  * Highest practice set number available for this LO section
  * (1 = free practice_quiz only; 3 = classic; 7+ = widened banks).
  *
- * Inventory is public metadata — free users must see locked Set 2…N pills
+ * Inventory is public metadata - free users must see locked Set 2…N pills
  * even when RLS hides paid question rows from their session client. Prefer
  * service-role count, then fall back to the user client, then JSON, and take
  * the max so neither path can under-count.
@@ -278,7 +278,7 @@ export async function getSlyEntitlement(
 }
 
 /**
- * The user's tier for this course — the entry point every gate should use.
+ * The user's tier for this course - the entry point every gate should use.
  *
  * Returns `starter` for signed-out users, users with no row, and any row whose
  * `feature` isn't recognized. Failing closed is deliberate: a database blip or a
@@ -452,12 +452,12 @@ export async function getPractiseQuizXp(
 
 /**
  * Overall course progress = average of every LO's own pathway progress
- * (0–100 each, from `getLoReachedCountFromProgress` — 7 equally-weighted
+ * (0–100 each, from `getLoReachedCountFromProgress` - 7 equally-weighted
  * stages: Orient/Learn/Video/Audio/Apply/Quiz/Checkpoint), not a binary
  * count of fully-sealed LOs. An LO with no `section_progress` row at all
  * (never started) contributes 0, same as before. `completedCount` keeps
  * its original meaning (fully sealed LOs) for callers that gate on
- * "all 24 done" (e.g. course-complete checks) — only `percent` changed.
+ * "all 24 done" (e.g. course-complete checks) - only `percent` changed.
  */
 export async function getCourseCompletion(
   supabase: SupabaseClient,
@@ -513,7 +513,7 @@ export async function getCourseCompletion(
 /**
  * Per-section pathway-reached count (0…LO_STAGE_COUNT), keyed by
  * `section_id`, for every section the user has a `section_progress` row
- * for. Missing sections mean 0 reached (never started) — feeds the LO-list
+ * for. Missing sections mean 0 reached (never started) - feeds the LO-list
  * progress pies in `PmqDayPlan`. DB-only; the client-only sessionStorage
  * count this replaced has been removed entirely (see lo-stages.ts).
  */
@@ -704,7 +704,7 @@ export async function getActiveExamSession(
   if (!data) return null;
 
   // Self-heals a session left stuck in "break" past its 30-minute window
-  // (lazy, on-read — see expireBreakIfNeeded in mock-terminate.ts).
+  // (lazy, on-read - see expireBreakIfNeeded in mock-terminate.ts).
   const reconciled = await expireBreakIfNeeded(
     supabase,
     userId,
@@ -770,7 +770,7 @@ export async function getMockExamSetSummaries(
   // Self-heal any session stuck past a deadline (unattended Part 1, expired
   // break, unattended Part 2, or the 180-minute hard cap) before it's used
   // to compute what the exam selector shows (see expireBreakIfNeeded in
-  // mock-terminate.ts — same lazy on-read reconciliation as
+  // mock-terminate.ts - same lazy on-read reconciliation as
   // getActiveExamSession).
   const reconcilableStatuses = ["active", "break", "self_assessing", "grading"];
   const reconciledSessions = await Promise.all(

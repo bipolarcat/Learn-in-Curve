@@ -1,4 +1,4 @@
-# NotebookLM prompt — PMQ learning content
+# NotebookLM prompt - PMQ learning content
 
 **Sources loaded in the notebook: exactly two.**
 1. APM Body of Knowledge, 8th edition
@@ -19,7 +19,7 @@ Remove every other source before running. For the bake-off, use learning objecti
 ## Notes
 
 Deliberately minimal. A long prescriptive prompt would test how well the instructions were
-written, not what NotebookLM does with the sources — and since the point of the bake-off is to
+written, not what NotebookLM does with the sources - and since the point of the bake-off is to
 find out where its judgement is strong and where it drifts, constraining it would hide the answer.
 
 Whatever it produces gets compared against `lo1.json` on: sub-outcome coverage, scope discipline

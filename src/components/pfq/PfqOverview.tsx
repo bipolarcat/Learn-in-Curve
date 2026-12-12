@@ -26,7 +26,7 @@ function defaultDay(nextObjective: number | null): 1 | 2 {
 }
 
 /**
- * Enrolled study overview — same rhythm as `PmqOverview`.
+ * Enrolled study overview - same rhythm as `PmqOverview`.
  * Marketing page stays at `/courses/pfq-in-2-days`; this is `/learn`.
  */
 export function PfqOverview({

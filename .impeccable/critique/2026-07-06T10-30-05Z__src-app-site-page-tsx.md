@@ -22,25 +22,25 @@ Method: dual-agent (A: 8da1f922-c8f9-4313-b38b-f689d29af6e2 · B: 85a954d5-7b7e-
 | 8 | Aesthetic and Minimalist Design | 2 | Seven sections + stat band + boarding pass compete for attention. |
 | 9 | Error Recovery | 3 | Quiz wrong-answer explanations; newsletter validation message. |
 | 10 | Help and Documentation | 1 | No FAQ, syllabus scope, or "what is PMQ?" for first-timers. |
-| **Total** | | **24/40** | **Acceptable — significant trust/clarity gaps** |
+| **Total** | | **24/40** | **Acceptable - significant trust/clarity gaps** |
 
 ## Anti-Patterns Verdict
 
-**LLM assessment:** Borderline pass. Boarding pass, live quiz, and journey path are distinctive product metaphors — not generic SaaS. Reflex tells remain: cream/paper body, section-tag eyebrows on every block, icon+heading card grid in AboutCards, hero-adjacent StatBand metrics, Fraunces + Space Mono pairing.
+**LLM assessment:** Borderline pass. Boarding pass, live quiz, and journey path are distinctive product metaphors - not generic SaaS. Reflex tells remain: cream/paper body, section-tag eyebrows on every block, icon+heading card grid in AboutCards, hero-adjacent StatBand metrics, Fraunces + Space Mono pairing.
 
-**Deterministic scan:** 0 findings across 8 homepage source files (clean exit 0). Detector did not flag structural anti-patterns in markup — but trust/copy issues (stat band, PASS GUARANTEED stamp) are outside detector scope.
+**Deterministic scan:** 0 findings across 8 homepage source files (clean exit 0). Detector did not flag structural anti-patterns in markup - but trust/copy issues (stat band, PASS GUARANTEED stamp) are outside detector scope.
 
 **Browser visualization:** Not performed. CLI evidence only; rendered-DOM checks (contrast at viewport, layout overflow) not exercised.
 
 ## Overall Impression
 
-The homepage has real personality — the boarding pass and interactive quiz prove the product thesis better than most edtech landings. The single biggest opportunity is trust alignment: illustrative stats, guarantee stamp, and pricing contradictions undermine the skeptical PMQ reviser this page is built for.
+The homepage has real personality - the boarding pass and interactive quiz prove the product thesis better than most edtech landings. The single biggest opportunity is trust alignment: illustrative stats, guarantee stamp, and pricing contradictions undermine the skeptical PMQ reviser this page is built for.
 
 ## What's Working
 
-1. **HeroBoardingPass** — Perforated edges, dashed divider, rotated stamp, gold bullets. Delivers vintage ticket aesthetic intentionally.
-2. **QuizDemo** — Real APM syllabus content with XP feedback. Best proof that this is not a PDF course.
-3. **JourneyPath** — SVG draw-in, locked nodes, path metaphor without mascot/confetti energy.
+1. **HeroBoardingPass** - Perforated edges, dashed divider, rotated stamp, gold bullets. Delivers vintage ticket aesthetic intentionally.
+2. **QuizDemo** - Real APM syllabus content with XP feedback. Best proof that this is not a PDF course.
+3. **JourneyPath** - SVG draw-in, locked nodes, path metaphor without mascot/confetti energy.
 
 ## Priority Issues
 
@@ -69,7 +69,7 @@ The homepage has real personality — the boarding pass and interactive quiz pro
 - **Suggested command:** `/impeccable distill`
 
 ### [P2] Section-tag eyebrow on every block
-- **What:** OUR PHILOSOPHY, THE LINE-UP, NO WAITING FOR FEEDBACK, THE JOURNEY — same pattern.
+- **What:** OUR PHILOSOPHY, THE LINE-UP, NO WAITING FOR FEEDBACK, THE JOURNEY - same pattern.
 - **Why:** Dilutes ticket voice into landing-page cadence.
 - **Fix:** Reserve tags for 1–2 moments; let tickets and torn dividers carry identity elsewhere.
 - **Suggested command:** `/impeccable quieter`
@@ -91,8 +91,8 @@ The homepage has real personality — the boarding pass and interactive quiz pro
 
 ## Questions to Consider
 
-1. If StatBand disappeared, would QuizDemo + HeroBoardingPass convert — or were numbers compensating for missing real proof?
+1. If StatBand disappeared, would QuizDemo + HeroBoardingPass convert - or were numbers compensating for missing real proof?
 2. Does PASS GUARANTEED convert more than it costs in trust?
 3. What if the first screen were the quiz and the theatrical hero moved below?
 4. Should "gamified" be banned from marketing surfaces given PRODUCT.md anti-Duolingo stance?
-5. Page promises certificate but closes on PFQ waitlist — what would peak-end look like with mock exam/certificate as the final beat?
+5. Page promises certificate but closes on PFQ waitlist - what would peak-end look like with mock exam/certificate as the final beat?

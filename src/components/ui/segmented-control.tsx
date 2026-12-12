@@ -54,7 +54,7 @@ export type SegmentedControlProps = {
 };
 
 /**
- * Sliding segmented control — 21st.dev pattern, LIC tokens (paper thumb, ink track).
+ * Sliding segmented control - 21st.dev pattern, LIC tokens (paper thumb, ink track).
  * Uses `framer-motion` (already in the app); do not add the separate `motion` package.
  */
 export function SegmentedControl({

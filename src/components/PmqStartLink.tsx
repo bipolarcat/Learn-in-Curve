@@ -31,9 +31,9 @@ type PmqStartLinkProps = {
    * Omitted → no back control on the destination.
    */
   from?: SoftNavFrom;
-  /** PostHog `cta_clicked.location` — omit to skip tracking. */
+  /** PostHog `cta_clicked.location` - omit to skip tracking. */
   analyticsLocation?: string;
-  /** PostHog `cta_clicked.variant` — defaults to a stringified children label. */
+  /** PostHog `cta_clicked.variant` - defaults to a stringified children label. */
   analyticsVariant?: string;
 };
 
@@ -41,7 +41,7 @@ const GUEST_PATH = `/courses/${PMQ_SLUG}/preview`;
 const SIGNED_IN_PATH = "/dashboard";
 
 /**
- * Primary free CTA — same destination as Quiz “Enrol to PMQ for free”.
+ * Primary free CTA - same destination as Quiz “Enrol to PMQ for free”.
  * Guest → PMQ preview sign-up card (form only).
  * Signed-in → dashboard.
  */

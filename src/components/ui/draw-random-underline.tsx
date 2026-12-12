@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Hand-drawn underline path from 21st.dev / Osmo “Draw Random Underline”.
- * DrawSVGPlugin is Club GSAP (paid) — draw uses stroke-dashoffset instead.
+ * DrawSVGPlugin is Club GSAP (paid) - draw uses stroke-dashoffset instead.
  *
  * Layout notes (mobile regressions we hit):
  * - Wrapper must be `w-fit` so SVG `w-full` resolves to the phrase width,
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  */
 const UNDERLINE_PATH = {
   d: "M5 20.9999C26.7762 16.2245 49.5532 11.5572 71.7979 14.6666C84.9553 16.5057 97.0392 21.8432 109.987 24.3888C116.413 25.6523 123.012 25.5143 129.042 22.6388C135.981 19.3303 142.586 15.1422 150.092 13.3333C156.799 11.7168 161.702 14.6225 167.887 16.8333C181.562 21.7212 194.975 22.6234 209.252 21.3888C224.678 20.0548 239.912 17.991 255.42 18.3055C272.027 18.6422 288.409 18.867 305 17.9999",
-  // Mild vertical crop (not 18-tall) — keeps stroke proportion sane
+  // Mild vertical crop (not 18-tall) - keeps stroke proportion sane
   viewBox: "0 8 310 24",
   length: 305.77,
 } as const;

@@ -1,6 +1,6 @@
 # Real Mock Exam Spec (LIC-40)
 
-**Implementation status — 2026-07-18:** the prerequisite integrity migration is
+**Implementation status - 2026-07-18:** the prerequisite integrity migration is
 live and the four-paper code contract is built. The interface now uses a
 server-enforced two-part state machine: 75 minutes per part, a persisted
 optional 30-minute break, a 40-question status/flag rail, reversible answers
@@ -22,21 +22,21 @@ three Pro papers; only one Pro paper can be active at a time.
 
 Part of the £20 Pro Bundle (price £9.99 → £8 on 2026-07-31 → £15 then £20 on 2026-09-21). Depends on
 `AI_TUTOR_BACKEND_SPEC.md`'s API-call pattern for grading, and on the same
-fair-usage cap (§4 of that spec) if AI marking is counted against it — flag
+fair-usage cap (§4 of that spec) if AI marking is counted against it - flag
 for Sim, not yet decided whether mock-exam grading calls count toward the
 tutor's £2.50 cap or have their own allowance. Written 2026-07-08, Sim to
 review before Cursor builds.
 
-## 0. What already exists — don't rebuild this
+## 0. What already exists - don't rebuild this
 
 More of this is already in place than the ticket implied:
 
 - `questions.question_type` already includes `short_answer` and `long_answer` in
-  its check constraint — the schema anticipated this.
+  its check constraint - the schema anticipated this.
 - `questions.marking_guide` and `questions.model_answer` columns already exist
-  (currently empty for most rows) — exactly what an AI grader needs as input.
+  (currently empty for most rows) - exactly what an AI grader needs as input.
 - `attempts.ai_score` (numeric) and `attempts.ai_feedback` (text) columns already
-  exist, unused until now — this is where graded results get written.
+  exist, unused until now - this is where graded results get written.
 - `exam_sessions` table (started_at, submitted_at, time_limit_minutes,
   total_score, max_score, passed) and `courses.exam_config` jsonb (mock exam
   marks/timing, case-study scenario) already exist per the 2026-07-04 native mock
@@ -49,25 +49,25 @@ grading, persisted state and selector are built.
 ## 1. Entitlement gate
 
 Per the 2026-07-08 decision, this is bundled into the same £20 unlock as the AI
-tutor and unlimited quiz generation — **not** a separate purchase. Reuse the
+tutor and unlimited quiz generation - **not** a separate purchase. Reuse the
 existing `feature_entitlements` row (`feature = 'ai_tutor'`) as the single gate
 for all three paid perks rather than adding a new feature value or table. Cheapest
 option, no migration needed, matches the "bundle not stacked paygates" reasoning
 already logged. If Sim later wants to sell these separately, that's a schema
 change to revisit then, not now.
 
-## 2. Question content — the real dependency
+## 2. Question content - the real dependency
 
 This is the part that actually takes time. For each LO (or a representative
-subset — confirm scope with Sim, doesn't need to be all 24 for v1), author:
+subset - confirm scope with Sim, doesn't need to be all 24 for v1), author:
 
 - 1-2 short-answer and/or long-form questions per LO, `context = 'mock_exam'`,
   `mock_suitable = true`.
 - A `marking_guide` (what a grader should check for) and `model_answer` (a
-  reference answer) for each — these feed directly into the AI grading prompt in
+  reference answer) for each - these feed directly into the AI grading prompt in
   §3. Source strictly from each LO's own structured content (key_definitions,
   core_content, exam_technique), same sourcing rule already established for the
-  MCQ bank (2026-07-02 decision log) — not invented or pulled from general PM
+  MCQ bank (2026-07-02 decision log) - not invented or pulled from general PM
   knowledge.
 
 Flag this to Sim explicitly: this is a content-authoring task of similar size to
@@ -75,7 +75,7 @@ LIC-28's quiz audit, not a quick add. Can run in parallel with the UI/grading
 build, doesn't block it (build against a handful of seeded questions first, fill
 out the rest of the bank after).
 
-## 3. AI grading — reuse the LIC-42 pattern
+## 3. AI grading - reuse the LIC-42 pattern
 
 New server action or API route (`src/app/api/exam/grade/route.ts` or a server
 action in `actions.ts`, match whichever pattern LIC-42 lands on for consistency).
@@ -83,10 +83,10 @@ On submission of a short/long-form answer:
 
 1. Build a grading prompt: question `prompt`, `marking_guide`, `model_answer`,
    `marks` (max score), and the user's `submitted_answer`.
-2. Call the Gemini API (same client/env setup as LIC-42 — don't duplicate the
+2. Call the Gemini API (same client/env setup as LIC-42 - don't duplicate the
    integration, extract a shared `callTutorModel`-style helper if both land in the
    same session) asking for a numeric score out of `marks` plus short feedback
-   text, structured output (JSON mode or a tightly constrained prompt — avoid
+   text, structured output (JSON mode or a tightly constrained prompt - avoid
    free-text parsing that can break).
 3. Write `ai_score` and `ai_feedback` to the `attempts` row.
 4. Roll graded scores into `exam_sessions.total_score`/`max_score`/`passed` using
@@ -94,8 +94,8 @@ On submission of a short/long-form answer:
    session are graded.
 
 **Cost note, already flagged in the decision log:** unlike the pre-generated quiz
-pool, this is a live API call per submission — same cost category as the AI
-tutor. Grading only fires for entitled (paid) users, per §1's gate — don't grade
+pool, this is a live API call per submission - same cost category as the AI
+tutor. Grading only fires for entitled (paid) users, per §1's gate - don't grade
 free-tier attempts.
 
 ## 4. Frontend
@@ -133,11 +133,11 @@ answer, marking guide and marker feedback.
 - Finalized sessions reopen in the complete 40-question review and never expose
   a new Start action.
 - At least a handful of real, sourced questions exist per §2 before this is
-  considered content-complete — not just the mechanism working on stub data.
+  considered content-complete - not just the mechanism working on stub data.
 
 ## 6. Open questions for Sim
 
 - Full 24-LO question bank now, or a smaller v1 subset?
 - Locked-but-visible vs. hidden entirely for free-tier users mid-exam (§4).
 - Confirm reusing the single `ai_tutor` entitlement flag rather than a distinct
-  one — this is a one-way door once real purchases start happening.
+  one - this is a one-way door once real purchases start happening.

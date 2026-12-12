@@ -29,7 +29,7 @@ import type {
 const CTA_PRIMARY =
   `${stampCtaTealFlat} !normal-case !text-[13px] !font-semibold !tracking-[-0.01em] sm:!text-[14px]`;
 
-/** Same topic, three recall angles — Sim to sanity-check PMQ wording before promote. */
+/** Same topic, three recall angles - Sim to sanity-check PMQ wording before promote. */
 const PAIRUP: PairupActivity = {
   id: "demo-pairup",
   type: "pairup",
@@ -126,14 +126,14 @@ const ACTIVITY_BY_MODE = {
 type LabActivityDemoProps = {
   isSignedIn?: boolean;
   /**
-   * Inside `HomeMethodBand`: no outer section/wrap — just the paper console card.
+   * Inside `HomeMethodBand`: no outer section/wrap - just the paper console card.
    * Standalone (e.g. `/lab`) keeps its own section padding.
    */
   embedded?: boolean;
 };
 
 /**
- * Live recall demo — quiz + three activity modes.
+ * Live recall demo - quiz + three activity modes.
  * Pairup + Lineup support tap/keyboard place. Groupup is pointer-drag only
  * (activities/ untouched); flagged in BUSINESS_STATE until a non-drag path exists.
  */

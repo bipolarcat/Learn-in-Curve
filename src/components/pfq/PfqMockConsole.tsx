@@ -41,7 +41,7 @@ function PfqMockConsoleTimer({ summary }: { summary: PfqMockSetSummary }) {
     if (pfqMockConsoleSecondsRemaining(summary, Date.now()) == null) return;
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
-    // Restart when the active sitting/deadline identity changes — not on every tick.
+    // Restart when the active sitting/deadline identity changes - not on every tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
   }, [now == null, summary.activeAttemptId, summary.endsAt]);
 
@@ -61,7 +61,7 @@ function PfqMockConsoleTimer({ summary }: { summary: PfqMockSetSummary }) {
 }
 
 /**
- * Two-paper mock console — PMQ overview parity: status line, live timer
+ * Two-paper mock console - PMQ overview parity: status line, live timer
  * chip while in progress, Start / Resume / View result.
  */
 export function PfqMockConsole({
@@ -138,7 +138,7 @@ export function PfqMockConsole({
                     type="button"
                     className={`${styles.row} ${styles.rowLocked} cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/55`}
                     onClick={(e) => showProLockHint("mock", e.currentTarget)}
-                    aria-label={`Mock exam ${summary.mockSet}, locked — Pro. Unlock with the Pro bundle.`}
+                    aria-label={`Mock exam ${summary.mockSet}, locked - Pro. Unlock with the Pro bundle.`}
                   >
                     <div className={styles.rowMain}>
                       <p className={styles.rowTitle}>
