@@ -239,6 +239,10 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
           />
         </div>
 
+        <div className="mx-auto mt-12 w-full max-w-[46rem]">
+          <LibraryTopicMockCta page={page} location="library_end" />
+        </div>
+
         <LibraryRelatedTopics
           items={related.map((r) => ({ slug: r.slug, title: r.title }))}
         />

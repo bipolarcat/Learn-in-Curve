@@ -25,11 +25,11 @@ export function libraryTopicMockLabel(page: LibraryPage): string {
 
 type LibraryTopicMockCtaProps = {
   page: LibraryPage;
-  location: "library_mid" | "library_sticky";
+  location: "library_mid" | "library_end" | "library_sticky";
 };
 
 /**
- * One mid-article card + phone sticky bar.
+ * Mid-article + end-of-article cards, plus phone sticky bar.
  * Headline and button use different words on purpose.
  */
 export function LibraryTopicMockCta({
