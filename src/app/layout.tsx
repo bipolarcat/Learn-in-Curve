@@ -82,7 +82,10 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Learn in Curve",
     locale: "en_GB",
-    url: "/",
+    // Do not set `url` here. Next merges openGraph shallowly, so a root
+    // homepage url would leak onto every child that omits openGraph.url
+    // (Ahrefs LIC activation sprint, 2026-12-12). Each page sets og:url via
+    // `pageMetadata()` / an explicit openGraph.url matching its canonical.
     title: ROOT_TITLE,
     description: ROOT_DESCRIPTION,
     ...ogImages(SITE_URL),

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -15,20 +14,17 @@ import { tierAtLeast } from "@/lib/pmq/tiers";
 import { PmqPlanCards } from "@/components/pmq/PmqPlanCards";
 import { PmqSlySoloCheckoutButton } from "@/components/pmq/PmqSlySoloCheckoutButton";
 import { PricingBackLink } from "@/components/pmq/PricingBackLink";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import { buildTitle } from "@/lib/seo/title";
 
 const PMQ_COURSE_HREF = `/courses/${PMQ_SLUG}`;
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-  "https://www.learnincurve.com";
-
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/courses/pmq-in-5-days/pricing",
   title: buildTitle("Plans & pricing: PMQ in 5 Days"),
   description:
     "Start free with the complete APM PMQ syllabus. Upgrade for more practice, mock exams, recall activities and Insights — or add Sly with AI Pro.",
-  alternates: { canonical: `${SITE_URL}/courses/pmq-in-5-days/pricing` },
-};
+});
 
 type PmqPricingPageProps = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;

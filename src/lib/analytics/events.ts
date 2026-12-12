@@ -124,7 +124,25 @@ export function trackLoCompleted(props: { lo_number: number }): void {
   capture("lo_completed", props);
 }
 
+/** localStorage key — once per browser profile per course. */
+export function courseCompletedStorageKey(courseId: string): string {
+  return `lic_course_completed_fired:${courseId}`;
+}
+
+/**
+ * Fire course_completed at most once per user/browser per course.
+ * Completed learners revisiting LOs used to re-fire on every mount.
+ */
 export function trackCourseCompleted(props: { course_id: string }): void {
+  if (typeof window !== "undefined") {
+    try {
+      const key = courseCompletedStorageKey(props.course_id);
+      if (window.localStorage.getItem(key) === "1") return;
+      window.localStorage.setItem(key, "1");
+    } catch {
+      // Private mode / blocked storage — still send once this session via capture.
+    }
+  }
   capture("course_completed", props);
 }
 

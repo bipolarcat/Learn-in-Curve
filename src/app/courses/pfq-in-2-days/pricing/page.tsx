@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getPfqTier } from "@/lib/pfq/entitlement";
@@ -12,19 +11,16 @@ import {
 import { pfqTierAtLeast } from "@/lib/pfq/tiers";
 import { PfqPlanCards } from "@/components/pfq/PfqPlanCards";
 import { PricingBackLink } from "@/components/pmq/PricingBackLink";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import { buildTitle } from "@/lib/seo/title";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-  "https://www.learnincurve.com";
 
 const PFQ_PRICE_LABEL = formatPfqPriceGbp();
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: PFQ_PRICING_HREF,
   title: buildTitle("Plans & pricing: PFQ in 2 Days"),
   description: `Free to start, then Pro Bundle ${PFQ_PRICE_LABEL} for full insights, 565 practice questions, three timed mocks and a coverage map. AI Pro launching soon.`,
-  alternates: { canonical: `${SITE_URL}${PFQ_PRICING_HREF}` },
-};
+});
 
 type Props = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;

@@ -11,6 +11,7 @@ const SITE_URL =
 
 export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/` },
+  openGraph: { url: `${SITE_URL}/` },
 };
 
 /**

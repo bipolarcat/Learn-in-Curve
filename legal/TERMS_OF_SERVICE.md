@@ -98,7 +98,7 @@ For any questions regarding these terms, contact us at support@learnincurve.com.
 
 ---
 
-# Schedule — Courses, Free Features and Paid Features
+## Schedule — Courses, Free Features and Paid Features
 *In force from 4 December 2026*
 
 This Schedule sets out the Courses available, what is free in each, and what counts as a Paid Feature for the purposes of the 14-Day Unused Guarantee in section 8. Prices are shown on each course page and confirmed at checkout, not here.

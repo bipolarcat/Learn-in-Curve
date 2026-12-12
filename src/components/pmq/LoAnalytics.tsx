@@ -9,8 +9,11 @@ import {
 
 /**
  * Fires once per LO page mount: lo_opened, and optionally course_started /
- * course_completed. Idempotent enough for analytics — remounts re-fire;
- * PostHog funnels tolerate that better than missing the start signal.
+ * course_completed.
+ *
+ * course_completed is once per user/browser per course (localStorage), so a
+ * completed learner revisiting any LO does not re-fire the event (activation
+ * sprint item 8 / LoAnalytics remount bug).
  */
 export function LoAnalytics({
   loNumber,

@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-
 import { createClient } from "@/lib/supabase/server";
 import { getUserCourses } from "@/lib/courses";
 import { CATALOG_COURSES } from "@/lib/courses-catalog";
@@ -10,18 +8,15 @@ import {
   SOFT_NAV_BACK,
 } from "@/lib/soft-nav-back";
 import styles from "./CoursesPage.module.css";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import { buildTitle } from "@/lib/seo/title";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
-  "https://www.learnincurve.com";
-
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/courses",
   title: buildTitle("Courses"),
   description:
     "Pick your course. APM PMQ in 5 Days and PFQ in 2 Days are live — structured revision, practice questions, and timed mocks for each exam.",
-  alternates: { canonical: `${SITE_URL}/courses` },
-};
+});
 
 type CoursesPageProps = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;

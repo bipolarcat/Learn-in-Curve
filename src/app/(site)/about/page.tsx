@@ -10,16 +10,17 @@ const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
   "https://www.learnincurve.com";
 
+const ABOUT_DESCRIPTION =
+  "Sim Samaar Shened founded Learn in Curve, helping project managers prepare for the APM PMQ and PFQ with honest, practical study tools.";
+
 export const metadata: Metadata = {
   title: buildTitle("Sim Samaar Shened, Founder"),
-  description:
-    "Sim Samaar Shened is the founder of Learn in Curve, an AI-first platform helping project managers prepare for the APM PMQ and PFQ with honest, practical study tools.",
+  description: ABOUT_DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/about` },
   openGraph: {
     title: "Sim Samaar Shened, Founder of Learn in Curve",
     url: `${SITE_URL}/about`,
-    description:
-      "Sim Samaar Shened is the founder of Learn in Curve, an AI-first platform helping project managers prepare for the APM PMQ and PFQ with honest, practical study tools.",
+    description: ABOUT_DESCRIPTION,
     type: "profile",
     images: [{ url: `${SITE_URL}/brand/sim-profile.jpg` }],
   },
@@ -28,8 +29,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title: "Sim Samaar Shened, Founder of Learn in Curve",
-    description:
-      "Sim Samaar Shened is the founder of Learn in Curve, an AI-first platform helping project managers prepare for the APM PMQ and PFQ.",
+    description: ABOUT_DESCRIPTION,
     images: [`${SITE_URL}/brand/sim-profile.jpg`],
   },
 };
