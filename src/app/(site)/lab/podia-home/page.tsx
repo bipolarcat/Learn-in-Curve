@@ -2,271 +2,272 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AvatarCircles } from "@/components/ui/avatar-circles";
-import { FreeMockExamLink } from "@/components/FreeMockExamLink";
-import { ExploreCoursesLink } from "@/components/ExploreCoursesLink";
-import { HomeFaq } from "@/components/HomeFaq";
-import { HomeFounderStrip } from "@/components/HomeFounderStrip";
-import { stampCtaTealFlat } from "@/components/stamp-chip";
 import { AVATARS } from "@/lib/avatars";
 import { buildTitle } from "@/lib/seo/title";
+import styles from "./podia-home.module.css";
 
 export const metadata: Metadata = {
   title: buildTitle("Lab: Podia-style home"),
   robots: { index: false, follow: false },
 };
 
-const HERO_MOCK_CTA = `${stampCtaTealFlat} min-h-12 !w-full justify-center !normal-case !text-[15px] !font-semibold !tracking-[-0.01em] sm:!w-auto sm:!px-7`;
-
 const TRUST_IDS = AVATARS.map((a) => a.id);
 
 const PILLARS = [
   {
     eyebrow: "Free mock",
-    title: "See where you stand in 15 questions",
-    body: "Real PMQ-style formats. Instant score. Topic breakdown when you want it. No account required to start.",
+    title: "Know where you stand before you revise",
+    body: "Fifteen PMQ-style questions. Instant score. A clear topic breakdown when you want it.",
     href: "/free-mock-exam/apm-pmq",
     cta: "Try the free PMQ mock",
     image: "/Landing page/Learn the full syllabus/1.png",
-    imageAlt: "PMQ practice question on Learn in Curve",
+    imageAlt: "Practice question on Learn in Curve",
+    flip: false,
   },
   {
     eyebrow: "Course",
-    title: "Revise the syllabus in a clear path",
-    body: "Orient, learn, quiz, and seal each learning objective. Built for short sessions around a day job.",
+    title: "A path you can finish around a day job",
+    body: "Short lessons, quizzes, and progress that sticks. Built for evenings and lunch breaks, not marathon study days.",
     href: "/courses/pmq-in-5-days",
     cta: "Open PMQ in 5 Days",
-    image: "/Landing page/Learn the full syllabus/3.png",
-    imageAlt: "Learning objective pathway on Learn in Curve",
+    image: "/Landing page/Learn the full syllabus/4.png",
+    imageAlt: "Course pathway on Learn in Curve",
+    flip: true,
   },
   {
     eyebrow: "Sly",
-    title: "Ask when you are stuck",
-    body: "Exam-scoped answers, not generic PM chat. Try a few questions free, then keep going with Solo or AI Pro.",
+    title: "Unstick a topic in minutes",
+    body: "Ask exam-scoped questions when a concept will not land. Free to try. Solo or AI Pro when you want more.",
     href: "/sly",
     cta: "Meet Sly",
     image: "/Landing page/Learn the full syllabus/5.png",
-    imageAlt: "Sly AI tutor on Learn in Curve",
+    imageAlt: "Sly tutor on Learn in Curve",
+    flip: false,
+  },
+] as const;
+
+const FAQS = [
+  {
+    q: "Is it free to start?",
+    a: (
+      <>
+        Yes. Start with the free mock and the free course path.{" "}
+        <Link href="/courses/pmq-in-5-days/pricing">Pro is £20 one-off</Link> if
+        you want more practice and mocks.
+      </>
+    ),
+  },
+  {
+    q: "What is the APM PMQ pass mark?",
+    a: "The real exam pass mark is 55% (88 of 160). The free mock shows your percentage so you can see how you are tracking.",
+  },
+  {
+    q: "Is this official APM material?",
+    a: "No. Learn in Curve is not affiliated with or endorsed by APM. Our material is original revision aimed at their published syllabus.",
   },
 ] as const;
 
 /**
- * Lab preview: Podia-inspired information architecture on LIC brand.
- * Structure from Podia (space, proof, product visual, one job per section).
- * Visual language stays LIC (cream, orange, teal, Fraunces/Figtree).
- * Not live until Sim approves replacing `/`.
+ * Lab v2: Podia-calm marketing shell (near-white, soft product frames, air).
+ * LIC orange accent only. Not live until approved.
  */
 export default function PodiaHomeLabPage() {
   return (
-    <main className="min-h-[100dvh] bg-cream text-ink">
-      <div className="wrap border-b border-black/[0.06] py-4">
-        <p className="text-[12px] font-medium tracking-tight text-olive">
-          Lab · Podia-style home · not live
-        </p>
-        <p className="mt-1 max-w-[48ch] text-[13px] leading-snug text-ink/60">
-          Taking Podia&apos;s rhythm (hero + proof + product sections + founder +
-          FAQ + close), not Podia&apos;s colours.{" "}
-          <Link href="/" className="font-semibold text-orange underline-offset-2 hover:underline">
-            Live home
-          </Link>
-        </p>
+    <div className={styles.page}>
+      <div className={styles.labNote}>
+        <div className={styles.wrap} style={{ padding: "0.85rem 0" }}>
+          <p style={{ margin: 0, fontSize: 12, color: "rgb(26 24 20 / 0.55)" }}>
+            Lab · Podia-calm home v2 · not live ·{" "}
+            <Link href="/" style={{ color: "#d5501f", fontWeight: 600 }}>
+              Live home
+            </Link>
+          </p>
+        </div>
       </div>
 
-      {/* Hero - one promise, one primary CTA, product visual */}
-      <section className="wrap pb-12 pt-8 sm:pb-16 sm:pt-12">
-        <div className="mx-auto grid max-w-[68rem] items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
-          <div className="text-center lg:text-left">
-            <p className="font-body text-[13px] font-bold tracking-[0.1em] text-teal uppercase">
-              APM PMQ and PFQ revision
-            </p>
-            <h1 className="mt-3 text-balance font-display text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-ink">
-              Stop re-reading.
-              <br />
-              Start revising that{" "}
-              <span className="italic text-orange">works</span>.
+      <section className={styles.hero}>
+        <div className={`${styles.wrap} ${styles.heroGrid}`}>
+          <div>
+            <p className={styles.eyebrow}>APM PMQ and PFQ exam revision</p>
+            <h1 className={styles.title}>
+              Revise in a way that actually{" "}
+              <span className={styles.accent}>sticks</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-[36ch] text-pretty font-body text-[16px] leading-relaxed text-ink/75 lg:mx-0 sm:text-[18px]">
-              Free mock, structured lessons, and Sly when you get stuck. Built
-              for the APM exams - not generic project-management fluff.
+            <p className={styles.lede}>
+              Free mock. Clear lessons. Sly when you get stuck. Built for people
+              who need to pass, not collect another PDF.
             </p>
-            <div className="mt-7 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:justify-start sm:justify-center">
-              <FreeMockExamLink
-                className={HERO_MOCK_CTA}
-                from="home"
+            <div className={styles.ctaRow}>
+              <Link
                 href="/free-mock-exam/apm-pmq"
-                label="Try the free PMQ mock"
-                location="home_hero"
-                freeMockCta={{ location: "home_hero" }}
-              />
-              <ExploreCoursesLink
-                className="inline-flex min-h-12 items-center justify-center px-2 text-[14px] font-semibold text-ink/70 underline decoration-ink/20 underline-offset-4 hover:text-ink"
-                label="Explore courses"
-                showArrow={false}
-              />
+                className={styles.primaryCta}
+              >
+                Try the free PMQ mock
+              </Link>
+              <Link href="/courses" className={styles.secondaryCta}>
+                Explore courses
+              </Link>
             </div>
-            <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:gap-3 lg:justify-start">
+            <div className={styles.trust}>
               <AvatarCircles avatarIds={TRUST_IDS} />
-              <p className="font-body text-[13px] font-semibold text-ink/65">
-                Trusted by 200+ learners
-              </p>
+              <p className={styles.trustLabel}>Trusted by 200+ learners</p>
             </div>
           </div>
 
-          <ProductScoreVisual />
+          <div className={styles.productFrame} aria-hidden>
+            <div className={styles.productChrome}>
+              <span className={styles.dot} />
+              <span className={styles.dot} />
+              <span className={styles.dot} />
+            </div>
+            <div className={styles.productBody}>
+              <p className={styles.productEyebrow}>Mock complete</p>
+              <p className={styles.productScore}>73%</p>
+              <p className={styles.productMeta}>
+                11 of 15 correct. Real exam pass mark is 55%.
+              </p>
+              <div className={styles.bars}>
+                {[
+                  { label: "Life cycles", pct: 100 },
+                  { label: "Risk", pct: 67 },
+                  { label: "Stakeholders", pct: 50 },
+                ].map((row) => (
+                  <div key={row.label} className={styles.barRow}>
+                    <span>{row.label}</span>
+                    <div className={styles.barTrack}>
+                      <div
+                        className={styles.barFill}
+                        style={{ width: `${row.pct}%` }}
+                      />
+                    </div>
+                    <span style={{ textAlign: "right", color: "rgb(26 24 20 / 0.5)" }}>
+                      {row.pct}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Proof strip */}
-      <section className="border-y border-black/[0.06] bg-paper/80">
-        <div className="wrap grid gap-6 py-8 sm:grid-cols-3 sm:gap-4 sm:py-10">
+      <section className={styles.proof}>
+        <div className={`${styles.wrap} ${styles.proofGrid}`}>
           {[
-            { k: "200+", v: "learners revising with LIC" },
-            { k: "15 Q", v: "free PMQ mock to start" },
-            { k: "£20", v: "Pro one-off if you want more" },
-          ].map((stat) => (
-            <div key={stat.k} className="text-center sm:text-left">
-              <p className="font-display text-[2rem] font-bold tracking-[-0.04em] text-ink">
-                {stat.k}
-              </p>
-              <p className="mt-1 font-body text-[14px] text-ink/60">{stat.v}</p>
+            { n: "200+", l: "learners already revising here" },
+            { n: "15", l: "questions in the free PMQ mock" },
+            { n: "£20", l: "one-off Pro if you want more" },
+          ].map((item) => (
+            <div key={item.n}>
+              <p className={styles.proofNum}>{item.n}</p>
+              <p className={styles.proofLabel}>{item.l}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Product pillars - alternating, one job each */}
-      <section className="wrap space-y-16 py-14 sm:space-y-20 sm:py-20">
-        <div className="mx-auto max-w-[40rem] text-center">
-          <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.15rem)] font-bold tracking-[-0.03em] text-ink">
-            Everything you need to revise properly
-          </h2>
-          <p className="mt-3 font-body text-[15px] leading-relaxed text-ink/65">
-            Mock first. Course when you are ready. Sly when a topic will not
-            stick.
-          </p>
-        </div>
+      <section className={styles.section}>
+        <div className={styles.wrap}>
+          <div className={styles.sectionHead}>
+            <h2 className={styles.sectionTitle}>
+              One place to prepare properly
+            </h2>
+            <p className={styles.sectionLede}>
+              Mock first. Course when you are ready. Help when a topic will not
+              stick.
+            </p>
+          </div>
 
-        {PILLARS.map((pillar, i) => {
-          const flip = i % 2 === 1;
-          return (
+          {PILLARS.map((pillar) => (
             <article
               key={pillar.title}
-              className={`mx-auto grid max-w-[64rem] items-center gap-8 lg:grid-cols-2 lg:gap-12 ${
-                flip ? "lg:[&>*:first-child]:order-2" : ""
-              }`}
+              className={`${styles.pillar} ${pillar.flip ? styles.pillarFlip : ""}`}
             >
-              <div className={flip ? "lg:pl-4" : "lg:pr-4"}>
-                <p className="font-body text-[12px] font-bold tracking-[0.08em] text-teal uppercase">
-                  {pillar.eyebrow}
-                </p>
-                <h3 className="mt-2 font-display text-[clamp(1.35rem,2.6vw,1.85rem)] font-bold tracking-[-0.03em] text-ink">
-                  {pillar.title}
-                </h3>
-                <p className="mt-3 max-w-[40ch] font-body text-[15px] leading-relaxed text-ink/70">
-                  {pillar.body}
-                </p>
-                <Link
-                  href={pillar.href}
-                  className="mt-5 inline-flex min-h-11 items-center font-body text-[14px] font-semibold text-orange underline-offset-4 hover:underline"
-                >
+              <div className={styles.pillarCopy}>
+                <p className={styles.pillarEyebrow}>{pillar.eyebrow}</p>
+                <h3 className={styles.pillarTitle}>{pillar.title}</h3>
+                <p className={styles.pillarBody}>{pillar.body}</p>
+                <Link href={pillar.href} className={styles.pillarLink}>
                   {pillar.cta}
                 </Link>
               </div>
-              <div className="relative aspect-[16/11] overflow-hidden rounded-2xl border border-black/[0.08] bg-sand/40 shadow-[0_12px_40px_rgb(var(--ink-rgb)_/_0.08)]">
+              <div className={styles.pillarMedia}>
                 <Image
                   src={pillar.image}
                   alt={pillar.imageAlt}
                   fill
                   className="object-cover object-top"
-                  sizes="(max-width: 1024px) 100vw, 32rem"
+                  sizes="(max-width: 900px) 100vw, 34rem"
                 />
               </div>
             </article>
-          );
-        })}
+          ))}
+        </div>
       </section>
 
-      <HomeFounderStrip />
+      <section className={styles.founder}>
+        <div className={styles.wrap}>
+          <div className={styles.founderInner}>
+            <div className={styles.founderPhoto}>
+              <Image
+                src="/brand/sim-profile.jpg"
+                alt=""
+                fill
+                sizes="80px"
+                className="object-cover object-top"
+              />
+            </div>
+            <div>
+              <p className={styles.founderKicker}>Built by a PMQ holder</p>
+              <p className={styles.founderQuote}>
+                Sim Samaar Shened founded Learn in Curve after sitting the APM
+                PMQ, so the product follows how the exam actually works.
+              </p>
+              <p className={styles.founderMeta}>
+                <Link href="/about">About Sim</Link>
+                {" · "}
+                Free to start. Upgrade only if it earns it.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <HomeFaq />
+      <section className={styles.faq}>
+        <div className={styles.wrap}>
+          <div className={styles.sectionHead}>
+            <h2 className={styles.sectionTitle}>Questions, answered</h2>
+          </div>
+          <div className={styles.faqList}>
+            {FAQS.map((item) => (
+              <details key={item.q} className={styles.faqItem}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      {/* Close - Podia-style final ask */}
-      <section className="border-t border-black/[0.06] bg-ink text-cream">
-        <div className="wrap py-14 text-center sm:py-16">
-          <h2 className="font-display text-[clamp(1.5rem,3.4vw,2.25rem)] font-bold tracking-[-0.03em]">
-            Ready when you are
-          </h2>
-          <p className="mx-auto mt-3 max-w-[36ch] font-body text-[15px] leading-relaxed text-cream/70">
-            Start with the free PMQ mock. Upgrade only if the course earns it.
+      <section className={styles.close}>
+        <div className={styles.wrap}>
+          <h2 className={styles.closeTitle}>Start with the free mock</h2>
+          <p className={styles.closeLede}>
+            Fifteen questions. Instant score. No account needed to begin.
           </p>
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <FreeMockExamLink
-              className={`${stampCtaTealFlat} min-h-12 !normal-case !text-[15px] !font-semibold`}
-              from="home"
-              href="/free-mock-exam/apm-pmq"
-              label="Try the free PMQ mock"
-              location="home_hero"
-              freeMockCta={{ location: "home_hero" }}
-            />
+          <div className={styles.closeCtas}>
             <Link
-              href="/auth/sign-up"
-              className="inline-flex min-h-12 items-center justify-center px-3 text-[14px] font-semibold text-cream/80 underline decoration-cream/25 underline-offset-4 hover:text-cream"
+              href="/free-mock-exam/apm-pmq"
+              className={styles.primaryCta}
             >
+              Try the free PMQ mock
+            </Link>
+            <Link href="/auth/sign-up" className={styles.closeSecondary}>
               Create a free account
             </Link>
           </div>
         </div>
       </section>
-    </main>
-  );
-}
-
-/** Hero product visual - score-first mock UI (no mascot in the first viewport). */
-function ProductScoreVisual() {
-  return (
-    <div
-      className="relative mx-auto w-full max-w-[26rem] lg:max-w-none"
-      aria-hidden
-    >
-      <div className="rounded-[1.35rem] border border-black/[0.08] bg-paper p-5 shadow-[0_20px_50px_rgb(var(--ink-rgb)_/_0.12)] sm:p-6">
-        <p className="font-body text-[12px] font-medium tracking-tight text-olive">
-          Mock complete
-        </p>
-        <p className="mt-2 font-display text-[3rem] font-bold leading-none tracking-[-0.05em] text-ink">
-          73%
-        </p>
-        <p className="mt-2 font-body text-[14px] text-ink/65">
-          11 of 15 correct. Pass mark for the real exam is 55%.
-        </p>
-        <div className="mt-5 space-y-2 border-t border-black/[0.08] pt-4">
-          {[
-            { label: "Life cycles", pct: 100 },
-            { label: "Risk", pct: 67 },
-            { label: "Stakeholders", pct: 50 },
-          ].map((row) => (
-            <div key={row.label} className="flex items-center gap-3">
-              <span className="w-[6.5rem] shrink-0 font-body text-[12px] text-ink/70">
-                {row.label}
-              </span>
-              <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-ink/[0.08]">
-                <div
-                  className="h-full rounded-full bg-teal"
-                  style={{ width: `${row.pct}%` }}
-                />
-              </div>
-              <span className="w-8 text-right font-body text-[12px] tabular-nums text-ink/55">
-                {row.pct}%
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 font-body text-[12px] text-ink/45">
-          This is the kind of result screen learners see after the free mock.
-        </p>
-      </div>
-      <div
-        className="pointer-events-none absolute -right-3 -top-3 hidden size-16 rounded-full bg-orange/15 blur-2xl sm:block"
-        aria-hidden
-      />
     </div>
   );
 }

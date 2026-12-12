@@ -19,6 +19,8 @@ Phase 1 platform shell - in progress. Next.js app scaffolded at repo root with S
 - No users, revenue, or infrastructure stood up for the new platform yet (no Supabase project, no Stripe account, no deployment) - the 60 logins are on the existing standalone "PMQ in 5 days" site.
 - **How the backlog gets built:** Claude plans/specs/grooms Linear/verifies; **Cursor** (a separate AI coding agent Sim runs locally) executes the actual code changes, picking up work from `cursor-prompt-*.md` files Claude writes in `cursor-prompts/` (they lived at the project root until 2026-09-15). Full definition in `CLAUDE.md` under "Collaborators & tools" - check there first if a session ever seems unsure what "Cursor" refers to.
 
+- **2026-12-12** - Podia home lab v2 (`/lab/podia-home`): near-white calm shell (`podia-home.module.css`), soft product score frame in hero, pill orange CTA, airy proof/pillars/founder/FAQ. Deliberately not cream-ticket stamp chrome. Live `/` unchanged pending Sim review.
+
 - **2026-12-12** - Standing rule: no em dashes (Unicode U+2014) anywhere in the project. Added `.cursor/rules/no-em-dash.mdc` (alwaysApply); documentation-discipline decision-log format uses ` - `; bulk-replaced existing U+2014 across repo text files (src, docs, rules, etc.). Prefer hyphen or colon instead.
 
 - **2026-12-12** - v4 scope expanded (Sim): do **not** milestone-bump to 4.0 yet - current OTP/trust polish alone is not enough. Version 4 will include (1) Podia-inspired marketing redesign, (2) full `/sly` production deployment (plan TBD from Sim), plus OTP + home trust already in flight. Redesign starts as lab preview `/lab/podia-home` before replacing live `/`.
