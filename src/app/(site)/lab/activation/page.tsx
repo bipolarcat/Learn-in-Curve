@@ -18,8 +18,8 @@ const PREVIEWS = [
   {
     href: "/lab/activation/home-cta",
     title: "3 · Mobile home: free mock primary",
-    blurb:
-      "First viewport at phone width — one primary CTA to the free PMQ mock.",
+      blurb:
+      "Phone first screen: one primary CTA to the free PMQ mock.",
   },
   {
     href: "/lab/activation/library-cta",
@@ -39,7 +39,7 @@ const PREVIEWS = [
 ] as const;
 
 /**
- * Activation sprint design gate — look here before product code for items 2–6.
+ * Activation sprint design gate. Look here before product code for items 2-6.
  */
 export default function ActivationLabIndexPage() {
   return (
@@ -52,8 +52,8 @@ export default function ActivationLabIndexPage() {
           Activation previews
         </h1>
         <p className="mt-2 max-w-[42ch] text-[14px] leading-relaxed text-ink/65">
-          Approve the look here. Product routes stay unchanged until you say
-          ship. Hard-refresh on your phone at the LAN URL.
+          Look here first. Nothing goes live until you say ship. Hard-refresh
+          on your phone.
         </p>
 
         <ul className="mt-8 grid gap-3" role="list">

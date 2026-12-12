@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FreeMockExamLink } from "@/components/FreeMockExamLink";
 import { ExploreCoursesLink } from "@/components/ExploreCoursesLink";
-import {
-  stampCtaTealFlat,
-} from "@/components/stamp-chip";
+import { stampCtaTealFlat } from "@/components/stamp-chip";
 import { marketingActionSecondary } from "@/components/ui/semantic";
 import { buildTitle } from "@/lib/seo/title";
 
@@ -16,77 +14,102 @@ export const metadata: Metadata = {
 const PRIMARY =
   `${stampCtaTealFlat} min-h-11 !w-full justify-center !normal-case !text-[14px] !font-semibold !tracking-[-0.01em]`;
 
-const SECONDARY =
-  `${marketingActionSecondary} min-h-11 !w-full justify-center !normal-case !text-[13px] !font-medium !tracking-[-0.01em] !opacity-90`;
+const SECONDARY_TEXT =
+  "inline-flex min-h-11 w-full items-center justify-center text-[13px] font-medium text-ink/55 underline decoration-ink/20 underline-offset-2";
 
 /**
- * Design preview for activation item 3 — phone-first home CTAs.
- * Resize to 375px or open on your phone.
+ * Item 3: on a phone, first screen = one real button (free mock).
+ * Explore becomes a quiet text link, not a second big button.
  */
 export default function HomeCtaPreviewPage() {
   return (
-    <main className="min-h-[100dvh] bg-paper">
+    <main className="min-h-[100dvh] bg-paper pb-10">
       <div className="wrap py-6">
         <p className="text-[12px] font-medium tracking-tight text-olive">
-          Preview · item 3 · aim for 375px width
+          Preview · item 3 · phone width
         </p>
         <h1 className="mt-1.5 font-display text-[1.25rem] font-bold tracking-[-0.03em] text-ink">
-          Mobile first screen
+          Mobile home: one main button
         </h1>
-        <p className="mt-1.5 max-w-[40ch] text-[13px] leading-relaxed text-ink/60">
-          Proposal: one primary button in the first viewport. Explore Courses
-          stays, but clearly secondary.{" "}
+        <p className="mt-2 max-w-[40ch] text-[14px] leading-relaxed text-ink/65">
+          Today the phone shows two big buttons. Proposal: only the free mock
+          is a button. Explore courses is a text link under it.
+        </p>
+        <p className="mt-2 text-[13px] text-ink/50">
           <Link
             href="/lab/activation"
             className="underline decoration-ink/25 underline-offset-2"
           >
             All previews
           </Link>
+          {" · "}
+          <Link href="/" className="underline decoration-ink/25 underline-offset-2">
+            Live home
+          </Link>
         </p>
       </div>
 
-      {/* Simulated first viewport */}
-      <section
-        aria-label="Proposed first viewport"
-        className="mx-auto flex min-h-[70dvh] w-full max-w-[24rem] flex-col border-x border-ink/10 bg-[color-mix(in_srgb,var(--sand)_55%,rgb(var(--paper-rgb)))] px-4 pb-8 pt-6 sm:max-w-[28rem]"
-      >
-        <p className="text-center font-body text-[13px] font-bold tracking-[0.1em] text-teal">
-          Project Management Exam Revision
-        </p>
-        <h2 className="mt-3 text-balance text-center font-display text-[1.85rem] font-semibold leading-[1.1] tracking-[-0.03em] text-ink">
-          PFQ or PMQ.
-          <br />
-          Wherever you are on the{" "}
-          <span className="italic text-orange">curve.</span>
-        </h2>
-        <p className="mx-auto mt-3 max-w-[28ch] text-center font-body text-[14px] leading-relaxed text-ink/75">
-          Stop re-reading. Start revising with 1,000+ practice questions and
-          full mock exams.
-        </p>
+      <div className="mx-auto grid max-w-[24rem] gap-6 px-4 sm:max-w-[52rem] sm:grid-cols-2">
+        <section
+          aria-label="Today"
+          className="rounded-xl border border-black/[0.08] bg-sand/40 px-4 py-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink/45">
+            Today
+          </p>
+          <p className="mt-4 text-center font-display text-[1.35rem] font-semibold leading-tight text-ink">
+            PFQ or PMQ.
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5">
+            <FreeMockExamLink
+              className={PRIMARY}
+              from="home"
+              href="/free-mock-exam/apm-pmq"
+              label="Try the free PMQ mock"
+              location="lab_activation_home_before"
+              freeMockCta={{ location: "lab_activation_home_before" }}
+            />
+            <ExploreCoursesLink
+              className={`${marketingActionSecondary} !w-full justify-center !normal-case !text-[13px] !font-semibold`}
+              label="Explore Courses"
+              showArrow={false}
+            />
+          </div>
+          <p className="mt-3 text-center text-[12px] text-ink/45">
+            Two equal-looking buttons
+          </p>
+        </section>
 
-        <div className="mt-auto flex w-full flex-col gap-2.5 pt-8">
-          <FreeMockExamLink
-            className={PRIMARY}
-            from="home"
-            href="/free-mock-exam/apm-pmq"
-            label="Try the free PMQ mock"
-            location="lab_activation_home"
-            freeMockCta={{ location: "lab_activation_home" }}
-          />
-          <ExploreCoursesLink
-            className={SECONDARY}
-            label="Explore courses"
-            showArrow={false}
-          />
-        </div>
-      </section>
-
-      <p className="wrap mt-6 pb-10 text-center text-[12px] text-ink/45">
-        Compare with live home:{" "}
-        <Link href="/" className="underline underline-offset-2">
-          /
-        </Link>
-      </p>
+        <section
+          aria-label="Proposed"
+          className="rounded-xl border border-teal/30 bg-[color-mix(in_srgb,var(--teal)_8%,rgb(var(--paper-rgb)))] px-4 py-5"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-teal">
+            Proposed
+          </p>
+          <p className="mt-4 text-center font-display text-[1.35rem] font-semibold leading-tight text-ink">
+            PFQ or PMQ.
+          </p>
+          <div className="mt-6 flex flex-col gap-1">
+            <FreeMockExamLink
+              className={PRIMARY}
+              from="home"
+              href="/free-mock-exam/apm-pmq"
+              label="Try the free PMQ mock"
+              location="lab_activation_home_after"
+              freeMockCta={{ location: "lab_activation_home_after" }}
+            />
+            <ExploreCoursesLink
+              className={SECONDARY_TEXT}
+              label="Explore courses"
+              showArrow={false}
+            />
+          </div>
+          <p className="mt-3 text-center text-[12px] text-teal/80">
+            One button. Explore is a link.
+          </p>
+        </section>
+      </div>
     </main>
   );
 }
