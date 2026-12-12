@@ -192,7 +192,7 @@ export function PmqHeroStats() {
         href="/free-mock-exam/apm-pmq"
         className="hover:text-orange transition-colors"
       >
-        Free readiness check
+        Free PMQ mock
       </Link>
       <span className="text-ink/30" aria-hidden>
         ·

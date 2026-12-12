@@ -486,7 +486,7 @@ export function FreeMockExamClient({
       </div>
 
       <div className={styles.body}>
-        <div className={styles.runner} aria-label={`Free ${config.mark} readiness check`}>
+        <div className={styles.runner} aria-label={`Free ${config.mark} mock`}>
           <div className={styles.qRail}>
             <div
               className={styles.qGrid}

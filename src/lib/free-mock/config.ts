@@ -71,9 +71,9 @@ export const FREE_MOCK_EXAMS: Record<FreeMockExamId, FreeMockExamConfig> = {
     breakdownNoun: "learning objective",
     breakdownNounPlural: "learning objectives",
     disclaimer: LIBRARY_HUB_APM_DISCLAIMER,
-    pageTitle: "Free APM PMQ Mock Exam - 15-Question Readiness Check",
+    pageTitle: "Free APM PMQ Mock Exam",
     pageDescription:
-      "Take a free 15-question APM PMQ readiness check in real exam format. See which learning objectives to revise first - no account required.",
+      "Take a free 15-question APM PMQ mock exam in real exam format. See which learning objectives to revise first - no account required.",
     heroSupport:
       "Test yourself with real APM PMQ-style questions covering multiple choice, scenario-based, and select-from-list formats.",
     gatePrompt:
@@ -83,11 +83,11 @@ export const FREE_MOCK_EXAMS: Record<FreeMockExamId, FreeMockExamConfig> = {
     faqs: [
       {
         q: "Is this the full APM PMQ mock exam?",
-        a: "No. This is a free 15-question readiness check using the same question styles as the real APM PMQ (multiple choice, scenario, and select-from-list). The full timed mock papers live inside the PMQ in 5 Days course.",
+        a: "No. This is a free 15-question PMQ mock using the same question styles as the real APM PMQ (multiple choice, scenario, and select-from-list). The full timed mock papers live inside the PMQ in 5 Days course.",
       },
       {
         q: "Do I need an account?",
-        a: "No account is required to take the check. After you finish, enter your email to unlock your learning-objective breakdown. Creating an account is optional if you want to start the 5-day revision plan.",
+        a: "No account is required to take the free mock. After you finish, enter your email to unlock your learning-objective breakdown. Creating an account is optional if you want to start the 5-day revision plan.",
       },
       {
         q: "Is Learn in Curve affiliated with APM?",
