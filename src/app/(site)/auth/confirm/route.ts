@@ -5,6 +5,7 @@ import {
   readAuthNextCookie,
   resolveAuthDestination,
 } from "@/lib/auth-return";
+import { resolvePostConfirmPath } from "@/lib/auth-post-confirm";
 import { createClient } from "@/lib/supabase/server";
 import { syncThemeCookieFromProfile } from "@/lib/profile-actions";
 import { getSiteOrigin } from "@/lib/site-origin";
@@ -89,7 +90,17 @@ export async function GET(request: Request) {
       // Seed the theme mirror cookie before the first render so a dark-mode
       // user doesn't land light-then-dark. Same reason as /auth/callback.
       await syncThemeCookieFromProfile();
-      const response = NextResponse.redirect(new URL(nextPath, origin));
+
+      // New users with no lessons yet → Lesson 1 (activation sprint item 2).
+      // Explicit next= / cookie destination still wins.
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const destination = user
+        ? await resolvePostConfirmPath(supabase, user.id, nextPath)
+        : nextPath;
+
+      const response = NextResponse.redirect(new URL(destination, origin));
       response.cookies.set(AUTH_NEXT_COOKIE, "", { path: "/", maxAge: 0 });
       return response;
     }

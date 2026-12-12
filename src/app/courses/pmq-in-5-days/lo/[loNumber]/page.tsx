@@ -20,6 +20,7 @@ import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
 import { redactPmqInsights } from "@/lib/pmq/redact-insights";
 import { LoStudyJourney } from "@/components/pmq/LoStudyJourney";
 import { LoAnalytics } from "@/components/pmq/LoAnalytics";
+import { Lesson1WelcomeStrip } from "@/components/pmq/Lesson1WelcomeStrip";
 import type { LoStageId } from "@/lib/pmq/lo-stages";
 import { AiTutorPanel } from "@/components/pmq/AiTutorPanel";
 import { DemoBanner } from "@/components/pmq/DemoBanner";
@@ -30,11 +31,17 @@ import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 
 type LoPageProps = {
   params: Promise<{ loNumber: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function PmqLoPage({ params }: LoPageProps) {
+export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
   const { loNumber: loNumberRaw } = await params;
   const loNumber = Number(loNumberRaw);
+  const query = (await searchParams) ?? {};
+  const welcomeRaw = query.welcome;
+  const showWelcome =
+    loNumber === 1 &&
+    (Array.isArray(welcomeRaw) ? welcomeRaw[0] : welcomeRaw) === "1";
 
   if (!Number.isInteger(loNumber) || loNumber < 1 || loNumber > 24) {
     notFound();
@@ -155,6 +162,8 @@ export default async function PmqLoPage({ params }: LoPageProps) {
         isFirstLoVisit={isFirstLoVisit}
         courseJustCompleted={courseJustCompleted}
       />
+
+      {showWelcome ? <Lesson1WelcomeStrip /> : null}
 
       <LoStudyJourney
         loNumber={loNumber}

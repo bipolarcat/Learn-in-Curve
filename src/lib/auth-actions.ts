@@ -1,6 +1,8 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { getSafeNextPath } from "@/lib/auth-next";
+import { resolvePostConfirmPath } from "@/lib/auth-post-confirm";
 
 /**
  * Server-side "is this browser signed in yet?" check for the check-inbox card.
@@ -28,5 +30,25 @@ export async function hasConfirmedSession(): Promise<boolean> {
     return !error && Boolean(data.user);
   } catch {
     return false;
+  }
+}
+
+/**
+ * Check-inbox Continue destination after the email link has been opened.
+ * New users with no PMQ progress → Lesson 1; otherwise honour next / dashboard.
+ */
+export async function resolveConfirmedContinuePath(
+  requestedNext?: string | null,
+): Promise<string> {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+    if (error || !user) return getSafeNextPath(requestedNext);
+    return resolvePostConfirmPath(supabase, user.id, requestedNext);
+  } catch {
+    return getSafeNextPath(requestedNext);
   }
 }

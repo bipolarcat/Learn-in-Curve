@@ -31,7 +31,12 @@ type FreeMockExamLinkProps = {
   from?: SoftNavFrom;
   /** Fires `free_mock_cta_clicked` in addition to the generic CTA event. */
   freeMockCta?: {
-    location: "library_top" | "library_end" | "home_hero";
+    location:
+      | "library_top"
+      | "library_mid"
+      | "library_end"
+      | "library_sticky"
+      | "home_hero";
     slug?: string;
   };
 };

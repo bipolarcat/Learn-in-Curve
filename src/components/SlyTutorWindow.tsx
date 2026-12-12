@@ -18,15 +18,20 @@ import { PMQ_SLUG } from "@/lib/pmq/constants";
 import { getPmqPlan, PMQ_PREVIEW_HREF } from "@/lib/pmq/plans";
 import { GUEST_TIER_MESSAGE_CAP } from "@/lib/tutor/constants";
 import { useGuestSlyChat } from "@/lib/tutor/use-guest-sly-chat";
-import { trackTutorOpened } from "@/lib/analytics/events";
+import {
+  trackTutorOpened,
+  trackTutorStarterPromptClicked,
+} from "@/lib/analytics/events";
 
 /** Chat row face size — large enough to read ears / animal detail. */
 const FACE_PX = 26;
+const GREETING =
+  "Hi. I'm Sly. Ask me anything about the APM PMQ, or tap a starter below.";
 const SUGGESTIONS = [
-  "What is the APM PMQ exam actually testing?",
-  "Explain stakeholder management in plain English",
-  "Give me one exam-technique tip for scenario questions",
-];
+  "Quiz me on one topic",
+  "What's the difference between a risk and an issue?",
+  "What does the PMQ exam cover?",
+] as const;
 
 /**
  * Live landing-page Sly window — modern chat shell (Cursor/Claude feel).
@@ -153,17 +158,17 @@ export function SlyTutorWindow({ isSignedIn }: { isSignedIn: boolean }) {
                           : "Sly’s free trial is taking a short break"}
                       </p>
                     ) : null}
-                    <p
-                      className={`m-0 text-[13px] leading-relaxed text-ink/65 text-pretty ${
-                        isSignedIn || unavailable ? "mt-1.5" : ""
-                      }`}
-                    >
-                      {isSignedIn
-                        ? "Open your course to keep studying."
-                        : unavailable
-                          ? "Create a free account to keep learning in the meantime."
-                          : "Type your question or choose a prompt"}
-                    </p>
+                    {isSignedIn || unavailable ? (
+                      <p className="m-0 mt-1.5 text-[13px] leading-relaxed text-ink/65 text-pretty">
+                        {isSignedIn
+                          ? "Open your course to keep studying."
+                          : "Create a free account to keep learning in the meantime."}
+                      </p>
+                    ) : (
+                      <div className="mt-2 max-w-[90%] rounded-2xl rounded-tl-md bg-sand px-3.5 py-2.5 text-[14px] leading-snug text-ink">
+                        {GREETING}
+                      </div>
+                    )}
                   </div>
                   {!isSignedIn && !composerLocked ? (
                     <div
@@ -176,7 +181,13 @@ export function SlyTutorWindow({ isSignedIn }: { isSignedIn: boolean }) {
                         <button
                           key={suggestion}
                           type="button"
-                          onClick={() => void send(suggestion)}
+                          onClick={() => {
+                            trackTutorStarterPromptClicked({
+                              surface: "guest",
+                              prompt: suggestion,
+                            });
+                            void send(suggestion);
+                          }}
                           disabled={sending || !chipsReady}
                           className={`${showcase.suggestChip} min-h-11 w-full text-left`}
                         >

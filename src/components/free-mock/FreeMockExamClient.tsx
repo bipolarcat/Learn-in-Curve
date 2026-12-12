@@ -243,24 +243,40 @@ export function FreeMockExamClient({
   };
 
   if (phase === "gate") {
+    const pct =
+      maxScore > 0 ? Math.round((localScore / maxScore) * 100) : 0;
     return (
       <section
-        className="rounded-xl border border-ink/10 bg-paper px-5 py-6 sm:px-7 sm:py-8"
+        className="rounded-xl border border-black/[0.08] bg-paper px-5 py-6 sm:px-7 sm:py-8"
         aria-labelledby="free-mock-gate-title"
       >
-        <p className="m-0 font-body text-[11px] font-bold uppercase tracking-[0.14em] text-orange">
-          Results ready
+        <p className="m-0 font-body text-[12px] font-medium tracking-tight text-olive">
+          Mock complete
         </p>
-        <h2
+        <p
           id="free-mock-gate-title"
-          className="m-0 mt-2 font-display text-[1.65rem] font-semibold leading-tight tracking-[-0.02em] text-ink"
+          className="m-0 mt-2 font-display text-[2.5rem] font-bold leading-none tracking-[-0.04em] text-ink"
         >
-          You scored {localScore}/{maxScore}.
-        </h2>
-        <p className="mt-3 max-w-[36rem] font-body text-[15px] leading-relaxed text-ink/75">
-          {config.gatePrompt}
+          {pct}%
         </p>
-        <form onSubmit={handleGateSubmit} className="mt-6 flex max-w-md flex-col gap-4">
+        <p className="mt-2 font-body text-[15px] leading-relaxed text-ink/75">
+          {localScore} of {maxScore} correct. Pass mark for the real exam is
+          60%.
+        </p>
+
+        <form
+          onSubmit={handleGateSubmit}
+          className="mt-6 flex max-w-md flex-col gap-4 border-t border-black/[0.08] pt-5"
+        >
+          <div>
+            <p className="m-0 font-body text-[13px] font-semibold text-ink">
+              See which topics to revise
+            </p>
+            <p className="mt-1 font-body text-[12px] leading-snug text-ink/55">
+              Email unlocks your per-topic breakdown. This is not marketing
+              consent.
+            </p>
+          </div>
           <label className="flex flex-col gap-1.5">
             <span className="font-body text-[13px] font-semibold text-ink">
               Email
@@ -272,8 +288,8 @@ export function FreeMockExamClient({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="min-h-11 rounded-lg border border-ink/15 bg-paper px-3.5 font-body text-[15px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-orange"
-              placeholder="you@example.com"
+              className="min-h-11 rounded-xl border border-black/[0.08] bg-paper px-3.5 font-body text-[16px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-orange"
+              placeholder="you@email.com"
             />
           </label>
           <label className="flex items-start gap-2.5 font-body text-[13px] leading-snug text-ink/80">
@@ -285,7 +301,10 @@ export function FreeMockExamClient({
             />
             <span>
               {config.marketingConsentLabel} See our{" "}
-              <Link href="/privacy" className="text-orange underline-offset-2 hover:underline">
+              <Link
+                href="/privacy"
+                className="text-orange underline-offset-2 hover:underline"
+              >
                 Privacy Policy
               </Link>
               .
@@ -300,13 +319,20 @@ export function FreeMockExamClient({
             type="submit"
             disabled={submitting}
             aria-busy={submitting}
-            aria-label={submitting ? "Saving results" : "Show my results"}
-            className={`${stampCtaPrimary} !normal-case !tracking-[-0.01em] self-start disabled:opacity-60`}
+            aria-label={
+              submitting ? "Saving results" : "Show my topic breakdown"
+            }
+            className={`${stampCtaPrimary} !normal-case !tracking-[-0.01em] w-full disabled:opacity-60 sm:w-auto sm:self-start`}
           >
             {submitting ? (
-              <Spinner variant="bars" size={16} className="text-current" aria-hidden />
+              <Spinner
+                variant="bars"
+                size={16}
+                className="text-current"
+                aria-hidden
+              />
             ) : (
-              "Show my results"
+              "Show my topic breakdown"
             )}
           </button>
         </form>

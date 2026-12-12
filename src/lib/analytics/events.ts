@@ -296,6 +296,19 @@ export function trackTutorMessageSent(props: {
   });
 }
 
+/** Guest/tutor empty-state chip tap (activation sprint item 5). */
+export function trackTutorStarterPromptClicked(props: {
+  surface: AnalyticsSurface;
+  prompt: string;
+  course?: string;
+}): void {
+  capture("tutor_starter_prompt_clicked", {
+    surface: props.surface,
+    course: props.course ?? ANALYTICS_COURSE_PMQ,
+    prompt: props.prompt,
+  });
+}
+
 export function trackTutorLimitHit(props: {
   surface: AnalyticsSurface;
   limit_type: string;
@@ -453,7 +466,12 @@ export function trackFreeMockCompleted(props: {
 }
 
 export function trackFreeMockCtaClicked(props: {
-  location: "library_top" | "library_end" | "home_hero";
+  location:
+    | "library_top"
+    | "library_mid"
+    | "library_end"
+    | "library_sticky"
+    | "home_hero";
   slug?: string;
 }): void {
   capture("free_mock_cta_clicked", props);

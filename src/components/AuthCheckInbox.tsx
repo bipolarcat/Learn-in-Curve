@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { hasConfirmedSession } from "@/lib/auth-actions";
-import { DEFAULT_AUTH_NEXT_PATH, getSafeNextPath } from "@/lib/auth-next";
+import {
+  hasConfirmedSession,
+  resolveConfirmedContinuePath,
+} from "@/lib/auth-actions";
+import { DEFAULT_AUTH_NEXT_PATH } from "@/lib/auth-next";
 import { formActionPrimary } from "@/components/ui/semantic";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -226,7 +229,9 @@ export function AuthCheckInbox({
 
       if (confirmed) {
         // Leave the spinner up: the page is being replaced.
-        window.location.assign(getSafeNextPath(nextPath));
+        // New users with zero progress go to Lesson 1 (same as /auth/confirm).
+        const destination = await resolveConfirmedContinuePath(nextPath);
+        window.location.assign(destination);
         return;
       }
 

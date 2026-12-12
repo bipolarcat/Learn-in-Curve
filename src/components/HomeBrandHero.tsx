@@ -14,9 +14,12 @@ import { AVATARS } from "@/lib/avatars";
 const HERO_MOCK_CTA =
   `${stampCtaTealFlat} min-h-11 !w-full justify-center !normal-case !text-[13px] !font-semibold !tracking-[-0.01em] sm:!w-auto sm:!text-[14px]`;
 
-/** Secondary: browse courses. */
-const HERO_COURSE_CTA =
-  `${marketingActionSecondary} min-h-11 !w-full justify-center !normal-case !text-[13px] !font-semibold !tracking-[-0.01em] sm:!w-auto sm:!text-[14px]`;
+/** Secondary on sm+: same chrome as before. On phone: quiet text link. */
+const HERO_COURSE_CTA_DESKTOP =
+  `${marketingActionSecondary} hidden min-h-11 !w-auto justify-center !normal-case !text-[14px] !font-semibold !tracking-[-0.01em] sm:inline-flex`;
+
+const HERO_COURSE_CTA_MOBILE =
+  "inline-flex min-h-11 w-full items-center justify-center text-[13px] font-medium text-ink/55 underline decoration-ink/20 underline-offset-2 sm:hidden";
 
 /** Profile-selector animals for the hero trust row. */
 const HERO_TRUST_AVATAR_IDS = AVATARS.map((a) => a.id);
@@ -113,7 +116,7 @@ export function HomeBrandHero() {
 
       <div className="wrap relative z-10">
         <div className="mx-auto mt-3 flex w-full max-w-[58rem] flex-col items-center sm:mt-3.5">
-          <div className="hero-ctas flex w-full flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <div className="hero-ctas flex w-full flex-col items-stretch justify-center gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <FreeMockExamLink
               className={HERO_MOCK_CTA}
               from="home"
@@ -123,7 +126,12 @@ export function HomeBrandHero() {
               freeMockCta={{ location: "home_hero" }}
             />
             <ExploreCoursesLink
-              className={HERO_COURSE_CTA}
+              className={HERO_COURSE_CTA_MOBILE}
+              label="Explore courses"
+              showArrow={false}
+            />
+            <ExploreCoursesLink
+              className={HERO_COURSE_CTA_DESKTOP}
               label="Explore Courses"
               showArrow={false}
             />

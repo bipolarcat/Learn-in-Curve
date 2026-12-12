@@ -1,7 +1,12 @@
 import { MarkdownBlock } from "@/components/pmq/MarkdownBlock";
 import { LibraryAuthorByline } from "@/components/library/LibraryAuthorByline";
 import { LibraryPracticeQuiz } from "@/components/library/LibraryPracticeQuiz";
-import { LibrarySoftNavLink } from "@/components/library/LibrarySoftNavLink";
+import {
+  LibraryRelatedTopics,
+  LibraryTopicMockCta,
+  libraryTopicMockLabel,
+  splitLibraryBodyAfterFirstSection,
+} from "@/components/library/LibraryTopicMockCta";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { FreeMockExamLink } from "@/components/FreeMockExamLink";
 import { SoftNavBackLink } from "@/components/SoftNavBackLink";
@@ -126,6 +131,8 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
     .map((slug) => getLibraryPage(slug))
     .filter((p): p is LibraryPage => Boolean(p));
   const showPlaceholderBanner = pageHasTodoCopy(page) || page.status === "draft";
+  const { before, after } = splitLibraryBodyAfterFirstSection(page.body);
+  const topicCtaLabel = libraryTopicMockLabel(page);
 
   const faqItems = page.faqs.map((item) => ({
     question: item.question,
@@ -133,7 +140,7 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
   }));
 
   return (
-    <article className="pb-16 pt-8 sm:pb-20 sm:pt-10">
+    <article className="pb-24 pt-8 sm:pb-20 sm:pt-10">
       {buildLibraryJsonLd(page).map((ld, i) => (
         <script
           key={i}
@@ -151,7 +158,6 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
           />
         </div>
 
-        {/* Reading card — title, answer-first, body */}
         <div
           className={`mx-auto max-w-[46rem] ${productSurfaceOpaque} px-5 py-7 sm:px-8 sm:py-9`}
         >
@@ -170,12 +176,12 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
             </p>
             {showPlaceholderBanner ? (
               <p className="mt-3 font-body text-[12px] text-ink/45">
-                Draft / placeholder copy — not for indexing.
+                Draft / placeholder copy. Not for indexing.
               </p>
             ) : null}
             <FreeMockExamLink
               className={`${stampCtaPrimary} mt-5 min-h-11 w-full justify-center !normal-case !tracking-[-0.01em] sm:w-auto`}
-              label="Try the free PMQ mock"
+              label={topicCtaLabel}
               location="library_top"
               showArrow
               from="library"
@@ -185,10 +191,22 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
 
           <div className="mt-8">
             <MarkdownBlock
-              content={page.body}
+              content={before}
               className="pmq-markdown--library-core"
             />
           </div>
+
+          {after ? (
+            <div className="mt-8">
+              <LibraryTopicMockCta page={page} location="library_mid" />
+              <div className="mt-8">
+                <MarkdownBlock
+                  content={after}
+                  className="pmq-markdown--library-core"
+                />
+              </div>
+            </div>
+          ) : null}
 
           {page.practice?.length ? (
             <LibraryPracticeQuiz slug={page.slug} questions={page.practice} />
@@ -223,7 +241,6 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
           <LibraryAuthorByline className="mt-10" />
         </div>
 
-        {/* FAQ — own accordion card, full section width */}
         <div className="mx-auto mt-12 w-full max-w-[46rem]">
           <FaqAccordion
             items={faqItems}
@@ -234,57 +251,20 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
           />
         </div>
 
-        {/* Free mock CTA — own card */}
-        <div
-          className={`mx-auto mt-12 w-full max-w-[46rem] ${productSurfaceOpaque} px-5 py-6 text-center sm:px-7`}
-        >
-          <p className="m-0 font-display text-xl font-semibold text-ink">
-            Ready to check where you stand?
-          </p>
-          <p className="mx-auto mt-2 max-w-[28rem] font-body text-[14.5px] text-ink/70">
-            Fifteen questions in real APM PMQ format. No account required.
-          </p>
-          <FreeMockExamLink
-            className={`${stampCtaPrimary} mt-5 min-h-11 w-full justify-center !normal-case !tracking-[-0.01em] sm:w-auto`}
-            label="Try the free PMQ mock"
-            location="library_end"
-            showArrow
-            from="library"
-            freeMockCta={{ location: "library_end", slug: page.slug }}
-          />
+        <div className="mx-auto mt-12 w-full max-w-[46rem]">
+          <LibraryTopicMockCta page={page} location="library_end" />
         </div>
 
-        {related.length > 0 ? (
-          <section
-            className="mx-auto mt-12 max-w-[46rem]"
-            aria-labelledby="library-related-heading"
-          >
-            <h2
-              id="library-related-heading"
-              className="font-display text-xl font-semibold tracking-[-0.02em] text-ink"
-            >
-              Related
-            </h2>
-            <ul className="mt-4 space-y-2 font-body text-[15px]">
-              {related.map((r) => (
-                <li key={r.slug}>
-                  <LibrarySoftNavLink
-                    href={`/library/${r.slug}`}
-                    busyLabel={`Opening ${r.title}`}
-                    className="font-semibold text-orange underline-offset-2 hover:underline"
-                  >
-                    {r.title}
-                  </LibrarySoftNavLink>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+        <LibraryRelatedTopics
+          items={related.map((r) => ({ slug: r.slug, title: r.title }))}
+        />
 
         <p className="mx-auto mt-12 max-w-[46rem] border-t border-ink/10 pt-6 font-body text-[12px] leading-snug text-ink/50">
           {LIBRARY_HUB_APM_DISCLAIMER}
         </p>
       </div>
+
+      <LibraryTopicMockCta page={page} location="library_sticky" />
     </article>
   );
 }
