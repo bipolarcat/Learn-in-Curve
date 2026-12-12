@@ -201,35 +201,37 @@ export function LoOrientStage({
           <ul className="mt-1.5 w-full min-w-0 list-none">
             {outcomes.map((outcome, index) => {
               const { code, text } = splitOutcome(outcome);
-              return (
-                <li
-                  key={`${code ?? "o"}-${index}-${text.slice(0, 24)}`}
-                  className={`${orientGutter} ${motion.outcome} border-t border-black/[0.05] py-2 first:border-t-0 first:pt-0 last:pb-0 dark:border-white/[0.08]`}
-                  style={{ ["--i" as string]: index }}
-                >
+              const body = (
+                <>
                   <IconCell>
                     {code ? (
-                      onJumpToOutcome ? (
-                        <button
-                          type="button"
-                          onClick={() => onJumpToOutcome(code)}
-                          aria-label={`Open ${code.toUpperCase()} in Learn`}
-                          className="rounded-[0.25rem] transition-transform duration-150 ease-[var(--ease-out-quint)] hover:scale-[1.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/55 focus-visible:ring-offset-2 focus-visible:ring-offset-paper active:scale-[0.96]"
-                        >
-                          <OutcomeCodeBadge code={code} variant={badgeVariant} />
-                        </button>
-                      ) : (
-                        <OutcomeCodeBadge
-                          code={code}
-                          variant={badgeVariant}
-                        />
-                      )
+                      <OutcomeCodeBadge code={code} variant={badgeVariant} />
                     ) : null}
                   </IconCell>
                   <p className={outcomeBodyClass}>
                     {code ? <span className="sr-only">{code}: </span> : null}
                     {text}
                   </p>
+                </>
+              );
+              return (
+                <li
+                  key={`${code ?? "o"}-${index}-${text.slice(0, 24)}`}
+                  className={`${motion.outcome} min-w-0 border-t border-black/[0.05] first:border-t-0 dark:border-white/[0.08]`}
+                  style={{ ["--i" as string]: index }}
+                >
+                  {onJumpToOutcome && code ? (
+                    <button
+                      type="button"
+                      onClick={() => onJumpToOutcome(code)}
+                      aria-label={`Open ${code.toUpperCase()} in Learn`}
+                      className={`${orientGutter} w-full cursor-pointer py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/55 focus-visible:ring-offset-2 focus-visible:ring-offset-paper`}
+                    >
+                      {body}
+                    </button>
+                  ) : (
+                    <div className={`${orientGutter} py-2`}>{body}</div>
+                  )}
                 </li>
               );
             })}

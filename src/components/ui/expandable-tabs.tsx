@@ -284,6 +284,8 @@ export function ExpandableTabs({
       onDisabledActivate?.(index);
       return;
     }
+    // Already-active tab: no-op (avoids dead-click churn on Orient etc.).
+    if (selected === index) return;
     clearHint();
     if (!isControlled) setUncontrolled(index);
     onChange?.(index);
@@ -352,7 +354,12 @@ export function ExpandableTabs({
               dense && !showLabel && "flex-1 px-0",
               dense && showLabel && "shrink-0",
               isSelected
-                ? cn(dense && showLabel && "shrink-0", activeColor)
+                ? cn(
+                    dense && showLabel && "shrink-0",
+                    activeColor,
+                    // Selected tab is already “here” — don’t eat dead clicks.
+                    "pointer-events-none",
+                  )
                 : isDisabled
                   ? "cursor-help text-ink/30 hover:bg-ink/[0.03] hover:text-ink/40"
                   : "text-ink hover:text-ink/80",

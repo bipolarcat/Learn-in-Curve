@@ -278,9 +278,10 @@ export function StudyJourney<TId extends string>({
   const selectStage = useCallback(
     (id: TId) => {
       if (!unlockedIds.has(id)) return;
+      if (id === currentId) return;
       startStageTransition(() => setCurrentId(id));
     },
-    [unlockedIds, startStageTransition],
+    [unlockedIds, currentId, startStageTransition],
   );
 
   const jumpToStage = useCallback(

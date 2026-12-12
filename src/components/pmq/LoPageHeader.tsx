@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   BookOpen,
@@ -76,14 +76,24 @@ function PathwayNextButton({
   onContinue: () => void;
   enabled?: boolean;
 }) {
+  const lockedRef = useRef(false);
+  const [pending, setPending] = useState(false);
+
   return (
     <div className="relative inline-flex shrink-0">
       <button
         type="button"
-        aria-disabled={!enabled}
-        aria-label={!enabled ? CHECKPOINT_GATE_COPY : label}
+        aria-disabled={!enabled || pending}
+        aria-busy={pending || undefined}
+        aria-label={
+          pending
+            ? "Loading"
+            : !enabled
+              ? CHECKPOINT_GATE_COPY
+              : label
+        }
         className={`${continueNextClass} ${
-          !enabled
+          !enabled || pending
             ? "!cursor-not-allowed !text-ink/30 hover:!opacity-100 hover:!text-ink/30 active:!opacity-100 active:!text-ink/30"
             : ""
         }`}
@@ -93,7 +103,15 @@ function PathwayNextButton({
             showCheckpointGateHint("top-right");
             return;
           }
+          if (lockedRef.current || pending) return;
+          lockedRef.current = true;
+          setPending(true);
           onContinue();
+          // Stage advances are sync; LO navigations unmount. Unlock either way.
+          window.setTimeout(() => {
+            lockedRef.current = false;
+            setPending(false);
+          }, 800);
         }}
       >
         {label === "Next LO" ? "Next LO" : "Next"}
