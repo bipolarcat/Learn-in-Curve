@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { createClient } from "@/lib/supabase/server";
 import { HomeBrandHero } from "@/components/HomeBrandHero";
+import { HomeFaq } from "@/components/HomeFaq";
+import { HomeFounderStrip } from "@/components/HomeFounderStrip";
 import { HomeMethodBand } from "@/components/HomeMethodBand";
 import { TestingMethod } from "@/components/TestingMethod";
 
@@ -57,12 +59,16 @@ export default async function HomePage() {
     <>
       <HomeBrandHero />
 
+      <HomeFounderStrip />
+
       <HomeMethodBand>
         <TestingMethod embedded />
         <LabActivityDemo isSignedIn={isSignedIn} embedded />
       </HomeMethodBand>
 
       <SlyShowcase isSignedIn={isSignedIn} />
+
+      <HomeFaq />
     </>
   );
 }

@@ -32,12 +32,12 @@ const AvatarCircles = ({
         <span
           key={id}
           className={cn(
-            "relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-avatar-plate ring-1 ring-ink/20",
-            index > 0 && "-ml-3.5",
+            "relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F4EFE4] ring-1 ring-ink/25 sm:h-8 sm:w-8",
+            index > 0 && "-ml-3 sm:-ml-3.5",
           )}
           style={{ zIndex: index + 1 }}
         >
-          <AvatarImage avatarId={id} size={32} />
+          <AvatarImage avatarId={id} size={36} priority={index < 3} />
         </span>
       ))}
       {!avatarIds &&

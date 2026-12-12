@@ -36,11 +36,16 @@ import {
 } from "@/lib/analytics/events";
 import { AuthCheckInbox } from "@/components/AuthCheckInbox";
 import {
+  AuthEmailMethods,
+  type EmailAuthMode,
+} from "@/components/AuthEmailMethods";
+import {
   formActionPrimary,
   formActionSecondary,
 } from "@/components/ui/semantic";
 import { Spinner } from "@/components/ui/spinner";
 import { showToast } from "@/components/ui/toast";
+import { resolveConfirmedContinuePath } from "@/lib/auth-actions";
 import styles from "@/components/AuthForm.module.css";
 
 const TERMS_REQUIRED_COPY =
@@ -205,6 +210,9 @@ export function AuthForm({
   const emailInputRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailAuthMode, setEmailAuthMode] = useState<EmailAuthMode>("otp");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(initialError);
   const [suggestGoogle, setSuggestGoogle] = useState(false);
@@ -291,6 +299,171 @@ export function AuthForm({
     requestAnimationFrame(() => emailInputRef.current?.focus());
   }
 
+  function changeEmailAuthMode(next: EmailAuthMode) {
+    setEmailAuthMode(next);
+    setOtpSent(false);
+    setOtpCode("");
+    setMessage(null);
+    setIsError(false);
+    setSuggestGoogle(false);
+  }
+
+  function resetOtpEntry() {
+    setOtpSent(false);
+    setOtpCode("");
+    setMessage(null);
+    setIsError(false);
+    requestAnimationFrame(() => emailInputRef.current?.focus());
+  }
+
+  function rejectInvalidEmail(method: "email" | "email_otp") {
+    const friendly = getEmailAuthErrorMessage(
+      { code: "email_address_invalid" },
+      mode,
+    );
+    setIsError(true);
+    setMessage(friendly.text);
+    setSuggestGoogle(false);
+    showAuthToast(friendly.text, "error");
+    if (mode === "sign-up") {
+      trackSignUpFailed({ method, reason: "invalid_email" });
+    } else {
+      trackSignInFailed({ method, reason: "invalid_email" });
+    }
+  }
+
+  async function handleSendOtp(e: React.FormEvent) {
+    e.preventDefault();
+    if (!requireTermsAcceptance()) return;
+    if (!looksLikeEmail(email)) {
+      rejectInvalidEmail("email_otp");
+      return;
+    }
+
+    setLoading(true);
+    setMessage(null);
+    setIsError(false);
+
+    if (mode === "sign-up") {
+      writeAuthNextCookie(safeNextPath);
+    }
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: {
+        // Sign-up may create; sign-in only for existing accounts (terms live on sign-up).
+        shouldCreateUser: mode === "sign-up",
+      },
+    });
+
+    if (error) {
+      const friendly = getEmailAuthErrorMessage(error, mode);
+      setIsError(true);
+      setMessage(friendly.text);
+      setSuggestGoogle(friendly.suggestGoogle);
+      setLoading(false);
+      showAuthToast(friendly.text, "error");
+      const reason = getAuthFailureReason(error);
+      if (mode === "sign-up") {
+        trackSignUpFailed({ method: "email_otp", reason });
+      } else {
+        trackSignInFailed({ method: "email_otp", reason });
+      }
+      return;
+    }
+
+    setOtpSent(true);
+    setOtpCode("");
+    setLoading(false);
+    setMessage("Check your email for a 6-digit code.");
+    setIsError(false);
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    if (!looksLikeEmail(email)) {
+      rejectInvalidEmail("email_otp");
+      return;
+    }
+    const token = otpCode.trim();
+    if (token.length < 6) {
+      setIsError(true);
+      setMessage("Enter the 6-digit code from your email.");
+      return;
+    }
+
+    setLoading(true);
+    setMessage(null);
+    setIsError(false);
+
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: email.trim(),
+      token,
+      type: "email",
+    });
+
+    if (error || !data.session) {
+      const friendly = getEmailAuthErrorMessage(
+        error ?? { message: "Invalid or expired code." },
+        mode,
+      );
+      setIsError(true);
+      setMessage(friendly.text);
+      setLoading(false);
+      showAuthToast(friendly.text, "error");
+      const reason = error ? getAuthFailureReason(error) : "otp_invalid";
+      if (mode === "sign-up") {
+        trackSignUpFailed({ method: "email_otp", reason });
+      } else {
+        trackSignInFailed({ method: "email_otp", reason });
+      }
+      return;
+    }
+
+    markHasAccount();
+    writeLastAuthMethod("email");
+    setLastMethod("email");
+
+    await syncThemeCookieFromProfile().catch(() => {
+      /* non-fatal */
+    });
+
+    if (mode === "sign-up") {
+      trackSignedUp({ signup_method: "email_otp" });
+    } else {
+      trackSignedIn({ method: "email_otp" });
+      clearAuthNextCookie();
+    }
+
+    const destination = await resolveConfirmedContinuePath(safeNextPath);
+    router.push(destination);
+    router.refresh();
+  }
+
+  async function handleResendOtp() {
+    if (!looksLikeEmail(email)) {
+      rejectInvalidEmail("email_otp");
+      return;
+    }
+    setLoading(true);
+    setMessage(null);
+    setIsError(false);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: mode === "sign-up" },
+    });
+    setLoading(false);
+    if (error) {
+      const friendly = getEmailAuthErrorMessage(error, mode);
+      setIsError(true);
+      setMessage(friendly.text);
+      showAuthToast(friendly.text, "error");
+      return;
+    }
+    setMessage("Code resent. Check your email.");
+    setIsError(false);
+  }
+
   async function handleEmailAuth(e: React.FormEvent) {
     e.preventDefault();
 
@@ -299,19 +472,7 @@ export function AuthForm({
     }
 
     if (!looksLikeEmail(email)) {
-      const friendly = getEmailAuthErrorMessage(
-        { code: "email_address_invalid" },
-        mode,
-      );
-      setIsError(true);
-      setMessage(friendly.text);
-      setSuggestGoogle(false);
-      showAuthToast(friendly.text, "error");
-      if (mode === "sign-up") {
-        trackSignUpFailed({ method: "email", reason: "invalid_email" });
-      } else {
-        trackSignInFailed({ method: "email", reason: "invalid_email" });
-      }
+      rejectInvalidEmail("email");
       return;
     }
 
@@ -504,106 +665,32 @@ export function AuthForm({
           <div className="h-px min-w-0 flex-1 bg-ink/[0.08]" aria-hidden />
         </div>
 
-        <form onSubmit={handleEmailAuth} className="space-y-2.5">
-          <div>
-            <label
-              htmlFor="email"
-              className="mb-1 block text-[12px] font-medium text-ink/65"
-            >
-              Email
-            </label>
-            <input
-              ref={emailInputRef}
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={`${styles.input} auth-saas-input`}
-              autoComplete="email"
-              placeholder="you@email.com"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-1 block text-[12px] font-medium text-ink/65"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={`${styles.input} auth-saas-input`}
-              autoComplete={
-                mode === "sign-up" ? "new-password" : "current-password"
-              }
-              placeholder={mode === "sign-up" ? "At least 6 characters" : "••••••••"}
-            />
-            {mode === "sign-in" && (
-              <Link
-                href={`/auth/forgot-password?next=${encodeURIComponent(safeNextPath)}`}
-                className="mt-1.5 inline-block text-[12px] font-medium text-orange hover:text-orange-dark"
-              >
-                Forgot password?
-              </Link>
-            )}
-          </div>
-
-          {message && !termsError && (
-            <p
-              className={`text-[12.5px] font-semibold ${isError ? "text-rust" : "text-olive"}`}
-              role="alert"
-            >
-              {message}
-            </p>
-          )}
-          {suggestGoogle && isError ? (
-            <button
-              type="button"
-              onClick={() => void handleGoogle()}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-ink/15 bg-paper px-4 text-[13px] font-semibold text-ink active:scale-[0.98]"
-            >
-              Use Google instead
-            </button>
-          ) : null}
-
-          <div className="relative mt-0.5">
-            <button
-              type="submit"
-              disabled={loading}
-              aria-busy={loading}
-              aria-label={
-                loading
-                  ? "Working"
-                  : mode === "sign-up"
-                    ? "Create account"
-                    : "Sign in"
-              }
-              className={`${formActionPrimary} auth-saas-btn auth-saas-btn--primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-50`}
-            >
-              {loading ? (
-                <Spinner
-                  variant="bars"
-                  size={16}
-                  className="text-current"
-                  aria-hidden
-                />
-              ) : mode === "sign-up" ? (
-                "Create account"
-              ) : (
-                "Sign in"
-              )}
-            </button>
-            {lastUsedEmail && !loading ? (
-              <LastUsedPill tone="on-action" />
-            ) : null}
-          </div>
-        </form>
+        <AuthEmailMethods
+          mode={mode}
+          emailAuthMode={emailAuthMode}
+          onEmailAuthModeChange={changeEmailAuthMode}
+          email={email}
+          onEmailChange={setEmail}
+          emailInputRef={emailInputRef}
+          password={password}
+          onPasswordChange={setPassword}
+          otpCode={otpCode}
+          onOtpCodeChange={setOtpCode}
+          otpSent={otpSent}
+          onResetOtp={resetOtpEntry}
+          loading={loading}
+          message={termsError ? null : message}
+          isError={isError}
+          suggestGoogle={suggestGoogle}
+          onSuggestGoogle={() => void handleGoogle()}
+          forgotPasswordHref={`/auth/forgot-password?next=${encodeURIComponent(safeNextPath)}`}
+          onSendOtp={(ev) => void handleSendOtp(ev)}
+          onVerifyOtp={(ev) => void handleVerifyOtp(ev)}
+          onPasswordAuth={(ev) => void handleEmailAuth(ev)}
+          onResendOtp={() => void handleResendOtp()}
+          lastUsedEmail={lastUsedEmail}
+          LastUsedPill={LastUsedPill}
+        />
 
         {mode === "sign-up" && (
           <div className="mt-3.5">

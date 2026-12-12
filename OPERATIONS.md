@@ -122,6 +122,16 @@ select count(*) from public.exam_sessions where user_id = '<uuid>'; -- for that 
 
 Irreversible — this deletes real scored attempt data (submitted answers, marks), not just a status flag. If the session being reset is `finalized` with a real score, confirm with whoever's asking that losing that record is intended, not just "make the badge go away." No `certificates` cleanup needed unless `passed = true` (check `public.certificates` for `exam_session_id` in that case).
 
+## Auth — email OTP (v4)
+
+Email OTP (`AuthForm` → `signInWithOtp` / `verifyOtp`) only works if the Supabase **email templates** include the code variable:
+
+1. Dashboard → Authentication → Emails
+2. **Magic link** (or OTP) template: body must include `{{ .Token }}` (the 6-digit code)
+3. **Confirm sign up** template: same — new/unconfirmed emails get this template when OTP creates an account
+
+If templates only have a link and no `{{ .Token }}`, the UI will ask for a code users never receive. Password and Google paths are unchanged.
+
 ## Data-model gotchas
 
 ### Timed-out sittings now keep their marks (`expired` vs `abandoned`)

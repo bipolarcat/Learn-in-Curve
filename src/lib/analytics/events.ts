@@ -49,8 +49,10 @@ function attributionProps() {
 
 // —— Group A: Auth ————————————————————————————————————————————————
 
+export type AuthAnalyticsMethod = "email" | "email_otp" | "google";
+
 export function trackSignedUp(props: {
-  signup_method: "email" | "google";
+  signup_method: AuthAnalyticsMethod;
 }): void {
   capture("signup_completed", {
     ...attributionProps(),
@@ -58,19 +60,19 @@ export function trackSignedUp(props: {
   });
 }
 
-export function trackSignedIn(props: { method: "email" | "google" }): void {
+export function trackSignedIn(props: { method: AuthAnalyticsMethod }): void {
   capture("signed_in", props);
 }
 
 export function trackSignUpFailed(props: {
-  method: "email" | "google";
+  method: AuthAnalyticsMethod;
   reason: string;
 }): void {
   capture("sign_up_failed", props);
 }
 
 export function trackSignInFailed(props: {
-  method: "email" | "google";
+  method: AuthAnalyticsMethod;
   reason: string;
 }): void {
   capture("sign_in_failed", props);

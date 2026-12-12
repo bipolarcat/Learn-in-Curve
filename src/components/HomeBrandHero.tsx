@@ -50,12 +50,12 @@ function CurveAccent() {
   }
 
   return (
-    <span className="inline-block overflow-visible italic text-orange">
+    <span className="inline-block overflow-visible pb-[0.12em] italic text-orange">
       <BouncingText
         className="inline-block"
         repeat={false}
         persist
-        fromY={-18}
+        fromY={-8}
       >
         curve
       </BouncingText>
@@ -68,7 +68,7 @@ function Headline() {
   return (
     <h1
       id="home-brand-hero-title"
-      className="overflow-visible text-balance font-display text-[clamp(2.05rem,5.2vw,3.65rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink"
+      className="overflow-visible text-balance font-display text-[clamp(2.05rem,5.2vw,3.65rem)] font-semibold leading-[1.18] tracking-[-0.03em] text-ink sm:leading-[1.1]"
       aria-label={HEADLINE}
     >
       <span aria-hidden className="inline overflow-visible">
@@ -140,7 +140,10 @@ export function HomeBrandHero() {
             <p className="font-body text-[12px] font-semibold tracking-tight text-ink/65 sm:text-[13px]">
               Trusted by 200+ learners
             </p>
-            <AvatarCircles avatarIds={HERO_TRUST_AVATAR_IDS} />
+            <AvatarCircles
+              className="mt-0.5"
+              avatarIds={HERO_TRUST_AVATAR_IDS}
+            />
           </div>
         </div>
       </div>
