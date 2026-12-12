@@ -4,13 +4,10 @@ import { LibraryPracticeQuiz } from "@/components/library/LibraryPracticeQuiz";
 import {
   LibraryRelatedTopics,
   LibraryTopicMockCta,
-  libraryTopicMockLabel,
   splitLibraryBodyAfterFirstSection,
 } from "@/components/library/LibraryTopicMockCta";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { FreeMockExamLink } from "@/components/FreeMockExamLink";
 import { SoftNavBackLink } from "@/components/SoftNavBackLink";
-import { stampCtaPrimary } from "@/components/stamp-chip";
 import { productSurfaceOpaque } from "@/components/ui/semantic";
 import {
   getLibraryPage,
@@ -132,7 +129,6 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
     .filter((p): p is LibraryPage => Boolean(p));
   const showPlaceholderBanner = pageHasTodoCopy(page) || page.status === "draft";
   const { before, after } = splitLibraryBodyAfterFirstSection(page.body);
-  const topicCtaLabel = libraryTopicMockLabel(page);
 
   const faqItems = page.faqs.map((item) => ({
     question: item.question,
@@ -179,14 +175,6 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
                 Draft / placeholder copy. Not for indexing.
               </p>
             ) : null}
-            <FreeMockExamLink
-              className={`${stampCtaPrimary} mt-5 min-h-11 w-full justify-center !normal-case !tracking-[-0.01em] sm:w-auto`}
-              label={topicCtaLabel}
-              location="library_top"
-              showArrow
-              from="library"
-              freeMockCta={{ location: "library_top", slug: page.slug }}
-            />
           </header>
 
           <div className="mt-8">
@@ -249,10 +237,6 @@ export function LibraryArticle({ page }: { page: LibraryPage }) {
             defaultOpenIndex={0}
             idPrefix="library-faq"
           />
-        </div>
-
-        <div className="mx-auto mt-12 w-full max-w-[46rem]">
-          <LibraryTopicMockCta page={page} location="library_end" />
         </div>
 
         <LibraryRelatedTopics

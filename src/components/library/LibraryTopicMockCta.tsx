@@ -15,28 +15,31 @@ export function libraryTopicLabel(page: LibraryPage): string {
   return stripped.length > 0 ? stripped.toLowerCase() : "this topic";
 }
 
+/** Mid-article headline only — button copy stays separate. */
 export function libraryTopicMockLabel(page: LibraryPage): string {
   if (page.group === "syllabus" && page.loNumber != null) {
-    return `Test yourself on ${libraryTopicLabel(page)}: free PMQ mock`;
+    return `Test yourself on ${libraryTopicLabel(page)}`;
   }
-  return "Try the free PMQ mock";
+  return "See where you stand on the PMQ";
 }
 
 type LibraryTopicMockCtaProps = {
   page: LibraryPage;
-  location: "library_mid" | "library_end" | "library_sticky";
+  location: "library_mid" | "library_sticky";
 };
 
-/** Flat topic CTA used mid-article, end card, and sticky mobile bar. */
+/**
+ * One mid-article card + phone sticky bar.
+ * Headline and button use different words on purpose.
+ */
 export function LibraryTopicMockCta({
   page,
   location,
 }: LibraryTopicMockCtaProps) {
-  const label = libraryTopicMockLabel(page);
   const stickyLabel =
     page.group === "syllabus" && page.loNumber != null
-      ? `Free mock: ${libraryTopicLabel(page)}`
-      : "Try the free PMQ mock";
+      ? `Mock: ${libraryTopicLabel(page)}`
+      : "Free PMQ mock";
 
   if (location === "library_sticky") {
     return (
@@ -55,10 +58,15 @@ export function LibraryTopicMockCta({
 
   return (
     <aside className="rounded-xl border border-teal/25 bg-[color-mix(in_srgb,var(--teal)_8%,rgb(var(--paper-rgb)))] px-4 py-4">
-      <p className="font-body text-[14px] font-semibold text-ink">{label}</p>
+      <p className="font-body text-[14px] font-semibold text-ink">
+        {libraryTopicMockLabel(page)}
+      </p>
+      <p className="mt-1 font-body text-[13px] leading-snug text-ink/60">
+        15 questions. Instant score. No account needed to start.
+      </p>
       <FreeMockExamLink
         className={`${productActionPrimary} mt-3 w-full !normal-case !tracking-[-0.01em] sm:w-auto`}
-        label="Start free mock"
+        label="Start the free mock"
         location={location}
         showArrow={false}
         from="library"

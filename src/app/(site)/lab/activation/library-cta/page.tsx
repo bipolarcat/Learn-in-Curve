@@ -15,7 +15,7 @@ const RELATED = [
   { href: "/library/apm-pmq-assurance", label: "Assurance" },
 ] as const;
 
-/** Item 4: topic CTA mid + end, related links, sticky mobile bar. Flat CTAs only. */
+/** Item 4: one mid-article CTA + related links + sticky mobile bar. */
 export default function LibraryCtaPreviewPage() {
   return (
     <main className="relative min-h-[100dvh] bg-paper pb-24">
@@ -27,8 +27,8 @@ export default function LibraryCtaPreviewPage() {
           Library topic CTA
         </h1>
         <p className="mt-2 max-w-[40ch] text-[14px] text-ink/65">
-          Topic-specific mock link after the first section and at the end.
-          Sticky bar on phone only.
+          One mid-article card (headline and button say different things). Sticky
+          bar on phone only.
         </p>
         <p className="mt-2 text-[13px] text-ink/50">
           <Link
@@ -50,13 +50,16 @@ export default function LibraryCtaPreviewPage() {
 
         <aside className="mt-6 rounded-xl border border-teal/25 bg-[color-mix(in_srgb,var(--teal)_8%,rgb(var(--paper-rgb)))] px-4 py-4">
           <p className="font-body text-[14px] font-semibold text-ink">
-            Test yourself on risk management: free PMQ mock
+            Test yourself on risk management
+          </p>
+          <p className="mt-1 font-body text-[13px] leading-snug text-ink/60">
+            15 questions. Instant score. No account needed to start.
           </p>
           <Link
             href="/free-mock-exam/apm-pmq"
             className={`${productActionPrimary} mt-3 w-full sm:w-auto`}
           >
-            Start free mock
+            Start the free mock
           </Link>
         </aside>
 
@@ -64,18 +67,6 @@ export default function LibraryCtaPreviewPage() {
           More article sections…
         </p>
         <div className="mt-3 h-32 rounded-lg border border-dashed border-ink/15 bg-sand/30" />
-
-        <aside className="mt-8 rounded-xl border border-teal/25 bg-[color-mix(in_srgb,var(--teal)_8%,rgb(var(--paper-rgb)))] px-4 py-4">
-          <p className="font-body text-[14px] font-semibold text-ink">
-            Test yourself on risk management: free PMQ mock
-          </p>
-          <Link
-            href="/free-mock-exam/apm-pmq"
-            className={`${productActionPrimary} mt-3 w-full sm:w-auto`}
-          >
-            Start free mock
-          </Link>
-        </aside>
 
         <section
           className="mt-10 border-t border-ink/10 pt-6"
@@ -107,7 +98,7 @@ export default function LibraryCtaPreviewPage() {
           href="/free-mock-exam/apm-pmq"
           className={`${productActionPrimary} w-full`}
         >
-          Free mock: risk management
+          Mock: risk management
         </Link>
       </div>
     </main>
