@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getPmqTier } from "@/lib/pmq/queries";
-import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
+import { PMQ_COURSE_ID, PMQ_SLUG } from "@/lib/pmq/constants";
 import {
   PMQ_AI_PRO_INTENT_VALUE,
   PMQ_PRICING_HREF,
@@ -15,6 +16,8 @@ import { PmqPlanCards } from "@/components/pmq/PmqPlanCards";
 import { PmqSlySoloCheckoutButton } from "@/components/pmq/PmqSlySoloCheckoutButton";
 import { PricingBackLink } from "@/components/pmq/PricingBackLink";
 import { buildTitle } from "@/lib/seo/title";
+
+const PMQ_COURSE_HREF = `/courses/${PMQ_SLUG}`;
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
@@ -48,6 +51,15 @@ export default async function PmqPricingPage({
   const params = await searchParams;
   const intent = params?.[PMQ_PRO_INTENT_PARAM];
   const intentValue = Array.isArray(intent) ? intent[0] : intent;
+
+  // LIC-206: a direct hit on Pro/AI Pro checkout intent while already entitled
+  // must not reopen Stripe — send them back to the course.
+  if (user && ownsPro && intentValue === PMQ_PRO_INTENT_VALUE) {
+    redirect(PMQ_COURSE_HREF);
+  }
+  if (user && ownsAiPro && intentValue === PMQ_AI_PRO_INTENT_VALUE) {
+    redirect(PMQ_COURSE_HREF);
+  }
 
   // Guests who hit buy are sent to sign-up with this page (carrying ?intent=)
   // as `next`. Coming back signed in and still unentitled means they were

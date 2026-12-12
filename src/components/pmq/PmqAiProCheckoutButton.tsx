@@ -71,6 +71,10 @@ export function PmqAiProCheckoutButton({
     const analytics = readCheckoutAnalyticsContext();
     startTransition(async () => {
       const result = await createAiProCheckout({ returnPath, analytics });
+      if ("redirectTo" in result && result.redirectTo) {
+        window.location.href = result.redirectTo;
+        return;
+      }
       if ("error" in result && result.error) {
         startedRef.current = false;
         setError(result.error);

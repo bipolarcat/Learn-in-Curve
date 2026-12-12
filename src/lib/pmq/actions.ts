@@ -867,9 +867,10 @@ export async function createAiTutorCheckout(input: {
   }
 
   // LIC-206: never open Pro checkout for someone who already holds Pro or AI Pro.
+  // Send them back to the course instead of Stripe (report stays AI Pro-only).
   const existingTier = await getPmqTier(supabase, user.id, PMQ_COURSE_ID);
   if (tierAtLeast(existingTier, "pro")) {
-    return { error: "You already have Pro access." };
+    return { redirectTo: `/courses/${PMQ_SLUG}` };
   }
 
   const stripeKey = process.env.STRIPE_SECRET_KEY;
@@ -1017,8 +1018,9 @@ export async function createAiProCheckout(input: {
   }
 
   const tier = await getPmqTier(supabase, user.id, PMQ_COURSE_ID);
+  // LIC-206: already AI Pro — no second charge; return to the course.
   if (tierAtLeast(tier, "ai_pro")) {
-    return { error: "You already have AI Pro access." };
+    return { redirectTo: `/courses/${PMQ_SLUG}` };
   }
 
   const isUpgrade = tierAtLeast(tier, "pro");

@@ -69,6 +69,11 @@ export function AiProUpgradeCta({
         returnPath,
         analytics,
       });
+      // LIC-206: already AI Pro — no second charge.
+      if ("redirectTo" in result && result.redirectTo) {
+        window.location.href = result.redirectTo;
+        return;
+      }
       if ("error" in result && result.error) {
         setError(result.error);
         return;

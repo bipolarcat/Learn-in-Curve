@@ -88,6 +88,11 @@ export function AiTutorUpgradeCta({
         returnPath,
         analytics,
       });
+      // LIC-206: already Pro — no Stripe session; go back to the course.
+      if ("redirectTo" in result && result.redirectTo) {
+        window.location.href = result.redirectTo;
+        return;
+      }
       if ("error" in result && result.error) {
         setError(result.error);
         return;
