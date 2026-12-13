@@ -65,10 +65,9 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
-- **2026-12-13** - LIC-227: course switcher label uses client pathname so a
-  hard load or in-app nav to a lesson shows that course immediately.
-  LIC-220: Match device on You Appearance; cookie `system` until the
-  `theme_preference` CHECK allows it. Flag-only (`v4_app`).
+- **2026-12-13** - **v3.25** deployed: LIC-227 course switcher label follows
+  the lesson path on first paint; LIC-220 Match device on You (cookie
+  `system`; `profiles.theme_preference` CHECK is still light|dark). Flag-only.
 - **2026-12-13** - v4 review fixes (not yet the next Railway bump): course sheet
   portals inside `[data-v4]` above the tab bar; tab active state via `useLinkStatus`
   / `useOptimistic`; course switcher follows the URL path; stray marketing line
