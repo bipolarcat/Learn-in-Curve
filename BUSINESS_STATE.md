@@ -65,10 +65,10 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
-- **2026-12-13** - v4 Phase 0 built locally (LIC-216 to 218, 214, 213): `v4_app` /
-  `v4_mock` flags, sage tokens + fonts under `[data-v4]`, app shell routes, 10 doodle
-  avatars (animals archived), `loNumberFromLabel`, `mistakes_deck` migration written
-  but not applied. Awaiting Sim OK for migration, Railway vars and deploy.
+- **2026-12-13** - v4 Phase 0 deployed to production **v3.20** (LIC-216 to 218, 214,
+  213): flags, sage tokens, app shell behind `v4_app` (Sim allowlisted only), doodle
+  avatars sitewide, `loNumberFromLabel`, `mistakes_deck` on prod as `20261213171713`.
+  Phase 0 tickets In Review; stop until Sim approves Phase 1.
 - **2026-12-13** - Repo clean-up: stale specs, plans, prompts, brand kits and the old
   decision log moved to `JUNK/archive-2026-12-13/`. `DESIGN.md` rebuilt from the live
   site; `PRODUCT.md`, this file, `CLAUDE.md` and `.cursor/rules` rewritten.
