@@ -67,7 +67,6 @@ export default function HomeCtaPreviewPage() {
               href="/free-mock-exam/apm-pmq"
               label="Try the free PMQ mock"
               location="lab_activation_home_before"
-              freeMockCta={{ location: "lab_activation_home_before" }}
             />
             <ExploreCoursesLink
               className={`${marketingActionSecondary} !w-full justify-center !normal-case !text-[13px] !font-semibold`}
@@ -97,7 +96,6 @@ export default function HomeCtaPreviewPage() {
               href="/free-mock-exam/apm-pmq"
               label="Try the free PMQ mock"
               location="lab_activation_home_after"
-              freeMockCta={{ location: "lab_activation_home_after" }}
             />
             <ExploreCoursesLink
               className={SECONDARY_TEXT}
