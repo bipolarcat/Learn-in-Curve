@@ -46,7 +46,7 @@ export default async function V4CoursePage({
 
   if (course === "pfq") {
     const pfqSectionIds = PFQ_OBJECTIVES.map((o) => pfqSectionId(o.objective));
-    const [flags, scores] = await Promise.all([
+    const [stageDone, scores] = await Promise.all([
       getSectionStageDoneMap(supabase, user.id, { sectionIds: pfqSectionIds }),
       getPfqObjectiveQuizScores(supabase, user.id),
       getPfqTier(supabase, user.id),
@@ -59,7 +59,7 @@ export default async function V4CoursePage({
       rows: PFQ_OBJECTIVES.filter((o) => o.day === 1).map((o) => ({
         loNumber: o.objective,
         title: pfqObjectiveDisplayTitle(o.objective),
-        done: flags[pfqSectionId(o.objective)] ?? empty,
+        done: stageDone[pfqSectionId(o.objective)] ?? empty,
         needsWork: scoreMap.get(o.objective)
           ? loNeedsWork(scoreMap.get(o.objective)!)
           : false,
@@ -71,7 +71,7 @@ export default async function V4CoursePage({
       rows: PFQ_OBJECTIVES.filter((o) => o.day === 2).map((o) => ({
         loNumber: o.objective,
         title: pfqObjectiveDisplayTitle(o.objective),
-        done: flags[pfqSectionId(o.objective)] ?? empty,
+        done: stageDone[pfqSectionId(o.objective)] ?? empty,
         needsWork: scoreMap.get(o.objective)
           ? loNeedsWork(scoreMap.get(o.objective)!)
           : false,
@@ -87,7 +87,7 @@ export default async function V4CoursePage({
     );
   }
 
-  const [sections, flags, scores] = await Promise.all([
+  const [sections, stageDone, scores] = await Promise.all([
     getPmqSections(supabase),
     getSectionStageDoneMap(supabase, user.id, { courseId: PMQ_COURSE_ID }),
     getPmqLoQuizScores(supabase, user.id),
@@ -104,7 +104,7 @@ export default async function V4CoursePage({
       return {
         loNumber: n,
         title: PMQ_LO_TITLES[n] ?? section?.title ?? "",
-        done: section ? flags[section.id] ?? empty : empty,
+        done: section ? stageDone[section.id] ?? empty : empty,
         needsWork: scoreMap.get(n) ? loNeedsWork(scoreMap.get(n)!) : false,
       };
     }),
