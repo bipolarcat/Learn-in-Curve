@@ -65,6 +65,8 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - **v3.21** deployed: LIC-229 Sly Solo retired (AI Pro only, webhook rejects
+  `sly_solo`); LIC-228 v4 phone Sly tab + launcher clearance + viewport-fit.
 - **2026-12-13** - LIC-228 (Phase 1): v4 phone Sly fix - tab bar clearance, viewport-fit,
   Sly tab auto-opens tutor on mobile, launcher above tab bar on lessons. Not deployed yet.
 - **2026-12-13** - LIC-226: archived unapplied `pmq_pro_price_2000` and `sly_solo`
