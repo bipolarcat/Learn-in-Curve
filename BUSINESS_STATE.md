@@ -67,9 +67,8 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
-- **2026-12-13** - LIC-212: exam-date calendar on dashboard course cards portals
-  to `document.body` so the next card cannot cover it
-  (`DashboardPmqCourseCard.tsx`).
+- **2026-12-13** - **v3.32** deployed (LIC-212): exam-date calendar on classic
+  dashboard course cards portals above sibling cards.
 - **2026-12-13** - **v3.31** deployed (LIC-235): home founder strip hidden; refund
   FAQ removed; FAQ full wrap width; hero trust row 4 avatars.
 
