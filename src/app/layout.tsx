@@ -160,11 +160,11 @@ export default function RootLayout({
           public page (always light) a dark-mode user would get a dark flash
           before it corrected.
 
-          Reads the `lic_theme` cookie and nothing else. It must never consult
-          `prefers-color-scheme` - that fallback is what opened the dashboard in
-          dark mode for a user who had never asked for it (LIC-107). Middleware
-          deletes the cookie whenever there is no session, so this also can't
-          apply a signed-out user's leftover preference.
+          Reads the `lic_theme` cookie. Consults `prefers-color-scheme` only
+          when the cookie is `system` (Match device, LIC-220). A missing cookie
+          stays light - that fallback is what opened the dashboard dark for a
+          user who had never asked (LIC-107). Middleware deletes the cookie
+          whenever there is no session.
 
           Kept as a hand-written string rather than importing from
           theme-routes.ts because it has to run before any bundle loads; the
@@ -172,7 +172,7 @@ export default function RootLayout({
         */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var d=document.documentElement;function light(){d.classList.remove('dark');d.style.colorScheme='only light';}try{var p=location.pathname||'';if(!(/^\\/dashboard(\\/|$)/.test(p)||/^\\/courses\\/pmq-in-5-days\\/?$/.test(p)||/^\\/courses\\/pmq-in-5-days\\/lo\\/[^/]+\\/?$/.test(p))){light();return;}var m=document.cookie.match(/(?:^|;\\s*)lic_theme=([^;]*)/);if(!m||m[1]!=='dark'){light();return;}d.classList.add('dark');d.style.colorScheme='only dark';}catch(e){light();}})();`,
+            __html: `(function(){var d=document.documentElement;function light(){d.classList.remove('dark');d.style.colorScheme='only light';}function dark(){d.classList.add('dark');d.style.colorScheme='only dark';}try{var p=location.pathname||'';if(!(/^\\/dashboard(\\/|$)/.test(p)||/^\\/courses\\/pmq-in-5-days\\/?$/.test(p)||/^\\/courses\\/pmq-in-5-days\\/lo\\/[^/]+\\/?$/.test(p)||/^\\/courses\\/pfq-in-2-days\\/?$/.test(p)||/^\\/courses\\/pfq-in-2-days\\/learn(\\/|$)/.test(p))){light();return;}var m=document.cookie.match(/(?:^|;\\s*)lic_theme=([^;]*)/);var v=m?m[1]:'';if(v==='dark'){dark();return;}if(v==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){dark();return;}light();}catch(e){light();}})();`,
           }}
         />
         {/*

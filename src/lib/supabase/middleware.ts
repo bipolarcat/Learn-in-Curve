@@ -4,7 +4,9 @@ import { getSafeNextPath } from "@/lib/auth-next";
 import { getSiteOrigin } from "@/lib/site-origin";
 
 export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
+  let supabaseResponse = NextResponse.next({
+    request: { headers: request.headers },
+  });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -20,7 +22,9 @@ export async function updateSession(request: NextRequest) {
           );
           // New response: any cookies set on the previous object are dropped.
           // Callers (LIC-227) must set extra cookies after updateSession returns.
-          supabaseResponse = NextResponse.next({ request });
+          supabaseResponse = NextResponse.next({
+            request: { headers: request.headers },
+          });
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
           );

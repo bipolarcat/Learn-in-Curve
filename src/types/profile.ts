@@ -11,7 +11,7 @@ export type UserProfile = {
   study_goal: string | null;
   target_exam_date: string | null;
   avatar_id: AvatarId;
-  /** Dark-mode opt-in. Per account, never inferred from the OS. */
+  /** Light, dark, or Match device (`system`). Per account. */
   theme_preference: ThemeChoice;
   /** ISO timestamp: What's New notes with publishedAt after this are unseen. */
   whats_new_seen_at: string;

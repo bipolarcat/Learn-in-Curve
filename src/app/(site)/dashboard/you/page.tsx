@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
@@ -17,6 +18,7 @@ import { PFQ_AI_PRO_NOTIFY_KEY } from "@/lib/notify/lists";
 import { SendFeedbackButton } from "@/components/SendFeedbackButton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeChoiceRow } from "@/components/v4/you/ThemeChoiceRow";
+import { parseThemeChoice } from "@/lib/theme-routes";
 import { ExamDatePicker } from "@/components/v4/dashboard/ExamDatePicker";
 import { AvatarImage } from "@/components/AvatarImage";
 import {
@@ -47,6 +49,12 @@ export default async function V4YouPage() {
     getPfqTier(supabase, user.id),
     getSlyEntitlement(supabase, user.id, PMQ_COURSE_ID),
   ]);
+
+  const cookieTheme = parseThemeChoice(
+    (await cookies()).get("lic_theme")?.value,
+  );
+  const appearanceInitial =
+    cookieTheme === "system" ? "system" : profile.theme_preference;
 
   const slyOn = canAccessSlyFromFeature(slyEntitlement?.feature);
   const name =
@@ -149,9 +157,9 @@ export default async function V4YouPage() {
           Appearance
         </h2>
         <p className={`${v4Muted} mt-1 mb-3`}>
-          Light or dark. The choice follows your account.
+          Light, dark, or match your device. Public pages stay light.
         </p>
-        <ThemeChoiceRow initial={profile.theme_preference} />
+        <ThemeChoiceRow initial={appearanceInitial} />
       </section>
 
       <section className={`${v4Card} mt-4`}>

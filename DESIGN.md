@@ -61,8 +61,10 @@ Use the Tailwind token, never a raw hex in components.
 Text opacity scale on cream or paper: body `ink` (100%), secondary `ink/70` to
 `ink/80`, meta `ink/55` to `ink/65`. Never go below `ink/55` for readable text.
 
-Dark mode exists only on signed-in dashboard and lesson pages (`.dark` class, never
-system-driven). Tokens flip automatically through the CSS variables.
+Dark mode exists only on signed-in dashboard and lesson pages (`.dark` class).
+Public pages stay light. Light and Dark are explicit. Match device follows
+`prefers-color-scheme` on those signed-in pages only (LIC-220). Tokens flip
+through the CSS variables.
 
 ## 3. Typography
 

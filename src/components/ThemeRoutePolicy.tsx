@@ -2,11 +2,7 @@
 
 import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
-import {
-  allowsDarkMode,
-  applyDocumentTheme,
-  readThemeCookie,
-} from "@/lib/theme-routes";
+import { applyDocumentTheme } from "@/lib/theme-routes";
 
 /**
  * Enforces light everywhere except the dashboard, the enrolled PMQ course
@@ -35,8 +31,7 @@ export function ThemeRoutePolicy() {
     };
 
     const observer = new MutationObserver(() => {
-      const wantDark =
-        allowsDarkMode(pathname) && readThemeCookie() === "dark";
+      const wantDark = applyDocumentTheme(pathname);
       const hasDark = root.classList.contains("dark");
       if (wantDark === hasDark) return;
       root.classList.toggle("dark", wantDark);
@@ -47,10 +42,15 @@ export function ThemeRoutePolicy() {
     window.addEventListener("lic-theme", sync);
     window.addEventListener("storage", sync);
 
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onScheme = () => applyDocumentTheme(pathname);
+    mq.addEventListener("change", onScheme);
+
     return () => {
       observer.disconnect();
       window.removeEventListener("lic-theme", sync);
       window.removeEventListener("storage", sync);
+      mq.removeEventListener("change", onScheme);
     };
   }, [pathname]);
 

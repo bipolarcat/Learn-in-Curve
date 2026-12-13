@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { allowsDarkMode, parseThemeChoice } from "../src/lib/theme-routes.ts";
 
 /**
- * Guards the dark-mode policy (LIC-107 / LIC-114).
+ * Guards the dark-mode policy (LIC-107 / LIC-114 / LIC-220).
  *
  * Dark mode has to be resolved in a blocking inline script in <head>, because
  * anything that resolves after hydration shows a flash of the wrong theme on
@@ -13,17 +13,13 @@ import { allowsDarkMode, parseThemeChoice } from "../src/lib/theme-routes.ts";
  * paint. Two copies drift, so this test runs the string that actually ships and
  * asserts both agree.
  *
- * The rule that broke and must never come back: the resolver used to fall back
- * to `prefers-color-scheme` when nothing was stored, so a first sign-in on a
- * machine with OS dark mode opened the dashboard dark having never been asked.
+ * A missing cookie must stay light even if the OS prefers dark (LIC-107).
+ * Match device (`lic_theme=system`) may read prefers-color-scheme, signed-in
+ * pages only (LIC-220).
  */
 
 const layout = readFileSync(
   new URL("../src/app/layout.tsx", import.meta.url),
-  "utf8",
-);
-const themeRoutes = readFileSync(
-  new URL("../src/lib/theme-routes.ts", import.meta.url),
   "utf8",
 );
 
@@ -60,26 +56,36 @@ function resolve(pathname, cookie) {
   };
 }
 
-/** Comments are allowed to name the bug; code is not allowed to reintroduce it. */
-function withoutComments(source) {
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/(^|[^:])\/\/.*$/gm, "$1");
+function withOsDark(fn) {
+  const previous = globalThis.window;
+  globalThis.window = {
+    matchMedia: (query) => ({
+      matches: String(query).includes("prefers-color-scheme: dark"),
+    }),
+  };
+  try {
+    return fn();
+  } finally {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
+  }
 }
 
-test("the OS colour-scheme setting is never consulted", () => {
-  assert.ok(
-    !/prefers-color-scheme|matchMedia/.test(shippedResolver()),
-    "the first-paint resolver must not read the OS colour scheme - that is LIC-107",
-  );
-  assert.ok(
-    !/prefers-color-scheme|matchMedia/.test(withoutComments(layout)),
-    "layout.tsx must not read the OS colour scheme",
-  );
-  assert.ok(
-    !/prefers-color-scheme|matchMedia/.test(withoutComments(themeRoutes)),
-    "theme-routes.ts must not read the OS colour scheme",
-  );
+test("a missing cookie stays light even when the OS prefers dark", () => {
+  withOsDark(() => {
+    assert.equal(resolve("/dashboard", "").dark, false);
+    assert.equal(resolve("/dashboard", "lic_theme=light").dark, false);
+    assert.equal(resolve("/dashboard", "other=1").dark, false);
+  });
+});
+
+test("Match device follows the OS on signed-in pages only", () => {
+  withOsDark(() => {
+    assert.equal(resolve("/dashboard", "lic_theme=system").dark, true);
+    assert.equal(resolve("/courses/pmq-in-5-days/lo/1", "lic_theme=system").dark, true);
+    assert.equal(resolve("/", "lic_theme=system").dark, false);
+    assert.equal(resolve("/auth/sign-in", "lic_theme=system").dark, false);
+  });
 });
 
 test("dark mode is limited to the dashboard and LO pages", () => {
@@ -111,22 +117,19 @@ test("every public page is light, whatever is stored", () => {
   }
 });
 
-test("a brand-new user is light, and only an explicit dark opts in", () => {
-  // No cookie at all - the state a first-time user is in.
+test("a brand-new user is light, and only an explicit dark or Match device opts in", () => {
   assert.equal(resolve("/dashboard", "").dark, false);
   assert.equal(resolve("/dashboard", "lic_theme=light").dark, false);
-  assert.equal(resolve("/dashboard", "other=1").dark, false);
   assert.equal(resolve("/dashboard", "lic_theme=dark").dark, true);
 
   assert.equal(parseThemeChoice(undefined), "light");
   assert.equal(parseThemeChoice(null), "light");
   assert.equal(parseThemeChoice("DARK"), "light");
   assert.equal(parseThemeChoice("dark"), "dark");
+  assert.equal(parseThemeChoice("system"), "system");
 });
 
 test("colorScheme uses `only`, so Chrome cannot auto-darken past the policy", () => {
-  // Plain `color-scheme: light` still lets Chrome/Edge remap form controls and
-  // scrollbars when the OS prefers dark - `only` is what actually pins it.
   assert.equal(resolve("/", "lic_theme=dark").colorScheme, "only light");
   assert.equal(resolve("/dashboard", "lic_theme=dark").colorScheme, "only dark");
 });

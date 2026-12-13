@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   courseSlugFromPathname,
+  displayActiveCourseSlug,
   resolveActiveCourseSlug,
+  switcherLabel,
 } from "../src/lib/v4/active-course.ts";
 
 const PMQ = "pmq-in-5-days";
@@ -30,4 +32,20 @@ test("resolveActiveCourseSlug prefers cookie when owned", () => {
 test("resolveActiveCourseSlug prefers the page path over a stale cookie", () => {
   assert.equal(resolveActiveCourseSlug(owned, PFQ, PMQ), PMQ);
   assert.equal(resolveActiveCourseSlug(owned, PMQ, PFQ), PFQ);
+});
+
+test("switcher label follows the lesson path over a stale server slug", () => {
+  assert.equal(
+    displayActiveCourseSlug(owned, PFQ, `/courses/${PMQ}/lo/6`),
+    PMQ,
+  );
+  assert.equal(
+    switcherLabel(owned, PFQ, `/courses/${PMQ}/lo/6`),
+    "PMQ in 5 Days",
+  );
+  assert.equal(
+    switcherLabel(owned, PMQ, `/courses/${PFQ}/learn/1`),
+    "PFQ in 2 Days",
+  );
+  assert.equal(switcherLabel(owned, PFQ, "/dashboard"), "PFQ in 2 Days");
 });

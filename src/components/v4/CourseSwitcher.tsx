@@ -7,7 +7,10 @@ import { Drawer } from "vaul";
 import { Check, ChevronDown } from "lucide-react";
 import { useMediaQuery } from "usehooks-ts";
 import { setActiveCourse } from "@/lib/v4/active-course-actions";
-import type { OwnedCourseOption } from "@/lib/v4/active-course";
+import {
+  displayActiveCourseSlug,
+  type OwnedCourseOption,
+} from "@/lib/v4/active-course";
 import { useV4PortalContainer } from "@/components/v4/v4-portal";
 import { v4Focus, v4Interactive, v4Press } from "@/lib/v4/ui";
 
@@ -111,8 +114,9 @@ export function CourseSwitcher({ courses, activeSlug }: CourseSwitcherProps) {
 
   if (courses.length === 0) return null;
 
+  const shownSlug = displayActiveCourseSlug(courses, activeSlug, pathname);
   const active =
-    courses.find((c) => c.slug === activeSlug) ?? courses[0] ?? null;
+    courses.find((c) => c.slug === shownSlug) ?? courses[0] ?? null;
   if (!active) return null;
 
   if (courses.length === 1) {

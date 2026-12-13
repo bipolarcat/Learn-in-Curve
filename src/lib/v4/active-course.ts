@@ -46,6 +46,31 @@ export function resolveActiveCourseSlug(
 }
 
 /**
+ * Label the switcher from the URL when this is a course page the user owns.
+ * Server `activeSlug` lags on hard loads and on a persistent shell.
+ */
+export function displayActiveCourseSlug(
+  owned: OwnedCourseOption[],
+  serverSlug: string | null | undefined,
+  pathname: string | null | undefined,
+): string | null {
+  const fromPath = courseSlugFromPathname(pathname);
+  if (fromPath && owned.some((c) => c.slug === fromPath)) return fromPath;
+  if (serverSlug && owned.some((c) => c.slug === serverSlug)) return serverSlug;
+  return resolveActiveCourseSlug(owned, serverSlug, fromPath);
+}
+
+export function switcherLabel(
+  owned: OwnedCourseOption[],
+  serverSlug: string | null | undefined,
+  pathname: string | null | undefined,
+): string | null {
+  const slug = displayActiveCourseSlug(owned, serverSlug, pathname);
+  if (!slug) return null;
+  return owned.find((c) => c.slug === slug)?.title ?? null;
+}
+
+/**
  * Course implied by the URL. Lesson, overview and mock pages belong to a
  * course; dashboard tabs do not.
  */

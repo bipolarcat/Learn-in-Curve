@@ -181,13 +181,15 @@ export async function saveThemePreference(
     return { ok: false, error: "Not signed in" };
   }
 
-  const result = await upsertThemePreference(supabase, user.id, theme);
-  if (!result.ok) {
-    return {
-      ok: false,
-      error:
-        "Couldn’t save your theme. Apply the profiles / theme_preference migration if this persists.",
-    };
+  if (theme !== "system") {
+    const result = await upsertThemePreference(supabase, user.id, theme);
+    if (!result.ok) {
+      return {
+        ok: false,
+        error:
+          "Couldn’t save your theme. Apply the profiles / theme_preference migration if this persists.",
+      };
+    }
   }
 
   const store = await cookies();
@@ -238,11 +240,15 @@ export async function syncThemeCookieFromProfile(): Promise<ThemeChoice> {
     .maybeSingle();
 
   const theme = parseThemeChoice(data?.theme_preference);
-  store.set(THEME_COOKIE, theme, {
+  const existing = parseThemeChoice(store.get(THEME_COOKIE)?.value);
+  // CHECK is still light|dark. Keep Match device in the cookie until Sim
+  // applies the constraint, otherwise a sign-in would wipe it to light.
+  const write = existing === "system" && theme !== "system" ? "system" : theme;
+  store.set(THEME_COOKIE, write, {
     path: "/",
     maxAge: THEME_COOKIE_MAX_AGE,
     sameSite: "lax",
     httpOnly: false,
   });
-  return theme;
+  return write;
 }
