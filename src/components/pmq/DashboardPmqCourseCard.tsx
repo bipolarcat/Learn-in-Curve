@@ -3,12 +3,15 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   useTransition,
   type ComponentType,
+  type CSSProperties,
 } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
 import { AI_TUTOR_LAUNCHED, formatGbp, PMQ_SLUG } from "@/lib/pmq/constants";
@@ -177,6 +180,10 @@ function continueButtonLabel(
   return label;
 }
 
+const DEADLINE_POP_WIDTH = 248; // min(100vw - 2rem, 15.5rem) at typical desktop
+const DEADLINE_POP_EST_HEIGHT = 280;
+const DEADLINE_POP_GAP = 4;
+
 function ExamDeadlinePicker({
   id,
   value,
@@ -193,7 +200,11 @@ function ExamDeadlinePicker({
   popPlacement?: "up" | "down";
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [popStyle, setPopStyle] = useState<CSSProperties | null>(null);
   const selected = useMemo(() => parseYmd(value), [value]);
 
   const startOfToday = (() => {
@@ -203,11 +214,79 @@ function ExamDeadlinePicker({
   })();
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const placePop = () => {
+    const btn = btnRef.current;
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    const popH = popRef.current?.offsetHeight || DEADLINE_POP_EST_HEIGHT;
+    const popW = Math.min(window.innerWidth - 16, DEADLINE_POP_WIDTH);
+    const spaceBelow = window.innerHeight - r.bottom;
+    const spaceAbove = r.top;
+    const preferDown = popPlacement === "down";
+    const placeDown = preferDown
+      ? spaceBelow >= Math.min(popH, 160) || spaceBelow >= spaceAbove
+      : spaceAbove < popH && spaceBelow > spaceAbove;
+    const top = placeDown
+      ? r.bottom + DEADLINE_POP_GAP
+      : Math.max(8, r.top - popH - DEADLINE_POP_GAP);
+    const left = Math.min(
+      Math.max(8, r.right - popW),
+      window.innerWidth - popW - 8,
+    );
+    setPopStyle((prev) => {
+      if (
+        prev &&
+        prev.top === top &&
+        prev.left === left &&
+        prev.width === popW
+      ) {
+        return prev;
+      }
+      return {
+        position: "fixed",
+        top,
+        left,
+        width: popW,
+        zIndex: 110,
+      };
+    });
+  };
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPopStyle(null);
+      return;
+    }
+    placePop();
+    const onReposition = () => placePop();
+    window.addEventListener("resize", onReposition);
+    // Capture scroll from nested containers too.
+    window.addEventListener("scroll", onReposition, true);
+    return () => {
+      window.removeEventListener("resize", onReposition);
+      window.removeEventListener("scroll", onReposition, true);
+    };
+    // placePop reads refs; re-run when open/placement changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
+  }, [open, popPlacement]);
+
+  // Second pass once the portaled dialog is in the DOM (real height for flip).
+  useLayoutEffect(() => {
+    if (!open || !popStyle || !popRef.current) return;
+    placePop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
+  }, [open, popStyle != null]);
+
+  useEffect(() => {
     if (!open) return;
     const onDoc = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
+      const target = event.target as Node;
+      if (rootRef.current?.contains(target)) return;
+      if (popRef.current?.contains(target)) return;
+      setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -230,9 +309,66 @@ function ExamDeadlinePicker({
       })
     : "Exam date";
 
+  const calendar = (
+    <Calendar
+      mode="single"
+      selected={selected}
+      defaultMonth={selected && selected >= startOfToday ? selected : startOfToday}
+      disabled={{ before: startOfToday }}
+      onSelect={(date) => {
+        if (!date) return;
+        const picked = new Date(date);
+        picked.setHours(0, 0, 0, 0);
+        if (picked < startOfToday) return;
+        onPick(formatYmd(date));
+        setOpen(false);
+      }}
+      className="w-full rounded-md p-1"
+      classNames={{
+        months: "relative flex w-full flex-col gap-1",
+        month: "w-full",
+        month_caption:
+          "relative mx-6 mb-0 flex h-6 items-center justify-center z-20",
+        caption_label: "text-[11px] font-semibold tracking-[-0.01em]",
+        button_previous:
+          "size-6 text-muted-foreground/80 hover:text-foreground p-0",
+        button_next:
+          "size-6 text-muted-foreground/80 hover:text-foreground p-0",
+        weekdays: "flex w-full",
+        weekday:
+          "flex-1 p-0 text-center text-[9px] font-medium text-muted-foreground/80",
+        week: "mt-0.5 flex w-full",
+        day: "group flex-1 aspect-square p-0 text-[11px]",
+        day_button:
+          "relative flex size-full max-h-6 max-w-6 mx-auto items-center justify-center whitespace-nowrap rounded-md p-0 text-[11px] text-foreground outline-offset-2 group-[[data-selected]:not(.range-middle)]:[transition-property:color,background-color,border-radius,box-shadow] group-[[data-selected]:not(.range-middle)]:duration-150 focus:outline-none group-data-[disabled]:pointer-events-none focus-visible:z-10 hover:bg-accent group-data-[selected]:bg-primary hover:text-foreground group-data-[selected]:text-primary-foreground group-data-[disabled]:text-foreground/30 group-data-[outside]:text-foreground/30 group-data-[outside]:group-data-[selected]:text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring/70",
+        today:
+          "*:after:pointer-events-none *:after:absolute *:after:bottom-0.5 *:after:start-1/2 *:after:z-10 *:after:size-[2px] *:after:-translate-x-1/2 *:after:rounded-full *:after:bg-primary [&[data-selected]:not(.range-middle)>*]:after:bg-background [&[data-disabled]>*]:after:bg-foreground/30 *:after:transition-colors",
+      }}
+      components={{
+        Chevron: ({ orientation, className }) =>
+          orientation === "left" ? (
+            <ChevronLeft
+              size={12}
+              strokeWidth={2}
+              className={className}
+              aria-hidden
+            />
+          ) : (
+            <ChevronRight
+              size={12}
+              strokeWidth={2}
+              className={className}
+              aria-hidden
+            />
+          ),
+      }}
+    />
+  );
+
   return (
     <div ref={rootRef} className="relative min-w-0 flex-1">
       <button
+        ref={btnRef}
         type="button"
         id={id}
         aria-haspopup="dialog"
@@ -257,69 +393,20 @@ function ExamDeadlinePicker({
         <p className={styles.deadlineError}>{msg}</p>
       ) : null}
 
-      {open ? (
-        <div
-          role="dialog"
-          aria-label="Choose exam date"
-          className={
-            popPlacement === "down" ? styles.deadlinePopDown : styles.deadlinePop
-          }
-        >
-          <Calendar
-            mode="single"
-            selected={selected}
-            defaultMonth={selected && selected >= startOfToday ? selected : startOfToday}
-            disabled={{ before: startOfToday }}
-            onSelect={(date) => {
-              if (!date) return;
-              const picked = new Date(date);
-              picked.setHours(0, 0, 0, 0);
-              if (picked < startOfToday) return;
-              onPick(formatYmd(date));
-              setOpen(false);
-            }}
-            className="w-full rounded-md p-1"
-            classNames={{
-              months: "relative flex w-full flex-col gap-1",
-              month: "w-full",
-              month_caption:
-                "relative mx-6 mb-0 flex h-6 items-center justify-center z-20",
-              caption_label: "text-[11px] font-semibold tracking-[-0.01em]",
-              button_previous:
-                "size-6 text-muted-foreground/80 hover:text-foreground p-0",
-              button_next:
-                "size-6 text-muted-foreground/80 hover:text-foreground p-0",
-              weekdays: "flex w-full",
-              weekday:
-                "flex-1 p-0 text-center text-[9px] font-medium text-muted-foreground/80",
-              week: "mt-0.5 flex w-full",
-              day: "group flex-1 aspect-square p-0 text-[11px]",
-              day_button:
-                "relative flex size-full max-h-6 max-w-6 mx-auto items-center justify-center whitespace-nowrap rounded-md p-0 text-[11px] text-foreground outline-offset-2 group-[[data-selected]:not(.range-middle)]:[transition-property:color,background-color,border-radius,box-shadow] group-[[data-selected]:not(.range-middle)]:duration-150 focus:outline-none group-data-[disabled]:pointer-events-none focus-visible:z-10 hover:bg-accent group-data-[selected]:bg-primary hover:text-foreground group-data-[selected]:text-primary-foreground group-data-[disabled]:text-foreground/30 group-data-[outside]:text-foreground/30 group-data-[outside]:group-data-[selected]:text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring/70",
-              today:
-                "*:after:pointer-events-none *:after:absolute *:after:bottom-0.5 *:after:start-1/2 *:after:z-10 *:after:size-[2px] *:after:-translate-x-1/2 *:after:rounded-full *:after:bg-primary [&[data-selected]:not(.range-middle)>*]:after:bg-background [&[data-disabled]>*]:after:bg-foreground/30 *:after:transition-colors",
-            }}
-            components={{
-              Chevron: ({ orientation, className }) =>
-                orientation === "left" ? (
-                  <ChevronLeft
-                    size={12}
-                    strokeWidth={2}
-                    className={className}
-                    aria-hidden
-                  />
-                ) : (
-                  <ChevronRight
-                    size={12}
-                    strokeWidth={2}
-                    className={className}
-                    aria-hidden
-                  />
-                ),
-            }}
-          />
-        </div>
-      ) : null}
+      {open && mounted && popStyle
+        ? createPortal(
+            <div
+              ref={popRef}
+              role="dialog"
+              aria-label="Choose exam date"
+              className={styles.deadlinePopPortal}
+              style={popStyle}
+            >
+              {calendar}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

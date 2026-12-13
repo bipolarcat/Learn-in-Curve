@@ -62,12 +62,8 @@
   color: rgb(var(--ink-rgb) / 0.55);
 }
 
-.deadlinePop {
-  position: absolute;
-  bottom: calc(100% + 0.3rem);
-  right: 0;
-  z-index: 60;
-  width: min(100vw - 2rem, 15.5rem);
+/* Portaled to document.body (LIC-212) so sibling course cards cannot cover it. */
+.deadlinePopPortal {
   border: 1px solid rgb(0 0 0 / 0.08);
   border-radius: 0.75rem;
   background: rgb(var(--paper-rgb));
@@ -77,26 +73,8 @@
     0 6px 20px rgb(var(--ink-rgb) / 0.06);
 }
 
-.deadlinePopDown {
-  position: absolute;
-  top: calc(100% + 0.3rem);
-  bottom: auto;
-  right: 0;
-  z-index: 60;
-  width: min(100vw - 2rem, 15.5rem);
-  border: 1px solid rgb(0 0 0 / 0.08);
-  border-radius: 0.75rem;
-  background: rgb(var(--paper-rgb));
-  padding: 0.15rem;
-  box-shadow:
-    0 1px 2px rgb(var(--ink-rgb) / 0.04),
-    0 6px 20px rgb(var(--ink-rgb) / 0.06);
-}
-
-:global(.dark) .deadlinePop,
-:global(html.dark) .deadlinePop,
-:global(.dark) .deadlinePopDown,
-:global(html.dark) .deadlinePopDown {
+:global(.dark) .deadlinePopPortal,
+:global(html.dark) .deadlinePopPortal {
   border-color: rgb(255 255 255 / 0.12);
 }
 
