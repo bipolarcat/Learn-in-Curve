@@ -13,9 +13,13 @@ Edition" look, `BRAND_KIT_v1` to `v4`, boarding passes, perforated ticket cards,
 rotated stamps, Space Mono, and hard offset "sticker" shadows. **Do not bring any of
 them back.**
 
-**Planned change:** a calmer, near-white "v4" marketing redesign is being previewed at
-`/lab/podia-home`. It is not approved. Until Sim approves it and this file is updated,
-the live site as described here is the standard.
+**Planned change (building now behind `v4_app`):** the signed-in v4 app uses a separate
+sage palette and type stack, scoped to `[data-v4]` only. Tokens live in
+`src/styles/v4-tokens.css` (light: ground `#FAFAF7`, sage `#E6EFE9`, sage-line `#CFDDD3`,
+orange `#D5501F`, action `#A83B14`, peach `#F7A06E`, ink `#1E1713`, green `#2F5D4A`;
+fonts: Inter Tight 800, Inter, JetBrains Mono, Fraunces wordmark). Until `v4_app` is on
+for everyone and this file is rewritten, the live cream site below stays the standard for
+the public site and for signed-in users with the flag off.
 
 ## 1. The look in one paragraph
 

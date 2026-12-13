@@ -75,12 +75,35 @@ const config: Config = {
         warning: "var(--geist-warning)",
         violet: "var(--geist-violet)",
         "background-100": "var(--ds-background-100)",
+        /* v4 app shell (LIC-217). Only used under [data-v4]. */
+        "v4-ground": "var(--v4-ground)",
+        "v4-sage": "var(--v4-sage)",
+        "v4-sage-line": "var(--v4-sage-line)",
+        "v4-orange": "var(--v4-orange)",
+        "v4-action": "var(--v4-action)",
+        "v4-peach": "var(--v4-peach)",
+        "v4-ink": "var(--v4-ink)",
+        "v4-green": "var(--v4-green)",
       },
       fontFamily: {
         display: ["var(--font-fraunces)", "Georgia", "serif"],
         body: ["var(--font-figtree)", "sans-serif"],
         /** Space Mono - eyebrows, tags, badges, ticket chrome (BRAND_KIT_v4). */
         stamp: ["var(--font-space-mono)", "ui-monospace", "monospace"],
+        "v4-display": [
+          "var(--font-inter-tight)",
+          "Inter Tight",
+          "system-ui",
+          "sans-serif",
+        ],
+        "v4-body": ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+        "v4-mono": [
+          "var(--font-jetbrains-mono)",
+          "JetBrains Mono",
+          "ui-monospace",
+          "monospace",
+        ],
+        "v4-wordmark": ["var(--font-fraunces)", "Fraunces", "Georgia", "serif"],
       },
       borderRadius: {
         lg: "26px",

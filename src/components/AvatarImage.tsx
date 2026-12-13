@@ -10,8 +10,8 @@ type AvatarImageProps = {
 };
 
 /**
- * Profile animal portrait - 3× retina bitmap.
- * Plate stays light cream in dark mode (PNGs are baked on that plate);
+ * Profile doodle portrait (LIC-214) - 3× retina bitmap.
+ * Plate stays light in dark mode (PNGs are baked on a white plate);
  * slight scale covers the translate so theme bg never peeks through.
  */
 export function AvatarImage({

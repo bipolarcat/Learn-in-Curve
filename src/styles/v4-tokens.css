@@ -1,0 +1,55 @@
+/**
+ * v4 design tokens (LIC-217).
+ *
+ * Scoped to `[data-v4]` so the live cream/Figtree UI and the public site are
+ * unchanged. Hex values and font families for v4 live only in this file.
+ */
+
+[data-v4] {
+  /* Light mode */
+  --v4-ground: #fafaf7;
+  --v4-sage: #e6efe9;
+  --v4-sage-line: #cfddd3;
+  --v4-orange: #d5501f;
+  --v4-action: #a83b14;
+  --v4-peach: #f7a06e;
+  --v4-ink: #1e1713;
+  --v4-green: #2f5d4a;
+
+  --v4-ink-secondary: color-mix(in srgb, var(--v4-ink) 70%, transparent);
+
+  --v4-font-display: var(--font-inter-tight), "Inter Tight", system-ui, sans-serif;
+  --v4-font-body: var(--font-inter), Inter, system-ui, sans-serif;
+  --v4-font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+  --v4-font-wordmark: var(--font-fraunces), Fraunces, Georgia, serif;
+
+  --v4-radius-card: 16px;
+  --v4-radius-button: 12px;
+  --v4-shadow-soft: 0 1px 2px rgb(30 23 19 / 0.04), 0 8px 24px rgb(30 23 19 / 0.06);
+  --v4-motion: 200ms;
+  --v4-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color: var(--v4-ink);
+  background-color: var(--v4-ground);
+  font-family: var(--v4-font-body);
+}
+
+/* Dark mode: theme preference via existing .dark on <html>, or data-theme. */
+html.dark [data-v4],
+[data-v4][data-theme="dark"] {
+  --v4-ground: #1e1713;
+  --v4-sage: #1f2d27;
+  --v4-sage-line: #2a3c34;
+  --v4-ink: #fafaf7;
+  --v4-green: #8fb8a2;
+  --v4-ink-secondary: color-mix(in srgb, var(--v4-ink) 70%, transparent);
+  --v4-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--v4-ink);
+  background-color: var(--v4-ground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-v4] {
+    --v4-motion: 0ms;
+  }
+}

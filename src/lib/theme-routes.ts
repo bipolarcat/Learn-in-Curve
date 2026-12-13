@@ -50,7 +50,7 @@ export function parseThemeChoice(value: unknown): ThemeChoice {
 export function allowsDarkMode(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
   return (
-    /^\/dashboard\/?$/.test(pathname) ||
+    /^\/dashboard(\/|$)/.test(pathname) ||
     /^\/courses\/pmq-in-5-days\/?$/.test(pathname) ||
     /^\/courses\/pmq-in-5-days\/lo\/[^/]+\/?$/.test(pathname)
   );

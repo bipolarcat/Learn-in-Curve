@@ -42,8 +42,9 @@ Pricing may change again when Sly becomes a coaching layer.
    against the new direction before launch.
 4. **Trust on the home page:** real testimonials (not stock avatars), founder strip,
    FAQ. Keep the V1 plus V2 signup records that back the "200+ learners" claim.
-5. **v4 redesign:** Podia-inspired marketing redesign in preview at `/lab/podia-home`.
-   Live site and `DESIGN.md` stay the reference until Sim approves it.
+5. **v4 app (LIC-215):** Phases 0 to 3 behind per-user flag `v4_app` (Sim only first).
+   Phase 0 code is in the repo (flags, tokens, shell, avatars, LO normaliser, Mistakes
+   deck migration pending Sim OK). Stop after Phase 0 for Sim's review before Phase 1.
 
 ## How work gets done
 
@@ -64,6 +65,10 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - v4 Phase 0 built locally (LIC-216 to 218, 214, 213): `v4_app` /
+  `v4_mock` flags, sage tokens + fonts under `[data-v4]`, app shell routes, 10 doodle
+  avatars (animals archived), `loNumberFromLabel`, `mistakes_deck` migration written
+  but not applied. Awaiting Sim OK for migration, Railway vars and deploy.
 - **2026-12-13** - Repo clean-up: stale specs, plans, prompts, brand kits and the old
   decision log moved to `JUNK/archive-2026-12-13/`. `DESIGN.md` rebuilt from the live
   site; `PRODUCT.md`, this file, `CLAUDE.md` and `.cursor/rules` rewritten.

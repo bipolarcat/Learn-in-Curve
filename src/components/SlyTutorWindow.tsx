@@ -461,7 +461,7 @@ function UserFace({ size }: { size: number }) {
       aria-hidden
     >
       {/* Same crop as dashboard profile (`AvatarImage`). */}
-      <AvatarImage avatarId="dog" size={size} />
+      <AvatarImage avatarId="glasses" size={size} />
     </span>
   );
 }

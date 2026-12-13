@@ -347,7 +347,7 @@ function NameChip({ role }: { role: "sly" | "user" }) {
         <span className="text-[11px] font-semibold text-ink/70">Sim</span>
         <span className="relative inline-flex h-[20px] w-[20px] overflow-hidden rounded-full bg-avatar-plate">
           <Image
-            src="/avatars/bear.png?v=11"
+            src="/avatars/v4/bun.png"
             alt=""
             width={20}
             height={20}

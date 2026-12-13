@@ -541,6 +541,8 @@ export function setAnalyticsPersonProperties(props: {
   current_streak?: number;
   total_xp?: number;
   los_completed?: number;
+  v4_app?: boolean;
+  v4_mock?: boolean;
 }): void {
   const cleaned: Record<string, string | number | boolean | null> = {};
   if (props.tier != null) cleaned.tier = props.tier;
@@ -551,6 +553,8 @@ export function setAnalyticsPersonProperties(props: {
   if (props.current_streak != null) cleaned.current_streak = props.current_streak;
   if (props.total_xp != null) cleaned.total_xp = props.total_xp;
   if (props.los_completed != null) cleaned.los_completed = props.los_completed;
+  if (props.v4_app != null) cleaned.v4_app = props.v4_app;
+  if (props.v4_mock != null) cleaned.v4_mock = props.v4_mock;
   if (Object.keys(cleaned).length === 0) return;
   setPersonProperties(cleaned);
 }

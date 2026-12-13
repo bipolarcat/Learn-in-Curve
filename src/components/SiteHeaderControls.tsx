@@ -176,6 +176,23 @@ export function SiteHeaderControls({
         </HeaderChip>
       ) : null}
 
+      {isSignedIn && !hideGuestAuthCta ? (
+        <HeaderChip style={{ "--i": 2 } as CSSProperties}>
+          <HeaderNavButton
+            href="/dashboard"
+            className={`${headerPillAuthUtility} !normal-case`}
+            ariaLabel="Go to Dashboard"
+            title="Go to Dashboard"
+            busyLabel="Opening dashboard"
+            spinnerClassName="text-current"
+            analyticsLocation="header"
+            analyticsVariant="Go to Dashboard"
+          >
+            <span>Go to Dashboard</span>
+          </HeaderNavButton>
+        </HeaderChip>
+      ) : null}
+
       <HeaderChip style={{ "--i": 5 } as CSSProperties}>
         <SiteHeaderMenu
           isSignedIn={isSignedIn}

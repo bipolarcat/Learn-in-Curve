@@ -1,0 +1,118 @@
+/**
+ * v4 feature flags (LIC-216).
+ *
+ * Env-driven, resolved server-side. Client code must never decide the flag on
+ * its own; pages and layouts call these helpers (or `resolveV4Flags`) and pass
+ * the boolean down.
+ *
+ * - `V4_APP_USER_IDS`: comma-separated Supabase user ids that always get v4.
+ * - `V4_APP_DEFAULT`: `off` | `on`. `on` at switch-over.
+ * - `V4_MOCK_USER_IDS` / `V4_MOCK_DEFAULT`: same pattern for the Phase 3 mock
+ *   reskin. `v4_mock` is only ever true when `v4_app` is also true.
+ *
+ * Exam-week guard: when the default is on, a learner whose exam date is within
+ * 7 days stays on the old UI unless they set cookie `lic_v4_optin=1`.
+ * Allowlisted users skip the guard.
+ */
+
+export const V4_OPTIN_COOKIE = "lic_v4_optin";
+
+export type V4FlagUser = { id: string };
+
+export type V4FlagProfile = {
+  target_exam_date?: string | null;
+};
+
+/** Cookie store shape from `next/headers` cookies(), or a test double. */
+export type V4CookieStore = {
+  get: (name: string) => { value: string } | undefined;
+};
+
+export type V4FlagEnv = {
+  V4_APP_USER_IDS?: string;
+  V4_APP_DEFAULT?: string;
+  V4_MOCK_USER_IDS?: string;
+  V4_MOCK_DEFAULT?: string;
+};
+
+function parseIdList(raw: string | undefined): Set<string> {
+  return new Set(
+    (raw ?? "")
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean),
+  );
+}
+
+function isDefaultOn(raw: string | undefined): boolean {
+  return (raw ?? "off").trim().toLowerCase() === "on";
+}
+
+/**
+ * Whole days from `now` until the exam date (YYYY-MM-DD). Null when unset or
+ * unparseable. Negative means the exam date is in the past.
+ */
+export function daysUntilExamDate(
+  examDate: string | null | undefined,
+  now: Date = new Date(),
+): number | null {
+  if (!examDate || !/^\d{4}-\d{2}-\d{2}/.test(examDate)) return null;
+  const target = new Date(`${examDate.slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(target.getTime())) return null;
+  const start = new Date(now);
+  start.setHours(12, 0, 0, 0);
+  const ms = target.getTime() - start.getTime();
+  return Math.round(ms / (1000 * 60 * 60 * 24));
+}
+
+function inExamWeek(
+  profile: V4FlagProfile | null | undefined,
+  now: Date,
+): boolean {
+  const days = daysUntilExamDate(profile?.target_exam_date, now);
+  return days != null && days >= 0 && days <= 7;
+}
+
+function hasOptIn(cookies: V4CookieStore): boolean {
+  return cookies.get(V4_OPTIN_COOKIE)?.value === "1";
+}
+
+/**
+ * Pure resolver for the v4 app UI. Pass `env` and `now` in tests.
+ */
+export function isV4App(
+  user: V4FlagUser | null | undefined,
+  profile: V4FlagProfile | null | undefined,
+  cookies: V4CookieStore,
+  env: V4FlagEnv = process.env as V4FlagEnv,
+  now: Date = new Date(),
+): boolean {
+  if (!user?.id) return false;
+
+  const allowlist = parseIdList(env.V4_APP_USER_IDS);
+  if (allowlist.has(user.id)) return true;
+
+  if (!isDefaultOn(env.V4_APP_DEFAULT)) return false;
+
+  if (inExamWeek(profile, now) && !hasOptIn(cookies)) return false;
+
+  return true;
+}
+
+/**
+ * Pure resolver for the v4 mock reskin. Requires `v4_app` first.
+ */
+export function isV4Mock(
+  user: V4FlagUser | null | undefined,
+  profile: V4FlagProfile | null | undefined,
+  cookies: V4CookieStore,
+  env: V4FlagEnv = process.env as V4FlagEnv,
+  now: Date = new Date(),
+): boolean {
+  if (!isV4App(user, profile, cookies, env, now)) return false;
+
+  const allowlist = parseIdList(env.V4_MOCK_USER_IDS);
+  if (user?.id && allowlist.has(user.id)) return true;
+
+  return isDefaultOn(env.V4_MOCK_DEFAULT);
+}
