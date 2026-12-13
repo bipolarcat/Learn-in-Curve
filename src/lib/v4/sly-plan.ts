@@ -321,13 +321,10 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
     candidates.push(mockItem);
   } else {
     if (retriesItem) candidates.push(retriesItem);
-    if (
-      weakestItem &&
-      weakestItem.loNumber !== paceItem.loNumber
-    ) {
-      candidates.push(weakestItem);
+    if (weakestItem) candidates.push(weakestItem);
+    if (paceItem.loNumber !== weakestItem?.loNumber) {
+      candidates.push(paceItem);
     }
-    candidates.push(paceItem);
   }
 
   const unique: SlyPlanItem[] = [];
@@ -346,7 +343,10 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
     sealedCount,
     needWorkCount,
     losBehind,
-    items: packItems(unique, V4_DAILY_GOAL_MINUTES),
+    items:
+      examWeek || allSealed
+        ? unique
+        : packItems(unique, V4_DAILY_GOAL_MINUTES),
     showExamDatePrompt,
     examPassedPrompt,
   };
