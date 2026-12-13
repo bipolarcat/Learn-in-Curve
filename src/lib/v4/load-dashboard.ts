@@ -1,5 +1,11 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { getPmqSections, getLoStageReachedMap, getCompletedSectionIds, getUserCourseStats, getPmqTier } from "@/lib/pmq/queries";
+import {
+  getPmqSections,
+  getLoStageReachedMap,
+  getCompletedSectionIds,
+  getUserCourseStats,
+  getPmqTier,
+} from "@/lib/pmq/queries";
 import { PMQ_COURSE_ID, PMQ_DAY_LOS, PMQ_SECTION_COUNT } from "@/lib/pmq/constants";
 import { PFQ_COURSE_ID, PFQ_SLUG } from "@/lib/pfq/constants";
 import { getPfqDashboardCardState } from "@/lib/pfq/lesson-actions";
@@ -30,10 +36,9 @@ import {
   v4PricingHref,
 } from "@/lib/v4/lo-href";
 import { LO_STAGE_COUNT } from "@/lib/pmq/lo-stages";
-import {
-  countDueRetries,
-  syncMistakesDeck,
-} from "@/lib/v4/mistakes-deck-sync";
+import { countDueRetries } from "@/lib/v4/mistakes-deck-sync";
+import { daysUntilExamDate } from "@/lib/v4/flags";
+import { timed } from "@/lib/v4/server-timing";
 
 export type V4ContinueState = {
   href: string;
@@ -41,109 +46,261 @@ export type V4ContinueState = {
   loNumber: number | null;
 } | null;
 
-export type V4DashboardModel = {
+/** Cheap header + exam card. No quiz scores, no deck sync, no Sly Plan. */
+export type V4DashboardFastModel = {
   course: SlyPlanCourse;
-  courseTitle: string;
   courses: OwnedCourseOption[];
   activeSlug: string | null;
-  tier: SlyPlanTier;
   profile: UserProfile;
-  email: string;
   examDate: string | null;
+  daysUntilExam: number | null;
+  sealedCount: number;
+  totalLos: number;
+  examPassedPrompt: boolean;
+  showDatePrompt: boolean;
+};
+
+/** Plan, Continue, week strip. Deck sync stays on Practice (LIC-232). */
+export type V4DashboardSlowModel = {
+  course: SlyPlanCourse;
+  tier: SlyPlanTier;
   plan: SlyPlanResult;
   week: WeekStripDay[];
   continueStudy: V4ContinueState;
 };
 
+export type V4DashboardModel = V4DashboardFastModel &
+  V4DashboardSlowModel & {
+    courseTitle: string;
+    email: string;
+  };
+
 function courseKind(slug: string | null): SlyPlanCourse {
   return slug === PFQ_SLUG ? "pfq" : "pmq";
 }
 
-export async function loadV4Dashboard(
+export async function loadV4DashboardFast(
   supabase: SupabaseClient,
   user: User,
-): Promise<V4DashboardModel> {
-  const [shell, profile] = await Promise.all([
-    loadV4ShellData(supabase, user),
-    getUserProfile(supabase, user),
-  ]);
+): Promise<V4DashboardFastModel> {
+  return timed("dashboard.fast.total", async () => {
+    const [shell, profile] = await timed("dashboard.fast.shell+profile", () =>
+      Promise.all([
+        loadV4ShellData(supabase, user),
+        getUserProfile(supabase, user),
+      ]),
+    );
 
-  const course = courseKind(shell.activeSlug);
-  const courseTitle =
-    shell.courses.find((c) => c.slug === shell.activeSlug)?.title ??
-    (course === "pfq" ? "PFQ in 2 Days" : "PMQ in 5 Days");
+    const course = courseKind(shell.activeSlug);
+    const examDate = profile.target_exam_date;
+    const daysUntilExam = daysUntilExamDate(examDate, new Date());
+    const examPassedPrompt = daysUntilExam != null && daysUntilExam < 0;
+    const showDatePrompt = daysUntilExam == null && !examPassedPrompt;
+    const totalLos = course === "pfq" ? 10 : PMQ_SECTION_COUNT;
 
-  if (course === "pfq") {
-    const [tier, card, scores, stats, retriesDueCount] = await Promise.all([
-      getPfqTier(supabase, user.id),
-      getPfqDashboardCardState(user.id),
-      getPfqObjectiveQuizScores(supabase, user.id),
-      getUserCourseStats(supabase, user.id, PFQ_COURSE_ID),
-      (async () => {
-        const t = await getPfqTier(supabase, user.id);
-        await syncMistakesDeck({
-          supabase,
-          userId: user.id,
-          course: "pfq",
-          courseId: PFQ_COURSE_ID,
-          tier: t,
-        });
-        return countDueRetries(supabase, user.id, "pfq");
-      })(),
-    ]);
-
-    const stageReachedByLo: Record<number, number> = {};
-    for (let n = 1; n <= 10; n += 1) {
-      stageReachedByLo[n] = card.stageReachedBySectionId[pfqSectionId(n)] ?? 0;
-    }
-
-    const planOrder = PFQ_OBJECTIVES.map((o) => o.objective);
-    const plan = buildSlyPlan({
-      course: "pfq",
-      tier,
-      today: new Date(),
-      examDate: profile.target_exam_date,
-      totalLos: 10,
-      sealedLoNumbers: card.completedObjectives,
-      stageReachedByLo,
-      quizScores: scores,
-      planOrder,
-      retriesDueCount,
-      retriesEnabled: SLY_PLAN_RETRIES_ENABLED,
-      loHref: (n, s) => v4LoHref("pfq", n, s),
-      practiceHref: "/dashboard/practice",
-      mockHref: v4MockHref("pfq"),
-      commandWordsHref: v4CommandWordsHref("pfq"),
-      pricingHref: v4PricingHref("pfq"),
+    const sealedCount = await timed("dashboard.fast.sealedCount", async () => {
+      if (course === "pfq") {
+        const sectionIds = Array.from({ length: 10 }, (_, i) =>
+          pfqSectionId(i + 1),
+        );
+        const { data, error } = await supabase
+          .from("section_progress")
+          .select("section_id, completed_at")
+          .eq("user_id", user.id)
+          .in("section_id", sectionIds)
+          .not("completed_at", "is", null);
+        if (error) {
+          console.error("dashboard fast pfq sealed failed:", error.message);
+          return 0;
+        }
+        return (data ?? []).length;
+      }
+      const ids = await getCompletedSectionIds(
+        supabase,
+        user.id,
+        PMQ_COURSE_ID,
+      );
+      return ids.length;
     });
-
-    const next = card.nextObjective;
-    const continueStudy: V4ContinueState =
-      next != null
-        ? {
-            loNumber: next,
-            href: v4LoHref("pfq", next, Math.min(card.stageReachedBySectionId[pfqSectionId(next)] ?? 0, 4)),
-            label: v4ContinueLabel(
-              "pfq",
-              next,
-              Math.min(card.stageReachedBySectionId[pfqSectionId(next)] ?? 0, 4),
-            ),
-          }
-        : {
-            loNumber: null,
-            href: v4MockHref("pfq"),
-            label: "Open a mock exam",
-          };
 
     return {
       course,
-      courseTitle,
       courses: shell.courses,
       activeSlug: shell.activeSlug,
-      tier,
       profile,
-      email: user.email ?? "",
+      examDate,
+      daysUntilExam,
+      sealedCount,
+      totalLos,
+      examPassedPrompt,
+      showDatePrompt,
+    };
+  });
+}
+
+export async function loadV4DashboardSlow(
+  supabase: SupabaseClient,
+  user: User,
+): Promise<V4DashboardSlowModel> {
+  return timed("dashboard.slow.total", async () => {
+    const [shell, profile] = await timed("dashboard.slow.shell+profile", () =>
+      Promise.all([
+        loadV4ShellData(supabase, user),
+        getUserProfile(supabase, user),
+      ]),
+    );
+
+    const course = courseKind(shell.activeSlug);
+
+    if (course === "pfq") {
+      const [tier, card, scores, stats, retriesDueCount] = await timed(
+        "dashboard.slow.pfq.parallel",
+        () =>
+          Promise.all([
+            getPfqTier(supabase, user.id),
+            getPfqDashboardCardState(user.id),
+            getPfqObjectiveQuizScores(supabase, user.id),
+            getUserCourseStats(supabase, user.id, PFQ_COURSE_ID),
+            countDueRetries(supabase, user.id, "pfq"),
+          ]),
+      );
+
+      const stageReachedByLo: Record<number, number> = {};
+      for (let n = 1; n <= 10; n += 1) {
+        stageReachedByLo[n] =
+          card.stageReachedBySectionId[pfqSectionId(n)] ?? 0;
+      }
+
+      const planOrder = PFQ_OBJECTIVES.map((o) => o.objective);
+      const plan = buildSlyPlan({
+        course: "pfq",
+        tier,
+        today: new Date(),
+        examDate: profile.target_exam_date,
+        totalLos: 10,
+        sealedLoNumbers: card.completedObjectives,
+        stageReachedByLo,
+        quizScores: scores,
+        planOrder,
+        retriesDueCount,
+        retriesEnabled: SLY_PLAN_RETRIES_ENABLED,
+        loHref: (n, s) => v4LoHref("pfq", n, s),
+        practiceHref: "/dashboard/practice",
+        mockHref: v4MockHref("pfq"),
+        commandWordsHref: v4CommandWordsHref("pfq"),
+        pricingHref: v4PricingHref("pfq"),
+      });
+
+      const next = card.nextObjective;
+      const continueStudy: V4ContinueState =
+        next != null
+          ? {
+              loNumber: next,
+              href: v4LoHref(
+                "pfq",
+                next,
+                Math.min(
+                  card.stageReachedBySectionId[pfqSectionId(next)] ?? 0,
+                  4,
+                ),
+              ),
+              label: v4ContinueLabel(
+                "pfq",
+                next,
+                Math.min(
+                  card.stageReachedBySectionId[pfqSectionId(next)] ?? 0,
+                  4,
+                ),
+              ),
+            }
+          : {
+              loNumber: null,
+              href: v4MockHref("pfq"),
+              label: "Open a mock exam",
+            };
+
+      return {
+        course,
+        tier,
+        plan,
+        week: buildWeekStrip({
+          lastActivityDate: stats.last_activity_date,
+          currentStreak: stats.current_streak,
+        }),
+        continueStudy,
+      };
+    }
+
+    const [sections, completedIds, stageMap, scores, stats, tier, retriesDueCount] =
+      await timed("dashboard.slow.pmq.parallel", () =>
+        Promise.all([
+          getPmqSections(supabase),
+          getCompletedSectionIds(supabase, user.id),
+          getLoStageReachedMap(supabase, user.id),
+          getPmqLoQuizScores(supabase, user.id),
+          getUserCourseStats(supabase, user.id),
+          getPmqTier(supabase, user.id),
+          countDueRetries(supabase, user.id, "pmq"),
+        ]),
+      );
+
+    const sealedLoNumbers = sections
+      .filter((s) => completedIds.includes(s.id))
+      .map((s) => s.order_index);
+
+    const stageReachedByLo: Record<number, number> = {};
+    for (const section of sections) {
+      stageReachedByLo[section.order_index] = stageMap[section.id] ?? 0;
+    }
+
+    const planOrder = Object.values(PMQ_DAY_LOS).flat();
+    const plan = buildSlyPlan({
+      course: "pmq",
+      tier,
+      today: new Date(),
       examDate: profile.target_exam_date,
+      totalLos: PMQ_SECTION_COUNT,
+      sealedLoNumbers,
+      stageReachedByLo,
+      quizScores: scores,
+      planOrder: [...planOrder],
+      retriesDueCount,
+      retriesEnabled: SLY_PLAN_RETRIES_ENABLED,
+      loHref: (n, s) => v4LoHref("pmq", n, s),
+      practiceHref: "/dashboard/practice",
+      mockHref: v4MockHref("pmq"),
+      commandWordsHref: v4CommandWordsHref("pmq"),
+      pricingHref: v4PricingHref("pmq"),
+    });
+
+    const nextSection = sections
+      .slice()
+      .sort((a, b) => a.order_index - b.order_index)
+      .find((s) => !completedIds.includes(s.id));
+
+    const continueStudy: V4ContinueState = nextSection
+      ? {
+          loNumber: nextSection.order_index,
+          href: v4LoHref(
+            "pmq",
+            nextSection.order_index,
+            Math.min(stageMap[nextSection.id] ?? 0, LO_STAGE_COUNT - 1),
+          ),
+          label: v4ContinueLabel(
+            "pmq",
+            nextSection.order_index,
+            Math.min(stageMap[nextSection.id] ?? 0, LO_STAGE_COUNT - 1),
+          ),
+        }
+      : {
+          loNumber: null,
+          href: v4MockHref("pmq"),
+          label: "Open a mock exam",
+        };
+
+    return {
+      course,
+      tier,
       plan,
       week: buildWeekStrip({
         lastActivityDate: stats.last_activity_date,
@@ -151,97 +308,26 @@ export async function loadV4Dashboard(
       }),
       continueStudy,
     };
-  }
-
-  const [sections, completedIds, stageMap, scores, stats, tier, retriesDueCount] =
-    await Promise.all([
-      getPmqSections(supabase),
-      getCompletedSectionIds(supabase, user.id),
-      getLoStageReachedMap(supabase, user.id),
-      getPmqLoQuizScores(supabase, user.id),
-      getUserCourseStats(supabase, user.id),
-      getPmqTier(supabase, user.id),
-      (async () => {
-        const t = await getPmqTier(supabase, user.id);
-        await syncMistakesDeck({
-          supabase,
-          userId: user.id,
-          course: "pmq",
-          courseId: PMQ_COURSE_ID,
-          tier: t,
-        });
-        return countDueRetries(supabase, user.id, "pmq");
-      })(),
-    ]);
-
-  const sealedLoNumbers = sections
-    .filter((s) => completedIds.includes(s.id))
-    .map((s) => s.order_index);
-
-  const stageReachedByLo: Record<number, number> = {};
-  for (const section of sections) {
-    stageReachedByLo[section.order_index] = stageMap[section.id] ?? 0;
-  }
-
-  const planOrder = Object.values(PMQ_DAY_LOS).flat();
-  const plan = buildSlyPlan({
-    course: "pmq",
-    tier,
-    today: new Date(),
-    examDate: profile.target_exam_date,
-    totalLos: PMQ_SECTION_COUNT,
-    sealedLoNumbers,
-    stageReachedByLo,
-    quizScores: scores,
-    planOrder: [...planOrder],
-    retriesDueCount,
-    retriesEnabled: SLY_PLAN_RETRIES_ENABLED,
-    loHref: (n, s) => v4LoHref("pmq", n, s),
-    practiceHref: "/dashboard/practice",
-    mockHref: v4MockHref("pmq"),
-    commandWordsHref: v4CommandWordsHref("pmq"),
-    pricingHref: v4PricingHref("pmq"),
   });
+}
 
-  const nextSection = sections
-    .slice()
-    .sort((a, b) => a.order_index - b.order_index)
-    .find((s) => !completedIds.includes(s.id));
-
-  const continueStudy: V4ContinueState = nextSection
-    ? {
-        loNumber: nextSection.order_index,
-        href: v4LoHref(
-          "pmq",
-          nextSection.order_index,
-          Math.min(stageMap[nextSection.id] ?? 0, LO_STAGE_COUNT - 1),
-        ),
-        label: v4ContinueLabel(
-          "pmq",
-          nextSection.order_index,
-          Math.min(stageMap[nextSection.id] ?? 0, LO_STAGE_COUNT - 1),
-        ),
-      }
-    : {
-        loNumber: null,
-        href: v4MockHref("pmq"),
-        label: "Open a mock exam",
-      };
-
+/** Full model for callers that still want one shot (not the streaming route). */
+export async function loadV4Dashboard(
+  supabase: SupabaseClient,
+  user: User,
+): Promise<V4DashboardModel> {
+  const [fast, slow, shell] = await Promise.all([
+    loadV4DashboardFast(supabase, user),
+    loadV4DashboardSlow(supabase, user),
+    loadV4ShellData(supabase, user),
+  ]);
+  const courseTitle =
+    shell.courses.find((c) => c.slug === shell.activeSlug)?.title ??
+    (fast.course === "pfq" ? "PFQ in 2 Days" : "PMQ in 5 Days");
   return {
-    course,
+    ...fast,
+    ...slow,
     courseTitle,
-    courses: shell.courses,
-    activeSlug: shell.activeSlug,
-    tier,
-    profile,
     email: user.email ?? "",
-    examDate: profile.target_exam_date,
-    plan,
-    week: buildWeekStrip({
-      lastActivityDate: stats.last_activity_date,
-      currentStreak: stats.current_streak,
-    }),
-    continueStudy,
   };
 }

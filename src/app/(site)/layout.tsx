@@ -8,14 +8,15 @@ import { OAuthSignedInBeacon } from "@/components/analytics/OAuthSignedInBeacon"
 import { V4FlagProvider } from "@/components/v4/V4FlagContext";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
+import { timed } from "@/lib/v4/server-timing";
 
 export default async function SiteLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await getCurrentUser();
-  const flags = await resolveV4Flags();
+  const user = await timed("site.layout.getUser", () => getCurrentUser());
+  const flags = await timed("site.layout.flags", () => resolveV4Flags());
 
   return (
     <V4FlagProvider value={{ v4App: flags.v4App, v4Mock: flags.v4Mock }}>

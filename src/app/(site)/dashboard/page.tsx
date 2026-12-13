@@ -45,12 +45,18 @@ type DashboardPageProps = {
 };
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
+  // Flags are request-cached (LIC-231). Return the Suspense tree before any
+  // heavy dashboard work so header + exam can stream (LIC-232).
+  const v4Flags = await resolveV4Flags();
+  if (v4Flags.v4App) {
+    return <V4DashboardRoute />;
+  }
+
   const params = searchParams ? await searchParams : {};
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const v4Flags = user ? await resolveV4Flags() : { v4App: false };
 
   if (!user) {
     const query = new URLSearchParams();
@@ -63,10 +69,6 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     }
     const requestedPath = `/dashboard${query.size ? `?${query}` : ""}`;
     redirect(authHrefWithNext("/auth/sign-in", requestedPath));
-  }
-
-  if (v4Flags.v4App) {
-    return <V4DashboardRoute />;
   }
 
   const topUpSuccess = params.sly_topup === "1";

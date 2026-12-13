@@ -1,5 +1,6 @@
 import { V4AnalyticsPerson } from "@/components/v4/V4AnalyticsPerson";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
+import { timed } from "@/lib/v4/server-timing";
 
 /**
  * Flag-off: old dashboard, no v4 chrome.
@@ -11,7 +12,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const flags = await resolveV4Flags();
+  const flags = await timed("dashboard.layout.flags", () => resolveV4Flags());
 
   return (
     <>

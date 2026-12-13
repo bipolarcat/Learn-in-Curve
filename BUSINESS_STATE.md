@@ -66,6 +66,8 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - LIC-232: Dashboard streams header + exam from cheap data;
+  deck sync off Dashboard (Practice still syncs); `[v4-timing]` logs. Flag-only.
 - **2026-12-13** - Phase 2 fix batch (LIC-221, LIC-222): Course stage flags
   (not count), `?stage=practice` opens Drill, deck `first_missed_at` on
   insert only. Flag-only. One release.
