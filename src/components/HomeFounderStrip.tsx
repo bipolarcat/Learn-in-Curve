@@ -7,6 +7,8 @@ const FOUNDER_IMAGE = "/brand/sim-profile.jpg";
 /**
  * Short credibility strip for the home page - PMQ holder / founder.
  * Same cream paper language as the rest of `/` (no sand band).
+ *
+ * Not mounted on `/` for now (LIC-235). Keep this file until the strip is ready.
  */
 export function HomeFounderStrip() {
   return (

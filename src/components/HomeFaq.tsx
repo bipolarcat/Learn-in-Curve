@@ -39,47 +39,30 @@ const HOME_FAQS = [
       </p>
     ),
   },
-  {
-    question: "What if I need a refund?",
-    answer: (
-      <p>
-        One-off course upgrades follow the refund terms in our{" "}
-        <Link
-          href="/terms"
-          className="font-semibold text-orange underline-offset-2 hover:underline"
-        >
-          Terms
-        </Link>
-        . Contact us from the site if something went wrong with a purchase.
-      </p>
-    ),
-  },
 ] as const;
 
-/** Compact home FAQ - trust answers without sending people hunting. */
+/** Home FAQ - full wrap width; refund Q removed (LIC-235). Terms still apply. */
 export function HomeFaq() {
   return (
     <section className="wrap py-10 sm:py-12" aria-label="Frequently asked questions">
-      <div className="mx-auto max-w-[40rem]">
-        <FaqAccordion
-          items={[...HOME_FAQS]}
-          headingId="home-faq-heading"
-          title="Questions, answered"
-          subtitle="Price, pass mark, and what this is (and is not)."
-          defaultOpenIndex={0}
-          idPrefix="home-faq"
-        />
-        <p className="mt-5 text-center font-body text-[13px] text-ink/50">
-          More detail on{" "}
-          <Link
-            href="/courses/pmq-in-5-days/pricing"
-            className="font-semibold text-orange underline-offset-2 hover:underline"
-          >
-            pricing
-          </Link>
-          .
-        </p>
-      </div>
+      <FaqAccordion
+        items={[...HOME_FAQS]}
+        headingId="home-faq-heading"
+        title="Questions, answered"
+        subtitle="Price, pass mark, and what this is (and is not)."
+        defaultOpenIndex={0}
+        idPrefix="home-faq"
+      />
+      <p className="mt-5 text-center font-body text-[13px] text-ink/50">
+        More detail on{" "}
+        <Link
+          href="/courses/pmq-in-5-days/pricing"
+          className="font-semibold text-orange underline-offset-2 hover:underline"
+        >
+          pricing
+        </Link>
+        .
+      </p>
     </section>
   );
 }

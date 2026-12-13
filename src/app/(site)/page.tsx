@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import { createClient } from "@/lib/supabase/server";
 import { HomeBrandHero } from "@/components/HomeBrandHero";
 import { HomeFaq } from "@/components/HomeFaq";
-import { HomeFounderStrip } from "@/components/HomeFounderStrip";
 import { HomeMethodBand } from "@/components/HomeMethodBand";
 import { TestingMethod } from "@/components/TestingMethod";
 
@@ -59,7 +58,7 @@ export default async function HomePage() {
     <>
       <HomeBrandHero />
 
-      <HomeFounderStrip />
+      {/* HomeFounderStrip hidden for now (LIC-235): needs more work before it ships again. */}
 
       <HomeMethodBand>
         <TestingMethod embedded />

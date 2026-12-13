@@ -40,8 +40,9 @@ Pricing may change again when Sly becomes a coaching layer.
    with Claude; Grok Build builds it after Sim approves. Note: a "Sly Solo" product and a
    standalone `/sly` page were built in early Dec under the older plan. Revisit them
    against the new direction before launch.
-4. **Trust on the home page:** real testimonials (not stock avatars), founder strip,
-   FAQ. Keep the V1 plus V2 signup records that back the "200+ learners" claim.
+4. **Trust on the home page:** real testimonials (not stock avatars), FAQ. Founder
+   strip temporarily hidden (LIC-235) until it is ready. Keep the V1 plus V2 signup
+   records that back the "200+ learners" claim.
 5. **v4 app (LIC-215):** Phases 0 to 3 behind per-user flag `v4_app` (Sim only first).
    Phase 0 is live. Phase 1 shipped **v3.22** to **v3.25**. Phase 2 (Course,
    Practice/Mistakes, mock results, dashboard perf, theme `system` CHECK) is
@@ -66,6 +67,8 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - LIC-235 home: hide founder strip; drop refund FAQ; FAQ full wrap
+  width (`page.tsx`, `HomeFaq.tsx`).
 - **2026-12-13** - Phase 3 batch (LIC-224, LIC-234): v4_mock mock exam skin
   (visual only, off by default); auth email templates mirrored in repo;
   60s OTP resend countdown. Flag-only for mock. One release.
