@@ -62,6 +62,16 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        // The Modern PM short link (Instagram bio, LinkedIn captions) →
+        // LinkedIn group. 301, any letter case, optional trailing slash.
+        // Next passes the query string (UTM tags) through automatically.
+        // Apex learnincurve.com forwards to www with the path kept
+        // (redirect.pizza), so this covers both hosts.
+        source: "/:slug([mM][oO][dD][eE][rR][nN][pP][mM]){/}?",
+        destination: "https://www.linkedin.com/groups/42842570/",
+        statusCode: 301 as const,
+      },
+      {
         // Careers page removed 2026-10-15 (no hiring planned). 301 so the
         // already-discovered URL drops out of Google cleanly.
         source: "/careers",
