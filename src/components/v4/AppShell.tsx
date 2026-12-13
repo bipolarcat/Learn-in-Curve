@@ -6,6 +6,7 @@ import { DesktopRail } from "@/components/v4/DesktopRail";
 import { TabBar } from "@/components/v4/TabBar";
 import { MobileSwitcherSlot } from "@/components/v4/MobileSwitcherSlot";
 import { NavPendingProvider, useNavPending } from "@/components/v4/nav-pending";
+import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { V4PortalTarget } from "@/components/v4/v4-portal";
 import { skeletonForHref } from "@/components/v4/V4Skeleton";
 import { V4Toaster } from "@/components/v4/V4Toaster";
@@ -30,8 +31,11 @@ function ShellBody({
   examDate,
 }: AppShellProps) {
   const { pendingHref } = useNavPending();
-
+  const { v4Mock } = useV4Flags();
   const pathname = usePathname();
+  const inTimedMock = /\/mock(\/|$)/.test(pathname ?? "");
+  /** Full-screen timed mock when Phase 3 skin is on (LIC-224). */
+  const focusMock = v4Mock && inTimedMock;
 
   useEffect(() => {
     const slug = courseSlugFromPathname(pathname);
@@ -45,14 +49,24 @@ function ShellBody({
       className="flex min-h-dvh w-full bg-[color:var(--v4-ground)] text-[color:var(--v4-ink)]"
     >
       <V4PortalTarget>
-        <DesktopRail
-          courses={courses}
-          activeSlug={activeSlug}
-          examDate={examDate}
-        />
+        {focusMock ? null : (
+          <DesktopRail
+            courses={courses}
+            activeSlug={activeSlug}
+            examDate={examDate}
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <MobileSwitcherSlot courses={courses} activeSlug={activeSlug} />
-          <div className="min-w-0 flex-1 pb-[calc(var(--v4-tab-bar-clearance)+env(safe-area-inset-bottom))] md:pb-0">
+          {focusMock ? null : (
+            <MobileSwitcherSlot courses={courses} activeSlug={activeSlug} />
+          )}
+          <div
+            className={
+              focusMock
+                ? "min-w-0 flex-1"
+                : "min-w-0 flex-1 pb-[calc(var(--v4-tab-bar-clearance)+env(safe-area-inset-bottom))] md:pb-0"
+            }
+          >
             {pendingHref ? (
               skeletonForHref(pendingHref)
             ) : (
@@ -60,8 +74,8 @@ function ShellBody({
             )}
           </div>
         </div>
-        <TabBar />
-        <V4Toaster />
+        {focusMock ? null : <TabBar />}
+        {focusMock ? null : <V4Toaster />}
       </V4PortalTarget>
     </div>
   );

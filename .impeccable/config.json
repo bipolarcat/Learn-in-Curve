@@ -1,0 +1,46 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [
+      "supabase/templates/**"
+    ],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "reason": "LIC brand wordmark font; email templates must match hosted Supabase copies (LIC-234)",
+        "createdAt": "2026-12-13T21:16:15.710Z"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "reason": "Email-safe stack for Supabase auth templates; exact dashboard copy (LIC-234)",
+        "createdAt": "2026-12-13T21:16:15.736Z"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "reason": "v4 app body font (DESIGN.md / v4-tokens.css); LIC-224 mock skin",
+        "createdAt": "2026-12-13T21:17:53.514Z"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter tight",
+        "reason": "v4 app display font (DESIGN.md / v4-tokens.css); LIC-224 mock skin",
+        "createdAt": "2026-12-13T21:17:53.541Z"
+      },
+      {
+        "rule": "low-contrast-copy",
+        "value": "#fafaf7",
+        "reason": "v4 ground/paper token on dark ink; intentional",
+        "createdAt": "2026-12-13T21:17:53.566Z"
+      },
+      {
+        "rule": "low-contrast-copy",
+        "value": "#1e1713",
+        "reason": "v4 ink token; intentional",
+        "createdAt": "2026-12-13T21:17:53.591Z"
+      }
+    ]
+  }
+}

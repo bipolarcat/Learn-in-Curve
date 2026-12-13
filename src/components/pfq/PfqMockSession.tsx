@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { CourseHeader } from "@/components/course/CourseHeader";
 import { PfqMockRunner } from "@/components/pfq/PfqMockRunner";
+import styles from "@/components/pmq/MockExamRunner.module.css";
 import { formatPfqExamClock } from "@/lib/pfq/mock-console";
 import { PFQ_LEARN_HREF, PFQ_SLUG } from "@/lib/pfq/constants";
 import type { PfqMockSet } from "@/lib/pfq/generator";
@@ -13,6 +14,7 @@ type PfqMockSessionProps = {
   mockSet?: PfqMockSet;
   attemptId?: string;
   v4App?: boolean;
+  v4Mock?: boolean;
 };
 
 /**
@@ -24,6 +26,7 @@ export function PfqMockSession({
   mockSet: mockSetProp,
   attemptId,
   v4App = false,
+  v4Mock = false,
 }: PfqMockSessionProps) {
   const [overallSeconds, setOverallSeconds] = useState<number | null>(null);
   const [timerActive, setTimerActive] = useState(false);
@@ -57,14 +60,23 @@ export function PfqMockSession({
         overviewHref={PFQ_LEARN_HREF}
         trailing={
           timerActive && overallSeconds != null ? (
-            <span
-              className={`inline-flex h-6 items-center rounded-[0.375rem] bg-orange/[0.14] px-1.5 text-[11px] font-semibold tabular-nums tracking-tight text-orange ${
-                urgent ? "bg-rust/15 text-rust" : ""
-              }`}
-              aria-label={`Time remaining ${formatPfqExamClock(overallSeconds)}`}
-            >
-              {formatPfqExamClock(overallSeconds)}
-            </span>
+            v4Mock ? (
+              <span
+                className={`${styles.v4TimerChip} ${urgent ? styles.v4TimerChipUrgent : ""}`}
+                aria-label={`Time remaining ${formatPfqExamClock(overallSeconds)}`}
+              >
+                {formatPfqExamClock(overallSeconds)}
+              </span>
+            ) : (
+              <span
+                className={`inline-flex h-6 items-center rounded-[0.375rem] bg-orange/[0.14] px-1.5 text-[11px] font-semibold tabular-nums tracking-tight text-orange ${
+                  urgent ? "bg-rust/15 text-rust" : ""
+                }`}
+                aria-label={`Time remaining ${formatPfqExamClock(overallSeconds)}`}
+              >
+                {formatPfqExamClock(overallSeconds)}
+              </span>
+            )
           ) : null
         }
       />
@@ -74,6 +86,7 @@ export function PfqMockSession({
             attemptId={attemptId}
             mockSet={mockSetProp}
             v4App={v4App}
+            v4Mock={v4Mock}
             onTimerMeta={onTimerMeta}
           />
         </div>

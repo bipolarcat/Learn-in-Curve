@@ -71,6 +71,8 @@ type Props = {
   initialFlags: string[];
   isDemo: boolean;
   v4App?: boolean;
+  /** Phase 3 mock skin (LIC-224). Visual only. */
+  v4Mock?: boolean;
   /** Push live overall remaining + part into the course sub-header. */
   onTimerMeta?: (meta: {
     phase: Phase;
@@ -153,8 +155,10 @@ export function MockExamRunner({
   initialFlags,
   isDemo,
   v4App = false,
+  v4Mock = false,
   onTimerMeta,
 }: Props) {
+  const skinClass = v4Mock ? styles.v4Root : undefined;
   const [phase, setPhase] = useState<Phase>(() => initialPhase(activeSession));
   const [sessionId, setSessionId] = useState(activeSession?.id ?? null);
   const [currentPart, setCurrentPart] = useState<1 | 2>(
@@ -660,7 +664,7 @@ export function MockExamRunner({
   ).length;
 
   return (
-    <div className="relative">
+    <div className={`relative ${skinClass ?? ""}`.trim()} data-v4-mock={v4Mock ? "" : undefined}>
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>

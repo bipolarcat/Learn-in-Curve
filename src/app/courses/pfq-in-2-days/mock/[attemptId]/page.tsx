@@ -43,6 +43,7 @@ export default async function PfqMockAttemptPage({ params }: Props) {
       attemptId={attemptId}
       mockSet={mockSet}
       v4App={flags.v4App}
+      v4Mock={flags.v4Mock}
     />
   );
 }

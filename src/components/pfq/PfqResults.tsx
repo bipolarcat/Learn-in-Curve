@@ -17,6 +17,7 @@ type Props = {
   results: PfqResultsPayload;
   mockSet?: PfqMockSet | null;
   v4App?: boolean;
+  v4Mock?: boolean;
 };
 
 function formatChoice(
@@ -29,7 +30,12 @@ function formatChoice(
   return text ? `${key.toUpperCase()}) ${text}` : key.toUpperCase();
 }
 
-export function PfqResults({ results, mockSet, v4App = false }: Props) {
+export function PfqResults({
+  results,
+  mockSet,
+  v4App = false,
+  v4Mock = false,
+}: Props) {
   const router = useRouter();
   const [overviewPending, startOverview] = useTransition();
   const [showReview, setShowReview] = useState(false);
@@ -66,7 +72,10 @@ export function PfqResults({ results, mockSet, v4App = false }: Props) {
     : [];
 
   return (
-    <div className={styles.resultWrap}>
+    <div
+      className={`${styles.resultWrap} ${v4Mock ? styles.v4Root : ""}`.trim()}
+      data-v4-mock={v4Mock ? "" : undefined}
+    >
       <section
         className={styles.resultCard}
         aria-labelledby="pfq-mock-result-title"

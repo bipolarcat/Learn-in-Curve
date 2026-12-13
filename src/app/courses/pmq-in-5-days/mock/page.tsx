@@ -134,6 +134,7 @@ export default async function PmqMockExamPage({
       initialFlags={initialFlags}
       isDemo={isDemoSkipAuth() && !user}
       v4App={v4Flags.v4App}
+      v4Mock={v4Flags.v4Mock}
     />
   );
 }

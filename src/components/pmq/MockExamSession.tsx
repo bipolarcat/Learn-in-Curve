@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { DemoBanner } from "@/components/pmq/DemoBanner";
 import { MockExamRunner } from "@/components/pmq/MockExamRunner";
+import styles from "@/components/pmq/MockExamRunner.module.css";
 import { PmqCourseHeader } from "@/components/pmq/PmqCourseHeader";
 import { formatExamClock } from "@/lib/pmq/mock-domain";
 import type {
@@ -26,6 +27,7 @@ type MockExamSessionProps = {
   initialFlags: string[];
   isDemo: boolean;
   v4App?: boolean;
+  v4Mock?: boolean;
 };
 
 /**
@@ -43,6 +45,7 @@ export function MockExamSession({
   initialFlags,
   isDemo,
   v4App = false,
+  v4Mock = false,
 }: MockExamSessionProps) {
   const [overallSeconds, setOverallSeconds] = useState<number | null>(null);
   const [examPart, setExamPart] = useState<1 | 2 | null>(null);
@@ -77,14 +80,23 @@ export function MockExamSession({
               <span className="text-[11px] font-semibold tracking-tight text-ink/55">
                 Part {examPart}
               </span>
-              <span
-                className={`inline-flex h-6 items-center rounded-[0.375rem] bg-orange/[0.14] px-1.5 text-[11px] font-semibold tabular-nums tracking-tight text-orange ${
-                  urgent ? "bg-rust/15 text-rust" : ""
-                }`}
-                aria-label={`Overall time remaining ${formatExamClock(overallSeconds)}`}
-              >
-                {formatExamClock(overallSeconds)}
-              </span>
+              {v4Mock ? (
+                <span
+                  className={`${styles.v4TimerChip} ${urgent ? styles.v4TimerChipUrgent : ""}`}
+                  aria-label={`Overall time remaining ${formatExamClock(overallSeconds)}`}
+                >
+                  {formatExamClock(overallSeconds)}
+                </span>
+              ) : (
+                <span
+                  className={`inline-flex h-6 items-center rounded-[0.375rem] bg-orange/[0.14] px-1.5 text-[11px] font-semibold tabular-nums tracking-tight text-orange ${
+                    urgent ? "bg-rust/15 text-rust" : ""
+                  }`}
+                  aria-label={`Overall time remaining ${formatExamClock(overallSeconds)}`}
+                >
+                  {formatExamClock(overallSeconds)}
+                </span>
+              )}
             </div>
           ) : null
         }
@@ -101,6 +113,7 @@ export function MockExamSession({
             initialFlags={initialFlags}
             isDemo={isDemo}
             v4App={v4App}
+            v4Mock={v4Mock}
             onTimerMeta={onTimerMeta}
           />
         </div>

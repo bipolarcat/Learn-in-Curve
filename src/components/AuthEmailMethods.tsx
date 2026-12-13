@@ -31,6 +31,8 @@ type AuthEmailMethodsProps = {
   onVerifyOtp: (e: FormEvent) => void;
   onPasswordAuth: (e: FormEvent) => void;
   onResendOtp: () => void;
+  /** Seconds left before Resend is allowed (LIC-234). 0 = ready. */
+  otpCooldownSeconds?: number;
   lastUsedEmail: boolean;
   LastUsedPill: (props: { tone?: "ink" | "on-action" }) => ReactNode;
 };
@@ -62,10 +64,12 @@ export function AuthEmailMethods({
   onVerifyOtp,
   onPasswordAuth,
   onResendOtp,
+  otpCooldownSeconds = 0,
   lastUsedEmail,
   LastUsedPill,
 }: AuthEmailMethodsProps) {
   const inputClass = `${styles.input} auth-saas-input`;
+  const resendCoolingDown = otpCooldownSeconds > 0;
 
   if (emailAuthMode === "password") {
     return (
@@ -249,10 +253,12 @@ export function AuthEmailMethods({
           <button
             type="button"
             onClick={onResendOtp}
-            disabled={loading}
-            className="font-medium text-orange hover:text-orange-dark disabled:opacity-50"
+            disabled={loading || resendCoolingDown}
+            className="font-medium text-orange hover:text-orange-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Resend code
+            {resendCoolingDown
+              ? `Send a new code in ${otpCooldownSeconds}s`
+              : "Send a new code"}
           </button>
           <button
             type="button"
@@ -317,9 +323,15 @@ export function AuthEmailMethods({
         <div className="relative mt-0.5">
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || resendCoolingDown}
             aria-busy={loading}
-            aria-label={loading ? "Sending code" : "Email me a code"}
+            aria-label={
+              loading
+                ? "Sending code"
+                : resendCoolingDown
+                  ? `Send a new code in ${otpCooldownSeconds}s`
+                  : "Email me a code"
+            }
             className={`${formActionPrimary} auth-saas-btn auth-saas-btn--primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {loading ? (
@@ -329,6 +341,8 @@ export function AuthEmailMethods({
                 className="text-current"
                 aria-hidden
               />
+            ) : resendCoolingDown ? (
+              `Send a new code in ${otpCooldownSeconds}s`
             ) : (
               "Email me a code"
             )}

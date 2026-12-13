@@ -110,7 +110,11 @@ export function getAuthFailureReason(error: {
   ) {
     return "invalid_email";
   }
-  if (message.includes("rate") || code.includes("rate")) {
+  if (
+    code === "over_email_send_rate_limit" ||
+    message.includes("rate") ||
+    code.includes("rate")
+  ) {
     return "rate_limited";
   }
   if (message.includes("confirm") || message.includes("email not confirmed")) {
@@ -159,8 +163,9 @@ export function getEmailAuthErrorMessage(
     };
   }
   if (reason === "rate_limited") {
+    const seconds = parseEmailRateLimitSeconds(error.message);
     return {
-      text: "Too many tries. Wait a minute, then try again.",
+      text: getEmailRateLimitMessage(seconds),
       suggestGoogle: false,
     };
   }
@@ -174,6 +179,43 @@ export function getEmailAuthErrorMessage(
     text: "We could not sign you in. Try again.",
     suggestGoogle: false,
   };
+}
+
+/**
+ * Seconds until Supabase will accept another auth email.
+ * Message shape: "For security purposes, you can only request this after N seconds."
+ * Falls back to 60 when the number is missing or unparseable (LIC-234).
+ */
+export function parseEmailRateLimitSeconds(
+  message: string | null | undefined,
+): number {
+  if (!message) return 60;
+  const match = message.match(/after\s+(\d+)\s+seconds?/i);
+  if (!match) return 60;
+  const n = Number.parseInt(match[1], 10);
+  if (!Number.isFinite(n) || n <= 0) return 60;
+  return n;
+}
+
+/** Plain countdown copy shown while the email send cooldown is active. */
+export function getEmailRateLimitMessage(seconds: number): string {
+  const safe = Math.max(1, Math.floor(seconds));
+  return `We've just sent you an email. You can ask for another in ${safe}s.`;
+}
+
+/**
+ * Prefer Supabase `over_email_send_rate_limit` / HTTP 429; fall back to the
+ * coarse `rate_limited` reason from getAuthFailureReason.
+ */
+export function isEmailSendRateLimited(error: {
+  message?: string;
+  code?: string;
+  status?: number;
+}): boolean {
+  const code = (error.code ?? "").toLowerCase();
+  if (code === "over_email_send_rate_limit") return true;
+  if (error.status === 429) return true;
+  return getAuthFailureReason(error) === "rate_limited";
 }
 
 /**

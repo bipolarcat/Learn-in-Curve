@@ -31,6 +31,7 @@ type Props = {
   attemptId?: string;
   mockSet?: PfqMockSet;
   v4App?: boolean;
+  v4Mock?: boolean;
   onTimerMeta?: (meta: {
     phase: Phase;
     remaining: number;
@@ -46,8 +47,10 @@ export function PfqMockRunner({
   attemptId: initialAttemptId,
   mockSet: mockSetProp,
   v4App = false,
+  v4Mock = false,
   onTimerMeta,
 }: Props) {
+  const skinClass = v4Mock ? styles.v4Root : undefined;
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>(
     initialAttemptId ? "boot" : "start",
@@ -232,14 +235,22 @@ export function PfqMockRunner({
 
   if (phase === "results" && results?.ok) {
     return (
-      <PfqResults results={results.results} mockSet={mockSet} v4App={v4App} />
+      <PfqResults
+        results={results.results}
+        mockSet={mockSet}
+        v4App={v4App}
+        v4Mock={v4Mock}
+      />
     );
   }
 
   if (phase === "start") {
     const title = mockSetProp ? `Mock Exam ${mockSetProp}` : "Mock exam";
     return (
-      <div className="relative">
+      <div
+        className={`relative ${skinClass ?? ""}`.trim()}
+        data-v4-mock={v4Mock ? "" : undefined}
+      >
         {error ? (
           <div
             ref={errorRef}
@@ -302,7 +313,10 @@ export function PfqMockRunner({
   }
 
   return (
-    <div className="relative">
+    <div
+      className={`relative ${skinClass ?? ""}`.trim()}
+      data-v4-mock={v4Mock ? "" : undefined}
+    >
       {error ? (
         <div
           ref={errorRef}

@@ -24,21 +24,20 @@
                   Please take a second to make sure we have your correct email address.
                 </p>
 
+                <p style="margin:24px 0 0 0;font-size:15px;line-height:1.6;color:#241A12cc;">Your 6-digit code:</p>
+                <p style="margin:8px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:32px;font-weight:700;letter-spacing:8px;color:#241A12;">{{ .Token }}</p>
+                <p style="margin:8px 0 0 0;font-size:13px;line-height:1.6;color:#241A1299;">Type it on the sign-up screen, or use the button below.</p>
+
                 <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:24px auto 0;">
                   <tr>
                     <td style="border-radius:10px;background-color:#D5501F;">
-                      <a href="{{ .ConfirmationURL }}"
+                      <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/dashboard"
                          style="display:inline-block;padding:13px 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;">
                         Confirm your email address
                       </a>
                     </td>
                   </tr>
                 </table>
-
-                <p style="margin:20px 0 0 0;font-size:12px;line-height:1.6;color:#241A1299;">
-                  Button not working? Paste this into your browser:<br />
-                  <a href="{{ .ConfirmationURL }}" style="color:#241A1299;word-break:break-all;">{{ .ConfirmationURL }}</a>
-                </p>
               </td>
             </tr>
           </table>

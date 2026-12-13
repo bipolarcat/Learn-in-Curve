@@ -103,6 +103,11 @@ export default async function PfqMockStartPage({ searchParams }: Props) {
 
   const flags = await resolveV4Flags();
   return (
-    <PfqMockSession userTier={tier} mockSet={mockSet} v4App={flags.v4App} />
+    <PfqMockSession
+      userTier={tier}
+      mockSet={mockSet}
+      v4App={flags.v4App}
+      v4Mock={flags.v4Mock}
+    />
   );
 }

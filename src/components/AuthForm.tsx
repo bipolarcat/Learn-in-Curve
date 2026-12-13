@@ -21,8 +21,11 @@ import { syncThemeCookieFromProfile } from "@/lib/profile-actions";
 import {
   getAuthFailureReason,
   getEmailAuthErrorMessage,
+  getEmailRateLimitMessage,
+  isEmailSendRateLimited,
   isRepeatSignup,
   looksLikeEmail,
+  parseEmailRateLimitSeconds,
 } from "@/lib/auth-errors";
 import {
   clearAuthNextCookie,
@@ -213,6 +216,8 @@ export function AuthForm({
   const [emailAuthMode, setEmailAuthMode] = useState<EmailAuthMode>("otp");
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState("");
+  /** Seconds left before Resend / Send code is allowed again (LIC-234). */
+  const [otpCooldownSeconds, setOtpCooldownSeconds] = useState(0);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(initialError);
   const [suggestGoogle, setSuggestGoogle] = useState(false);
@@ -256,6 +261,32 @@ export function AuthForm({
       showAuthToast(initialError, "error");
     }
   }, [initialError]);
+
+  useEffect(() => {
+    if (otpCooldownSeconds <= 0) return;
+    const id = window.setTimeout(() => {
+      setOtpCooldownSeconds((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(id);
+  }, [otpCooldownSeconds]);
+
+  useEffect(() => {
+    if (otpCooldownSeconds <= 0) return;
+    // Keep the rate-limit banner in sync while it is the active message.
+    setMessage((prev) => {
+      if (!prev || !prev.startsWith("We've just sent you an email.")) return prev;
+      return getEmailRateLimitMessage(otpCooldownSeconds);
+    });
+  }, [otpCooldownSeconds]);
+
+  function startOtpCooldown(seconds: number, opts?: { announce?: boolean }) {
+    const safe = Math.max(1, Math.floor(seconds));
+    setOtpCooldownSeconds(safe);
+    if (opts?.announce !== false) {
+      setMessage(getEmailRateLimitMessage(safe));
+      setIsError(false);
+    }
+  }
 
   /** Fire the same short LIC toast used by quiz Generate hints. */
   function showAuthToast(msg: string, kind: "warning" | "error") {
@@ -335,6 +366,7 @@ export function AuthForm({
   async function handleSendOtp(e: React.FormEvent) {
     e.preventDefault();
     if (!requireTermsAcceptance()) return;
+    if (otpCooldownSeconds > 0) return;
     if (!looksLikeEmail(email)) {
       rejectInvalidEmail("email_otp");
       return;
@@ -357,13 +389,24 @@ export function AuthForm({
     });
 
     if (error) {
+      const reason = getAuthFailureReason(error);
+      if (isEmailSendRateLimited(error)) {
+        startOtpCooldown(parseEmailRateLimitSeconds(error.message));
+        setOtpSent(true);
+        setLoading(false);
+        if (mode === "sign-up") {
+          trackSignUpFailed({ method: "email_otp", reason: "rate_limited" });
+        } else {
+          trackSignInFailed({ method: "email_otp", reason: "rate_limited" });
+        }
+        return;
+      }
       const friendly = getEmailAuthErrorMessage(error, mode);
       setIsError(true);
       setMessage(friendly.text);
       setSuggestGoogle(friendly.suggestGoogle);
       setLoading(false);
       showAuthToast(friendly.text, "error");
-      const reason = getAuthFailureReason(error);
       if (mode === "sign-up") {
         trackSignUpFailed({ method: "email_otp", reason });
       } else {
@@ -377,6 +420,7 @@ export function AuthForm({
     setLoading(false);
     setMessage("Check your email for a 6-digit code.");
     setIsError(false);
+    startOtpCooldown(60, { announce: false });
   }
 
   async function handleVerifyOtp(e: React.FormEvent) {
@@ -441,6 +485,7 @@ export function AuthForm({
   }
 
   async function handleResendOtp() {
+    if (otpCooldownSeconds > 0) return;
     if (!looksLikeEmail(email)) {
       rejectInvalidEmail("email_otp");
       return;
@@ -454,6 +499,15 @@ export function AuthForm({
     });
     setLoading(false);
     if (error) {
+      if (isEmailSendRateLimited(error)) {
+        startOtpCooldown(parseEmailRateLimitSeconds(error.message));
+        if (mode === "sign-up") {
+          trackSignUpFailed({ method: "email_otp", reason: "rate_limited" });
+        } else {
+          trackSignInFailed({ method: "email_otp", reason: "rate_limited" });
+        }
+        return;
+      }
       const friendly = getEmailAuthErrorMessage(error, mode);
       setIsError(true);
       setMessage(friendly.text);
@@ -462,6 +516,7 @@ export function AuthForm({
     }
     setMessage("Code resent. Check your email.");
     setIsError(false);
+    startOtpCooldown(60, { announce: false });
   }
 
   async function handleEmailAuth(e: React.FormEvent) {
@@ -688,6 +743,7 @@ export function AuthForm({
           onVerifyOtp={(ev) => void handleVerifyOtp(ev)}
           onPasswordAuth={(ev) => void handleEmailAuth(ev)}
           onResendOtp={() => void handleResendOtp()}
+          otpCooldownSeconds={otpCooldownSeconds}
           lastUsedEmail={lastUsedEmail}
           LastUsedPill={LastUsedPill}
         />
