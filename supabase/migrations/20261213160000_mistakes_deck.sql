@@ -3,13 +3,14 @@
 --
 -- Retries are due at 1, 3 and 7 days; cleared after two correct in a row
 -- (application logic in Phase 2). Covers PMQ and PFQ; question ids live in
--- different source tables, so the unique key is (user_id, course, question_id).
+-- different source tables (PMQ uuid, PFQ text), so question_id is text and
+-- the unique key is (user_id, course, question_id).
 
 create table if not exists public.mistakes_deck (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   course text not null check (course in ('pmq', 'pfq')),
-  question_id uuid not null,
+  question_id text not null,
   first_missed_at timestamptz not null default now(),
   last_missed_at timestamptz not null default now(),
   next_due_at timestamptz not null,

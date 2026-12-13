@@ -19,6 +19,7 @@ export const USER_ID_TABLES = [
   "exam_question_flags",
   "exam_sessions",
   "feature_entitlements",
+  "mistakes_deck",
   "pfq_attempts",
   "pfq_coverage_signals",
   "pfq_practice_sessions",
