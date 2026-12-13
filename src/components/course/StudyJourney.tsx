@@ -165,9 +165,10 @@ type StudyJourneyProps<TId extends string> = {
 
 /**
  * Course-agnostic pathway shell: unlock, continue, scroll, optimistic %.
- * Opens on the first stage (Orient) every visit; DB reached stages still mark
- * progress. PMQ and PFQ supply stage lists and render functions - this file
- * must not import either course's content components.
+ * Opens Orient unless `?stage=` names an unlocked stage. Sealed units are
+ * review-only (every stage unlocked), so the param still wins. PMQ and PFQ
+ * supply stage lists and render functions - this file must not import either
+ * course's content components.
  */
 export function StudyJourney<TId extends string>({
   unitKey,
@@ -234,30 +235,34 @@ export function StudyJourney<TId extends string>({
       return next;
     });
 
-    // Always land on the first pathway stage (Orient) when opening a unit.
-    // Do not jump to the next incomplete stage - progress ticks stay in doneIds.
-    // Sealed units: the seal effect sends them to Checkpoint instead.
+    // Honour `?stage=` when the stage is unlocked. Gated stages stay gated.
+    // Sealed units unlock every stage (review), so the param still wins.
     if (openedForUnitRef.current === unitKey) return;
     openedForUnitRef.current = unitKey;
-    if (!sealed) {
-      const requested =
-        openStageId && stageIds.includes(openStageId) ? openStageId : null;
-      const firstIncomplete =
-        stageIds.find((id) => !dbDone.includes(id)) ?? stageIds[0]!;
-      const requestedIdx = requested ? stageIds.indexOf(requested) : -1;
-      const frontierIdx = stageIds.indexOf(firstIncomplete);
-      const allowed =
-        requested &&
-        (dbDone.includes(requested) || requestedIdx <= frontierIdx);
-      setCurrentId(allowed ? requested : stageIds[0]!);
+    const requested =
+      openStageId && stageIds.includes(openStageId) ? openStageId : null;
+    if (sealed) {
+      setCurrentId(requested ?? checkpointStageId);
+      return;
     }
-  }, [unitKey, stageIds, dbReachedStageIds, sealed, openStageId]);
+    const firstIncomplete =
+      stageIds.find((id) => !dbDone.includes(id)) ?? stageIds[0]!;
+    const requestedIdx = requested ? stageIds.indexOf(requested) : -1;
+    const frontierIdx = stageIds.indexOf(firstIncomplete);
+    const allowed =
+      requested && (dbDone.includes(requested) || requestedIdx <= frontierIdx);
+    setCurrentId(allowed ? requested : stageIds[0]!);
+  }, [unitKey, stageIds, dbReachedStageIds, sealed, openStageId, checkpointStageId]);
 
   useEffect(() => {
     if (sealed) {
       setDoneIds(new Set(stageIds));
       if (prevSealedRef.current !== true) {
-        setCurrentId(checkpointStageId);
+        const requested =
+          openStageId && stageIds.includes(openStageId)
+            ? openStageId
+            : checkpointStageId;
+        setCurrentId(requested);
       }
     } else if (quizCompleted && quizStageId) {
       setDoneIds((prev) => {
@@ -267,7 +272,14 @@ export function StudyJourney<TId extends string>({
       });
     }
     prevSealedRef.current = sealed;
-  }, [sealed, stageIds, quizCompleted, quizStageId, checkpointStageId]);
+  }, [
+    sealed,
+    stageIds,
+    quizCompleted,
+    quizStageId,
+    checkpointStageId,
+    openStageId,
+  ]);
 
   useEffect(() => {
     setVisitedIds((prev) => {

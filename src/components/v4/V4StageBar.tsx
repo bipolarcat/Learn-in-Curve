@@ -59,17 +59,22 @@ export function V4StageBar<TId extends string>({
   );
 }
 
-export function V4StageSegments({ reached, total = 5 }: { reached: number; total?: number }) {
+export function V4StageSegments({
+  done,
+}: {
+  done: readonly boolean[];
+}) {
+  const filled = done.filter(Boolean).length;
   return (
     <span
-      className="flex gap-0.5"
-      aria-label={`${Math.min(reached, total)} of ${total} stages`}
+      className="flex shrink-0 gap-0.5"
+      aria-label={`${filled} of ${done.length} stages`}
     >
-      {Array.from({ length: total }, (_, i) => (
+      {done.map((isDone, i) => (
         <span
           key={i}
-          className={`h-1.5 w-3 rounded-full sm:w-4 ${
-            i < reached
+          className={`h-1.5 w-2.5 rounded-full sm:w-3 ${
+            isDone
               ? "bg-[color:var(--v4-green)]"
               : "bg-[color:var(--v4-sage-line)]"
           }`}

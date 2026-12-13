@@ -66,6 +66,9 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - Phase 2 fix batch (LIC-221, LIC-222): Course stage flags
+  (not count), `?stage=practice` opens Drill, deck `first_missed_at` on
+  insert only. Flag-only. One release.
 - **2026-12-13** - Phase 2 v4 (LIC-221/222/223/232/220): Practice + Mistakes
   deck, mock results by LO, Course tab, dashboard streaming, theme `system`
   CHECK file. Flag-only. One release.

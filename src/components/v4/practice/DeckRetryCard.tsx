@@ -78,7 +78,7 @@ export function DeckRetryCard({
       </ul>
       <button
         type="button"
-        className={`${v4BtnPrimary} mt-4`}
+        className={`${v4BtnPrimary} mt-4 disabled:bg-[color:var(--v4-sage-line)] disabled:text-[color:var(--v4-ink)] disabled:opacity-100`}
         disabled={!choice || pending}
         onClick={() => void submit()}
       >

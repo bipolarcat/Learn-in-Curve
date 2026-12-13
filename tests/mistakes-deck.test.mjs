@@ -66,6 +66,7 @@ test("a later miss on the same question resets the schedule", () => {
   const existing = {
     course: "pmq",
     questionId: "q1",
+    firstMissedAt: T0,
     ...scheduleAfterCorrect(scheduleAfterMiss(T0), addUtcDays(T0, 1)),
   };
   const { row, changed } = mergeIncomingMiss(existing, {
@@ -78,10 +79,31 @@ test("a later miss on the same question resets the schedule", () => {
   assert.equal(row.nextDueAt.toISOString(), addUtcDays(t1, 1).toISOString());
 });
 
+test("insert sets first_missed_at to the earliest miss and never overwrites it", () => {
+  const later = addUtcDays(T0, 10);
+  const first = upsertDeckRows(
+    [],
+    [
+      { course: "pmq", questionId: "q1", missedAt: later },
+      { course: "pmq", questionId: "q1", missedAt: T0 },
+    ],
+  );
+  assert.equal(first.rows[0].firstMissedAt.toISOString(), T0.toISOString());
+  const second = upsertDeckRows(first.rows, [
+    { course: "pmq", questionId: "q1", missedAt: addUtcDays(T0, 20) },
+  ]);
+  assert.equal(second.rows[0].firstMissedAt.toISOString(), T0.toISOString());
+  assert.equal(
+    second.rows[0].lastMissedAt.toISOString(),
+    addUtcDays(T0, 20).toISOString(),
+  );
+});
+
 test("due when next_due_at is now or past, not when cleared", () => {
   const open = {
     course: "pmq",
     questionId: "q1",
+    firstMissedAt: T0,
     ...scheduleAfterMiss(T0),
   };
   assert.equal(isDue(open, T0), false);

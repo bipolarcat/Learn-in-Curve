@@ -11,14 +11,14 @@ import {
   v4Muted,
   v4Page,
 } from "@/lib/v4/ui";
-import { nextStageIndex } from "@/lib/v4/sly-plan";
 import { v4LoHref } from "@/lib/v4/lo-href";
+import { firstMissingStageIndex } from "@/lib/v4/stage-signals";
 import type { SlyPlanCourse } from "@/lib/v4/sly-plan";
 
 export type CourseLoRow = {
   loNumber: number;
   title: string;
-  reached: number;
+  done: readonly boolean[];
   needsWork: boolean;
 };
 
@@ -44,7 +44,7 @@ export function V4CourseView({
   const guideHref = "/dashboard/course?tab=guide";
 
   return (
-    <div className={v4Page}>
+    <div className={`${v4Page} min-w-0 overflow-x-hidden`}>
       <h1 className={v4H1}>Course</h1>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Link
@@ -72,35 +72,37 @@ export function V4CourseView({
       </div>
 
       {tab === "guide" ? (
-        <div className="mt-5">{guide}</div>
+        <div className="mt-5 min-w-0 overflow-x-auto">{guide}</div>
       ) : (
-        <div className="mt-5 grid gap-4">
+        <div className="mt-5 grid min-w-0 gap-4">
           {days.map((day) => (
-            <section key={day.day} className={v4Card}>
+            <section key={day.day} className={`${v4Card} min-w-0 overflow-hidden`}>
               <h2 className="font-[family-name:var(--v4-font-display)] text-lg font-extrabold">
                 {day.label}
               </h2>
-              <ul className="mt-3">
+              <ul className="mt-3 min-w-0">
                 {day.rows.map((row) => {
                   const href = v4LoHref(
                     course,
                     row.loNumber,
-                    nextStageIndex(row.reached),
+                    firstMissingStageIndex(row.done),
                   );
                   return (
-                    <li key={row.loNumber}>
+                    <li key={row.loNumber} className="min-w-0">
                       <button
                         type="button"
-                        className={`flex min-h-11 w-full items-center justify-between gap-3 border-b border-[color:var(--v4-sage-line)] py-2 text-left last:border-b-0 ${v4Interactive} rounded-none hover:bg-transparent`}
+                        className={`flex min-h-11 min-w-0 w-full items-center justify-between gap-2 overflow-hidden border-b border-[color:var(--v4-sage-line)] py-2 text-left last:border-b-0 ${v4Interactive} rounded-none hover:bg-transparent`}
                         onClick={() => router.push(href)}
                       >
-                        <span className="min-w-0">
-                          <span className="block text-sm font-semibold">
-                            {course === "pfq"
-                              ? `Objective ${row.loNumber}`
-                              : `LO ${row.loNumber}`}
+                        <span className="min-w-0 flex-1 overflow-hidden">
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className="truncate text-sm font-semibold">
+                              {course === "pfq"
+                                ? `Objective ${row.loNumber}`
+                                : `LO ${row.loNumber}`}
+                            </span>
                             {row.needsWork ? (
-                              <span className="ml-2 text-xs text-[color:var(--v4-action)]">
+                              <span className="shrink-0 whitespace-nowrap text-xs text-[color:var(--v4-action)]">
                                 Needs work
                               </span>
                             ) : null}
@@ -109,7 +111,7 @@ export function V4CourseView({
                             {row.title}
                           </span>
                         </span>
-                        <V4StageSegments reached={row.reached} />
+                        <V4StageSegments done={row.done} />
                       </button>
                     </li>
                   );

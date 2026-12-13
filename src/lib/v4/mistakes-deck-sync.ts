@@ -19,6 +19,7 @@ function asDate(value: string | Date | null | undefined): Date | null {
 function toRow(raw: {
   course: string;
   question_id: string;
+  first_missed_at?: string | null;
   last_missed_at: string;
   next_due_at: string;
   correct_streak: number;
@@ -28,9 +29,11 @@ function toRow(raw: {
   const nextDueAt = asDate(raw.next_due_at);
   if (!lastMissedAt || !nextDueAt) return null;
   if (raw.course !== "pmq" && raw.course !== "pfq") return null;
+  const firstMissedAt = asDate(raw.first_missed_at) ?? lastMissedAt;
   return {
     course: raw.course,
     questionId: raw.question_id,
+    firstMissedAt,
     lastMissedAt,
     nextDueAt,
     correctStreak: raw.correct_streak,
@@ -46,7 +49,7 @@ async function loadExisting(
   const { data, error } = await supabase
     .from("mistakes_deck")
     .select(
-      "course, question_id, last_missed_at, next_due_at, correct_streak, cleared_at",
+      "course, question_id, first_missed_at, last_missed_at, next_due_at, correct_streak, cleared_at",
     )
     .eq("user_id", userId)
     .eq("course", course);
@@ -69,13 +72,17 @@ async function persistMisses(
   misses: DeckMiss[],
 ): Promise<number> {
   let writes = 0;
-  for (const miss of misses) {
+  const ordered = [...misses].sort(
+    (a, b) => a.missedAt.getTime() - b.missedAt.getTime(),
+  );
+  for (const miss of ordered) {
+    const isNew = !existing.has(miss.questionId);
     const { row, changed } = mergeIncomingMiss(
       existing.get(miss.questionId) ?? null,
       miss,
     );
     if (!changed) continue;
-    const payload = {
+    const payload: Record<string, string | number | null> = {
       user_id: userId,
       course: row.course,
       question_id: row.questionId,
@@ -85,6 +92,9 @@ async function persistMisses(
       cleared_at: row.clearedAt ? row.clearedAt.toISOString() : null,
       updated_at: new Date().toISOString(),
     };
+    if (isNew) {
+      payload.first_missed_at = row.firstMissedAt.toISOString();
+    }
     const { error } = await supabase.from("mistakes_deck").upsert(payload, {
       onConflict: "user_id,course,question_id",
     });

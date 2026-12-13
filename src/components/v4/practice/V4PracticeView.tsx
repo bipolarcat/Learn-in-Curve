@@ -87,16 +87,16 @@ export function V4PracticeView({
         <ul className="mt-3">
           {quizLos.map((row) => (
             <li key={row.loNumber}>
-              <Link href={row.href} className={v4Row}>
-                <span>
-                  {row.title}
+              <Link href={row.href} className={`${v4Row} min-w-0`}>
+                <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                  <span className="min-w-0 truncate">{row.title}</span>
                   {row.needsWork ? (
-                    <span className="ml-2 text-xs font-semibold text-[color:var(--v4-action)]">
+                    <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-[color:var(--v4-action)]">
                       Needs work
                     </span>
                   ) : null}
                 </span>
-                <span className={v4Muted}>Drill</span>
+                <span className={`${v4Muted} shrink-0`}>Drill</span>
               </Link>
             </li>
           ))}

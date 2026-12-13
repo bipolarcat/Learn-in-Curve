@@ -27,6 +27,10 @@ import { PMQ_PAID_TIERS, tierAtLeast, toTier, type PmqTier } from "./tiers";
 import { SLY_UNLOCK_PRICE_CENTS } from "@/lib/tutor/constants";
 import { getLoReachedCountFromProgress, LO_STAGE_COUNT } from "./lo-stages";
 import {
+  stageDoneFlagsFromProgress,
+  type StageDoneFlags,
+} from "@/lib/v4/stage-signals";
+import {
   loadLoPageFromJson,
   loadMockQuestionsFromJson,
   loadPracticeSetCountFromJson,
@@ -539,6 +543,40 @@ export async function getLoStageReachedMap(
   for (const row of data ?? []) {
     if (!row.section_id) continue;
     map[row.section_id] = getLoReachedCountFromProgress(row);
+  }
+  return map;
+}
+
+/**
+ * Per-column stage flags (not a left-to-right count). Used by the v4 Course tab.
+ */
+export async function getSectionStageDoneMap(
+  supabase: SupabaseClient,
+  userId: string,
+  filter: { courseId: string } | { sectionIds: string[] },
+): Promise<Record<string, StageDoneFlags>> {
+  let query = supabase
+    .from("section_progress")
+    .select(
+      "section_id, completed_at, quiz_completed_at, orient_reached_at, learn_reached_at, apply_reached_at",
+    )
+    .eq("user_id", userId);
+
+  query =
+    "courseId" in filter
+      ? query.eq("course_id", filter.courseId)
+      : query.in("section_id", filter.sectionIds);
+
+  const { data, error } = await query;
+  if (error) {
+    console.error("section stage flags query failed:", error.message);
+    return {};
+  }
+
+  const map: Record<string, StageDoneFlags> = {};
+  for (const row of data ?? []) {
+    if (!row.section_id) continue;
+    map[row.section_id] = stageDoneFlagsFromProgress(row);
   }
   return map;
 }

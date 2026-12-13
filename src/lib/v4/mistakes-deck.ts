@@ -26,6 +26,7 @@ export type DeckMiss = {
 export type DeckRow = {
   course: DeckCourse;
   questionId: string;
+  firstMissedAt: Date;
   lastMissedAt: Date;
   nextDueAt: Date;
   correctStreak: number;
@@ -83,6 +84,7 @@ export function mergeIncomingMiss(
       row: {
         course: incoming.course,
         questionId: incoming.questionId,
+        firstMissedAt: incoming.missedAt,
         ...next,
       },
       changed: true,
@@ -94,6 +96,7 @@ export function mergeIncomingMiss(
       row: {
         ...existing,
         ...next,
+        firstMissedAt: existing.firstMissedAt,
       },
       changed: true,
     };
@@ -104,6 +107,7 @@ export function mergeIncomingMiss(
       row: {
         ...existing,
         ...next,
+        firstMissedAt: existing.firstMissedAt,
       },
       changed: true,
     };
@@ -127,7 +131,10 @@ export function upsertDeckRows(
   }
   let inserted = 0;
   let updated = 0;
-  for (const miss of misses) {
+  const ordered = [...misses].sort(
+    (a, b) => a.missedAt.getTime() - b.missedAt.getTime(),
+  );
+  for (const miss of ordered) {
     const key = `${miss.course}:${miss.questionId}`;
     const { row, changed } = mergeIncomingMiss(map.get(key) ?? null, miss);
     if (!map.has(key)) inserted += 1;
