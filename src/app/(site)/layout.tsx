@@ -15,8 +15,14 @@ export default async function SiteLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await timed("site.layout.getUser", () => getCurrentUser());
-  const flags = await timed("site.layout.flags", () => resolveV4Flags());
+  const layoutStart = performance.now();
+  const [user, flags] = await Promise.all([
+    timed("site.layout.getUser", () => getCurrentUser()),
+    timed("site.layout.flags", () => resolveV4Flags()),
+  ]);
+  console.info(
+    `[v4-timing] site.layout.parallel: ${Math.round(performance.now() - layoutStart)}ms`,
+  );
 
   return (
     <V4FlagProvider value={{ v4App: flags.v4App, v4Mock: flags.v4Mock }}>

@@ -13,15 +13,17 @@ export default async function CoursesLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await getCurrentUser();
-  const flags = await resolveV4Flags();
+  const [user, flags] = await Promise.all([
+    getCurrentUser(),
+    resolveV4Flags(),
+  ]);
 
   return (
     <V4FlagProvider value={{ v4App: flags.v4App, v4Mock: flags.v4Mock }}>
       <div className="flex min-h-screen min-w-0 flex-col text-ink font-body">
         <SkipLink />
         {user ? <AnalyticsIdentify userId={user.id} /> : null}
-        <V4AnalyticsPerson v4App={flags.v4App} v4Mock={flags.v4Mock} />
+        <V4AnalyticsPerson />
         <ConditionalSiteChrome
           header={<SiteHeaderWithAuth />}
           footer={<CoursesSiteFooter />}

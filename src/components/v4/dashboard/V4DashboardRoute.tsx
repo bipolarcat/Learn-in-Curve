@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import {
   loadV4DashboardFast,
@@ -35,13 +34,12 @@ async function SlowSlot() {
 
 /**
  * Stream header + exam card first (cheap). Plan / week / continue behind
- * Suspense. Deck sync is not on this path (Practice still syncs).
+ * Suspense. No await above the boundaries: middleware already gates
+ * `/dashboard`, so auth is resolved inside each slot (LIC-232).
  */
-export async function V4DashboardRoute() {
-  const user = await timed("dashboard.route.auth", () => getCurrentUser());
-  if (!user) redirect("/auth/sign-in");
-
-  return (
+export function V4DashboardRoute() {
+  const start = performance.now();
+  const tree = (
     <div className={v4Page}>
       <Suspense fallback={<V4Skeleton className="h-40 w-full" />}>
         <FastSlot />
@@ -58,4 +56,8 @@ export async function V4DashboardRoute() {
       </Suspense>
     </div>
   );
+  console.info(
+    `[v4-timing] dashboard.render.tree: ${Math.round(performance.now() - start)}ms`,
+  );
+  return tree;
 }

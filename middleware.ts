@@ -40,6 +40,7 @@ export async function applySessionAndActiveCourse(
 }
 
 export async function middleware(request: NextRequest) {
+  const start = performance.now();
   // Rewrites proxy this path to PostHog. Skip the Supabase session lookup
   // and strip cookies so auth tokens are not forwarded.
   if (isPostHogProxyPath(request.nextUrl.pathname)) {
@@ -50,7 +51,11 @@ export async function middleware(request: NextRequest) {
 
   const legacy = redirectLegacyPfq(request);
   if (legacy) return legacy;
-  return applySessionAndActiveCourse(request);
+  const response = await applySessionAndActiveCourse(request);
+  console.info(
+    `[v4-timing] middleware.total: ${Math.round(performance.now() - start)}ms`,
+  );
+  return response;
 }
 
 export const config = {

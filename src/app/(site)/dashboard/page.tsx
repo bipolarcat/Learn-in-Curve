@@ -45,9 +45,13 @@ type DashboardPageProps = {
 };
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
-  // Flags are request-cached (LIC-231). Return the Suspense tree before any
-  // heavy dashboard work so header + exam can stream (LIC-232).
+  // Flags are request-cached from (site)/layout. Return the Suspense tree
+  // before any heavy dashboard work so header + exam can stream (LIC-232).
+  const pageStart = performance.now();
   const v4Flags = await resolveV4Flags();
+  console.info(
+    `[v4-timing] dashboard.page.flags: ${Math.round(performance.now() - pageStart)}ms`,
+  );
   if (v4Flags.v4App) {
     return <V4DashboardRoute />;
   }
