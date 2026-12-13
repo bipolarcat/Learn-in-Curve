@@ -21,8 +21,8 @@ const HERO_COURSE_CTA_DESKTOP =
 const HERO_COURSE_CTA_MOBILE =
   "inline-flex min-h-11 w-full items-center justify-center text-[13px] font-medium text-ink/55 underline decoration-ink/20 underline-offset-2 sm:hidden";
 
-/** Profile-selector animals for the hero trust row. */
-const HERO_TRUST_AVATAR_IDS = AVATARS.map((a) => a.id);
+/** Four doodle avatars for the hero trust row (not the full set). */
+const HERO_TRUST_AVATAR_IDS = AVATARS.slice(0, 4).map((a) => a.id);
 
 const HEADLINE = "PFQ or PMQ. Wherever you are on the curve.";
 const SUBCOPY =

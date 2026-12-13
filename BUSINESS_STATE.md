@@ -68,7 +68,8 @@ Pricing may change again when Sly becomes a coaching layer.
 ## Recent changes (last 30 days, newest first)
 
 - **2026-12-13** - LIC-235 home: hide founder strip; drop refund FAQ; FAQ full wrap
-  width (`page.tsx`, `HomeFaq.tsx`).
+  width; hero trust row shows 4 avatars (`page.tsx`, `HomeFaq.tsx`,
+  `HomeBrandHero.tsx`).
 - **2026-12-13** - Phase 3 batch (LIC-224, LIC-234): v4_mock mock exam skin
   (visual only, off by default); auth email templates mirrored in repo;
   60s OTP resend countdown. Flag-only for mock. One release.
