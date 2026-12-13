@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveExamDeadline } from "@/lib/profile-actions";
-import { v4BtnPrimary, v4Muted } from "@/lib/v4/ui";
+import { v4Muted } from "@/lib/v4/ui";
+import { v4Toast } from "@/lib/v4/toast";
 
 export function ExamDatePicker({
   examDate,
@@ -28,7 +29,7 @@ export function ExamDatePicker({
         setMsg(result.error);
         return;
       }
-      setMsg("Saved");
+      v4Toast("Exam date saved");
       router.refresh();
     });
   }
@@ -53,11 +54,6 @@ export function ExamDatePicker({
       {!compact && !value ? (
         <p className={`${v4Muted} mt-2`}>When is your exam?</p>
       ) : null}
-      {compact ? null : (
-        <button type="button" className={`${v4BtnPrimary} mt-3 sr-only`}>
-          Save date
-        </button>
-      )}
     </div>
   );
 }

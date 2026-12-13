@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  V4_NAV_ICON_SIZE,
+  V4_NAV_ICON_STROKE,
+  V4_NAV_ICON_STROKE_ACTIVE,
+  isV4NavActive,
+  type V4NavItem,
+} from "@/components/v4/nav-items";
+import { useNavPending } from "@/components/v4/nav-pending";
+import { writeV4LastNavHrefClient } from "@/lib/v4/last-nav";
+import { v4Focus, v4Press } from "@/lib/v4/ui";
+
+export function V4NavLink({
+  item,
+  variant,
+}: {
+  item: V4NavItem;
+  variant: "tab" | "rail";
+}) {
+  const pathname = usePathname();
+  const { pendingHref, setPendingHref } = useNavPending();
+  const pathActive = isV4NavActive(pathname, item.id);
+  const pendingActive = pendingHref
+    ? isV4NavActive(pendingHref, item.id)
+    : null;
+  const active = pendingActive ?? pathActive;
+  const Icon = item.icon;
+  const isSlyTab = variant === "tab" && item.id === "sly";
+
+  return (
+    <Link
+      href={item.href}
+      prefetch
+      onClick={() => {
+        if (item.id !== "sly") writeV4LastNavHrefClient(item.href);
+        if (item.href !== pathname) setPendingHref(item.href);
+      }}
+      aria-current={active ? "page" : undefined}
+      className={
+        variant === "rail"
+          ? `flex min-h-11 items-center gap-2.5 rounded-[var(--v4-radius-button)] px-3 text-sm font-semibold ${v4Press} ${v4Focus} ${
+              active
+                ? "bg-[color:var(--v4-ground)] text-[color:var(--v4-green)]"
+                : "text-[color:var(--v4-ink)] hover:bg-[color:color-mix(in_srgb,var(--v4-ground)_70%,transparent)]"
+            }`
+          : `flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[11px] font-semibold ${v4Press} ${v4Focus} ${
+              active
+                ? "text-[color:var(--v4-green)]"
+                : "text-[color:var(--v4-ink-secondary)]"
+            }`
+      }
+    >
+      {isSlyTab ? (
+        <span
+          className={`-mt-5 flex h-14 w-14 items-center justify-center rounded-full border-4 border-[color:var(--v4-ground)] shadow-[var(--v4-shadow-soft)] ${
+            active
+              ? "bg-[color:var(--v4-green)] text-[color:var(--v4-ground)]"
+              : "bg-[color:var(--v4-sage)] text-[color:var(--v4-ink)]"
+          }`}
+        >
+          <Icon
+            width={V4_NAV_ICON_SIZE}
+            height={V4_NAV_ICON_SIZE}
+            strokeWidth={active ? V4_NAV_ICON_STROKE_ACTIVE : V4_NAV_ICON_STROKE}
+            fill={active ? "currentColor" : "none"}
+            aria-hidden
+          />
+        </span>
+      ) : (
+        <Icon
+          width={V4_NAV_ICON_SIZE}
+          height={V4_NAV_ICON_SIZE}
+          strokeWidth={active ? V4_NAV_ICON_STROKE_ACTIVE : V4_NAV_ICON_STROKE}
+          fill={active ? "currentColor" : "none"}
+          className="shrink-0"
+          aria-hidden
+        />
+      )}
+      <span className={isSlyTab ? "mt-0.5" : undefined}>{item.label}</span>
+    </Link>
+  );
+}

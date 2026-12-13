@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { CourseSwitcher } from "@/components/v4/CourseSwitcher";
-import { V4_NAV_ITEMS, isV4NavActive } from "@/components/v4/nav-items";
+import { V4_NAV_ITEMS } from "@/components/v4/nav-items";
+import { V4NavLink } from "@/components/v4/V4NavLink";
 import type { OwnedCourseOption } from "@/lib/v4/active-course";
 import { daysUntilExamDate } from "@/lib/v4/flags";
+import { v4Focus, v4Press } from "@/lib/v4/ui";
 
 type DesktopRailProps = {
   courses: OwnedCourseOption[];
@@ -18,7 +19,6 @@ export function DesktopRail({
   activeSlug,
   examDate,
 }: DesktopRailProps) {
-  const pathname = usePathname();
   const days = daysUntilExamDate(examDate);
   const showCountdown = days != null && days >= 0;
 
@@ -29,7 +29,7 @@ export function DesktopRail({
     >
       <Link
         href="/"
-        className="mb-6 font-[family-name:var(--v4-font-wordmark)] text-xl font-semibold italic tracking-tight text-[color:var(--v4-ink)]"
+        className={`mb-6 font-[family-name:var(--v4-font-wordmark)] text-xl font-semibold italic tracking-tight text-[color:var(--v4-ink)] ${v4Press} ${v4Focus} rounded-[var(--v4-radius-button)]`}
       >
         Learn in Curve
       </Link>
@@ -39,23 +39,9 @@ export function DesktopRail({
       </div>
 
       <nav className="flex flex-1 flex-col gap-1" aria-label="App">
-        {V4_NAV_ITEMS.map((item) => {
-          const active = isV4NavActive(pathname, item.id);
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              className={`flex min-h-11 items-center rounded-[var(--v4-radius-button)] px-3 text-sm font-semibold transition-colors duration-[var(--v4-motion)] ${
-                active
-                  ? "bg-[color:var(--v4-ground)] text-[color:var(--v4-green)]"
-                  : "text-[color:var(--v4-ink)] hover:bg-[color:color-mix(in_srgb,var(--v4-ground)_70%,transparent)]"
-              }`}
-              aria-current={active ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+        {V4_NAV_ITEMS.map((item) => (
+          <V4NavLink key={item.id} item={item} variant="rail" />
+        ))}
       </nav>
 
       {showCountdown ? (

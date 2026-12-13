@@ -17,6 +17,7 @@ import { PostHogProvider } from "@/components/PostHogProvider";
 import { AttributionCapture } from "@/components/analytics/AttributionCapture";
 import { CheckoutReturnNotice } from "@/components/analytics/CheckoutReturnNotice";
 import { AppToaster } from "@/components/ui/toast";
+import { V4RootChrome } from "@/components/v4/V4RootChrome";
 import { ProLockHintHost } from "@/components/pmq/ProLockHint";
 import { buildTitle } from "@/lib/seo/title";
 import { ogImages, twitterImages } from "@/lib/seo/og";
@@ -231,7 +232,7 @@ export default function RootLayout({
           */}
           <div className="site-shell">
             <CheckoutReturnNotice />
-            {children}
+            <V4RootChrome>{children}</V4RootChrome>
           </div>
         </PostHogProvider>
         <CookieBanner />

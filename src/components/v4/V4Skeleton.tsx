@@ -1,0 +1,109 @@
+import { v4Card, v4Page } from "@/lib/v4/ui";
+
+export function V4Skeleton({
+  className = "",
+}: {
+  className?: string;
+}) {
+  return (
+    <div
+      className={`v4-shimmer rounded-[var(--v4-radius-button)] ${className}`}
+      aria-hidden
+    />
+  );
+}
+
+export function V4DashboardSkeleton() {
+  return (
+    <div className={v4Page} aria-busy="true" aria-live="polite">
+      <span className="sr-only">Loading</span>
+      <div className="flex items-center justify-between">
+        <V4Skeleton className="h-5 w-40" />
+        <div className="flex gap-2">
+          <V4Skeleton className="size-11 rounded-full" />
+          <V4Skeleton className="size-11 rounded-full" />
+        </div>
+      </div>
+      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4">
+          <div className={v4Card}>
+            <V4Skeleton className="h-9 w-44" />
+            <V4Skeleton className="mt-3 h-4 w-32" />
+            <V4Skeleton className="mt-4 h-4 w-56" />
+          </div>
+          <div className={v4Card}>
+            <V4Skeleton className="h-6 w-24" />
+            <V4Skeleton className="mt-4 h-11 w-full" />
+            <V4Skeleton className="mt-2 h-11 w-full" />
+          </div>
+        </div>
+        <div className="grid gap-4">
+          <div className={v4Card}>
+            <V4Skeleton className="h-6 w-28" />
+            <V4Skeleton className="mt-4 h-11 w-48" />
+          </div>
+          <div className={v4Card}>
+            <V4Skeleton className="h-6 w-28" />
+            <div className="mt-4 grid grid-cols-7 gap-1.5">
+              {Array.from({ length: 7 }).map((_, i) => (
+                <V4Skeleton key={i} className="mx-auto size-9 rounded-full" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function V4YouSkeleton() {
+  return (
+    <div className={v4Page} aria-busy="true">
+      <span className="sr-only">Loading</span>
+      <div className="flex items-center gap-3">
+        <V4Skeleton className="size-16 rounded-full" />
+        <div className="grid gap-2">
+          <V4Skeleton className="h-7 w-40" />
+          <V4Skeleton className="h-4 w-48" />
+        </div>
+      </div>
+      <div className={`${v4Card} mt-6`}>
+        <V4Skeleton className="h-5 w-24" />
+        <V4Skeleton className="mt-3 h-11 w-full" />
+      </div>
+      <div className={`${v4Card} mt-4`}>
+        <V4Skeleton className="h-5 w-32" />
+        <V4Skeleton className="mt-3 h-11 w-full" />
+        <V4Skeleton className="mt-2 h-11 w-full" />
+      </div>
+    </div>
+  );
+}
+
+export function V4ListSkeleton() {
+  return (
+    <div className={v4Page} aria-busy="true">
+      <span className="sr-only">Loading</span>
+      <V4Skeleton className="h-8 w-40" />
+      <div className={`${v4Card} mt-5`}>
+        <V4Skeleton className="h-11 w-full" />
+        <V4Skeleton className="mt-2 h-11 w-full" />
+        <V4Skeleton className="mt-2 h-11 w-full" />
+        <V4Skeleton className="mt-2 h-11 w-3/4" />
+      </div>
+    </div>
+  );
+}
+
+export function skeletonForHref(href: string) {
+  if (href.startsWith("/dashboard/you")) return <V4YouSkeleton />;
+  if (
+    href.startsWith("/dashboard/course") ||
+    href.startsWith("/courses/") ||
+    href.startsWith("/dashboard/practice") ||
+    href.startsWith("/dashboard/sly")
+  ) {
+    return <V4ListSkeleton />;
+  }
+  return <V4DashboardSkeleton />;
+}

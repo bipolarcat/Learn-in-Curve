@@ -6,6 +6,7 @@ import { DashboardInboxBell } from "@/components/DashboardInboxBell";
 import { CourseSwitcher } from "@/components/v4/CourseSwitcher";
 import type { OwnedCourseOption } from "@/lib/v4/active-course";
 import type { AvatarId } from "@/lib/avatars";
+import { v4Focus, v4Press } from "@/lib/v4/ui";
 
 function todayLabel(): string {
   return new Intl.DateTimeFormat("en-GB", {
@@ -40,7 +41,7 @@ export function DashboardHeader({
         <DashboardInboxBell seenAt={seenAt} />
         <Link
           href="/dashboard/you"
-          className="flex size-11 items-center justify-center overflow-hidden rounded-full border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)]"
+          className={`flex size-11 items-center justify-center overflow-hidden rounded-full border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)] ${v4Press} ${v4Focus}`}
           aria-label="You"
         >
           <AvatarImage avatarId={avatarId} size={44} />

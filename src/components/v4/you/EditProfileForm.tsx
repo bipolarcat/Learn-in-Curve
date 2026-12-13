@@ -15,6 +15,7 @@ import { DELETE_CONFIRMATION_PHRASE } from "@/lib/account/deletion-scope";
 import { createClient } from "@/lib/supabase/client";
 import type { UserProfile } from "@/types/profile";
 import { v4BtnPrimary, v4BtnSecondary, v4Card, v4Muted } from "@/lib/v4/ui";
+import { v4Toast } from "@/lib/v4/toast";
 
 const fieldClass =
   "min-h-11 w-full rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-3 text-sm text-[color:var(--v4-ink)]";
@@ -54,6 +55,7 @@ export function EditProfileForm({
         setSaving(false);
         return;
       }
+      v4Toast("Profile saved");
       router.refresh();
       router.push("/dashboard/you");
     } catch (err) {

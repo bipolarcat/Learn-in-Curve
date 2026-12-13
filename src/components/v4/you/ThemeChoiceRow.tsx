@@ -17,9 +17,15 @@ export function ThemeChoiceRow({ initial }: { initial: ThemeChoice }) {
   }, [initial]);
 
   function pick(next: ThemeChoice) {
+    const prev = choice;
     setChoice(next);
     setDocumentTheme(next);
-    void saveThemePreference(next);
+    void saveThemePreference(next).then((result) => {
+      if (!result.ok) {
+        setChoice(prev);
+        setDocumentTheme(prev);
+      }
+    });
   }
 
   return (

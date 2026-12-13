@@ -26,7 +26,9 @@
   --v4-radius-card: 16px;
   --v4-radius-button: 12px;
   --v4-shadow-soft: 0 1px 2px rgb(30 23 19 / 0.04), 0 8px 24px rgb(30 23 19 / 0.06);
+  --v4-motion-fast: 100ms;
   --v4-motion: 200ms;
+  --v4-motion-slow: 300ms;
   --v4-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* Phone tab bar + safe area (LIC-228); matches AppShell bottom padding. */
   --v4-tab-bar-clearance: 4.5rem;
@@ -52,6 +54,82 @@ html.dark [data-v4],
 
 @media (prefers-reduced-motion: reduce) {
   [data-v4] {
+    --v4-motion-fast: 0ms;
     --v4-motion: 0ms;
+    --v4-motion-slow: 0ms;
   }
+
+  [data-v4] .v4-page-in,
+  [data-v4] .v4-menu-in,
+  [data-v4] .v4-shimmer,
+  .v4-menu-in {
+    animation: none !important;
+  }
+}
+
+@keyframes v4-page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes v4-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes v4-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+[data-v4] .v4-page-in {
+  animation: v4-page-in 150ms var(--v4-ease) both;
+}
+
+[data-v4] .v4-menu-in,
+.v4-menu-in {
+  animation: v4-menu-in 150ms var(--v4-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+[data-v4] .v4-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--v4-sage) 0%,
+    color-mix(in srgb, var(--v4-ground) 70%, var(--v4-sage)) 50%,
+    var(--v4-sage) 100%
+  );
+  background-size: 200% 100%;
+  animation: v4-shimmer 1.2s var(--v4-ease) infinite;
+}
+
+[data-v4] .v4-toast,
+.v4-toast {
+  border: 1px solid var(--v4-sage-line, #cfddd3);
+  background: var(--v4-ground, #fafaf7);
+  color: var(--v4-ink, #1e1713);
+  border-radius: var(--v4-radius-button, 12px);
+  box-shadow: var(--v4-shadow-soft, 0 1px 2px rgb(30 23 19 / 0.04), 0 8px 24px rgb(30 23 19 / 0.06));
+  font-family: inherit;
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+}
+
+html.dark .v4-toast {
+  border-color: var(--v4-sage-line, #2a3c34);
+  background: var(--v4-ground, #1e1713);
+  color: var(--v4-ink, #fafaf7);
 }

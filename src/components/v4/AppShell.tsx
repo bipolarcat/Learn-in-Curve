@@ -1,6 +1,11 @@
+"use client";
+
 import { DesktopRail } from "@/components/v4/DesktopRail";
 import { TabBar } from "@/components/v4/TabBar";
 import { MobileSwitcherSlot } from "@/components/v4/MobileSwitcherSlot";
+import { NavPendingProvider, useNavPending } from "@/components/v4/nav-pending";
+import { skeletonForHref } from "@/components/v4/V4Skeleton";
+import { V4Toaster } from "@/components/v4/V4Toaster";
 import type { OwnedCourseOption } from "@/lib/v4/active-course";
 
 type AppShellProps = {
@@ -10,16 +15,14 @@ type AppShellProps = {
   examDate: string | null;
 };
 
-/**
- * v4 signed-in chrome (LIC-218): desktop rail + phone tab bar.
- * Does not change page logic; it only wraps.
- */
-export function AppShell({
+function ShellBody({
   children,
   courses,
   activeSlug,
   examDate,
 }: AppShellProps) {
+  const { pendingHref } = useNavPending();
+
   return (
     <div
       data-v4
@@ -33,10 +36,27 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileSwitcherSlot courses={courses} activeSlug={activeSlug} />
         <div className="min-w-0 flex-1 pb-[calc(var(--v4-tab-bar-clearance)+env(safe-area-inset-bottom))] md:pb-0">
-          {children}
+          {pendingHref ? (
+            skeletonForHref(pendingHref)
+          ) : (
+            <div className="v4-page-in">{children}</div>
+          )}
         </div>
       </div>
       <TabBar />
+      <V4Toaster />
     </div>
+  );
+}
+
+/**
+ * v4 signed-in chrome. Persistent across dashboard and course routes
+ * when mounted from the root layout (LIC-230).
+ */
+export function AppShell(props: AppShellProps) {
+  return (
+    <NavPendingProvider>
+      <ShellBody {...props} />
+    </NavPendingProvider>
   );
 }

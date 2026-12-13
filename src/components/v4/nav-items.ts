@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BookOpen, House, PencilLine, UserRound } from "lucide-react";
+import { BookOpen, House, PenLine, Sparkles, UserRound } from "lucide-react";
 
 export type V4NavId = "dashboard" | "course" | "sly" | "practice" | "you";
 
@@ -7,14 +7,18 @@ export type V4NavItem = {
   id: V4NavId;
   href: string;
   label: string;
-  icon: LucideIcon | null;
+  icon: LucideIcon;
 };
+
+export const V4_NAV_ICON_SIZE = 20;
+export const V4_NAV_ICON_STROKE = 1.75;
+export const V4_NAV_ICON_STROKE_ACTIVE = 2.25;
 
 export const V4_NAV_ITEMS: readonly V4NavItem[] = [
   { id: "dashboard", href: "/dashboard", label: "Dashboard", icon: House },
   { id: "course", href: "/dashboard/course", label: "Course", icon: BookOpen },
-  { id: "sly", href: "/dashboard/sly", label: "Sly", icon: null },
-  { id: "practice", href: "/dashboard/practice", label: "Practice", icon: PencilLine },
+  { id: "sly", href: "/dashboard/sly", label: "Sly", icon: Sparkles },
+  { id: "practice", href: "/dashboard/practice", label: "Practice", icon: PenLine },
   { id: "you", href: "/dashboard/you", label: "You", icon: UserRound },
 ] as const;
 

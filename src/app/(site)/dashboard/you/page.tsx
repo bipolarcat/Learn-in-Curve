@@ -10,9 +10,8 @@ import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
 import { getPmqPlan } from "@/lib/pmq/plans";
 import { getPfqPlan } from "@/lib/pfq/plans";
 import { PMQ_COURSE_ID, PMQ_SLUG } from "@/lib/pmq/constants";
-import { PFQ_SLUG } from "@/lib/pfq/constants";
+import { PFQ_PRICING_HREF, PFQ_SLUG } from "@/lib/pfq/constants";
 import { PMQ_PRICING_HREF } from "@/lib/pmq/pro-intent";
-import { PFQ_PRICING_HREF } from "@/lib/pfq/constants";
 import { JoinWaitlistButton } from "@/components/pmq/JoinWaitlistButton";
 import { PFQ_AI_PRO_NOTIFY_KEY } from "@/lib/notify/lists";
 import { SendFeedbackButton } from "@/components/SendFeedbackButton";
@@ -20,10 +19,16 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeChoiceRow } from "@/components/v4/you/ThemeChoiceRow";
 import { ExamDatePicker } from "@/components/v4/dashboard/ExamDatePicker";
 import { AvatarImage } from "@/components/AvatarImage";
-import { v4BtnPrimary, v4BtnSecondary, v4Card, v4Muted, v4Page } from "@/lib/v4/ui";
+import {
+  v4BtnPrimary,
+  v4BtnSecondary,
+  v4Card,
+  v4Interactive,
+  v4Muted,
+  v4Page,
+} from "@/lib/v4/ui";
 
-const rowLink =
-  "flex min-h-11 items-center justify-between border-b border-[color:var(--v4-sage-line)] py-2 text-sm font-medium text-[color:var(--v4-ink)] last:border-b-0";
+const rowLink = `flex min-h-11 items-center justify-between border-b border-[color:var(--v4-sage-line)] py-2 text-sm font-medium text-[color:var(--v4-ink)] last:border-b-0 ${v4Interactive} rounded-none hover:bg-transparent`;
 
 export default async function V4YouPage() {
   const flags = await resolveV4Flags();

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { trackV4PlanItemStarted } from "@/lib/analytics/events";
-import { v4BtnPrimary, v4Card, v4Muted } from "@/lib/v4/ui";
+import { v4BtnPrimary, v4Card, v4Muted, v4Row } from "@/lib/v4/ui";
 import type { SlyPlanItem, SlyPlanTier } from "@/lib/v4/sly-plan";
 
 export function PlanCard({
@@ -51,7 +51,7 @@ export function PlanCard({
                     tier,
                   })
                 }
-                className="flex min-h-11 items-center justify-between gap-3 rounded-[var(--v4-radius-button)] bg-[color:var(--v4-ground)] px-3 py-2 text-[color:var(--v4-ink)] no-underline"
+                className={v4Row}
               >
                 <span className="text-sm font-semibold">{item.title}</span>
                 {item.minutes > 0 ? (

@@ -17,7 +17,10 @@ them back.**
 sage palette and type stack, scoped to `[data-v4]` only. Tokens live in
 `src/styles/v4-tokens.css` (light: ground `#FAFAF7`, sage `#E6EFE9`, sage-line `#CFDDD3`,
 orange `#D5501F`, action `#A83B14`, peach `#F7A06E`, ink `#1E1713`, green `#2F5D4A`;
-fonts: Inter Tight 800, Inter, JetBrains Mono, Fraunces wordmark). Until `v4_app` is on
+fonts: Inter Tight 800, Inter, JetBrains Mono, Fraunces wordmark; motion: press 100ms,
+menus 200ms, `--v4-ease` cubic-bezier 0.22, 1, 0.36, 1). Shared tappable class:
+`v4Interactive` in `src/lib/v4/ui.ts` (hover, press scale 0.98, gold/orange focus ring).
+Until `v4_app` is on
 for everyone and this file is rewritten, the live cream site below stays the standard for
 the public site and for signed-in users with the flag off.
 

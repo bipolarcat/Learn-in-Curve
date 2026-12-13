@@ -65,6 +65,9 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - v4 LIC-230 interaction layer (not deployed): persistent shell across
+  dashboard and courses, lucide nav icons, skeletons, course popover/sheet, shared
+  press/hover. Flag-only (`v4_app`). `/courses` with the flag off is unchanged.
 - **2026-12-13** - v4 Phase 1 (not deployed): LIC-227 course switcher follows the page
   course (cookie from path); LIC-219 Dashboard and Sly Plan (retries still off);
   LIC-220 You tab and Edit profile. Flag-only (`v4_app`).
