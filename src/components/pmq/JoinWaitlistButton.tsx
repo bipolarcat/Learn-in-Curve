@@ -16,12 +16,14 @@ export function JoinWaitlistButton({
   subjectLabel = "AI Pro Bundle",
   courseCopy = "the AI Pro Bundle",
   label,
+  showLegalNote = true,
 }: {
   className?: string;
   notifyKey?: string;
   subjectLabel?: string;
   courseCopy?: string;
   label?: string;
+  showLegalNote?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ctaLabel = label ?? getPmqPlan("ai_pro").ctaLabel;
@@ -36,13 +38,16 @@ export function JoinWaitlistButton({
         {ctaLabel}
       </button>
 
-      <NotifyDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        notifyKey={notifyKey}
-        subjectLabel={subjectLabel}
-        courseCopy={courseCopy}
-      />
+      {open ? (
+        <NotifyDialog
+          open={open}
+          onClose={() => setOpen(false)}
+          notifyKey={notifyKey}
+          subjectLabel={subjectLabel}
+          courseCopy={courseCopy}
+          showLegalNote={showLegalNote}
+        />
+      ) : null}
     </>
   );
 }

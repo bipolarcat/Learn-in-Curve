@@ -5,10 +5,9 @@ import {
 } from "@/lib/analytics/posthog-hosts";
 import { updateSession } from "@/lib/supabase/middleware";
 import {
-  ACTIVE_COURSE_COOKIE,
-  ACTIVE_COURSE_COOKIE_MAX_AGE,
-  courseSlugFromPathname,
-} from "@/lib/v4/active-course";
+  applyActiveCourseCookie,
+  requestWithPathnameHeader,
+} from "@/lib/v4/active-course-middleware";
 
 /**
  * Permanent redirects for the old PFQ subtree → `/courses/pfq-in-2-days/*`.
@@ -27,6 +26,19 @@ function redirectLegacyPfq(request: NextRequest): NextResponse | null {
   return NextResponse.redirect(url, 301);
 }
 
+/**
+ * Session refresh plus active-course cookie. Exported so tests can run it
+ * without hitting Supabase.
+ */
+export async function applySessionAndActiveCourse(
+  request: NextRequest,
+  sessionFn: (req: NextRequest) => Promise<NextResponse> = updateSession,
+): Promise<NextResponse> {
+  const tagged = requestWithPathnameHeader(request);
+  const response = await sessionFn(tagged);
+  return applyActiveCourseCookie(tagged, response);
+}
+
 export async function middleware(request: NextRequest) {
   // Rewrites proxy this path to PostHog. Skip the Supabase session lookup
   // and strip cookies so auth tokens are not forwarded.
@@ -38,25 +50,7 @@ export async function middleware(request: NextRequest) {
 
   const legacy = redirectLegacyPfq(request);
   if (legacy) return legacy;
-  const response = await updateSession(request);
-  // Opening a course page makes that course active (cookie only, LIC-227).
-  const pathCourse = courseSlugFromPathname(request.nextUrl.pathname);
-  if (pathCourse) {
-    response.cookies.set(ACTIVE_COURSE_COOKIE, pathCourse, {
-      path: "/",
-      maxAge: ACTIVE_COURSE_COOKIE_MAX_AGE,
-      sameSite: "lax",
-    });
-  }
-  // Dev + phone LAN: stop Safari keeping stale HTML after edits.
-  if (process.env.NODE_ENV === "development") {
-    response.headers.set(
-      "Cache-Control",
-      "no-store, no-cache, must-revalidate, max-age=0",
-    );
-    response.headers.set("Pragma", "no-cache");
-  }
-  return response;
+  return applySessionAndActiveCourse(request);
 }
 
 export const config = {

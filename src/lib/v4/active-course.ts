@@ -6,6 +6,9 @@ export const ACTIVE_COURSE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 export const ACTIVE_COURSE_COOKIE = "lic_active_course";
 
+/** Middleware sets this so Server Components can follow the URL, not a stale cookie. */
+export const LIC_PATHNAME_HEADER = "x-lic-pathname";
+
 export type ActiveCourseSlug = typeof PMQ_SLUG | typeof PFQ_SLUG;
 
 const KNOWN = new Set<string>([PMQ_SLUG, PFQ_SLUG]);
@@ -22,8 +25,14 @@ export function isActiveCourseSlug(value: unknown): value is ActiveCourseSlug {
 export function resolveActiveCourseSlug(
   owned: OwnedCourseOption[],
   cookieValue: string | undefined | null,
+  pathSlug?: string | null,
 ): ActiveCourseSlug | null {
   if (owned.length === 0) return null;
+
+  if (isActiveCourseSlug(pathSlug)) {
+    const fromPath = owned.find((c) => c.slug === pathSlug);
+    if (fromPath) return fromPath.slug as ActiveCourseSlug;
+  }
 
   if (isActiveCourseSlug(cookieValue)) {
     const match = owned.find((c) => c.slug === cookieValue);

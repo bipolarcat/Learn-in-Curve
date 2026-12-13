@@ -138,6 +138,7 @@ export default async function V4YouPage() {
               courseCopy="PFQ AI Pro"
               label="Join the PFQ AI Pro waitlist"
               className={v4BtnSecondary}
+              showLegalNote={false}
             />
           </div>
         ) : null}

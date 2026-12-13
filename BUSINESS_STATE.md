@@ -65,6 +65,10 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - v4 review fixes (not yet the next Railway bump): course sheet
+  portals inside `[data-v4]` above the tab bar; tab active state via `useLinkStatus`
+  / `useOptimistic`; course switcher follows the URL path; stray marketing line
+  removed from You. LIC-230, LIC-227, LIC-220.
 - **2026-12-13** - **v3.23** deployed: LIC-231 React `cache()` so `getUser`, profile,
   flags and v4 shell data run once per request.
 - **2026-12-13** - **v3.22** deployed: v4 Phase 1 Dashboard/You (LIC-219, LIC-220,

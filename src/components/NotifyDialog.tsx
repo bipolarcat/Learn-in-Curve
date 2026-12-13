@@ -23,6 +23,8 @@ type NotifyDialogProps = {
   subjectLabel: string;
   /** How the thing is referred to mid-sentence, e.g. "the AI Pro Bundle". */
   courseCopy: string;
+  /** Waitlist legal line under the form. Off on the v4 You tab (LIC-220). */
+  showLegalNote?: boolean;
 };
 
 type SubmitState = "idle" | "submitting" | "success" | "error";
@@ -47,6 +49,7 @@ export function NotifyDialog({
   notifyKey,
   subjectLabel,
   courseCopy,
+  showLegalNote = true,
 }: NotifyDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -359,16 +362,18 @@ export function NotifyDialog({
                 <span className="whitespace-nowrap">
                   We&apos;ll email you when this product is ready.
                 </span>
-                <span className="whitespace-nowrap">
-                  You&apos;ll only receive marketing emails if you tick the
-                  box.{" "}
-                  <Link
-                    href="/privacy"
-                    className="underline decoration-ink/25 underline-offset-2 hover:text-ink"
-                  >
-                    Privacy
-                  </Link>
-                </span>
+                {showLegalNote ? (
+                  <span className="whitespace-nowrap">
+                    You&apos;ll only receive marketing emails if you tick the
+                    box.{" "}
+                    <Link
+                      href="/privacy"
+                      className="underline decoration-ink/25 underline-offset-2 hover:text-ink"
+                    >
+                      Privacy
+                    </Link>
+                  </span>
+                ) : null}
               </p>
             )}
           </form>

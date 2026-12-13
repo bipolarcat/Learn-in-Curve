@@ -2,16 +2,16 @@
 
 import {
   createContext,
+  startTransition,
   useCallback,
   useContext,
-  useEffect,
-  useState,
+  useOptimistic,
 } from "react";
 import { usePathname } from "next/navigation";
 
 type NavPendingContextValue = {
   pendingHref: string | null;
-  setPendingHref: (href: string | null) => void;
+  setPendingHref: (href: string) => void;
 };
 
 const NavPendingContext = createContext<NavPendingContextValue>({
@@ -25,15 +25,18 @@ export function NavPendingProvider({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [pendingHref, setPendingHrefState] = useState<string | null>(null);
+  const [optimisticHref, setOptimisticHref] = useOptimistic(pathname);
+  const pendingHref =
+    optimisticHref && optimisticHref !== pathname ? optimisticHref : null;
 
-  useEffect(() => {
-    setPendingHrefState(null);
-  }, [pathname]);
-
-  const setPendingHref = useCallback((href: string | null) => {
-    setPendingHrefState(href);
-  }, []);
+  const setPendingHref = useCallback(
+    (href: string) => {
+      startTransition(() => {
+        setOptimisticHref(href);
+      });
+    },
+    [setOptimisticHref],
+  );
 
   return (
     <NavPendingContext.Provider value={{ pendingHref, setPendingHref }}>

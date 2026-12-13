@@ -20,6 +20,8 @@ orange `#D5501F`, action `#A83B14`, peach `#F7A06E`, ink `#1E1713`, green `#2F5D
 fonts: Inter Tight 800, Inter, JetBrains Mono, Fraunces wordmark; motion: press 100ms,
 menus 200ms, `--v4-ease` cubic-bezier 0.22, 1, 0.36, 1). Shared tappable class:
 `v4Interactive` in `src/lib/v4/ui.ts` (hover, press scale 0.98, gold/orange focus ring).
+Overlays (course sheet, popover, toasts) mount in `#v4-portal-root` inside `[data-v4]`,
+`z-[80]` / `z-[81]`, above the tab bar (`z-50`).
 Until `v4_app` is on
 for everyone and this file is rewritten, the live cream site below stays the standard for
 the public site and for signed-in users with the flag off.

@@ -8,6 +8,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { useMediaQuery } from "usehooks-ts";
 import { setActiveCourse } from "@/lib/v4/active-course-actions";
 import type { OwnedCourseOption } from "@/lib/v4/active-course";
+import { useV4PortalContainer } from "@/components/v4/v4-portal";
 import { v4Focus, v4Interactive, v4Press } from "@/lib/v4/ui";
 
 type CourseSwitcherProps = {
@@ -98,6 +99,7 @@ export function CourseSwitcher({ courses, activeSlug }: CourseSwitcherProps) {
   const [pending, startTransition] = useTransition();
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const [ready, setReady] = useState(false);
+  const portal = useV4PortalContainer();
 
   useEffect(() => {
     setReady(true);
@@ -162,11 +164,11 @@ export function CourseSwitcher({ courses, activeSlug }: CourseSwitcherProps) {
     return (
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-        <Popover.Portal>
+        <Popover.Portal container={portal ?? undefined}>
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="v4-menu-in z-50 w-[var(--radix-popover-trigger-width)] origin-top rounded-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] shadow-[var(--v4-shadow-soft)]"
+            className="v4-menu-in z-[80] w-[var(--radix-popover-trigger-width)] origin-top rounded-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground,#fafaf7)] shadow-[var(--v4-shadow-soft)]"
             onOpenAutoFocus={(e) => e.preventDefault()}
           >
             <CourseList
@@ -183,11 +185,11 @@ export function CourseSwitcher({ courses, activeSlug }: CourseSwitcherProps) {
   }
 
   return (
-    <Drawer.Root open={open} onOpenChange={setOpen}>
+    <Drawer.Root open={open} onOpenChange={setOpen} container={portal}>
       <Drawer.Trigger asChild>{trigger}</Drawer.Trigger>
-      <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-50 bg-[color:color-mix(in_srgb,var(--v4-ink)_40%,transparent)]" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] pb-[env(safe-area-inset-bottom)] shadow-[var(--v4-shadow-soft)] outline-none">
+      <Drawer.Portal container={portal ?? undefined}>
+        <Drawer.Overlay className="fixed inset-0 z-[80] bg-[color:color-mix(in_srgb,var(--v4-ink,#1e1713)_40%,transparent)]" />
+        <Drawer.Content className="fixed inset-x-0 bottom-0 z-[81] flex flex-col rounded-t-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground,#fafaf7)] pb-[env(safe-area-inset-bottom)] shadow-[var(--v4-shadow-soft)] outline-none">
           <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-[color:var(--v4-sage-line)]" />
           <Drawer.Title className="sr-only">Choose course</Drawer.Title>
           <CourseList

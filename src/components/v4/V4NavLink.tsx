@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   V4_NAV_ICON_SIZE,
@@ -21,14 +21,7 @@ export function V4NavLink({
   variant: "tab" | "rail";
 }) {
   const pathname = usePathname();
-  const { pendingHref, setPendingHref } = useNavPending();
-  const pathActive = isV4NavActive(pathname, item.id);
-  const pendingActive = pendingHref
-    ? isV4NavActive(pendingHref, item.id)
-    : null;
-  const active = pendingActive ?? pathActive;
-  const Icon = item.icon;
-  const isSlyTab = variant === "tab" && item.id === "sly";
+  const { setPendingHref } = useNavPending();
 
   return (
     <Link
@@ -38,6 +31,32 @@ export function V4NavLink({
         if (item.id !== "sly") writeV4LastNavHrefClient(item.href);
         if (item.href !== pathname) setPendingHref(item.href);
       }}
+      className={variant === "rail" ? "block" : undefined}
+    >
+      <V4NavLinkFace item={item} variant={variant} pathname={pathname} />
+    </Link>
+  );
+}
+
+function V4NavLinkFace({
+  item,
+  variant,
+  pathname,
+}: {
+  item: V4NavItem;
+  variant: "tab" | "rail";
+  pathname: string | null;
+}) {
+  const { pending } = useLinkStatus();
+  const { pendingHref } = useNavPending();
+  const pathActive = isV4NavActive(pathname, item.id);
+  const thisPending = pending || isV4NavActive(pendingHref, item.id);
+  const active = thisPending || (!pendingHref && pathActive);
+  const Icon = item.icon;
+  const isSlyTab = variant === "tab" && item.id === "sly";
+
+  return (
+    <span
       aria-current={active ? "page" : undefined}
       className={
         variant === "rail"
@@ -80,6 +99,6 @@ export function V4NavLink({
         />
       )}
       <span className={isSlyTab ? "mt-0.5" : undefined}>{item.label}</span>
-    </Link>
+    </span>
   );
 }

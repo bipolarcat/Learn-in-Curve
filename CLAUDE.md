@@ -63,9 +63,12 @@ destructive writes.
 
 ## Versioning
 
-Site version shows in the footer (`src/lib/site-version.ts`). Every commit bumps +0.1 via
-`scripts/git-hooks/pre-commit`, unless Sim asks for a milestone (`LIC_VERSION=4.0 git
-commit ...`). Skip with `LIC_SKIP_VERSION=1`. Re-wire hooks after clone with `npm install`.
+Site version shows in the footer (`src/lib/site-version.ts`). It bumps +0.1 once per
+production deploy via `npm run deploy` (`scripts/deploy.mjs`), so `SITE_VERSION` always
+matches what is live on Railway. Commits do not bump it. Set a milestone manually with
+`npm run version:set -- 4.0`. The pre-commit hook (`scripts/git-hooks/pre-commit`) only
+updates legal "Last updated" dates and blocks em and en dashes. Re-wire hooks after clone
+with `npm install`.
 
 ## Trigger phrases
 

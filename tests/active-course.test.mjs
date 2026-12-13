@@ -26,3 +26,8 @@ test("resolveActiveCourseSlug prefers cookie when owned", () => {
   assert.equal(resolveActiveCourseSlug(owned, PMQ), PMQ);
   assert.equal(resolveActiveCourseSlug(owned, "nope"), PMQ);
 });
+
+test("resolveActiveCourseSlug prefers the page path over a stale cookie", () => {
+  assert.equal(resolveActiveCourseSlug(owned, PFQ, PMQ), PMQ);
+  assert.equal(resolveActiveCourseSlug(owned, PMQ, PFQ), PFQ);
+});
