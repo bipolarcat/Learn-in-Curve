@@ -32,6 +32,6 @@ export function isV4OnlyDashboardPath(
     /^\/dashboard\/course\/?$/.test(pathname) ||
     /^\/dashboard\/practice\/?$/.test(pathname) ||
     /^\/dashboard\/sly\/?$/.test(pathname) ||
-    /^\/dashboard\/you\/?$/.test(pathname)
+    /^\/dashboard\/you(\/|$)/.test(pathname)
   );
 }

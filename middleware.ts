@@ -4,6 +4,11 @@ import {
   isPostHogProxyPath,
 } from "@/lib/analytics/posthog-hosts";
 import { updateSession } from "@/lib/supabase/middleware";
+import {
+  ACTIVE_COURSE_COOKIE,
+  ACTIVE_COURSE_COOKIE_MAX_AGE,
+  courseSlugFromPathname,
+} from "@/lib/v4/active-course";
 
 /**
  * Permanent redirects for the old PFQ subtree → `/courses/pfq-in-2-days/*`.
@@ -34,6 +39,15 @@ export async function middleware(request: NextRequest) {
   const legacy = redirectLegacyPfq(request);
   if (legacy) return legacy;
   const response = await updateSession(request);
+  // Opening a course page makes that course active (cookie only, LIC-227).
+  const pathCourse = courseSlugFromPathname(request.nextUrl.pathname);
+  if (pathCourse) {
+    response.cookies.set(ACTIVE_COURSE_COOKIE, pathCourse, {
+      path: "/",
+      maxAge: ACTIVE_COURSE_COOKIE_MAX_AGE,
+      sameSite: "lax",
+    });
+  }
   // Dev + phone LAN: stop Safari keeping stale HTML after edits.
   if (process.env.NODE_ENV === "development") {
     response.headers.set(

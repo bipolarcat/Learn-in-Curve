@@ -106,6 +106,8 @@ export async function saveUserProfile(
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/you");
+  revalidatePath("/dashboard/you/edit");
   revalidatePath("/courses/pmq-in-5-days", "layout");
   return { ok: true };
 }
@@ -148,6 +150,7 @@ export async function saveExamDeadline(
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/you");
   return { ok: true };
 }
 

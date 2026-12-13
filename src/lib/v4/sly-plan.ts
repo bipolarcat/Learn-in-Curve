@@ -1,0 +1,353 @@
+/**
+ * Sly Plan (LIC-219): rules only, no model call.
+ *
+ * Recomputed on each visit from progress, quiz scores, exam date and tier.
+ * Rule 1 (retries due) stays off until the Mistakes deck ships (LIC-222).
+ */
+
+import { daysUntilExamDate } from "@/lib/v4/flags";
+
+export const SLY_PLAN_RETRIES_ENABLED = false;
+export const V4_DAILY_GOAL_MINUTES = 20;
+export const V4_DEFAULT_PACE_DAYS = 28;
+export const V4_NEEDS_WORK_MAX_RATIO = 0.55;
+export const V4_EXAM_WEEK_DAYS = 7;
+export const V4_LO_MINUTES = 10;
+export const V4_RETRY_MINUTES = 8;
+export const V4_MOCK_MINUTES = 20;
+export const V4_COMMAND_WORDS_MINUTES = 8;
+
+export type SlyPlanTier = "starter" | "pro" | "ai_pro";
+export type SlyPlanCourse = "pmq" | "pfq";
+
+export type SlyPlanRule =
+  | "retries_due"
+  | "weakest_lo"
+  | "next_on_pace"
+  | "start_day_1"
+  | "mock"
+  | "command_words"
+  | "unlock";
+
+export type SlyPlanState =
+  | "new_learner"
+  | "no_exam_date"
+  | "behind_pace"
+  | "on_pace"
+  | "all_sealed"
+  | "exam_week"
+  | "exam_passed";
+
+export type LoQuizScore = {
+  loNumber: number;
+  correct: number;
+  total: number;
+};
+
+export type SlyPlanItem = {
+  rule: SlyPlanRule;
+  title: string;
+  minutes: number;
+  href: string;
+  loNumber: number | null;
+  blurred?: boolean;
+};
+
+export type SlyPlanInput = {
+  course: SlyPlanCourse;
+  tier: SlyPlanTier;
+  today: Date;
+  examDate: string | null;
+  totalLos: number;
+  sealedLoNumbers: number[];
+  /** Pathway stages reached (0 to 5), keyed by LO / objective number. */
+  stageReachedByLo: Record<number, number>;
+  quizScores: LoQuizScore[];
+  planOrder: number[];
+  retriesDueCount: number;
+  loHref: (loNumber: number, stageIndex: number) => string;
+  practiceHref: string;
+  mockHref: string;
+  commandWordsHref: string;
+  pricingHref: string;
+  retriesEnabled?: boolean;
+};
+
+export type SlyPlanResult = {
+  state: SlyPlanState;
+  daysUntilExam: number | null;
+  paceDays: number;
+  sealedCount: number;
+  needWorkCount: number;
+  losBehind: number;
+  items: SlyPlanItem[];
+  showExamDatePrompt: boolean;
+  examPassedPrompt: boolean;
+};
+
+export function nextStageIndex(reachedCount: number): number {
+  const n = Math.max(0, Math.floor(reachedCount));
+  if (n >= 5) return 4;
+  return n;
+}
+
+export function loNeedsWork(score: LoQuizScore): boolean {
+  if (score.total <= 0) return false;
+  return score.correct / score.total < V4_NEEDS_WORK_MAX_RATIO;
+}
+
+function weakestLo(
+  scores: LoQuizScore[],
+  excludeSealed?: Set<number>,
+): LoQuizScore | null {
+  const ranked = scores
+    .filter((s) => s.total > 0)
+    .filter((s) => !excludeSealed || !excludeSealed.has(s.loNumber))
+    .slice()
+    .sort((a, b) => {
+      const ra = a.correct / a.total;
+      const rb = b.correct / b.total;
+      if (ra !== rb) return ra - rb;
+      return a.loNumber - b.loNumber;
+    });
+  return ranked[0] ?? null;
+}
+
+function hasStartedAnything(input: SlyPlanInput): boolean {
+  if (input.sealedLoNumbers.length > 0) return true;
+  return Object.values(input.stageReachedByLo).some((n) => n > 0);
+}
+
+function loLabel(course: SlyPlanCourse, n: number): string {
+  return course === "pfq" ? `Objective ${n}` : `LO ${n}`;
+}
+
+function packItems(items: SlyPlanItem[], cap: number): SlyPlanItem[] {
+  const out: SlyPlanItem[] = [];
+  let used = 0;
+  for (const item of items) {
+    if (item.blurred) {
+      out.push(item);
+      continue;
+    }
+    if (used >= cap) break;
+    out.push(item);
+    used += item.minutes;
+  }
+  return out;
+}
+
+/**
+ * Build today's Sly Plan. Pure: same inputs always produce the same result.
+ */
+export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
+  const retriesOn = input.retriesEnabled ?? SLY_PLAN_RETRIES_ENABLED;
+  const sealed = new Set(input.sealedLoNumbers);
+  const sealedCount = sealed.size;
+  const unsealedCount = Math.max(0, input.totalLos - sealedCount);
+  const daysUntilExam = daysUntilExamDate(input.examDate, input.today);
+  const needWorkCount = input.quizScores.filter(loNeedsWork).length;
+  const examPassed = daysUntilExam != null && daysUntilExam < 0;
+  const examWeek =
+    daysUntilExam != null &&
+    daysUntilExam >= 0 &&
+    daysUntilExam <= V4_EXAM_WEEK_DAYS;
+  const allSealed = sealedCount >= input.totalLos && input.totalLos > 0;
+  const newLearner = !hasStartedAnything(input);
+  const paceDays =
+    daysUntilExam != null && daysUntilExam >= 0
+      ? Math.max(daysUntilExam, 1)
+      : V4_DEFAULT_PACE_DAYS;
+  const losBehind = Math.max(0, unsealedCount - paceDays);
+  const behind = !allSealed && !examPassed && losBehind > 0;
+
+  let state: SlyPlanState;
+  if (examPassed) state = "exam_passed";
+  else if (newLearner) state = "new_learner";
+  else if (examWeek) state = "exam_week";
+  else if (allSealed) state = "all_sealed";
+  else if (daysUntilExam == null) state = "no_exam_date";
+  else if (behind) state = "behind_pace";
+  else state = "on_pace";
+
+  const showExamDatePrompt = daysUntilExam == null && !examPassed;
+  const examPassedPrompt = examPassed;
+
+  if (examPassed) {
+    return {
+      state,
+      daysUntilExam,
+      paceDays,
+      sealedCount,
+      needWorkCount,
+      losBehind: 0,
+      items: [],
+      showExamDatePrompt: false,
+      examPassedPrompt,
+    };
+  }
+
+  const nextUnsealed =
+    input.planOrder.find((n) => !sealed.has(n)) ?? input.planOrder[0] ?? 1;
+
+  const weakest = weakestLo(input.quizScores);
+  const overdueUnfinished = input.planOrder.find((n) => {
+    if (sealed.has(n)) return false;
+    return n < nextUnsealed && (input.stageReachedByLo[n] ?? 0) < 5;
+  });
+
+  const weakestTarget = overdueUnfinished
+    ? overdueUnfinished
+    : weakest && loNeedsWork(weakest)
+      ? weakest.loNumber
+      : weakest?.loNumber ?? null;
+
+  const retriesItem: SlyPlanItem | null =
+    retriesOn && input.retriesDueCount > 0
+      ? {
+          rule: "retries_due",
+          title:
+            input.retriesDueCount === 1
+              ? "1 retry due"
+              : `${input.retriesDueCount} retries due`,
+          minutes: V4_RETRY_MINUTES,
+          href: input.practiceHref,
+          loNumber: null,
+        }
+      : null;
+
+  const startItem: SlyPlanItem = {
+    rule: "start_day_1",
+    title: `Start Day 1: ${loLabel(input.course, input.planOrder[0] ?? 1)}`,
+    minutes: V4_LO_MINUTES,
+    href: input.loHref(input.planOrder[0] ?? 1, 0),
+    loNumber: input.planOrder[0] ?? 1,
+  };
+
+  const weakestItem: SlyPlanItem | null =
+    weakestTarget != null
+      ? {
+          rule: "weakest_lo",
+          title: `Work on ${loLabel(input.course, weakestTarget)}`,
+          minutes: V4_LO_MINUTES,
+          href: input.loHref(
+            weakestTarget,
+            nextStageIndex(input.stageReachedByLo[weakestTarget] ?? 0),
+          ),
+          loNumber: weakestTarget,
+        }
+      : null;
+
+  const paceItem: SlyPlanItem = {
+    rule: "next_on_pace",
+    title: `Next: ${loLabel(input.course, nextUnsealed)}`,
+    minutes: V4_LO_MINUTES,
+    href: input.loHref(
+      nextUnsealed,
+      nextStageIndex(input.stageReachedByLo[nextUnsealed] ?? 0),
+    ),
+    loNumber: nextUnsealed,
+  };
+
+  const mockItem: SlyPlanItem = {
+    rule: "mock",
+    title: "Sit a mock exam",
+    minutes: V4_MOCK_MINUTES,
+    href: input.mockHref,
+    loNumber: null,
+  };
+
+  const commandItem: SlyPlanItem = {
+    rule: "command_words",
+    title: "Revise command words",
+    minutes: V4_COMMAND_WORDS_MINUTES,
+    href: input.commandWordsHref,
+    loNumber: null,
+  };
+
+  if (input.tier === "starter") {
+    const real =
+      weakestItem ??
+      (newLearner ? startItem : paceItem);
+    const items: SlyPlanItem[] = [
+      real,
+      {
+        rule: "next_on_pace",
+        title: "Next on your plan",
+        minutes: V4_LO_MINUTES,
+        href: input.pricingHref,
+        loNumber: null,
+        blurred: true,
+      },
+      {
+        rule: "mock",
+        title: "Sit a mock exam",
+        minutes: V4_MOCK_MINUTES,
+        href: input.pricingHref,
+        loNumber: null,
+        blurred: true,
+      },
+      {
+        rule: "unlock",
+        title: "Unlock your full plan",
+        minutes: 0,
+        href: input.pricingHref,
+        loNumber: null,
+      },
+    ];
+    return {
+      state,
+      daysUntilExam,
+      paceDays,
+      sealedCount,
+      needWorkCount,
+      losBehind,
+      items,
+      showExamDatePrompt,
+      examPassedPrompt,
+    };
+  }
+
+  const candidates: SlyPlanItem[] = [];
+
+  if (newLearner) {
+    candidates.push(startItem);
+  } else if (examWeek) {
+    if (retriesItem) candidates.push(retriesItem);
+    candidates.push(mockItem, commandItem);
+  } else if (allSealed) {
+    if (retriesItem) candidates.push(retriesItem);
+    if (weakestItem) candidates.push(weakestItem);
+    candidates.push(mockItem);
+  } else {
+    if (retriesItem) candidates.push(retriesItem);
+    if (
+      weakestItem &&
+      weakestItem.loNumber !== paceItem.loNumber
+    ) {
+      candidates.push(weakestItem);
+    }
+    candidates.push(paceItem);
+  }
+
+  const unique: SlyPlanItem[] = [];
+  const seen = new Set<string>();
+  for (const item of candidates) {
+    const key = `${item.rule}:${item.loNumber ?? item.href}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(item);
+  }
+
+  return {
+    state,
+    daysUntilExam,
+    paceDays,
+    sealedCount,
+    needWorkCount,
+    losBehind,
+    items: packItems(unique, V4_DAILY_GOAL_MINUTES),
+    showExamDatePrompt,
+    examPassedPrompt,
+  };
+}

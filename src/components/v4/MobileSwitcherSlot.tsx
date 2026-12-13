@@ -13,10 +13,7 @@ export function MobileSwitcherSlot({
   activeSlug: string | null;
 }) {
   const pathname = usePathname();
-  const show =
-    pathname === "/dashboard" ||
-    pathname === "/dashboard/" ||
-    pathname.startsWith("/dashboard/course");
+  const show = pathname.startsWith("/dashboard/course");
 
   if (!show) return null;
 

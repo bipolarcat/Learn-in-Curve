@@ -1,19 +1,21 @@
+import type { LucideIcon } from "lucide-react";
+import { BookOpen, House, PencilLine, UserRound } from "lucide-react";
+
 export type V4NavId = "dashboard" | "course" | "sly" | "practice" | "you";
 
 export type V4NavItem = {
   id: V4NavId;
   href: string;
   label: string;
-  /** Short glyph for the tab bar; rail uses the label. */
-  icon: string;
+  icon: LucideIcon | null;
 };
 
 export const V4_NAV_ITEMS: readonly V4NavItem[] = [
-  { id: "dashboard", href: "/dashboard", label: "Dashboard", icon: "⌂" },
-  { id: "course", href: "/dashboard/course", label: "Course", icon: "▣" },
-  { id: "sly", href: "/dashboard/sly", label: "Sly", icon: "◎" },
-  { id: "practice", href: "/dashboard/practice", label: "Practice", icon: "✎" },
-  { id: "you", href: "/dashboard/you", label: "You", icon: "☺" },
+  { id: "dashboard", href: "/dashboard", label: "Dashboard", icon: House },
+  { id: "course", href: "/dashboard/course", label: "Course", icon: BookOpen },
+  { id: "sly", href: "/dashboard/sly", label: "Sly", icon: null },
+  { id: "practice", href: "/dashboard/practice", label: "Practice", icon: PencilLine },
+  { id: "you", href: "/dashboard/you", label: "You", icon: UserRound },
 ] as const;
 
 export function isV4NavActive(
@@ -30,6 +32,9 @@ export function isV4NavActive(
       pathname.startsWith("/courses/pmq-in-5-days") ||
       pathname.startsWith("/courses/pfq-in-2-days")
     );
+  }
+  if (id === "you") {
+    return pathname.startsWith("/dashboard/you");
   }
   return pathname.startsWith(`/dashboard/${id}`);
 }

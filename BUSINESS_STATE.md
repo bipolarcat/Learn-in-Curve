@@ -43,8 +43,8 @@ Pricing may change again when Sly becomes a coaching layer.
 4. **Trust on the home page:** real testimonials (not stock avatars), founder strip,
    FAQ. Keep the V1 plus V2 signup records that back the "200+ learners" claim.
 5. **v4 app (LIC-215):** Phases 0 to 3 behind per-user flag `v4_app` (Sim only first).
-   Phase 0 code is in the repo (flags, tokens, shell, avatars, LO normaliser, Mistakes
-   deck migration pending Sim OK). Stop after Phase 0 for Sim's review before Phase 1.
+   Phase 0 is live. Phase 1 screens (Dashboard, You) are in the repo; LIC-230 shell
+   polish is the next build slice before those screens are finished.
 
 ## How work gets done
 
@@ -65,6 +65,9 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - v4 Phase 1 (not deployed): LIC-227 course switcher follows the page
+  course (cookie from path); LIC-219 Dashboard and Sly Plan (retries still off);
+  LIC-220 You tab and Edit profile. Flag-only (`v4_app`).
 - **2026-12-13** - **v3.21** deployed: LIC-229 Sly Solo retired (AI Pro only, webhook rejects
   `sly_solo`); LIC-228 v4 phone Sly tab + launcher clearance + viewport-fit.
 - **2026-12-13** - LIC-228 (Phase 1): v4 phone Sly fix - tab bar clearance, viewport-fit,

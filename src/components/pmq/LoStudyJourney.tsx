@@ -55,6 +55,7 @@ type LoStudyJourneyProps = {
    * which stages count as done - the LO still opens on Orient.
    */
   dbReachedStageIds?: LoStageId[];
+  openStageId?: LoStageId;
 };
 
 /**
@@ -82,6 +83,7 @@ export function LoStudyJourney({
   showQaComplete,
   completionPercent = 0,
   dbReachedStageIds = [],
+  openStageId,
 }: LoStudyJourneyProps) {
   const stages = useMemo(
     () => buildLoStages({ loNumber, body }),
@@ -163,6 +165,7 @@ export function LoStudyJourney({
       quizCompleted={quizCompleted}
       checkpointStageId="checkpoint"
       dbReachedStageIds={dbReachedStageIds}
+      openStageId={openStageId}
       timestampStageIds={timestampStageIds}
       completionPercent={completionPercent}
       progressUnitPercent={PMQ_PROGRESS_UNIT_PERCENT}

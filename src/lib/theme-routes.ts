@@ -52,7 +52,9 @@ export function allowsDarkMode(pathname: string | null | undefined): boolean {
   return (
     /^\/dashboard(\/|$)/.test(pathname) ||
     /^\/courses\/pmq-in-5-days\/?$/.test(pathname) ||
-    /^\/courses\/pmq-in-5-days\/lo\/[^/]+\/?$/.test(pathname)
+    /^\/courses\/pmq-in-5-days\/lo\/[^/]+\/?$/.test(pathname) ||
+    /^\/courses\/pfq-in-2-days\/?$/.test(pathname) ||
+    /^\/courses\/pfq-in-2-days\/learn(\/|$)/.test(pathname)
   );
 }
 

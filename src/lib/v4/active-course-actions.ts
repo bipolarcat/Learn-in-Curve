@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import {
   ACTIVE_COURSE_COOKIE,
+  ACTIVE_COURSE_COOKIE_MAX_AGE,
   isActiveCourseSlug,
 } from "@/lib/v4/active-course";
 
@@ -16,7 +17,7 @@ export async function setActiveCourse(
   const store = await cookies();
   store.set(ACTIVE_COURSE_COOKIE, slug, {
     path: "/",
-    maxAge: 60 * 60 * 24 * 365,
+    maxAge: ACTIVE_COURSE_COOKIE_MAX_AGE,
     sameSite: "lax",
   });
   return { ok: true };

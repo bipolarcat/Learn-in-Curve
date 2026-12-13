@@ -142,6 +142,11 @@ type StudyJourneyProps<TId extends string> = {
    * PFQ uses in-panel Previous/Next instead. PMQ keeps the bottom button.
    */
   showCheckpointContinueButton?: boolean;
+  /**
+   * Optional landing stage (from `?stage=`). Ignored when gated or unknown.
+   * Default remains Orient.
+   */
+  openStageId?: TId;
   srTitle: string;
   renderChrome: (ctx: StudyJourneyChromeContext<TId>) => ReactNode;
   renderStage: (
@@ -186,6 +191,7 @@ export function StudyJourney<TId extends string>({
   checkpointReady,
   onCheckpointContinue,
   showCheckpointContinueButton = true,
+  openStageId,
   srTitle,
   renderChrome,
   renderStage,
@@ -234,9 +240,18 @@ export function StudyJourney<TId extends string>({
     if (openedForUnitRef.current === unitKey) return;
     openedForUnitRef.current = unitKey;
     if (!sealed) {
-      setCurrentId(stageIds[0]!);
+      const requested =
+        openStageId && stageIds.includes(openStageId) ? openStageId : null;
+      const firstIncomplete =
+        stageIds.find((id) => !dbDone.includes(id)) ?? stageIds[0]!;
+      const requestedIdx = requested ? stageIds.indexOf(requested) : -1;
+      const frontierIdx = stageIds.indexOf(firstIncomplete);
+      const allowed =
+        requested &&
+        (dbDone.includes(requested) || requestedIdx <= frontierIdx);
+      setCurrentId(allowed ? requested : stageIds[0]!);
     }
-  }, [unitKey, stageIds, dbReachedStageIds, sealed]);
+  }, [unitKey, stageIds, dbReachedStageIds, sealed, openStageId]);
 
   useEffect(() => {
     if (sealed) {

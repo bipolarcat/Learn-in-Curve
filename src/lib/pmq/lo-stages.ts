@@ -51,6 +51,19 @@ const STAGE_ORDER = LO_STAGE_ORDER;
 
 export const LO_STAGE_COUNT = LO_STAGE_ORDER.length;
 
+export function parseLoStageParam(
+  raw: string | null | undefined,
+): LoStageId | undefined {
+  if (!raw) return undefined;
+  if ((LO_STAGE_ORDER as readonly string[]).includes(raw)) {
+    return raw as LoStageId;
+  }
+  if (/^\d+$/.test(raw)) {
+    return LO_STAGE_ORDER[Number(raw)];
+  }
+  return undefined;
+}
+
 export function collectUnlockedLoStages(
   stageIds: readonly LoStageId[],
   doneIds: ReadonlySet<LoStageId>,

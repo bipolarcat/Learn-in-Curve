@@ -67,11 +67,13 @@ export function TabBar() {
                   >
                     Sly
                   </span>
-                ) : (
-                  <span className="text-[15px] leading-none" aria-hidden>
-                    {item.icon}
-                  </span>
-                )}
+                ) : item.icon ? (
+                  <item.icon
+                    className="size-[18px]"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                ) : null}
                 <span className={isSly ? "mt-0.5" : undefined}>{item.label}</span>
               </Link>
             </li>

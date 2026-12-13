@@ -398,6 +398,26 @@ export function trackStreakBroken(props: { previous_streak: number }): void {
   capture("streak_broken", props);
 }
 
+export function trackV4DashboardViewed(props: {
+  course: string;
+  tier: string;
+  plan_state: string;
+}): void {
+  capture("v4_dashboard_viewed", props);
+}
+
+export function trackV4PlanItemStarted(props: {
+  rule: string;
+  lo_number: number | null;
+  tier: string;
+}): void {
+  capture("v4_plan_item_started", {
+    rule: props.rule,
+    lo_number: props.lo_number,
+    tier: props.tier,
+  });
+}
+
 export function trackXpAwarded(props: {
   amount: number;
   total_xp: number;

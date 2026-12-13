@@ -37,6 +37,9 @@ import { getUserProfile } from "@/lib/profile";
 import { getWelcomeEyebrow } from "@/lib/user-display";
 import { authHrefWithNext } from "@/lib/auth-next";
 import { productSurfaceQuiet } from "@/components/ui/semantic";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
+import { loadV4Dashboard } from "@/lib/v4/load-dashboard";
+import { V4DashboardView } from "@/components/v4/dashboard/V4DashboardView";
 
 type DashboardPageProps = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -48,6 +51,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const v4Flags = user ? await resolveV4Flags() : { v4App: false };
 
   if (!user) {
     const query = new URLSearchParams();
@@ -60,6 +64,11 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
     }
     const requestedPath = `/dashboard${query.size ? `?${query}` : ""}`;
     redirect(authHrefWithNext("/auth/sign-in", requestedPath));
+  }
+
+  if (v4Flags.v4App) {
+    const model = await loadV4Dashboard(supabase, user);
+    return <V4DashboardView model={model} />;
   }
 
   const topUpSuccess = params.sly_topup === "1";

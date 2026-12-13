@@ -1,6 +1,9 @@
 import { PMQ_SLUG } from "@/lib/pmq/constants";
 import { PFQ_SLUG } from "@/lib/pfq/constants";
 
+/** Cookie options for the active-course choice (LIC-227). */
+export const ACTIVE_COURSE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
 export const ACTIVE_COURSE_COOKIE = "lic_active_course";
 
 export type ActiveCourseSlug = typeof PMQ_SLUG | typeof PFQ_SLUG;
@@ -31,4 +34,27 @@ export function resolveActiveCourseSlug(
   if (pmq) return PMQ_SLUG;
 
   return owned[0].slug as ActiveCourseSlug;
+}
+
+/**
+ * Course implied by the URL. Lesson, overview and mock pages belong to a
+ * course; dashboard tabs do not.
+ */
+export function courseSlugFromPathname(
+  pathname: string | null | undefined,
+): ActiveCourseSlug | null {
+  if (!pathname) return null;
+  if (
+    pathname === `/courses/${PMQ_SLUG}` ||
+    pathname.startsWith(`/courses/${PMQ_SLUG}/`)
+  ) {
+    return PMQ_SLUG;
+  }
+  if (
+    pathname === `/courses/${PFQ_SLUG}` ||
+    pathname.startsWith(`/courses/${PFQ_SLUG}/`)
+  ) {
+    return PFQ_SLUG;
+  }
+  return null;
 }

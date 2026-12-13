@@ -21,7 +21,10 @@ import { redactPmqInsights } from "@/lib/pmq/redact-insights";
 import { LoStudyJourney } from "@/components/pmq/LoStudyJourney";
 import { LoAnalytics } from "@/components/pmq/LoAnalytics";
 import { Lesson1WelcomeStrip } from "@/components/pmq/Lesson1WelcomeStrip";
-import type { LoStageId } from "@/lib/pmq/lo-stages";
+import {
+  parseLoStageParam,
+  type LoStageId,
+} from "@/lib/pmq/lo-stages";
 import { AiTutorPanel } from "@/components/pmq/AiTutorPanel";
 import { DemoBanner } from "@/components/pmq/DemoBanner";
 import { PMQ_COURSE_ID, PMQ_SLUG } from "@/lib/pmq/constants";
@@ -38,6 +41,8 @@ export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
   const { loNumber: loNumberRaw } = await params;
   const loNumber = Number(loNumberRaw);
   const query = (await searchParams) ?? {};
+  const stageRaw = Array.isArray(query.stage) ? query.stage[0] : query.stage;
+  const openStageId = parseLoStageParam(stageRaw);
   const welcomeRaw = query.welcome;
   const showWelcome =
     loNumber === 1 &&
@@ -185,6 +190,7 @@ export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
         allSections={allSections}
         showQaComplete={isQaMode() && !!user}
         dbReachedStageIds={dbReachedStageIds}
+        openStageId={openStageId}
         completionPercent={completion?.percentExact ?? 0}
       />
 
