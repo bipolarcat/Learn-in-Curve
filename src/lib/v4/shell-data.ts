@@ -1,5 +1,7 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { getUserCourses } from "@/lib/courses";
 import { getUserProfile } from "@/lib/profile";
 import {
@@ -18,8 +20,19 @@ export async function loadV4ShellData(
   supabase: SupabaseClient,
   user: User,
 ): Promise<V4ShellData> {
+  void supabase;
+  return loadCachedV4ShellData(user.id);
+}
+
+const loadCachedV4ShellData = cache(async (userId: string): Promise<V4ShellData> => {
+  const supabase = await createClient();
+  const user = await getCurrentUser();
+  if (!user || user.id !== userId) {
+    return { courses: [], activeSlug: null, examDate: null };
+  }
+
   const [courses, profile, cookieStore] = await Promise.all([
-    getUserCourses(user.id, supabase),
+    getUserCourses(userId, supabase),
     getUserProfile(supabase, user),
     cookies(),
   ]);
@@ -39,4 +52,4 @@ export async function loadV4ShellData(
     activeSlug,
     examDate: profile.target_exam_date,
   };
-}
+});

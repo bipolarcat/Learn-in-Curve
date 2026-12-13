@@ -43,8 +43,8 @@ Pricing may change again when Sly becomes a coaching layer.
 4. **Trust on the home page:** real testimonials (not stock avatars), founder strip,
    FAQ. Keep the V1 plus V2 signup records that back the "200+ learners" claim.
 5. **v4 app (LIC-215):** Phases 0 to 3 behind per-user flag `v4_app` (Sim only first).
-   Phase 0 is live. Phase 1 screens (Dashboard, You) are in the repo; LIC-230 shell
-   polish is the next build slice before those screens are finished.
+   Phase 0 is live. Phase 1 Dashboard/You and LIC-230 shell polish shipped in
+   **v3.22** behind `v4_app` (Sim allowlist). LIC-231 request-cache is next.
 
 ## How work gets done
 
@@ -65,12 +65,11 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
-- **2026-12-13** - v4 LIC-230 interaction layer (not deployed): persistent shell across
-  dashboard and courses, lucide nav icons, skeletons, course popover/sheet, shared
-  press/hover. Flag-only (`v4_app`). `/courses` with the flag off is unchanged.
-- **2026-12-13** - v4 Phase 1 (not deployed): LIC-227 course switcher follows the page
-  course (cookie from path); LIC-219 Dashboard and Sly Plan (retries still off);
-  LIC-220 You tab and Edit profile. Flag-only (`v4_app`).
+- **2026-12-13** - **v3.22** deployed: v4 Phase 1 Dashboard/You (LIC-219, LIC-220,
+  LIC-227) plus LIC-230 persistent shell, lucide icons, skeletons, course sheet.
+  Flag-only (`v4_app`). Flag-off `/courses` unchanged.
+- **2026-12-13** - LIC-231 (in repo): React `cache()` so `getUser`, profile, flags
+  and v4 shell data run once per request.
 - **2026-12-13** - **v3.21** deployed: LIC-229 Sly Solo retired (AI Pro only, webhook rejects
   `sly_solo`); LIC-228 v4 phone Sly tab + launcher clearance + viewport-fit.
 - **2026-12-13** - LIC-228 (Phase 1): v4 phone Sly fix - tab bar clearance, viewport-fit,

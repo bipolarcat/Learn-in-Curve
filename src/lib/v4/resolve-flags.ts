@@ -1,5 +1,6 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { getUserProfile } from "@/lib/profile";
 import { isV4App, isV4Mock } from "@/lib/v4/flags";
 
@@ -14,11 +15,8 @@ export type ResolvedV4Flags = {
  * Server-only: session + profile + cookies → v4 flag state.
  * Signed-out visitors always get both flags false.
  */
-export async function resolveV4Flags(): Promise<ResolvedV4Flags> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+export const resolveV4Flags = cache(async (): Promise<ResolvedV4Flags> => {
+  const user = await getCurrentUser();
 
   if (!user) {
     return {
@@ -29,6 +27,7 @@ export async function resolveV4Flags(): Promise<ResolvedV4Flags> {
     };
   }
 
+  const supabase = await createClient();
   const [profile, cookieStore] = await Promise.all([
     getUserProfile(supabase, user),
     cookies(),
@@ -44,4 +43,4 @@ export async function resolveV4Flags(): Promise<ResolvedV4Flags> {
     v4Mock,
     targetExamDate,
   };
-}
+});

@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 import { loadV4ShellData } from "@/lib/v4/shell-data";
 import { V4FlagProvider } from "@/components/v4/V4FlagContext";
@@ -19,10 +19,8 @@ export async function V4RootChrome({
     return <>{children}</>;
   }
 
+  const user = await getCurrentUser();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
   const shell = user ? await loadV4ShellData(supabase, user) : null;
 
   return (

@@ -6,7 +6,7 @@ import { SkipLink } from "@/components/SkipLink";
 import { AnalyticsIdentify } from "@/components/analytics/AnalyticsIdentify";
 import { OAuthSignedInBeacon } from "@/components/analytics/OAuthSignedInBeacon";
 import { V4FlagProvider } from "@/components/v4/V4FlagContext";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/server";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 
 export default async function SiteLayout({
@@ -14,10 +14,7 @@ export default async function SiteLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   const flags = await resolveV4Flags();
 
   return (

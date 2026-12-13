@@ -1,4 +1,6 @@
+import { cache } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import {
   DEFAULT_AVATAR_ID,
   resolveAvatarId,
@@ -96,28 +98,39 @@ export async function getUserProfile(
   supabase: SupabaseClient,
   user: User,
 ): Promise<UserProfile> {
+  void supabase;
+  return getCachedUserProfile(user.id);
+}
+
+/** Keyed by user id so a new client or User object in the same request still hits. */
+const getCachedUserProfile = cache(async (userId: string): Promise<UserProfile> => {
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
     .select("*")
-    .eq("user_id", user.id)
+    .eq("user_id", userId)
     .maybeSingle();
 
   if (error) {
     console.error("getUserProfile:", error.message);
-    return emptyProfile(user.id);
+    return emptyProfile(userId);
   }
 
   if (data) {
     return normalizeProfile(data as Record<string, unknown>);
   }
 
-  const seeded = seedNamesFromAuth(user);
+  const sessionUser = await getCurrentUser();
+  const seeded =
+    sessionUser && sessionUser.id === userId
+      ? seedNamesFromAuth(sessionUser)
+      : { first_name: null, last_name: null };
   return {
-    ...emptyProfile(user.id),
+    ...emptyProfile(userId),
     first_name: seeded.first_name,
     last_name: seeded.last_name,
   };
-}
+});
 
 export async function upsertUserProfile(
   supabase: SupabaseClient,
