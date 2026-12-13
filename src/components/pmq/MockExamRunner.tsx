@@ -45,6 +45,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Flag } from "lucide-react";
 import styles from "@/components/pmq/MockExamRunner.module.css";
+import { V4PmqMockExtras } from "@/components/v4/mock/V4PmqMockExtras";
 import type { MockScoreBreakdown } from "@/lib/pmq/mock-scoring";
 import type {
   ExamSession,
@@ -69,6 +70,7 @@ type Props = {
   initialAttempts: MockAttempt[];
   initialFlags: string[];
   isDemo: boolean;
+  v4App?: boolean;
   /** Push live overall remaining + part into the course sub-header. */
   onTimerMeta?: (meta: {
     phase: Phase;
@@ -150,6 +152,7 @@ export function MockExamRunner({
   initialAttempts,
   initialFlags,
   isDemo,
+  v4App = false,
   onTimerMeta,
 }: Props) {
   const [phase, setPhase] = useState<Phase>(() => initialPhase(activeSession));
@@ -629,6 +632,18 @@ export function MockExamRunner({
     });
   };
 
+  useEffect(() => {
+    if (!v4App || phase !== "results" || !sessionId || reviews) return;
+    void getFinalizedMockReview(sessionId).then((result) => {
+      if (result.error || !result.reviews) return;
+      if (result.breakdown) setScoreBreakdown(result.breakdown);
+      const ordered = [...result.reviews].sort(
+        (a, b) => a.part - b.part || a.position - b.position,
+      );
+      setReviews(ordered);
+    });
+  }, [v4App, phase, sessionId, reviews]);
+
   if (questions.length === 0) {
     return (
       <div className={`${productSurface} p-8 text-center`} role="status">
@@ -828,6 +843,7 @@ export function MockExamRunner({
           onLoadReview={loadReview}
           onReviewIndexChange={setReviewIndex}
           onCloseReview={() => setShowReview(false)}
+          v4App={v4App}
         />
       ) : null}
 
@@ -1254,6 +1270,7 @@ function Results({
   onLoadReview,
   onReviewIndexChange,
   onCloseReview,
+  v4App = false,
 }: {
   title: string;
   score: number;
@@ -1268,6 +1285,7 @@ function Results({
   onLoadReview: () => void;
   onReviewIndexChange: (index: number) => void;
   onCloseReview: () => void;
+  v4App?: boolean;
 }) {
   const router = useRouter();
   const [overviewPending, startOverview] = useTransition();
@@ -1427,6 +1445,17 @@ function Results({
             ) : null}
           </article>
         </section>
+      ) : null}
+
+      {v4App && reviews ? (
+        <V4PmqMockExtras
+          reviews={reviews.map((review) => ({
+            questionId: review.questionId,
+            score: review.score,
+            marks: review.marks,
+            questionType: review.questionType,
+          }))}
+        />
       ) : null}
 
       <div className={styles.resultFooter}>

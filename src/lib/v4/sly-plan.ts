@@ -2,12 +2,12 @@
  * Sly Plan (LIC-219): rules only, no model call.
  *
  * Recomputed on each visit from progress, quiz scores, exam date and tier.
- * Rule 1 (retries due) stays off until the Mistakes deck ships (LIC-222).
+ * Rule 1 (retries due) is on once the Mistakes deck ships (LIC-222).
  */
 
 import { daysUntilExamDate } from "@/lib/v4/flags";
 
-export const SLY_PLAN_RETRIES_ENABLED = false;
+export const SLY_PLAN_RETRIES_ENABLED = true;
 export const V4_DAILY_GOAL_MINUTES = 20;
 export const V4_DEFAULT_PACE_DAYS = 28;
 export const V4_NEEDS_WORK_MAX_RATIO = 0.55;

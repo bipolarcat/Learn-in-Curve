@@ -30,6 +30,7 @@ type Phase = "boot" | "start" | "exam" | "results";
 type Props = {
   attemptId?: string;
   mockSet?: PfqMockSet;
+  v4App?: boolean;
   onTimerMeta?: (meta: {
     phase: Phase;
     remaining: number;
@@ -44,6 +45,7 @@ function optionTexts(question: PfqPublicQuestion): string[] {
 export function PfqMockRunner({
   attemptId: initialAttemptId,
   mockSet: mockSetProp,
+  v4App = false,
   onTimerMeta,
 }: Props) {
   const router = useRouter();
@@ -230,7 +232,7 @@ export function PfqMockRunner({
 
   if (phase === "results" && results?.ok) {
     return (
-      <PfqResults results={results.results} mockSet={mockSet} />
+      <PfqResults results={results.results} mockSet={mockSet} v4App={v4App} />
     );
   }
 

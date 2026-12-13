@@ -25,6 +25,7 @@ type MockExamSessionProps = {
   initialAttempts: MockAttempt[];
   initialFlags: string[];
   isDemo: boolean;
+  v4App?: boolean;
 };
 
 /**
@@ -41,6 +42,7 @@ export function MockExamSession({
   initialAttempts,
   initialFlags,
   isDemo,
+  v4App = false,
 }: MockExamSessionProps) {
   const [overallSeconds, setOverallSeconds] = useState<number | null>(null);
   const [examPart, setExamPart] = useState<1 | 2 | null>(null);
@@ -98,6 +100,7 @@ export function MockExamSession({
             initialAttempts={initialAttempts}
             initialFlags={initialFlags}
             isDemo={isDemo}
+            v4App={v4App}
             onTimerMeta={onTimerMeta}
           />
         </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import { useRouter } from "next/navigation";
 import type { LessonBody, PmqQuestion, PmqSection } from "@/types/pmq";
 import { LoPageHeader } from "@/components/pmq/LoPageHeader";
+import { V4StageBar } from "@/components/v4/V4StageBar";
 import { LoOrientStage } from "@/components/pmq/LoOrientStage";
 import { LoLearnStage } from "@/components/pmq/LoLearnStage";
 import { LoApplyStage } from "@/components/pmq/LoApplyStage";
@@ -56,6 +57,7 @@ type LoStudyJourneyProps = {
    */
   dbReachedStageIds?: LoStageId[];
   openStageId?: LoStageId;
+  v4App?: boolean;
 };
 
 /**
@@ -84,6 +86,7 @@ export function LoStudyJourney({
   completionPercent = 0,
   dbReachedStageIds = [],
   openStageId,
+  v4App = false,
 }: LoStudyJourneyProps) {
   const stages = useMemo(
     () => buildLoStages({ loNumber, body }),
@@ -178,21 +181,31 @@ export function LoStudyJourney({
       continueAsideFor={(currentId) =>
         currentId === "learn" ? <LearnBackToTopButton /> : null
       }
-      renderChrome={(ctx) => (
-        <LoPageHeader
-          loNumber={loNumber}
-          loTitle={loTitle}
-          stages={ctx.stages}
-          currentId={ctx.currentId}
-          unlockedIds={ctx.unlockedIds}
-          lockedIds={ctx.lockedIds}
-          onSelect={(id) => ctx.selectStage(id as LoStageId)}
-          continueLabel={ctx.continueLabel}
-          onContinue={ctx.onContinue}
-          continueEnabled={ctx.continueEnabled}
-          completionPercent={ctx.optimisticCompletionPercent}
-        />
-      )}
+      renderChrome={(ctx) =>
+        v4App ? (
+          <V4StageBar
+            stages={ctx.stages}
+            currentId={ctx.currentId}
+            unlockedIds={ctx.unlockedIds}
+            onSelect={(id) => ctx.selectStage(id as LoStageId)}
+            unitLabel={`LO ${loNumber}`}
+          />
+        ) : (
+          <LoPageHeader
+            loNumber={loNumber}
+            loTitle={loTitle}
+            stages={ctx.stages}
+            currentId={ctx.currentId}
+            unlockedIds={ctx.unlockedIds}
+            lockedIds={ctx.lockedIds}
+            onSelect={(id) => ctx.selectStage(id as LoStageId)}
+            continueLabel={ctx.continueLabel}
+            onContinue={ctx.onContinue}
+            continueEnabled={ctx.continueEnabled}
+            completionPercent={ctx.optimisticCompletionPercent}
+          />
+        )
+      }
       renderStage={(currentId, { jumpToStage }) => {
         if (currentId === "orient") {
           return (

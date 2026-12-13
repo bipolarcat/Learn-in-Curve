@@ -15,11 +15,7 @@ test("PMQ checkout paths define test-mode fixed Stripe Price ID env vars", () =>
   assert.ok(pmqActions.includes("STRIPE_PMQ_PRO_PRICE_ID_TEST"));
   assert.ok(pmqActions.includes("STRIPE_PMQ_AI_PRO_PRICE_ID_TEST"));
   assert.ok(pmqActions.includes("STRIPE_PMQ_AI_PRO_UPGRADE_PRICE_ID_TEST"));
-  assert.ok(pmqActions.includes("STRIPE_PMQ_SLY_SOLO_PRICE_ID_TEST"));
-});
-
-test("Sly Solo checkout has explicit live Price ID config key", () => {
-  assert.ok(pmqActions.includes("STRIPE_PMQ_SLY_SOLO_PRICE_ID"));
+  assert.ok(!pmqActions.includes("STRIPE_PMQ_SLY_SOLO_PRICE_ID_TEST"));
 });
 
 test("Live mode fails closed when required fixed Stripe Price IDs are missing", () => {

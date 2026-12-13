@@ -11,7 +11,13 @@ import { trackV4DashboardViewed } from "@/lib/analytics/events";
 import { v4Page } from "@/lib/v4/ui";
 import type { V4DashboardModel } from "@/lib/v4/load-dashboard";
 
-export function V4DashboardView({ model }: { model: V4DashboardModel }) {
+export function V4DashboardView({
+  model,
+  hideHeader = false,
+}: {
+  model: V4DashboardModel;
+  hideHeader?: boolean;
+}) {
   useEffect(() => {
     trackV4DashboardViewed({
       course: model.course,
@@ -23,13 +29,15 @@ export function V4DashboardView({ model }: { model: V4DashboardModel }) {
   const totalLos = model.course === "pfq" ? 10 : 24;
 
   return (
-    <div className={v4Page}>
-      <DashboardHeader
-        courses={model.courses}
-        activeSlug={model.activeSlug}
-        seenAt={model.profile.whats_new_seen_at}
-        avatarId={model.profile.avatar_id}
-      />
+    <div className={hideHeader ? "" : v4Page}>
+      {hideHeader ? null : (
+        <DashboardHeader
+          courses={model.courses}
+          activeSlug={model.activeSlug}
+          seenAt={model.profile.whats_new_seen_at}
+          avatarId={model.profile.avatar_id}
+        />
+      )}
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <div className="grid gap-4">
           {model.plan.examPassedPrompt ? (

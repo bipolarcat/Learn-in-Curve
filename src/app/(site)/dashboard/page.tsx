@@ -38,8 +38,7 @@ import { getWelcomeEyebrow } from "@/lib/user-display";
 import { authHrefWithNext } from "@/lib/auth-next";
 import { productSurfaceQuiet } from "@/components/ui/semantic";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
-import { loadV4Dashboard } from "@/lib/v4/load-dashboard";
-import { V4DashboardView } from "@/components/v4/dashboard/V4DashboardView";
+import { V4DashboardRoute } from "@/components/v4/dashboard/V4DashboardRoute";
 
 type DashboardPageProps = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -67,8 +66,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   }
 
   if (v4Flags.v4App) {
-    const model = await loadV4Dashboard(supabase, user);
-    return <V4DashboardView model={model} />;
+    return <V4DashboardRoute />;
   }
 
   const topUpSuccess = params.sly_topup === "1";

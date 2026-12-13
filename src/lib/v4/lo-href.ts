@@ -31,9 +31,8 @@ export function v4PricingHref(course: SlyPlanCourse): string {
 }
 
 export function v4CommandWordsHref(course: SlyPlanCourse): string {
-  return course === "pfq"
-    ? "/dashboard/course?tab=guide"
-    : "/courses/pmq-in-5-days#pmq-command-words-heading";
+  void course;
+  return "/dashboard/course?tab=guide";
 }
 
 export function v4ContinueLabel(

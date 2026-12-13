@@ -1,6 +1,6 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { getPmqSections, getLoStageReachedMap, getCompletedSectionIds, getUserCourseStats, getPmqTier } from "@/lib/pmq/queries";
-import { PMQ_DAY_LOS, PMQ_SECTION_COUNT } from "@/lib/pmq/constants";
+import { PMQ_COURSE_ID, PMQ_DAY_LOS, PMQ_SECTION_COUNT } from "@/lib/pmq/constants";
 import { PFQ_COURSE_ID, PFQ_SLUG } from "@/lib/pfq/constants";
 import { getPfqDashboardCardState } from "@/lib/pfq/lesson-actions";
 import { getPfqTier } from "@/lib/pfq/entitlement";
@@ -30,6 +30,10 @@ import {
   v4PricingHref,
 } from "@/lib/v4/lo-href";
 import { LO_STAGE_COUNT } from "@/lib/pmq/lo-stages";
+import {
+  countDueRetries,
+  syncMistakesDeck,
+} from "@/lib/v4/mistakes-deck-sync";
 
 export type V4ContinueState = {
   href: string;
@@ -70,11 +74,22 @@ export async function loadV4Dashboard(
     (course === "pfq" ? "PFQ in 2 Days" : "PMQ in 5 Days");
 
   if (course === "pfq") {
-    const [tier, card, scores, stats] = await Promise.all([
+    const [tier, card, scores, stats, retriesDueCount] = await Promise.all([
       getPfqTier(supabase, user.id),
       getPfqDashboardCardState(user.id),
       getPfqObjectiveQuizScores(supabase, user.id),
       getUserCourseStats(supabase, user.id, PFQ_COURSE_ID),
+      (async () => {
+        const t = await getPfqTier(supabase, user.id);
+        await syncMistakesDeck({
+          supabase,
+          userId: user.id,
+          course: "pfq",
+          courseId: PFQ_COURSE_ID,
+          tier: t,
+        });
+        return countDueRetries(supabase, user.id, "pfq");
+      })(),
     ]);
 
     const stageReachedByLo: Record<number, number> = {};
@@ -93,7 +108,7 @@ export async function loadV4Dashboard(
       stageReachedByLo,
       quizScores: scores,
       planOrder,
-      retriesDueCount: 0,
+      retriesDueCount,
       retriesEnabled: SLY_PLAN_RETRIES_ENABLED,
       loHref: (n, s) => v4LoHref("pfq", n, s),
       practiceHref: "/dashboard/practice",
@@ -138,7 +153,7 @@ export async function loadV4Dashboard(
     };
   }
 
-  const [sections, completedIds, stageMap, scores, stats, tier] =
+  const [sections, completedIds, stageMap, scores, stats, tier, retriesDueCount] =
     await Promise.all([
       getPmqSections(supabase),
       getCompletedSectionIds(supabase, user.id),
@@ -146,6 +161,17 @@ export async function loadV4Dashboard(
       getPmqLoQuizScores(supabase, user.id),
       getUserCourseStats(supabase, user.id),
       getPmqTier(supabase, user.id),
+      (async () => {
+        const t = await getPmqTier(supabase, user.id);
+        await syncMistakesDeck({
+          supabase,
+          userId: user.id,
+          course: "pmq",
+          courseId: PMQ_COURSE_ID,
+          tier: t,
+        });
+        return countDueRetries(supabase, user.id, "pmq");
+      })(),
     ]);
 
   const sealedLoNumbers = sections
@@ -168,7 +194,7 @@ export async function loadV4Dashboard(
     stageReachedByLo,
     quizScores: scores,
     planOrder: [...planOrder],
-    retriesDueCount: 0,
+    retriesDueCount,
     retriesEnabled: SLY_PLAN_RETRIES_ENABLED,
     loHref: (n, s) => v4LoHref("pmq", n, s),
     practiceHref: "/dashboard/practice",

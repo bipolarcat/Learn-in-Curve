@@ -15,8 +15,7 @@
  * blocking script in the document head can resolve the theme before first
  * paint without a database round trip. See `THEME_COOKIE` below.
  *
- * Match device stores `system`. The live CHECK is still `light | dark` until
- * Sim applies the follow-up constraint. Cookie still holds `system` either way.
+ * Match device stores `system` on the profile (LIC-220 CHECK) and in the cookie.
  */
 
 export type ThemeChoice = "light" | "dark" | "system";

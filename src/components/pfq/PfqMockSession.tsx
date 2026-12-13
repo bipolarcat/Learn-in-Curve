@@ -12,6 +12,7 @@ type PfqMockSessionProps = {
   userTier: PfqTier;
   mockSet?: PfqMockSet;
   attemptId?: string;
+  v4App?: boolean;
 };
 
 /**
@@ -22,6 +23,7 @@ export function PfqMockSession({
   userTier,
   mockSet: mockSetProp,
   attemptId,
+  v4App = false,
 }: PfqMockSessionProps) {
   const [overallSeconds, setOverallSeconds] = useState<number | null>(null);
   const [timerActive, setTimerActive] = useState(false);
@@ -71,6 +73,7 @@ export function PfqMockSession({
           <PfqMockRunner
             attemptId={attemptId}
             mockSet={mockSetProp}
+            v4App={v4App}
             onTimerMeta={onTimerMeta}
           />
         </div>

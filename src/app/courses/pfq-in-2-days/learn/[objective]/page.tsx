@@ -14,15 +14,18 @@ import { PfqObjectiveLessonView } from "@/components/pfq/PfqObjectiveLesson";
 import { getPfqTier } from "@/lib/pfq/entitlement";
 import { redactPfqInsights } from "@/lib/pfq/redact-insights";
 import { getPfqPracticeInventory } from "@/lib/pfq/practice-actions";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 import {
   getPfqReachedCountFromProgress,
   getPfqReachedStageIds,
+  parsePfqStageParam,
   PFQ_PROGRESS_UNIT_PERCENT,
   type PfqStageSignals,
 } from "@/lib/pfq/lesson-stages";
 
 type Props = {
   params: Promise<{ objective: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export async function generateStaticParams() {
@@ -43,12 +46,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PfqLearnObjectivePage({ params }: Props) {
+export default async function PfqLearnObjectivePage({
+  params,
+  searchParams,
+}: Props) {
   if (!PFQ_LESSONS_ENABLED) {
     redirect(PFQ_PRICING_HREF);
   }
 
   const { objective: raw } = await params;
+  const query = (await searchParams) ?? {};
+  const stageRaw = Array.isArray(query.stage) ? query.stage[0] : query.stage;
+  const openStageId = parsePfqStageParam(stageRaw);
   const objective = Number(raw);
   const lesson = getPfqLesson(objective);
   if (!lesson || !Number.isInteger(objective)) {
@@ -119,9 +128,10 @@ export default async function PfqLearnObjectivePage({ params }: Props) {
     reachedUnits * PFQ_PROGRESS_UNIT_PERCENT,
   );
 
-  const [tier, inventory] = await Promise.all([
+  const [tier, inventory, flags] = await Promise.all([
     getPfqTier(supabase, user.id),
     getPfqPracticeInventory({ objective }),
+    resolveV4Flags(),
   ]);
 
   // Strip paid insights server-side. Passing the full lesson and hiding it in
@@ -143,6 +153,8 @@ export default async function PfqLearnObjectivePage({ params }: Props) {
         userTier={tier}
         practiceTotalSets={inventory.ok ? inventory.totalSets : 0}
         isSignedIn={Boolean(user)}
+        v4App={flags.v4App}
+        openStageId={openStageId}
       />
     </div>
   );

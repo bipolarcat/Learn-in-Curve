@@ -4,6 +4,7 @@ import { loadPfqAttempt } from "@/lib/pfq/actions";
 import { requirePfqProOrRedirect } from "@/lib/pfq/require-pro";
 import { getPfqTier } from "@/lib/pfq/entitlement";
 import { createClient } from "@/lib/supabase/server";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 import { PFQ_MOCK_HREF } from "@/lib/pfq/constants";
 import { buildTitle } from "@/lib/seo/title";
 
@@ -29,6 +30,7 @@ export default async function PfqMockAttemptPage({ params }: Props) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const flags = await resolveV4Flags();
   const [tier, loaded] = await Promise.all([
     getPfqTier(supabase, user?.id),
     loadPfqAttempt({ attemptId }),
@@ -36,6 +38,11 @@ export default async function PfqMockAttemptPage({ params }: Props) {
   const mockSet = loaded.ok ? loaded.mockSet ?? undefined : undefined;
 
   return (
-    <PfqMockSession userTier={tier} attemptId={attemptId} mockSet={mockSet} />
+    <PfqMockSession
+      userTier={tier}
+      attemptId={attemptId}
+      mockSet={mockSet}
+      v4App={flags.v4App}
+    />
   );
 }

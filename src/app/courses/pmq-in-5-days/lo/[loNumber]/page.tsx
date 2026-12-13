@@ -31,6 +31,7 @@ import { PMQ_COURSE_ID, PMQ_SLUG } from "@/lib/pmq/constants";
 import { getDisplayFirstName } from "@/lib/user-display";
 import { getUserProfile } from "@/lib/profile";
 import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 
 type LoPageProps = {
   params: Promise<{ loNumber: string }>;
@@ -156,6 +157,7 @@ export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
 
   // Strip Pro Insights tip text before it reaches the client RSC payload.
   const { body: viewBody } = redactPmqInsights(body, userTier, loNumber);
+  const v4Flags = await resolveV4Flags();
 
   return (
     <>
@@ -192,6 +194,7 @@ export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
         dbReachedStageIds={dbReachedStageIds}
         openStageId={openStageId}
         completionPercent={completion?.percentExact ?? 0}
+        v4App={v4Flags.v4App}
       />
 
       {/*

@@ -22,6 +22,7 @@ import {
 import { canAccessMockExam, tierAtLeast, tierForMockExam } from "@/lib/pmq/tiers";
 import { getPmqPlan } from "@/lib/pmq/plans";
 import { createClient } from "@/lib/supabase/server";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 
 export default async function PmqMockExamPage({
   searchParams,
@@ -111,6 +112,7 @@ export default async function PmqMockExamPage({
           getExamSessionFlags(supabase, user.id, activeSession.id),
         ])
       : [[], []];
+  const v4Flags = await resolveV4Flags();
   const safeInitialAttempts = initialAttempts.map((attempt) => ({
     ...attempt,
     is_correct: null,
@@ -131,6 +133,7 @@ export default async function PmqMockExamPage({
       initialAttempts={safeInitialAttempts}
       initialFlags={initialFlags}
       isDemo={isDemoSkipAuth() && !user}
+      v4App={v4Flags.v4App}
     />
   );
 }

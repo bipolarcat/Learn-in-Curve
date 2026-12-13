@@ -50,11 +50,11 @@ export default async function V4YouPage() {
     getSlyEntitlement(supabase, user.id, PMQ_COURSE_ID),
   ]);
 
-  const cookieTheme = parseThemeChoice(
-    (await cookies()).get("lic_theme")?.value,
-  );
+  const themeCookie = (await cookies()).get("lic_theme")?.value;
   const appearanceInitial =
-    cookieTheme === "system" ? "system" : profile.theme_preference;
+    themeCookie == null || themeCookie === ""
+      ? profile.theme_preference
+      : parseThemeChoice(themeCookie);
 
   const slyOn = canAccessSlyFromFeature(slyEntitlement?.feature);
   const name =

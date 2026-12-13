@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Spinner } from "@/components/ui/spinner";
 import styles from "@/components/pmq/MockExamRunner.module.css";
@@ -8,10 +8,15 @@ import { PFQ_LEARN_HREF } from "@/lib/pfq/constants";
 import type { PfqMockSet } from "@/lib/pfq/generator";
 import { PFQ_PASS_MARK } from "@/lib/pfq/outcomes";
 import type { PfqResultsPayload, PfqReviewQuestion } from "@/lib/pfq/types";
+import { V4MockResultsExtras } from "@/components/v4/mock/V4MockResultsExtras";
+import { marksLostByLo, whyItsRight } from "@/lib/v4/mock-results";
+import { v4LoHref } from "@/lib/v4/lo-href";
+import { syncMyMistakesDeck } from "@/lib/v4/mistakes-deck-actions";
 
 type Props = {
   results: PfqResultsPayload;
   mockSet?: PfqMockSet | null;
+  v4App?: boolean;
 };
 
 function formatChoice(
@@ -24,7 +29,7 @@ function formatChoice(
   return text ? `${key.toUpperCase()}) ${text}` : key.toUpperCase();
 }
 
-export function PfqResults({ results, mockSet }: Props) {
+export function PfqResults({ results, mockSet, v4App = false }: Props) {
   const router = useRouter();
   const [overviewPending, startOverview] = useTransition();
   const [showReview, setShowReview] = useState(false);
@@ -32,6 +37,33 @@ export function PfqResults({ results, mockSet }: Props) {
   const percentage = Math.round((results.score / results.maxScore) * 100);
   const current = results.reviews[reviewIndex];
   const title = mockSet ? `Mock Exam ${mockSet}` : "Mock exam";
+
+  useEffect(() => {
+    if (v4App) void syncMyMistakesDeck("pfq");
+  }, [v4App]);
+
+  const lost = v4App
+    ? marksLostByLo({
+        items: results.objectives.map((o) => ({
+          questionId: `obj-${o.objective}`,
+          score: o.scored,
+          marks: o.available,
+          loNumber: o.objective,
+        })),
+        loHref: (n) => v4LoHref("pfq", n, 3),
+        unit: "Objective",
+      })
+    : null;
+  const why = v4App
+    ? whyItsRight(
+        results.reviews.map((review) => ({
+          questionId: review.id,
+          loNumber: review.objective,
+          explanation: review.explanation,
+          missed: review.correct === false,
+        })),
+      )
+    : [];
 
   return (
     <div className={styles.resultWrap}>
@@ -137,13 +169,22 @@ export function PfqResults({ results, mockSet }: Props) {
             />
             {current.explanation.trim() ? (
               <ReviewAnswer
-                label="Explanation"
+                label={v4App ? "Why it's right" : "Explanation"}
                 body={current.explanation}
                 accent
               />
             ) : null}
           </article>
         </section>
+      ) : null}
+
+      {v4App && lost ? (
+        <V4MockResultsExtras
+          marksLost={lost.rows}
+          totalLost={lost.totalLost}
+          why={why}
+          estimatedMarks={[]}
+        />
       ) : null}
 
       <div className={styles.resultFooter}>

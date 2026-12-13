@@ -43,8 +43,9 @@ Pricing may change again when Sly becomes a coaching layer.
 4. **Trust on the home page:** real testimonials (not stock avatars), founder strip,
    FAQ. Keep the V1 plus V2 signup records that back the "200+ learners" claim.
 5. **v4 app (LIC-215):** Phases 0 to 3 behind per-user flag `v4_app` (Sim only first).
-   Phase 0 is live. Phase 1 Dashboard/You and LIC-230 shell polish shipped in
-   **v3.22** behind `v4_app` (Sim allowlist). LIC-231 request-cache shipped in **v3.23**.
+   Phase 0 is live. Phase 1 shipped **v3.22** to **v3.25**. Phase 2 (Course,
+   Practice/Mistakes, mock results, dashboard perf, theme `system` CHECK) is
+   this release.
 
 ## How work gets done
 
@@ -65,6 +66,9 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - Phase 2 v4 (LIC-221/222/223/232/220): Practice + Mistakes
+  deck, mock results by LO, Course tab, dashboard streaming, theme `system`
+  CHECK file. Flag-only. One release.
 - **2026-12-13** - **v3.25** deployed: LIC-227 course switcher label follows
   the lesson path on first paint; LIC-220 Match device on You (cookie
   `system`; `profiles.theme_preference` CHECK is still light|dark). Flag-only.

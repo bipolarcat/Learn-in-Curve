@@ -7,6 +7,7 @@ import { PfqMockSession } from "@/components/pfq/PfqMockSession";
 import { listPfqMockSetSummaries } from "@/lib/pfq/actions";
 import { getPfqTier } from "@/lib/pfq/entitlement";
 import { createClient } from "@/lib/supabase/server";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 import {
   formatPfqPriceGbp,
   PFQ_LEARN_HREF,
@@ -100,5 +101,8 @@ export default async function PfqMockStartPage({ searchParams }: Props) {
     }
   }
 
-  return <PfqMockSession userTier={tier} mockSet={mockSet} />;
+  const flags = await resolveV4Flags();
+  return (
+    <PfqMockSession userTier={tier} mockSet={mockSet} v4App={flags.v4App} />
+  );
 }

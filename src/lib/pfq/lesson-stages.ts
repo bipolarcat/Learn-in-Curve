@@ -27,6 +27,19 @@ export const PFQ_STAGE_ORDER: PfqStageId[] = [
 
 export const PFQ_STAGE_COUNT = PFQ_STAGE_ORDER.length;
 
+export function parsePfqStageParam(
+  raw: string | null | undefined,
+): PfqStageId | undefined {
+  if (!raw) return undefined;
+  if ((PFQ_STAGE_ORDER as readonly string[]).includes(raw)) {
+    return raw as PfqStageId;
+  }
+  if (/^\d+$/.test(raw)) {
+    return PFQ_STAGE_ORDER[Number(raw)];
+  }
+  return undefined;
+}
+
 const STAGE_META: Record<
   PfqStageId,
   { label: string; continueLabel: string }

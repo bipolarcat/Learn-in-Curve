@@ -10,6 +10,7 @@ import {
   showCheckpointGateHint,
 } from "@/components/pmq/CheckpointGateHint";
 import { LoPageHeader } from "@/components/pmq/LoPageHeader";
+import { V4StageBar } from "@/components/v4/V4StageBar";
 import { LoApplyStage } from "@/components/pmq/LoApplyStage";
 import { LoOrientStage } from "@/components/pmq/LoOrientStage";
 import { Lo1CoreContentStudy } from "@/components/pmq/Lo1CoreContentStudy";
@@ -52,6 +53,8 @@ type Props = {
   insightsLocked?: boolean;
   /** Signed-in state for the Pro checkout CTA inside the insights upsell. */
   isSignedIn?: boolean;
+  v4App?: boolean;
+  openStageId?: PfqStageId;
 };
 
 function toPmqCoreBlocks(
@@ -87,6 +90,8 @@ export function PfqObjectiveLessonView({
   practiceTotalSets,
   insightsLocked = false,
   isSignedIn = true,
+  v4App = false,
+  openStageId,
 }: Props) {
   const stages = useMemo(() => buildPfqStages(), []);
   const sealed = completed;
@@ -203,6 +208,7 @@ export function PfqObjectiveLessonView({
       quizCompleted={dbReachedStageIds.includes("drill")}
       checkpointStageId="checkpoint"
       dbReachedStageIds={dbReachedStageIds}
+      openStageId={openStageId}
       timestampStageIds={timestampStageIds}
       completionPercent={completionPercent}
       progressUnitPercent={PFQ_PROGRESS_UNIT_PERCENT}
@@ -216,23 +222,33 @@ export function PfqObjectiveLessonView({
       onCheckpointContinue={goNext}
       showCheckpointContinueButton={false}
       srTitle={`LO ${lesson.objective_number}: ${lesson.title}`}
-      renderChrome={(ctx) => (
-        <LoPageHeader
-          loNumber={lesson.objective_number}
-          loTitle={lesson.title}
-          unitLabel={`LO${lesson.objective_number}`}
-          overviewHref={PFQ_LEARN_HREF}
-          stages={ctx.stages}
-          currentId={ctx.currentId}
-          unlockedIds={ctx.unlockedIds}
-          lockedIds={ctx.lockedIds}
-          onSelect={(id) => ctx.selectStage(id as PfqStageId)}
-          continueLabel={ctx.continueLabel}
-          onContinue={ctx.onContinue}
-          continueEnabled={ctx.continueEnabled}
-          completionPercent={ctx.optimisticCompletionPercent}
-        />
-      )}
+      renderChrome={(ctx) =>
+        v4App ? (
+          <V4StageBar
+            stages={ctx.stages}
+            currentId={ctx.currentId}
+            unlockedIds={ctx.unlockedIds}
+            onSelect={(id) => ctx.selectStage(id as PfqStageId)}
+            unitLabel={`Objective ${lesson.objective_number}`}
+          />
+        ) : (
+          <LoPageHeader
+            loNumber={lesson.objective_number}
+            loTitle={lesson.title}
+            unitLabel={`LO${lesson.objective_number}`}
+            overviewHref={PFQ_LEARN_HREF}
+            stages={ctx.stages}
+            currentId={ctx.currentId}
+            unlockedIds={ctx.unlockedIds}
+            lockedIds={ctx.lockedIds}
+            onSelect={(id) => ctx.selectStage(id as PfqStageId)}
+            continueLabel={ctx.continueLabel}
+            onContinue={ctx.onContinue}
+            continueEnabled={ctx.continueEnabled}
+            completionPercent={ctx.optimisticCompletionPercent}
+          />
+        )
+      }
       renderStage={(currentId, { jumpToStage }) => {
         if (currentId === "orient") {
           return (
