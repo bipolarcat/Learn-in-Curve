@@ -73,7 +73,7 @@ His verbal "so what this means is". Appears at the point he compresses to the ta
 
 Distinctive and commercially useful - he volunteers cost breakdowns unprompted.
 
-> "the platform is quite open about how much percentage of it is being used for what… only £5 that goes into this platform, £5 one-off payment that goes into the platform fee for all the hardware… and this includes a fair usage of AI tutor as well."
+> (Example quote removed 13 Dec 2026: it described an old price and an AI tutor usage cap that no longer apply. Prices are flexible; the live pricing pages are the only source of truth.)
 
 **Use it:** on pricing and comparison pages, state exactly what's free, what's paid, and why. Never hedge on cost.
 

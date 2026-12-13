@@ -13,6 +13,10 @@ Edition" look, `BRAND_KIT_v1` to `v4`, boarding passes, perforated ticket cards,
 rotated stamps, Space Mono, and hard offset "sticker" shadows. **Do not bring any of
 them back.**
 
+**Planned change:** a calmer, near-white "v4" marketing redesign is being previewed at
+`/lab/podia-home`. It is not approved. Until Sim approves it and this file is updated,
+the live site as described here is the standard.
+
 ## 1. The look in one paragraph
 
 Calm, warm, editorial. A cream page with a faint dot grid, dark ink text, Fraunces
