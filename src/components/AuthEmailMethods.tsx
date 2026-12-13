@@ -32,7 +32,7 @@ type AuthEmailMethodsProps = {
   onPasswordAuth: (e: FormEvent) => void;
   onResendOtp: () => void;
   lastUsedEmail: boolean;
-  LastUsedPill: (props: { tone?: "default" | "on-action" }) => ReactNode;
+  LastUsedPill: (props: { tone?: "ink" | "on-action" }) => ReactNode;
 };
 
 /**
