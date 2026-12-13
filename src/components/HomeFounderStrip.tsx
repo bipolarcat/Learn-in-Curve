@@ -6,47 +6,45 @@ const FOUNDER_IMAGE = "/brand/sim-profile.jpg";
 
 /**
  * Short credibility strip for the home page - PMQ holder / founder.
- * Full story stays on /about.
+ * Same cream paper language as the rest of `/` (no sand band).
  */
 export function HomeFounderStrip() {
   return (
     <section
       aria-labelledby="home-founder-heading"
-      className="border-y border-black/[0.06] bg-sand/35"
+      className="wrap pb-2 pt-1 sm:pb-3 sm:pt-2"
     >
-      <div className="wrap py-8 sm:py-10">
-        <div className="mx-auto flex max-w-[40rem] flex-col items-center gap-4 text-center sm:max-w-[46rem] sm:flex-row sm:items-center sm:gap-5 sm:text-left">
-          <div className="relative size-16 shrink-0 overflow-hidden rounded-full bg-avatar-plate ring-1 ring-ink/15 sm:size-[4.5rem]">
-            <Image
-              src={FOUNDER_IMAGE}
-              alt=""
-              width={144}
-              height={144}
-              className="h-full w-full object-cover object-center"
-            />
-          </div>
-          <div className="min-w-0">
-            <p
-              id="home-founder-heading"
-              className="m-0 font-body text-[12px] font-semibold tracking-tight text-olive"
+      <div className="mx-auto flex max-w-[40rem] items-start gap-3.5 border-t border-ink/10 pt-6 sm:max-w-[46rem] sm:gap-4 sm:pt-7">
+        <div className="relative mt-0.5 size-12 shrink-0 overflow-hidden rounded-full bg-avatar-plate ring-1 ring-ink/15 sm:size-14">
+          <Image
+            src={FOUNDER_IMAGE}
+            alt=""
+            width={112}
+            height={112}
+            className="h-full w-full object-cover object-top"
+          />
+        </div>
+        <div className="min-w-0 text-left">
+          <p
+            id="home-founder-heading"
+            className="m-0 font-body text-[12px] font-semibold tracking-tight text-teal"
+          >
+            Built by a PMQ holder
+          </p>
+          <p className="mt-1 font-display text-[1.05rem] font-semibold leading-snug tracking-[-0.02em] text-ink sm:text-[1.15rem]">
+            {FOUNDER_NAME} founded Learn in Curve after passing the APM PMQ, so
+            the product is built for how the exam actually works.
+          </p>
+          <p className="mt-2 font-body text-[13px] leading-relaxed text-ink/60 sm:text-[14px]">
+            <Link
+              href="/about"
+              className="font-semibold text-orange underline-offset-2 hover:underline"
             >
-              Built by a PMQ holder
-            </p>
-            <p className="mt-1 font-display text-[1.15rem] font-semibold leading-snug tracking-[-0.02em] text-ink sm:text-[1.25rem]">
-              {FOUNDER_NAME} founded Learn in Curve after passing the APM PMQ
-              - so the product is built for how the exam actually works.
-            </p>
-            <p className="mt-2 font-body text-[14px] leading-relaxed text-ink/65">
-              <Link
-                href="/about"
-                className="font-semibold text-orange underline-offset-2 hover:underline"
-              >
-                About Sim
-              </Link>
-              {" · "}
-              Free to start. Pro is a one-off upgrade if you want more practice.
-            </p>
-          </div>
+              About Sim
+            </Link>
+            <span className="text-ink/30"> · </span>
+            Free to start. Pro is a one-off upgrade if you want more practice.
+          </p>
         </div>
       </div>
     </section>
