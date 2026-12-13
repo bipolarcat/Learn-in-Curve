@@ -27,6 +27,7 @@ import {
   trackTutorMessageSent,
   trackTutorOpened,
 } from "@/lib/analytics/events";
+import { useV4Flags } from "@/components/v4/V4FlagContext";
 
 type AiTutorPanelProps = {
   isUnlocked: boolean;
@@ -42,6 +43,9 @@ type AiTutorPanelProps = {
   userFirstName?: string;
   /** Animal avatar for user face pill. */
   userAvatarId?: AvatarId;
+  /** v4 Sly tab: auto-open on phone; close returns via `onV4MobileClose`. */
+  v4SlyTab?: boolean;
+  onV4MobileClose?: () => void;
 };
 
 type ChatMessage = {
@@ -88,6 +92,11 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
+function isV4PhoneViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
 export function AiTutorPanel({
   isUnlocked,
   priceCents,
@@ -97,7 +106,10 @@ export function AiTutorPanel({
   courseComplete = false,
   userFirstName = "You",
   userAvatarId = DEFAULT_AVATAR_ID,
+  v4SlyTab = false,
+  onV4MobileClose,
 }: AiTutorPanelProps) {
+  const { v4App } = useV4Flags();
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState("");
   const [failedSend, setFailedSend] = useState<string | null>(null);
@@ -143,8 +155,20 @@ export function AiTutorPanel({
   }, [loNumber]);
 
   const closePanel = useCallback(() => {
+    if (v4SlyTab && isV4PhoneViewport() && onV4MobileClose) {
+      onV4MobileClose();
+      return;
+    }
     setExpanded(false);
-  }, []);
+  }, [onV4MobileClose, v4SlyTab]);
+
+  useEffect(() => {
+    if (!v4SlyTab || !isUnlocked) return;
+    if (!isV4PhoneViewport()) return;
+    restoreFocusRef.current = null;
+    setExpanded(true);
+    trackTutorOpened({ surface: "course", lo_number: loNumber ?? 1 });
+  }, [isUnlocked, loNumber, v4SlyTab]);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "auto") => {
     const el = scrollContainerRef.current;
@@ -886,6 +910,18 @@ export function AiTutorPanel({
     ? "Sly · coming soon"
     : SLY_LAUNCHER_LABEL;
 
+  const v4ShellMobile = v4App && !v4SlyTab;
+  const mobileLauncherBottom = v4ShellMobile
+    ? "bottom-[calc(var(--v4-tab-bar-clearance,4.5rem)+env(safe-area-inset-bottom))]"
+    : "bottom-[max(1rem,env(safe-area-inset-bottom))]";
+  const mobileLauncherZ = v4ShellMobile ? "z-[55]" : "z-40";
+  const showMobileLauncher = !expanded && !v4SlyTab;
+  const showDesktopLauncher = !expanded;
+  const overlayZ = v4App ? "z-[60]" : "z-40";
+  const panelZ = v4App
+    ? "z-[61] max-md:!bottom-[env(safe-area-inset-bottom)] max-md:!h-[calc(100dvh-env(safe-area-inset-bottom))] max-md:!max-h-none"
+    : "";
+
   return (
     <>
       <div
@@ -894,30 +930,30 @@ export function AiTutorPanel({
         aria-live="polite"
         aria-atomic="true"
       />
-      {!expanded && (
-        <>
-          <button
-            type="button"
-            onClick={openPanel}
-            className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-40 flex h-14 w-14 items-center justify-center rounded-2xl text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 focus-visible:ring-offset-cream md:hidden ${slyLauncherSurface} ${slyLauncherMotion} ${launcherPulse}`}
-            aria-label={launcherAriaLabel}
-          >
-            <SlyFace size={36} bordered />
-          </button>
-
+      {showMobileLauncher ? (
         <button
           type="button"
-            onClick={openPanel}
-            className={`fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-2.5 rounded-2xl px-3 py-4 text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 focus-visible:ring-offset-cream md:flex ${slyLauncherSurface} ${slyLauncherMotion} ${launcherPulse}`}
-            aria-label={launcherAriaLabel}
-          >
-            <SlyFace size={40} bordered />
-            <span className="max-h-[9.5rem] font-body text-[11px] font-semibold leading-snug tracking-[-0.01em] text-paper/90 [writing-mode:vertical-rl] rotate-180">
-              {launcherLabel}
+          onClick={openPanel}
+          className={`fixed right-3 flex h-14 w-14 items-center justify-center rounded-2xl text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 focus-visible:ring-offset-cream md:hidden ${mobileLauncherBottom} ${mobileLauncherZ} ${slyLauncherSurface} ${slyLauncherMotion} ${launcherPulse}`}
+          aria-label={launcherAriaLabel}
+        >
+          <SlyFace size={36} bordered />
+        </button>
+      ) : null}
+
+      {showDesktopLauncher ? (
+        <button
+          type="button"
+          onClick={openPanel}
+          className={`fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-2.5 rounded-2xl px-3 py-4 text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 focus-visible:ring-offset-cream md:flex ${slyLauncherSurface} ${slyLauncherMotion} ${launcherPulse}`}
+          aria-label={launcherAriaLabel}
+        >
+          <SlyFace size={40} bordered />
+          <span className="max-h-[9.5rem] font-body text-[11px] font-semibold leading-snug tracking-[-0.01em] text-paper/90 [writing-mode:vertical-rl] rotate-180">
+            {launcherLabel}
           </span>
         </button>
-        </>
-      )}
+      ) : null}
 
       {expanded && (
         <>
@@ -925,12 +961,13 @@ export function AiTutorPanel({
             type="button"
             tabIndex={-1}
             aria-label="Close Sly, your AI tutor"
-            className="fixed inset-0 z-40 bg-ink/40"
+            className={`fixed inset-0 bg-ink/40 ${overlayZ}`}
             onClick={closePanel}
           />
           <SlyPanelShell
             ref={panelRef}
             label="Sly, your AI tutor"
+            className={panelZ}
           >
             <SlyPanelHeader>
               <SlyFace size={28} />

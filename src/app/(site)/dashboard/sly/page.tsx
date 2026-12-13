@@ -13,9 +13,9 @@ import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
 import { PMQ_COURSE_ID, PMQ_SLUG } from "@/lib/pmq/constants";
 import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 import { getUserCourses } from "@/lib/courses";
-import { AiTutorPanel } from "@/components/pmq/AiTutorPanel";
 import { AiTutorUpgradeCta } from "@/components/pmq/AiTutorUpgradeCta";
 import { V4Placeholder } from "@/components/v4/V4Placeholder";
+import { V4SlyTabTutor } from "@/components/v4/V4SlyTabTutor";
 
 /**
  * v4 Sly tab (LIC-218). Until Phase 4: today's tutor panel for AI Pro / Sly
@@ -51,16 +51,16 @@ export default async function V4SlyPage() {
 
   if (unlocked) {
     return (
-      <div className="relative min-h-[70vh] px-4 py-8 sm:px-6">
-        <V4Placeholder
-          title="Sly"
-          body="Same tutor as today. Phase 4 redesigns this tab once the coach spec is approved."
-        />
-        <AiTutorPanel
-          isUnlocked
+      <div className="relative min-h-[70vh] md:px-4 md:py-8">
+        <div className="hidden md:block md:px-2">
+          <V4Placeholder
+            title="Sly"
+            body="Same tutor as today. Phase 4 redesigns this tab once the coach spec is approved."
+          />
+        </div>
+        <V4SlyTabTutor
           priceCents={SLY_SOLO_PRICE_CENTS}
           courseId={PMQ_COURSE_ID}
-          loNumber={1}
           returnPath={returnPath}
           courseComplete={courseComplete}
           userFirstName={getDisplayFirstName({

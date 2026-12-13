@@ -28,6 +28,8 @@
   --v4-shadow-soft: 0 1px 2px rgb(30 23 19 / 0.04), 0 8px 24px rgb(30 23 19 / 0.06);
   --v4-motion: 200ms;
   --v4-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Phone tab bar + safe area (LIC-228); matches AppShell bottom padding. */
+  --v4-tab-bar-clearance: 4.5rem;
 
   color: var(--v4-ink);
   background-color: var(--v4-ground);

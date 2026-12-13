@@ -65,6 +65,12 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-13** - LIC-228 (Phase 1): v4 phone Sly fix - tab bar clearance, viewport-fit,
+  Sly tab auto-opens tutor on mobile, launcher above tab bar on lessons. Not deployed yet.
+- **2026-12-13** - LIC-226: archived unapplied `pmq_pro_price_2000` and `sly_solo`
+  entitlement migrations to `JUNK/`; documented `npm run supabase:prod-baseline`
+  (needs `SUPABASE_DB_PASSWORD` for read-only fetch). Sly Solo checkout still in app;
+  prod DB constraint unchanged.
 - **2026-12-13** - v4 Phase 0 deployed to production **v3.20** (LIC-216 to 218, 214,
   213): flags, sage tokens, app shell behind `v4_app` (Sim allowlisted only), doodle
   avatars sitewide, `loNumberFromLabel`, `mistakes_deck` on prod as `20261213171713`.

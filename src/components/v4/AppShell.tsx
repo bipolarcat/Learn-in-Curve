@@ -32,7 +32,7 @@ export function AppShell({
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileSwitcherSlot courses={courses} activeSlug={activeSlug} />
-        <div className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <div className="min-w-0 flex-1 pb-[calc(var(--v4-tab-bar-clearance)+env(safe-area-inset-bottom))] md:pb-0">
           {children}
         </div>
       </div>

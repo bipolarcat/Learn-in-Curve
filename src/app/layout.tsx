@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Fraunces,
   Figtree,
@@ -101,6 +101,12 @@ const SITE_JSON_LD = JSON.stringify({
 const ROOT_TITLE = buildTitle("APM PMQ & PFQ Exam Revision");
 const ROOT_DESCRIPTION =
   "Interactive exam revision for the APM PMQ and PFQ. Free mock exams, structured courses, and AI tutoring, wherever you are on the curve.";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

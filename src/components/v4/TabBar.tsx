@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { V4_NAV_ITEMS, isV4NavActive } from "@/components/v4/nav-items";
+import { writeV4LastNavHrefClient } from "@/lib/v4/last-nav";
 
 /**
  * Phone bottom tab bar (LIC-218). Hidden at md+, during timed mocks, and when
@@ -46,6 +47,9 @@ export function TabBar() {
             <li key={item.id} className="flex justify-center">
               <Link
                 href={item.href}
+                onClick={() => {
+                  if (item.id !== "sly") writeV4LastNavHrefClient(item.href);
+                }}
                 className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[11px] font-semibold transition-colors duration-[var(--v4-motion)] ${
                   active
                     ? "text-[color:var(--v4-green)]"
