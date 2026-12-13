@@ -138,26 +138,7 @@ export default async function SlyPage({
           </p>
         </section>
 
-        <section className="grid gap-4 lg:grid-cols-2">
-          <article className="rounded-2xl border-2 border-ink bg-paper p-5 shadow-[4px_4px_0_var(--shadow-ink)]">
-            <p className="text-xs font-semibold uppercase tracking-[0.09em] text-teal">
-              Sly Solo
-            </p>
-            <h2 className="mt-1 font-display text-3xl font-bold">{SLY_SOLO_PRICE}</h2>
-            <p className="text-sm text-ink/65">One-off · no subscription</p>
-            <ul className="mt-4 space-y-2 text-sm text-ink/80">
-              <li>• Chat with Sly for PMQ + PFQ prep</li>
-              <li>• Includes fair-usage starting credit</li>
-              <li>• Top up anytime as needed</li>
-            </ul>
-            <button
-              type="button"
-              className="mt-5 w-full rounded-xl border border-ink bg-cream px-4 py-2.5 text-sm font-semibold text-ink"
-            >
-              Get Sly Solo
-            </button>
-          </article>
-
+        <section className="grid gap-4 lg:grid-cols-1">
           <article className="rounded-2xl border-2 border-ink bg-paper p-5 shadow-[4px_4px_0_var(--shadow-ink)]">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-xs font-semibold uppercase tracking-[0.09em] text-teal">
@@ -178,7 +159,7 @@ export default async function SlyPage({
                 : "One-off · no subscription"}
             </p>
             <ul className="mt-4 space-y-2 text-sm text-ink/80">
-              <li>• Everything in Sly Solo</li>
+              <li>• Sly AI tutor for PMQ and PFQ</li>
               <li>• Paid PMQ + PFQ course access</li>
               <li>• AI course report included</li>
             </ul>

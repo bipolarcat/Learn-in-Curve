@@ -14,7 +14,6 @@ import {
 import { iconAction } from "@/components/ui/semantic";
 import { Spinner } from "@/components/ui/spinner";
 import { PmqAiProCheckoutButton } from "@/components/pmq/PmqAiProCheckoutButton";
-import { PmqSlySoloCheckoutButton } from "@/components/pmq/PmqSlySoloCheckoutButton";
 import planCardStyles from "@/components/pmq/PmqPlanCards.module.css";
 import { GUEST_TIER_MESSAGE_CAP } from "@/lib/tutor/constants";
 import { useGuestSlyChat } from "@/lib/tutor/use-guest-sly-chat";
@@ -307,13 +306,9 @@ export function GuestSlyPanel({ open, onClose }: GuestSlyPanelProps) {
                 <p className="mt-2.5 text-center text-[12px] font-medium text-ink/65">
                   Keep chatting with Sly
                 </p>
-                <PmqSlySoloCheckoutButton
-                  isSignedIn={false}
-                  className={`${planCardStyles.ctaBtn} ${planCardStyles.ctaPrimary} mt-2`}
-                />
                 <PmqAiProCheckoutButton
                   isSignedIn={false}
-                  className={`${planCardStyles.ctaBtn} ${planCardStyles.ctaSecondary} mt-2`}
+                  className={`${planCardStyles.ctaBtn} ${planCardStyles.ctaPrimary} mt-2`}
                   label={`${getPmqPlan("ai_pro").ctaLabel}`}
                 />
               </div>

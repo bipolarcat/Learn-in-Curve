@@ -88,7 +88,7 @@ export default async function V4SlyPage() {
       </div>
       {shell.activeSlug && shell.activeSlug !== PMQ_SLUG ? (
         <p className="mt-4 text-sm text-[color:var(--v4-ink-secondary)]">
-          Sly is available on PMQ in 5 Days for AI Pro and Sly Solo.
+          Sly is available on PMQ in 5 Days for AI Pro.
         </p>
       ) : null}
     </div>

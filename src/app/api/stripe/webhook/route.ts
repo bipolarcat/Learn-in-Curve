@@ -322,41 +322,41 @@ export async function POST(request: Request) {
         return NextResponse.json({ received: true });
       }
 
+      // LIC-229: Sly Solo is not sold; never grant (DB constraint rejects it).
+      if (feature === "sly_solo") {
+        console.error(
+          "[stripe] sly_solo checkout is retired; entitlement not granted - refund manually (LIC-229)",
+          { sessionId: session.id, userId, paymentId },
+        );
+        await recordGrantFailed(session, event.created, "invalid_feature");
+        return NextResponse.json(
+          { error: "sly_solo retired" },
+          { status: 400 },
+        );
+      }
+
       // ─── PMQ / Sly paths ───
       if (
         feature === "pro" ||
         feature === "ai_pro" ||
-        feature === "sly_solo" ||
         feature === "ai_tutor"
       ) {
         const grantedTier = feature === "ai_tutor" ? "ai_pro" : feature;
 
-        if (grantedTier === "pro" || grantedTier === "ai_pro") {
-          await grantPmqTierEntitlement({
-            userId,
-            courseId: courseId || PMQ_COURSE_ID,
-            feature: grantedTier,
-            paymentId,
-          });
-        } else {
-          await grantFeatureEntitlement({
-            userId,
-            courseId: courseId || PMQ_COURSE_ID,
-            feature: grantedTier,
-            paymentId,
-          });
-        }
+        await grantPmqTierEntitlement({
+          userId,
+          courseId: courseId || PMQ_COURSE_ID,
+          feature: grantedTier,
+          paymentId,
+        });
         entitlementGranted = true;
 
-        // £5 Sly fair-usage credit rides on the tier that actually grants Sly
-        // (AI Pro / Sly Solo / legacy ai_tutor). Pro Bundle does not include Sly.
-        if (grantedTier === "ai_pro" || grantedTier === "sly_solo") {
+        // £5 Sly fair-usage credit rides on AI Pro / legacy ai_tutor. Pro Bundle does not include Sly.
+        if (grantedTier === "ai_pro") {
           const gross =
             typeof session.amount_total === "number" && session.amount_total > 0
               ? session.amount_total
-              : grantedTier === "sly_solo"
-                ? SLY_SOLO_PRICE_CENTS
-                : SLY_UNLOCK_PRICE_CENTS;
+              : SLY_UNLOCK_PRICE_CENTS;
 
           await insertCredit({
             userId,

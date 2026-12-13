@@ -1158,125 +1158,18 @@ export async function createAiProCheckout(input: {
   return { url: session.url };
 }
 
-/**
- * Sly Solo checkout (Sly only, no course bundle access).
- *
- * Grants `feature: "sly_solo"` so tutor access can be unlocked without
- * unlocking PMQ paid course features.
- */
-export async function createSlySoloCheckout(input: {
-  loNumber?: number;
-  returnPath?: string;
-  analytics?: CheckoutAnalyticsContext;
-} = {}) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "Not signed in" };
-  }
-
-  const slyEntitlement = await getSlyEntitlement(supabase, user.id, PMQ_COURSE_ID);
-  if (canAccessSlyFromFeature(slyEntitlement?.feature)) {
-    return { error: "You already have Sly access." };
-  }
-
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
-  const appUrl = checkoutAppOrigin();
-
-  if (!stripeKey) {
-    return { error: "Stripe is not configured" };
-  }
-
-  const Stripe = (await import("stripe")).default;
-  const stripe = new Stripe(stripeKey);
-  const slySoloPrice = resolveCheckoutPriceId({
-    stripeKey,
-    testEnvVar: process.env.STRIPE_PMQ_SLY_SOLO_PRICE_ID_TEST,
-    livePriceId: process.env.STRIPE_PMQ_SLY_SOLO_PRICE_ID || null,
-    productLabel: "Sly Solo",
-  });
-  if (slySoloPrice.error) {
-    return { error: slySoloPrice.error };
-  }
-  const returnPath = getSafeNextPath(
-    input.returnPath,
-    pmqLoHref(input.loNumber ?? 1),
-  );
-  const checkoutRef = crypto.randomUUID();
-  const anonDistinctId = anonDistinctIdForReturn({
-    userId: user.id,
-    analytics: input.analytics,
-  });
-  const { success_url, cancel_url } = checkoutReturnUrls({
-    origin: appUrl,
-    returnPath,
-    course: "pmq",
-    product: "sly_solo",
-    checkoutRef,
-    anonDistinctId,
-    successFlags: { tutor_unlocked: "1", sly_solo_unlocked: "1" },
-  });
-
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    payment_method_types: ["card"],
-    line_items: [
-      slySoloPrice.priceId
-        ? { price: slySoloPrice.priceId, quantity: 1 }
-        : {
-            price_data: {
-              currency: "gbp",
-              unit_amount: SLY_SOLO_PRICE_CENTS,
-              product_data: {
-                name: "Sly Solo",
-                description:
-                  "Unlock Sly, the AI tutor, without unlocking PMQ paid course bundles. Includes £5 fair-usage credit; top up anytime.",
-              },
-            },
-            quantity: 1,
-          },
-    ],
-    metadata: {
-      user_id: user.id,
-      course_id: PMQ_COURSE_ID,
-      feature: "sly_solo",
-      ...checkoutAnalyticsMetadata({
-        checkoutRef,
-        userId: user.id,
-        analytics: input.analytics,
-      }),
-    },
-    ...DIGITAL_CONTENT_CONSENT,
-    success_url,
-    cancel_url,
-    customer_email: user.email ?? undefined,
-  });
-
-  try {
-    await trackCheckoutStartedServer({
-      userId: user.id,
-      stripeSessionId: session.id,
-      checkoutRef,
-      product: "sly_solo",
-      course: "pmq",
-      priceCents: SLY_SOLO_PRICE_CENTS,
-      sourcePath:
-        sanitizeSourcePath(input.analytics?.sourcePath) ??
-        sanitizeSourcePath(returnPath),
-      analytics: input.analytics,
-    });
-  } catch (err) {
-    console.error("PostHog checkout_started failed", err);
-  }
-
-  if (!session.url) {
-    return { error: "Could not create checkout session" };
-  }
-
-  return { url: session.url };
+/** Retired (LIC-229). Sly Solo is not sold; use AI Pro checkout instead. */
+export async function createSlySoloCheckout(
+  _input: {
+    loNumber?: number;
+    returnPath?: string;
+    analytics?: CheckoutAnalyticsContext;
+  } = {},
+) {
+  return {
+    error:
+      "Sly Solo is no longer sold. Upgrade to AI Pro on the PMQ pricing page instead.",
+  };
 }
 
 export async function createSlyTopUpCheckout(input: {

@@ -1,71 +1,34 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import Image from "next/image";
-import { createSlySoloCheckout } from "@/lib/pmq/actions";
 import { AI_TUTOR_LAUNCHED, formatGbp } from "@/lib/pmq/constants";
 import { PmqAiProCheckoutButton } from "@/components/pmq/PmqAiProCheckoutButton";
-import { Spinner } from "@/components/ui/spinner";
-import { fieldErrorHint } from "@/components/ui/semantic";
-import { trackAiTutorUnlockClicked } from "@/lib/analytics/events";
-import { readCheckoutAnalyticsContext } from "@/lib/analytics/checkout-client";
 import { getPmqPlan } from "@/lib/pmq/plans";
-import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 
 type SlyUnlockInviteProps = {
   priceCents: number;
   loNumber?: number;
   returnPath?: string;
-  /** Cap-hit vs soft tease while free messages remain. */
   urgency?: "soft" | "cap";
-  /** full = ticket card; compact = one-line meta strip for chat chrome. */
   variant?: "full" | "compact";
-  /** Shown in compact strip so free count isn't a second banner. */
   messagesRemaining?: number | null;
   className?: string;
 };
 
 /**
- * Desire-led unlock invite for Sly - ticket stub + quiet price, not a feature dump.
- * Used inside the AI tutor panel (and as AiTutorUpgradeCta's full variant).
+ * Unlock Sly via AI Pro only (LIC-229). Sly Solo checkout is retired.
  */
 export function SlyUnlockInvite({
-  priceCents = SLY_SOLO_PRICE_CENTS,
-  loNumber = 1,
   returnPath,
   urgency = "soft",
   variant = "full",
   messagesRemaining = null,
   className = "",
 }: SlyUnlockInviteProps) {
-  const [error, setError] = useState("");
-  const [pending, startTransition] = useTransition();
-  const priceLabel = formatGbp(priceCents);
-
   if (!AI_TUTOR_LAUNCHED) return null;
 
-  const handleUnlock = () => {
-    setError("");
-    trackAiTutorUnlockClicked({
-      location: variant === "compact" ? "sly_unlock_compact" : "sly_unlock_invite",
-      price_cents: priceCents,
-    });
-    const analytics = readCheckoutAnalyticsContext();
-    startTransition(async () => {
-      const result = await createSlySoloCheckout({
-        loNumber,
-        returnPath,
-        analytics,
-      });
-      if ("error" in result && result.error) {
-        setError(result.error);
-        return;
-      }
-      if ("url" in result && result.url) {
-        window.location.href = result.url;
-      }
-    });
-  };
+  const aiProCents = getPmqPlan("ai_pro").priceCents ?? 0;
+  const aiProLabel = formatGbp(aiProCents);
 
   if (variant === "compact") {
     const softCopy =
@@ -80,29 +43,16 @@ export function SlyUnlockInvite({
         <div className="flex items-center gap-2.5">
           <p className="min-w-0 flex-1 text-[11.5px] leading-snug text-ink/80">
             {urgency === "cap"
-              ? "Free messages used - unlock to keep chatting."
+              ? "Free messages used - unlock with AI Pro."
               : softCopy}
           </p>
-          <button
-            type="button"
-            onClick={handleUnlock}
-            disabled={pending}
-            aria-busy={pending}
-            aria-label={pending ? "Opening checkout" : "Unlock"}
+          <PmqAiProCheckoutButton
+            isSignedIn
+            returnPath={returnPath}
             className="btn btn-primary shrink-0 !min-h-11 !rounded-xl !px-2.5 !py-1 !text-[10px] !uppercase !tracking-[0.06em]"
-          >
-            {pending ? (
-              <Spinner variant="bars" size={14} className="text-current" aria-hidden />
-            ) : (
-              "Get Sly Solo"
-            )}
-          </button>
+            label="AI Pro"
+          />
         </div>
-        {error ? (
-          <p className={`mt-1 ${fieldErrorHint}`} role="alert">
-            {error}
-          </p>
-        ) : null}
       </div>
     );
   }
@@ -146,51 +96,26 @@ export function SlyUnlockInvite({
 
         <p className="text-[14px] leading-relaxed text-pretty text-ink/80">
           {urgency === "cap"
-            ? "Unlock Sly Solo with £5 fair-usage credit, then top up anytime."
-            : `He stays on this exam, reads your quiz mistakes, and explains the bit that actually tripped you up. ${priceLabel} unlock includes £5 of Sly usage - top up anytime.`}
+            ? "Upgrade to AI Pro for Sly plus paid course bundles and mocks."
+            : "He stays on this exam, reads your quiz mistakes, and explains the bit that actually tripped you up. AI Pro unlocks Sly and paid PMQ features."}
         </p>
 
         <div className="flex flex-wrap items-end justify-between gap-3 border-t border-dashed border-ink/25 pt-4">
           <div>
             <p className="font-body text-[10px] font-bold uppercase tracking-[0.1em] text-ink/45">
-              One-time
+              AI Pro Bundle
             </p>
             <p className="font-display text-3xl font-bold leading-none tracking-[-0.03em] text-ink">
-              {priceLabel}
+              {aiProLabel}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleUnlock}
-            disabled={pending}
-            aria-busy={pending}
-            aria-label={pending ? "Opening checkout" : `Get Sly Solo - ${priceLabel}`}
-            className="btn btn-primary !min-h-12 !rounded-xl !px-5 !py-2.5 !text-[12px] !uppercase !tracking-[0.08em] motion-safe:animate-[sly-cta-breathe_2.8s_ease-in-out_infinite]"
-          >
-            {pending ? (
-              <Spinner variant="bars" size={16} className="text-current" aria-hidden />
-            ) : (
-              `Get Sly Solo - ${priceLabel}`
-            )}
-          </button>
-        </div>
-        <div className="pt-1">
-          <p className="mb-2 text-[11px] text-ink/60">
-            Need PMQ paid course features plus Sly?
-          </p>
           <PmqAiProCheckoutButton
             isSignedIn
             returnPath={returnPath}
-            className="btn btn-secondary !min-h-10 !w-full !rounded-xl !text-[11px] !uppercase !tracking-[0.06em]"
-            label={`Get AI Pro Bundle - ${formatGbp(getPmqPlan("ai_pro").priceCents ?? 0)}`}
+            className="btn btn-primary !min-h-12 !rounded-xl !px-5 !py-2.5 !text-[12px] !uppercase !tracking-[0.08em] motion-safe:animate-[sly-cta-breathe_2.8s_ease-in-out_infinite]"
+            label={`Get AI Pro Bundle - ${aiProLabel}`}
           />
         </div>
-
-        {error ? (
-          <p className={fieldErrorHint} role="alert">
-            {error}
-          </p>
-        ) : null}
       </div>
     </div>
   );
