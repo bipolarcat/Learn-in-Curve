@@ -1,71 +1,33 @@
-# Learn in Curve - Product Context
+# Learn in Curve: Product Context
 
-This file exists so Impeccable (and any other design-aware agent) has real strategic
-context instead of generic defaults. Written directly from `BUSINESS_STATE.md` rather
-than an interview - treat this as an answer key, edit anything that feels wrong.
+Short brief for design-aware agents. Visual rules live in `DESIGN.md`. Current status
+lives in `BUSINESS_STATE.md` and Linear.
 
-## Register
+## What it is
 
-**Brand surface.** This is a marketing/landing page - a first impression that has to
-sell the idea "revision that doesn't feel like revision" in about eight seconds. It is
-not a dashboard or workflow tool; density and restraint are not the goal here. Bold,
-confident, a little theatrical is correct.
+Exam revision for the APM PMQ and PFQ qualifications at learnincurve.com. Short lessons,
+a large bank of practice questions, recall activities, full mock exams with AI-marked
+written answers, and Sly, an AI coach (being redesigned in December 2026 from a chat
+window into a coaching layer across the course).
 
-## Who this is for
+## Who it's for
 
-Not "learners." Specifically: someone studying for the APM PMQ exam, most likely a
-junior-to-mid project coordinator/PM who's been told to get certified, revising in
-short bursts around a day job - evenings, commutes, lunch breaks. They've probably
-already looked at a 200-page PDF or a generic Udemy-style video course and found it
-lifeless. They are not looking for entertainment; they're looking for something that
-makes a boring, necessary task less punishing, and they want proof (a mock exam pass,
-a certificate) that it worked.
+Working adults, mostly junior to mid-level project people in the UK, revising in short
+bursts around a job. They are anxious about the exam, short on time, and want proof
+they're ready. They aren't looking for entertainment.
 
-## Brand voice, in three words
+## Voice
 
-**Confident, warm, unpretentious.** Not corporate-EdTech ("empower your learning
-journey"). Not childish-gamified (no mascots-as-cute-pets, no confetti-for-everything).
-Think: a well-designed travel/transit brand crossed with a good indie bookshop  - 
-playful in craft and detail, serious about the outcome.
+Calm, clear, encouraging, specific. Plain English, short sentences. No hype words, no
+em or en dashes. See `VOICE_GUIDE.md`.
 
-## Visual references (named, not adjectives)
+## What good looks like
 
-- **Replit's "100 Day Journey"** - path-map gamification metaphor, not badges/points-first.
-- **Claude / Savee / Sana AI** - vintage ticket-stub and cassette-sleeve aesthetics,
-  perforated edges, boarding-pass framing.
-- **Vintage travel/film poster design** (Kodak-era print ads) - bold flat color in
-  framed stamps/tickets (not stacked full-bleed page bands after the 2026-07 paper
-  restage), confident oversized wordmarks, film grain, dotted cream paper scroll.
-- **Flat geometric retro illustration** (see `brand/inspo/`) - simplified shapes, warm
-  saturated palette (teal / mustard-orange / cream / rust), arch and circle motifs used
-  as background composition, not decoration for its own sake.
+- The next step is always obvious (one primary action per screen).
+- It feels trustworthy and grown-up: like a good study tool, not a game.
+- Evidence over decoration: progress, scores, weak areas.
 
-## Anti-references (explicitly not this)
+## Pricing
 
-- Duolingo-style bright, mascot-cute, confetti-heavy gamification - rejected on
-  2026-07-01 as too childish for this audience (see `BUSINESS_STATE.md` decision log).
-- Generic SaaS landing page patterns: purple/blue gradients, Inter/Roboto type,
-  hero-with-stock-photo-of-laptop, three-icon feature grids with no personality.
-- Anything that reads as a PDF-with-a-UI. The entire point of the product is that it
-  isn't that.
-
-## Product thesis
-
-A gamified, interactive, exam-focused revision platform - not a general PM learning
-platform. Pitch: pay a small one-time fee (£10–£20 per course) for an interactive course instead of
-paying more for a static PDF. First course: APM PMQ in 5 Days (free, live). Planned:
-PFQ in 2 Days, PMP in 5 Days, CAPM in 2 Days.
-
-## What "gamified" actually means here
-
-Not points for their own sake. Specifically: a visible journey/path metaphor with
-locked/current/complete states, instant feedback on practice questions (not a wait for
-a marked script), streaks that reward consistency over cramming, and a real mock exam
-+ certificate as the payoff - not a badge, an actual credential-shaped outcome.
-
-## Current build context
-
-Next.js 15 (App Router) + Tailwind + Supabase Auth. Homepage lives at
-`src/app/(site)/page.tsx`. The live brand direction is `brand/BRAND_KIT_v4.html`
-("Illustrated Edition") - see `DESIGN.md` for the full token/component breakdown and
-`REBUILD_PLAN.md` for exactly what needs to change in the Next.js app to match it.
+Pricing is not fixed. The live pricing pages on learnincurve.com are the only
+source of truth. Any price in old docs, code comments or tickets is stale.

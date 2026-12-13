@@ -1,214 +1,194 @@
-# Learn in Curve - Design System (v4, "Illustrated Edition")
+# Learn in Curve: Design System (v5, current site)
 
-Source of truth: `brand/BRAND_KIT_v4.html`. This file exists so Impeccable and any
-coding agent have the visual system in one place instead of re-deriving it from the
-HTML each time. If `BRAND_KIT_v4.html` and this file ever disagree, the HTML wins  - 
-update this file to match.
+**Status: source of truth for all UI work. Rebuilt 13 Dec 2026 from the live site
+(learnincurve.com) and the code, not from older brand kits.**
 
-## Color tokens
+Every agent (Claude, Grok Build, Grok Bot, or anyone else) reads this before any UI,
+UX or visual work. If the code and this file disagree, the code in
+`src/components/ui/semantic.ts`, `tailwind.config.ts` and `src/app/globals.css` wins,
+and this file must be updated in the same change.
 
-| Token | Hex | Use |
+Older systems are retired and archived in `JUNK/`: the "Ticket Studio / Illustrated
+Edition" look, `BRAND_KIT_v1` to `v4`, boarding passes, perforated ticket cards,
+rotated stamps, Space Mono, and hard offset "sticker" shadows. **Do not bring any of
+them back.**
+
+## 1. The look in one paragraph
+
+Calm, warm, editorial. A cream page with a faint dot grid, dark ink text, Fraunces
+serif headlines, Figtree for everything else. Surfaces are paper-coloured cards with a
+hairline border and a soft, diffuse shadow. Colour is used sparingly: burnt orange for
+the main action, teal for the free-mock action and eyebrows. Big rounded dark bands
+(teal-deep or ink) break up long pages. Illustration is muted line art. It should feel
+like a well-made study tool for working adults, not a game and not a kids' app.
+
+## 2. Colour tokens
+
+Use the Tailwind token, never a raw hex in components.
+
+| Token (Tailwind) | Value | Use |
 |---|---|---|
-| `ink` | `#241A12` | Text, borders, dark sections (nav bg tint, about/footer bg) |
-| `cream` | `#F4E9D6` | Page background |
-| `cream-2` | `#EEDFB8` | Secondary surface (cards / soft fills) - not full-bleed page bands |
-| `sand` | `#E8CE93` | NEW - arch/illustration fill in hero background |
-| `orange` | `#D5501F` | Primary action color, hero highlight text, CTAs |
-| `orange-on-ink` | `#D85E2F` | Small text / accents on ink (footer) - AA ≥4.5:1 |
-| `gold` | `#D9A441` | Accent - eyebrow dots, list bullets, badges, mascot book prop |
-| `olive` | `#5F7A3D` | Success/complete state - live course badge, complete journey nodes |
-| `olive-on-ink` | `#80AA60` | Success copy on ink (footer newsletter) - AA ≥4.5:1 |
-| `teal` | `#1B6560` | Secondary accent - tags, meta text |
-| `teal-deep` | `#123F3C` | Deep accent (illustration fill, dark panels inside tickets) |
-| `rust` | `#B3341C` | Quiz incorrect + accent fills - not full-bleed page bands |
-| `paper` | `#FBF3E1` | Card surfaces (ticket, quiz card) - slightly lighter than cream |
+| `cream` | `#F4E9D6` | Page background (with dot grid) |
+| `cream-2` | `#EEDFB8` | Quiet fills, hover on secondary buttons, muted chips |
+| `paper` | `#FBF3E1` | Card and panel surfaces, text on dark buttons |
+| `sand` | `#E8CE93` | Illustration fills only |
+| `ink` | `#241A12` | Text, footer background, hairline borders (at low opacity) |
+| `ink-soft` | `#5C4A36` | Secondary text when opacity can't be used |
+| `action` | `#A83B14` | **Primary button background** (AA contrast) |
+| `action-hover` | `#8F3010` | Primary button hover |
+| `orange` | `#D5501F` | Brand accent: highlighted headline word, step numbers, links on cream |
+| `orange-on-ink` (CSS var) | `#D85E2F` | Small orange text on ink |
+| `teal` | `#1B6560` | Free-mock CTA, eyebrows, tags |
+| `teal-deep` | `#123F3C` | Dark feature bands (e.g. Home "The Method"), teal hover |
+| `gold` | `#D9A441` | Focus ring, small highlights only |
+| `olive` | `#4F8F2E` | Success / correct / complete |
+| `rust` | `#D03A1F` | Error / incorrect answer |
+| `line` | `#BE9F6C` | Decorative rules |
 
-Deltas from v3: added `sand`, `teal-deep`, `rust` for the new illustration/poster
-layer. Every other token is unchanged in value - only some were renamed for brevity
-going from v2 → v3 (`--color-primary` → `--orange`, etc.), and that renamed set is
-what carries forward into v4 unchanged.
+Text opacity scale on cream or paper: body `ink` (100%), secondary `ink/70` to
+`ink/80`, meta `ink/55` to `ink/65`. Never go below `ink/55` for readable text.
 
-## Typography
+Dark mode exists only on signed-in dashboard and lesson pages (`.dark` class, never
+system-driven). Tokens flip automatically through the CSS variables.
 
-- **Display** - Fraunces (variable, opsz 9–144, weight 300–900). Headlines, ticket
-  titles, big stat numbers. Weight 600 by default, 800 for the stat-block numbers.
-- **Body** - Figtree, weights 400–700. Everything else.
-- **Mono/stamp accent** - Space Mono, 400/700. Eyebrows, tags, badges, captions,
-  marquee text, streak and completion pills - anything meant to read as "stamped" or
-  "ticketed."
+## 3. Typography
 
-## Motion principles
+Two families only. **No Space Mono, no monospace display text.**
 
-- **One orchestrated entrance, not scattered micro-interactions.** Scroll-reveal
-  (`IntersectionObserver` + `.reveal`/`.visible` classes, staggered via
-  `transition-delay`) is the default for every section header and card grid.
-- **Idle motion is slow and small.** The hero illustration blobs float Â±18px over
-  9–11s; the mascot bobs Â±4Â° / 9px over 4.5s. Nothing should feel jittery or demand
-  attention outside of a direct interaction.
-- **Interaction feedback is immediate and slightly theatrical.** Hover-tilt on cards
-  (`translate(-3px,-3px)` + shadow growth), button press-shadow ("sticker" shadow that
-  grows on hover), quiz answer shake/flash - these should feel
-  responsive within ~150ms, not eased into existence.
-- **Progress draws itself in.** The journey path SVG uses `stroke-dashoffset` animated
-  from full-length to 0 when scrolled into view - this is the core "gamified journey"
-  signature and should be preserved in any reimplementation, not simplified to a
-  static line.
-- **Lamp reveal (Home PMQ live).** Aceternity-style Framer Motion `whileInView`
-  (beams widen + copy rises once). Cream/orange skin; `prefers-reduced-motion`
-  → final pose. No GSAP scroll scrub. *(Retired from Home 2026-07-31  - 
-  `PmqLiveLamp` / `ui/lamp` stay in the repo, unmounted.)*
-- **Motion happens to objects, never to layout (2026-07-31).** Props drift,
-  cards stack, images swap. Type never slides in from the side, the grid never
-  reflows, colour never changes. This is why Home can be heavily animated and
-  still read calm. Engine is **Framer Motion only** - the No-GSAP-scroll-scrub
-  rule above stands, and sticky stacking is CSS-native so nothing pins or scrubs.
-  Every animated section renders its final composition immediately under
-  `prefers-reduced-motion: reduce`, with no motion, no sticky behaviour and no
-  layout shift.
+- **Display: Fraunces** (`font-display`). Headlines and card titles. Weight 600 (700 on
+  compact titles). Tight tracking: about `-0.03em` on large sizes, `-0.02em` on cards.
+- **Body: Figtree** (`font-body`). Everything else.
 
-## Signature components
+| Role | Size (desktop) | Weight | Notes |
+|---|---|---|---|
+| Hero H1 | `clamp(2.05rem, 5.2vw, 3.65rem)` (about 58px) | 600 | `leading-[1.1]`, `tracking-[-0.03em]`, `text-balance` |
+| Page H1 | 41 to 44px | 600 | Library, mock, Sly pages |
+| Section H2 | 34 to 58px | 600 to 700 | One H2 per section |
+| Card title H3 | 18 to 21px | 600 to 700 | Fraunces |
+| Body | 17px | 400 | `leading-relaxed` (about 1.625) |
+| Small / UI | 13 to 14px | 500 to 600 | Buttons, nav |
+| Meta / chip | 11 to 12px | 600 to 700 | Chips, captions |
+| Eyebrow | 15 to 19px | 700 | Figtree, `text-teal`, `tracking-[0.1em]` to `[0.12em]`, sentence or title case (not all caps) |
 
-**Ticket card** - the core recurring motif (course cards, hero boarding-pass). Paper
-background, 2.5px ink border, offset "sticker" box-shadow (`10px 12px 0 ink`), rotated
-2–3deg, circular perforation cutouts on left/right edge, dashed divider line, small
-rotated stamp badge in the corner.
+Headline accent: one word may be set in `italic text-orange` (e.g. "You learn it when
+you *recall* it"). One accent per headline, never more.
 
-**Marketing page layout (locked 2026-07-15)** - continuous cream dotted-paper scroll
-for landing, dashboard, and about. Color lives *inside* framed tickets / illustrations /
-stamp panels, not as stacked full-bleed section bands. **2026-07-30:** Home teal-deep
-Mac/compare stadium band removed - replaced by cream-grid orange lamp + “PMQ in 5 Days
-is now live” (`PmqLiveLamp`, `ui/lamp`). **2026-09-15:** hero → `HomeBrandHero`
-(see "Home hero (2026-09-15)" below). Meet Sly: console left / copy right on
-desktop. No torn seams or checker masthead strips between sections.
-**2026-07-31:** Home restaged again - see "Home sections (restaged 2026-07-31)"
-below for the current order and per-section rules.
+## 4. Layout and spacing
 
-**PMQ live lamp (2026-07-30)** - Aceternity-style conic lamp on the same cream +
-dot-grid as `body`; orange brand glow; scroll-in Fraunces title + Figtree body.
-Legacy Mac walkthrough components remain in repo but are not mounted on Home.
+- Page wrapper: `.wrap`, max width `1180px`, horizontal padding 20 to 32px.
+- Page background: `.site-shell` (cream + 1.25px dot grid every 20px). Don't paint
+  other full-bleed backgrounds on top except the dark bands below.
+- **Dark bands:** a section can sit on `teal-deep` or `ink` with large rounded top
+  corners `clamp(1.75rem, 4.5vw, 3.25rem)` (see `HomeMethodBand`, `.site-footer`).
+  Text on them is `paper` / `cream`.
+- Section vertical padding: `clamp(2.25rem, 5vw, 3.5rem)` top,
+  `clamp(2.5rem, 6vw, 4.5rem)` bottom.
+- Grids: 1 column on mobile, 2 to 3 on `lg`. Gap 20 to 24px.
+- Mobile first. Tap targets at least 44px (`min-h-11`).
 
-### Home hero (2026-09-15)
+## 5. Radius
 
-`HomeBrandHero` - animals scene (canvas-keyed mp4, poster-first), then teal
-Space Mono stamp eyebrow in-flow *under* the illustration. PFQ/PMQ
-Fraunces headline with Framer word-stagger + orange “curve.” GSAP bounce
-(21st `BouncingText`, `prefers-reduced-motion` → static). CTAs:
-**Take a free mock** (teal, `/free-mock-exam`) + **Explore courses**
-(secondary, `/courses`). Headline/eyebrow stay opacity-visible (no blur
-or gated reveals); bounce is intentional on “curve” only.
-`PmqStartLink` lives in Proof, not the hero.
+| Use | Radius |
+|---|---|
+| Buttons, inputs, small cards | `rounded-xl` (12px) |
+| Cards, panels, surfaces | `rounded-2xl` (16px) |
+| Large feature cards, chat input pill | 26px (`rounded-lg` in this config) |
+| Chips / tags | 4px to 8px |
+| Pills, avatars | `rounded-full` |
 
-### Design lab (`/lab`)
+## 6. Elevation (shadows)
 
-Internal sandbox on the same `(site)` shell as the homepage (header, footer,
-cream dotted body). Noindex + robots disallow. Mount spikes under
-`src/components/lab/` via `LabCanvas` on `src/app/(site)/lab/page.tsx`. Do not
-edit the live homepage until promoting a winner.
+**Soft and diffuse only.** The house shadow is:
 
-**Current spike (2026-09-20):** illustrated landing - `LabHero` →
-`LabFeatureTiles` → `LabExamPaths` → `LabSlySection`. Testing method promoted
-to live `/` as `TestingMethod` (between hero and PMQ proof).
+`shadow-[0_1px_2px_rgb(var(--ink-rgb)_/_0.04),0_6px_20px_rgb(var(--ink-rgb)_/_0.06)]`
 
-### Home sections (restaged 2026-07-31)
+- Raised / hover: `0 1px 2px ink/0.04, 0 8px 22px ink/0.07`.
+- Modals and chat panel: `0 12px 40px ink/0.28` (`conversationSurface`).
+- Buttons: no shadow (flat).
+- **Forbidden:** hard offset shadows (`7px 7px 0 ink`, `shadow-sticker*`,
+  `shadow-[4px_4px_0_...]`), 2px ink borders, rotated cards. These tokens still exist in
+  `tailwind.config.ts` for a few legacy components. Don't use them in new work, and
+  remove them when you touch those components.
 
-Order: Hero → Testing method → Proof → Features → TrialQuiz → Sly → Newsletter. One continuous
-cream dotted-paper surface throughout - no full-bleed colour bands, no seams.
-Section gaps are `clamp(5rem, 10vw, 8rem)`. Proof section CTA uses
-`PmqStartLink`; hero uses free-mock + courses browse (see above).
+## 7. Borders
 
-**Proof - "PMQ in 5 Days is live"** (`PmqLaunchProof.tsx`). Replaces
-`PmqLiveLamp` on Home. Centred Fraunces headline, one supporting line, one
-`PmqStartLink`; type is completely static. Four props from `brand/inspo/`
-(`hero-plane.png`, `hero-takeoff-clouds.svg`, `paper-airplane.svg`,
-`mailbox.svg`) drift on `useScroll` + `useTransform`, each on a different
-multiplier so they separate in depth. **Deliberately statistic-free** - a launch
-announcement carries no substantiation burden and nothing goes stale.
+Hairlines only: `border border-black/[0.08]` or `border-ink/10` to `border-ink/20`. On
+dark bands: `border-paper/10` to `border-paper/20`. Never 2px ink outlines.
 
-**Features - expanding syllabus slides** (`FeatureStack.tsx`,
-`ui/expand-cards.tsx`). Seven supplied 16:9 marketing slides from
-`public/Landing page/Learn the full syllabus/`; one quiet Figtree “What’s
-included” line sits above them (`text-ink/65`, not a display headline), with no
-overlay captions because the artwork contains its own copy. At both sizes a
-closed card is a labelled orange plate that crossfades into the artwork on
-open, so the collapsed deck reads as a contents list rather than cropped
-slivers - vertical spine labels on desktop, 44px rows on mobile. Desktop
-expands on hover/focus/click and the deck stays centred; mobile taps expand in
-place at the slides' exact 16:9, so nothing is letterboxed or cropped. Plate
-colour is `--orange` mixed 85% toward ink: full-strength orange only reaches
-3.8:1 against paper text, short of 4.5:1 at label size. Border, 1.25rem radius,
-cream and shadow match the Courses catalogue tiles. Pro-only media and the
-not-yet-live AI Pro slide retain tier qualifiers.
+## 8. Components: use the shared classes
 
-**Tier badges** - `pmq/tier-badge.tsx` is the single definition of
-`ProBadge` / `AiProBadge` / `BetaBadge` (rust). `PracticeGenerateHint.tsx`
-imports from there rather than keeping its own copies.
+All live in `src/components/ui/semantic.ts`. Import them. Don't hand-roll new button or
+card styles.
 
-**TrialQuiz** (`TrialQuiz.tsx`) - three real questions for guests, importing
-`pmq/PracticeQuiz.module.css` and `McqResponseFields` so it is visually the real
-practice console, not an approximation. Local state only: no fetch, no server
-action, no DB. `QuizRunner` is untouched - it needs
-auth and writes an attempt row, so it cannot run for a guest. After question 3
-the panel resolves into the signup CTA; there is no fourth question.
+**Buttons** (all flat, `rounded-xl`, `min-h-11`, press `active:scale-[0.98]`, gold
+focus ring):
 
-**Sly - one live window** (`SlyShowcase.tsx` + `SlyTutorWindow.tsx`). No scripted
-typing loop: the Mac window opens directly to three suggested questions and the
-real composer, backed by `lib/tutor/use-guest-sly-chat.ts` (shared with
-`GuestSlyPanel`). Remaining allowance is shown in the title bar; at the cap it
-resolves into the signup CTA, never an error. Signed-in visitors get a direct
-link into their course because the guest route rejects an authenticated session.
-The supplied `brand/sly/sly-tutor-portrait.png` is used for the quiet heading
-avatar and Mac title icon. The heading portrait is 48px on mobile and 64px from
-640px, with breakpoint-specific loose crops that preserve both ears; it and the
-badge sit above the nowrap “Try Sly now” title so the lockup remains one line at
-320px. The Mac title icon stays 20px. `AiTutorBadge` shares the exact matt-gold
-geometry and colour definition used by `AiProBadge`.
+| Class | Look | Use |
+|---|---|---|
+| `marketingActionTeal` / `stampCtaTealFlat` | Teal fill, paper text | Free-mock CTA ("Try the free PMQ mock") |
+| `marketingActionPrimary` / `stampCtaPrimary` | `action` fill, paper text | Main paid / signup CTA on marketing pages |
+| `marketingActionSecondary` / `stampCtaSecondary` | Cream fill, `ink/20` border | Secondary CTA ("Explore Courses") |
+| `productActionPrimary` | `action` fill, 13px bold | Primary action inside the app |
+| `productActionSecondary` | Paper fill, `ink/20` border | Secondary action inside the app |
+| `formActionPrimary` / `formActionSecondary` | Same, white-based | Auth and form screens |
+| `iconAction` | Transparent, 44px square | Icon buttons |
 
-**Floating glass header** - fixed inset rounded-2xl bar (`SiteHeader.tsx`): paper fill,
-backdrop-blur, thin `border-ink/25`. Brand lockup: Fraunces wordmark + fox mark.
-Controls are modern soft pills (`header-control.ts` / `SiteHeaderControls.tsx`),
-Wispr-inspired: rounded-full, sentence-case Figtree, flat fills with no glow
-shadow - snappy 150ms press scale. Primary CTA = solid orange; Courses = quiet
-bordered pill; icon chrome = transparent circles with ink hover wash. Stamp chips
-(`stamp-chip.tsx`) remain for marketing/page CTAs only. Guests: labeled **Courses**
-and **Sign up / Sign in** at all sizes. Signed-in users: icon-only soft pills
-at all sizes.
+Hero CTAs use sentence case, 13 to 14px, weight 600 (see `HERO_MOCK_CTA` in
+`HomeBrandHero.tsx`). **Rule: maximum two CTAs per section, one primary and one
+secondary.** The marketing classes still default to 11px uppercase; new work should
+follow the hero (sentence case) until the classes are unified.
 
-**Site footer (2026-07-16, flicker band 2026-07-23)** - full-bleed ink band; labeled footer `<nav>`;
-© + version overlaid on a cream flickering-grid spelling “Be Curious.”
-(`SiteFooter.tsx`, `FooterFlickerBand.tsx`, `ui/flickering-footer.tsx`). Reduced-motion freezes
-the grid (static paint, no RAF); animation pauses off-screen. Text mask is built once per
-resize/font - not per frame. Small accents on ink use `--orange-on-ink` / `--olive-on-ink` for AA.
+**Surfaces:**
 
-**Stamp CTAs** - primary enrol actions use `stampCtaPrimary` from `stamp-chip.ts`
-(hero copy, Meet Sly, about LinkedIn), not pill `.btn`. `PmqStartLink` appends
-the arrow - do not nest a second `CtaArrow`.
+| Class | Use |
+|---|---|
+| `productSurfaceOpaque` | Default card: lesson content, quiz cards, pricing cards |
+| `productSurface` / `productSurfaceQuiet` | Floating or glass panels over busy backgrounds |
+| `quietFormSurface` | Auth and form cards (white) |
+| `conversationSurface` | Sly chat panel |
+| `glassPanel`, `glassPanelSm` | Rare, decorative only |
+| `marketingStampSurface` | **Legacy. Don't use in new work** (hard shadow) |
 
-**Live quiz card** - interactive demo on the marketing page: question, four options,
-correct (olive) / incorrect (rust, shake), progress, explanation line.
-**2026-07-31:** Home now uses `TrialQuiz`, which borrows the real practice
-console's stylesheet instead of this bespoke card. `QuizDemo` stays in the repo,
-unmounted - see "Home sections" above.
+**Inputs:** `rounded-xl`, height 44px, 1px hairline border, 14px Figtree, 12px
+horizontal padding. On dark bands: `bg-paper/[0.08]`, `border-paper/20`.
 
-**About / content pages** - same paper scroll; Vision/Goal/Values as art+copy grids with
-thin-bordered illustration frames; Founder as a paper stamp panel (profile + copy +
-stamp CTAs), not a teal-deep band.
+**Quiz options:** full-width rounded cards with a hairline border; selected state uses
+a 1.5px inset orange ring; correct uses `olive`, incorrect uses `rust`, always paired
+with an icon or text so colour is never the only signal.
 
-## Background texture
+**Chips / tags:** `bg-ink/[0.06]`, `ink/60` text, 11px weight 650, radius 4px.
 
-- **Dot grid** - body-level `radial-gradient` via `--dot-grid` (emphasized ~0.16 opacity
-  ink dots on cream). Default surface for marketing + dashboard. Sections should
-  leave it transparent so dots read through.
-- **Film grain** - fixed, full-viewport `feTurbulence` SVG data-URI on `body::after`,
-  `mix-blend-mode: multiply`, ~5% opacity. Site-wide.
-- **Checkerboard accent** - sparingly as a strip accent only; never a dominant bg.
-  Do not use checker mastheads between marketing sections after the 2026-07 paper
-  restage.
+## 9. Illustration and mascot
 
-## What NOT to do
+- Characters: muted, editorial line art with flat fills from the palette (the animal
+  characters on Home). Use them as supporting art, never as the hero of a product
+  screen.
+- Sly the fox: follow `SLY_CHARACTER_BIBLE.md`. Sly appears in the tutor and coaching
+  surfaces, empty states and small moments, not as decoration everywhere.
+- No stock photos of people. No fake avatars or faces presented as real learners.
 
-- Don't reintroduce full-bleed colored section bands on landing/about/dashboard  - 
-  color goes in tickets, frames, and stamps on cream paper.
-- Don't soften the palette into generic SaaS purple/blue. Brand decision (2026-07-01)
-  was rejecting a safe/templated look; paper + stamps is the modern restage of that.
-- Don't replace flat illustrations with photoreal or 3D.
-- Don't turn gamification into badges/confetti-first - journey-path + quiz feedback.
+## 10. Motion
+
+- Framer Motion only. Short, purposeful: 150 to 300ms, `--ease-out-quint`.
+- Scroll reveal on section headers and card grids (`ScrollReveal`), small stagger.
+- Motion happens to objects, never to layout or text position after load.
+- Every animation has a `prefers-reduced-motion` fallback with the final state shown
+  immediately.
+- No scroll-jacking, no GSAP scrub, no confetti on routine actions.
+
+## 11. Accessibility
+
+- WCAG AA contrast. Use `action` (not `orange`) for white or paper text on orange.
+- Visible focus: `ring-2 ring-gold ring-offset-2`.
+- 44px minimum tap targets.
+- One H1 per page; headings in order.
+
+## 12. Checklist before shipping any UI
+
+1. Only Fraunces and Figtree.
+2. Only tokens from section 2.
+3. Buttons and surfaces come from `semantic.ts`.
+4. No hard offset shadows, 2px ink borders, rotations, tickets or stamps.
+5. At most two CTAs per section.
+6. Checked at 375px and desktop, light mode (and dark mode on app pages).
+7. Reduced motion respected.
