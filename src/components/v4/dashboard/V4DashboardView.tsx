@@ -5,6 +5,7 @@ import { DashboardHeader } from "@/components/v4/dashboard/DashboardHeader";
 import { ExamCard } from "@/components/v4/dashboard/ExamCard";
 import { ExamOutcome } from "@/components/v4/dashboard/ExamOutcome";
 import { PlanCard } from "@/components/v4/dashboard/PlanCard";
+import { SlyComposer } from "@/components/v4/dashboard/SlyComposer";
 import { ContinueCard } from "@/components/v4/dashboard/ContinueCard";
 import { WeekStrip } from "@/components/v4/dashboard/WeekStrip";
 import { trackV4DashboardViewed } from "@/lib/analytics/events";
@@ -72,7 +73,15 @@ export function V4DashboardSlowView({
 
   return (
     <div className="mt-4 grid gap-4 lg:grid-cols-2">
-      <PlanCard items={model.plan.items} tier={model.tier} />
+      {model.tier === "ai_pro" ? (
+        <SlyComposer
+          items={model.plan.items}
+          course={model.course}
+          daysUntilExam={model.plan.daysUntilExam}
+        />
+      ) : (
+        <PlanCard items={model.plan.items} tier={model.tier} />
+      )}
       <div className="grid gap-4">
         <ContinueCard continueStudy={model.continueStudy} />
         <WeekStrip days={model.week} />
@@ -117,7 +126,15 @@ export function V4DashboardView({
             />
           )}
           {!model.plan.examPassedPrompt ? (
-            <PlanCard items={model.plan.items} tier={model.tier} />
+            model.tier === "ai_pro" ? (
+              <SlyComposer
+                items={model.plan.items}
+                course={model.course}
+                daysUntilExam={model.plan.daysUntilExam}
+              />
+            ) : (
+              <PlanCard items={model.plan.items} tier={model.tier} />
+            )
           ) : null}
         </div>
         <div className="grid gap-4">

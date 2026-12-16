@@ -149,6 +149,8 @@ type StudyJourneyProps<TId extends string> = {
   openStageId?: TId;
   srTitle: string;
   renderChrome: (ctx: StudyJourneyChromeContext<TId>) => ReactNode;
+  /** Replaces the default wide column. v4 lessons use a 720px reading measure. */
+  contentClassName?: string;
   renderStage: (
     stageId: TId,
     helpers: {
@@ -196,6 +198,7 @@ export function StudyJourney<TId extends string>({
   srTitle,
   renderChrome,
   renderStage,
+  contentClassName = "mx-auto w-full min-w-0 max-w-wrap",
 }: StudyJourneyProps<TId>) {
   const [, startStageTransition] = useTransition();
   const stageIdsKey = stages.map((s) => s.id).join("|");
@@ -439,7 +442,7 @@ export function StudyJourney<TId extends string>({
       {chrome}
       <main className="w-full px-3 pb-28 pt-4 sm:px-5 sm:pb-24 sm:pt-6">
         <h1 className="sr-only">{srTitle}</h1>
-        <div className="mx-auto w-full min-w-0 max-w-wrap">
+        <div className={contentClassName}>
           {renderStage(currentId, { selectStage, jumpToStage })}
 
           {isLast ? (

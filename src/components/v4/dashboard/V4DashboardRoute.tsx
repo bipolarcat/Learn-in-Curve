@@ -8,7 +8,7 @@ import {
   V4DashboardFastView,
   V4DashboardSlowView,
 } from "@/components/v4/dashboard/V4DashboardView";
-import { V4Skeleton } from "@/components/v4/V4Skeleton";
+import { V4DashboardSlowSkeleton, V4Skeleton } from "@/components/v4/V4Skeleton";
 import { v4Page } from "@/lib/v4/ui";
 import { timed } from "@/lib/v4/server-timing";
 
@@ -44,14 +44,7 @@ export function V4DashboardRoute() {
       <Suspense fallback={<V4Skeleton className="h-40 w-full" />}>
         <FastSlot />
       </Suspense>
-      <Suspense
-        fallback={
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <V4Skeleton className="h-40 w-full" />
-            <V4Skeleton className="h-40 w-full" />
-          </div>
-        }
-      >
+      <Suspense fallback={<V4DashboardSlowSkeleton />}>
         <SlowSlot />
       </Suspense>
     </div>

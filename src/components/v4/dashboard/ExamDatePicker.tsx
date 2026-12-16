@@ -19,6 +19,7 @@ export function ExamDatePicker({
   const [pending, start] = useTransition();
 
   function save(next: string) {
+    const prev = value;
     setValue(next);
     setMsg(null);
     const fd = new FormData();
@@ -26,6 +27,7 @@ export function ExamDatePicker({
     start(async () => {
       const result = await saveExamDeadline(fd);
       if (!result.ok) {
+        setValue(prev);
         setMsg(result.error);
         return;
       }
@@ -42,7 +44,7 @@ export function ExamDatePicker({
       <input
         type="date"
         value={value}
-        disabled={pending}
+        aria-busy={pending}
         onChange={(e) => save(e.target.value)}
         className="min-h-11 w-full rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-3 text-sm text-[color:var(--v4-ink)]"
       />

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { LessonBody, PmqQuestion, PmqSection } from "@/types/pmq";
 import { LoPageHeader } from "@/components/pmq/LoPageHeader";
 import { V4StageBar } from "@/components/v4/V4StageBar";
+import { v4ReadingColumn } from "@/lib/v4/ui";
 import { LoOrientStage } from "@/components/pmq/LoOrientStage";
 import { LoLearnStage } from "@/components/pmq/LoLearnStage";
 import { LoApplyStage } from "@/components/pmq/LoApplyStage";
@@ -178,6 +179,7 @@ export function LoStudyJourney({
       onCheckpointContinue={goNextLo}
       showCheckpointContinueButton={false}
       srTitle={`LO ${loNumber}: ${loTitle}`}
+      contentClassName={v4App ? v4ReadingColumn : undefined}
       continueAsideFor={(currentId) =>
         currentId === "learn" ? <LearnBackToTopButton /> : null
       }

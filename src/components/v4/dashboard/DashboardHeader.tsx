@@ -41,7 +41,7 @@ export function DashboardHeader({
         <DashboardInboxBell seenAt={seenAt} />
         <Link
           href="/dashboard/you"
-          className={`flex size-11 items-center justify-center overflow-hidden rounded-full border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)] ${v4Press} ${v4Focus}`}
+          className={`flex size-11 items-center justify-center overflow-hidden rounded-full border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)] md:hidden ${v4Press} ${v4Focus}`}
           aria-label="You"
         >
           <AvatarImage avatarId={avatarId} size={44} />

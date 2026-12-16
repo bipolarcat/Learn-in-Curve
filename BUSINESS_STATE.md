@@ -67,6 +67,8 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-16** - LIC-244: v4 shell sidebar (260px, collapses, remembered per browser), AI Pro dashboard composer, command palette. Behind `v4_app`. `src/components/v4/`, `src/lib/v4/`.
+
 - **2026-12-13** - **v3.32** deployed (LIC-212): exam-date calendar on classic
   dashboard course cards portals above sibling cards.
 - **2026-12-13** - **v3.31** deployed (LIC-235): home founder strip hidden; refund

@@ -9,7 +9,7 @@ import {
   v4H1,
   v4Interactive,
   v4Muted,
-  v4Page,
+  v4Reading,
 } from "@/lib/v4/ui";
 import { v4LoHref } from "@/lib/v4/lo-href";
 import { firstMissingStageIndex } from "@/lib/v4/stage-signals";
@@ -44,7 +44,7 @@ export function V4CourseView({
   const guideHref = "/dashboard/course?tab=guide";
 
   return (
-    <div className={`${v4Page} min-w-0 overflow-x-hidden`}>
+    <div className={`${v4Reading} min-w-0 overflow-x-hidden`}>
       <h1 className={v4H1}>Course</h1>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Link

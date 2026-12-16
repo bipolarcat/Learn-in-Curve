@@ -1,4 +1,4 @@
-import { v4Card, v4Page } from "@/lib/v4/ui";
+import { v4Card, v4Page, v4Reading } from "@/lib/v4/ui";
 
 export function V4Skeleton({
   className = "",
@@ -80,9 +80,39 @@ export function V4YouSkeleton() {
   );
 }
 
-export function V4ListSkeleton() {
+export function V4DashboardSlowSkeleton() {
   return (
-    <div className={v4Page} aria-busy="true">
+    <div className="mt-4 grid gap-4 lg:grid-cols-2" aria-hidden>
+      <div className={`${v4Card} min-h-[16rem]`}>
+        <V4Skeleton className="h-6 w-24" />
+        <V4Skeleton className="mt-4 h-28 w-full" />
+        <div className="mt-3 flex gap-2">
+          <V4Skeleton className="h-11 w-28" />
+          <V4Skeleton className="h-11 w-32" />
+          <V4Skeleton className="h-11 w-28" />
+        </div>
+      </div>
+      <div className="grid gap-4">
+        <div className={v4Card}>
+          <V4Skeleton className="h-6 w-28" />
+          <V4Skeleton className="mt-4 h-11 w-48" />
+        </div>
+        <div className={v4Card}>
+          <V4Skeleton className="h-6 w-28" />
+          <div className="mt-4 grid grid-cols-7 gap-1.5">
+            {Array.from({ length: 7 }).map((_, i) => (
+              <V4Skeleton key={i} className="mx-auto size-9 rounded-full" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function V4ListSkeleton({ reading = false }: { reading?: boolean }) {
+  return (
+    <div className={reading ? v4Reading : v4Page} aria-busy="true">
       <span className="sr-only">Loading</span>
       <V4Skeleton className="h-8 w-40" />
       <div className={`${v4Card} mt-5`}>
@@ -99,7 +129,11 @@ export function skeletonForHref(href: string) {
   if (href.startsWith("/dashboard/you")) return <V4YouSkeleton />;
   if (
     href.startsWith("/dashboard/course") ||
-    href.startsWith("/courses/") ||
+    href.startsWith("/courses/")
+  ) {
+    return <V4ListSkeleton reading />;
+  }
+  if (
     href.startsWith("/dashboard/practice") ||
     href.startsWith("/dashboard/sly")
   ) {

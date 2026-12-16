@@ -11,6 +11,7 @@ import {
 } from "@/components/pmq/CheckpointGateHint";
 import { LoPageHeader } from "@/components/pmq/LoPageHeader";
 import { V4StageBar } from "@/components/v4/V4StageBar";
+import { v4ReadingColumn } from "@/lib/v4/ui";
 import { LoApplyStage } from "@/components/pmq/LoApplyStage";
 import { LoOrientStage } from "@/components/pmq/LoOrientStage";
 import { Lo1CoreContentStudy } from "@/components/pmq/Lo1CoreContentStudy";
@@ -222,6 +223,7 @@ export function PfqObjectiveLessonView({
       onCheckpointContinue={goNext}
       showCheckpointContinueButton={false}
       srTitle={`LO ${lesson.objective_number}: ${lesson.title}`}
+      contentClassName={v4App ? v4ReadingColumn : undefined}
       renderChrome={(ctx) =>
         v4App ? (
           <V4StageBar

@@ -13,8 +13,15 @@ export const v4Interactive = `${v4Press} ${v4Hover} ${v4Focus}`;
 export const v4Page =
   "mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:max-w-4xl";
 
+/** Course tab and other calm reading pages (about 720px). */
+export const v4Reading =
+  "mx-auto w-full max-w-[720px] px-4 py-5 sm:px-6 sm:py-8";
+
+/** Lesson body inside the existing page padding. */
+export const v4ReadingColumn = "mx-auto w-full min-w-0 max-w-[720px]";
+
 export const v4Card =
-  "rounded-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)] p-4 shadow-[var(--v4-shadow-soft)] sm:p-5";
+  "rounded-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)] p-4 sm:p-5";
 
 export const v4CardQuiet =
   "rounded-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] p-4 sm:p-5";

@@ -16,9 +16,11 @@ import { v4Focus, v4Press } from "@/lib/v4/ui";
 export function V4NavLink({
   item,
   variant,
+  iconOnly = false,
 }: {
   item: V4NavItem;
   variant: "tab" | "rail";
+  iconOnly?: boolean;
 }) {
   const pathname = usePathname();
   const { setPendingHref } = useNavPending();
@@ -33,7 +35,12 @@ export function V4NavLink({
       }}
       className={variant === "rail" ? "block" : undefined}
     >
-      <V4NavLinkFace item={item} variant={variant} pathname={pathname} />
+      <V4NavLinkFace
+        item={item}
+        variant={variant}
+        pathname={pathname}
+        iconOnly={iconOnly}
+      />
     </Link>
   );
 }
@@ -42,10 +49,12 @@ function V4NavLinkFace({
   item,
   variant,
   pathname,
+  iconOnly,
 }: {
   item: V4NavItem;
   variant: "tab" | "rail";
   pathname: string | null;
+  iconOnly: boolean;
 }) {
   const { pending } = useLinkStatus();
   const { pendingHref } = useNavPending();
@@ -60,7 +69,9 @@ function V4NavLinkFace({
       aria-current={active ? "page" : undefined}
       className={
         variant === "rail"
-          ? `flex min-h-11 items-center gap-2.5 rounded-[var(--v4-radius-button)] px-3 text-sm font-semibold ${v4Press} ${v4Focus} ${
+          ? `flex min-h-11 items-center rounded-[var(--v4-radius-button)] text-sm font-semibold ${v4Press} ${v4Focus} ${
+              iconOnly ? "size-11 justify-center" : "gap-2.5 px-3"
+            } ${
               active
                 ? "bg-[color:var(--v4-ground)] text-[color:var(--v4-green)]"
                 : "text-[color:var(--v4-ink)] hover:bg-[color:color-mix(in_srgb,var(--v4-ground)_70%,transparent)]"
@@ -98,7 +109,13 @@ function V4NavLinkFace({
           aria-hidden
         />
       )}
-      <span className={isSlyTab ? "mt-0.5" : undefined}>{item.label}</span>
+      <span
+        className={
+          iconOnly ? "sr-only" : isSlyTab ? "mt-0.5" : undefined
+        }
+      >
+        {item.label}
+      </span>
     </span>
   );
 }
