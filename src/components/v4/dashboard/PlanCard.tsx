@@ -13,7 +13,7 @@ export function PlanCard({
   tier: SlyPlanTier;
 }) {
   return (
-    <section className={v4Card}>
+    <section className={`${v4Card} min-h-[16rem]`}>
       <h2 className="font-[family-name:var(--v4-font-display)] text-xl font-extrabold text-[color:var(--v4-ink)]">
         Today
       </h2>

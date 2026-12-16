@@ -50,6 +50,21 @@ export function getDisplayFirstName(opts: {
   return resolveFirstName(opts) ?? "You";
 }
 
+/** Sidebar and account label: first and last when both exist. */
+export function getDisplayFullName(opts: {
+  profileFirstName?: string | null;
+  profileLastName?: string | null;
+  user?: UserLike | null;
+}): string {
+  const first = resolveFirstName({
+    profileFirstName: opts.profileFirstName,
+    user: opts.user,
+  });
+  const last = asTrimmedString(opts.profileLastName ?? null);
+  if (first && last) return `${first} ${last}`;
+  return first ?? "You";
+}
+
 /** Dashboard greeting - first visit vs returning (any LO completed). */
 export function getWelcomeEyebrow(opts: {
   profileFirstName?: string | null;

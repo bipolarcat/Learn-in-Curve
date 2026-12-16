@@ -1,4 +1,5 @@
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
+import { DEFAULT_AVATAR_ID } from "@/lib/avatars";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 import { loadV4ShellData } from "@/lib/v4/shell-data";
 import { V4FlagProvider } from "@/components/v4/V4FlagContext";
@@ -29,7 +30,14 @@ export async function V4RootChrome({
         enabled={Boolean(shell)}
         courses={shell?.courses ?? []}
         activeSlug={shell?.activeSlug ?? null}
-        examDate={shell?.examDate ?? null}
+        sidebarCollapsed={shell?.sidebarCollapsed ?? false}
+        learner={
+          shell?.learner ?? {
+            name: "You",
+            avatarId: DEFAULT_AVATAR_ID,
+            slyUnlocked: false,
+          }
+        }
       >
         {children}
       </V4ShellGate>

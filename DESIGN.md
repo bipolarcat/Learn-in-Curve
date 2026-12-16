@@ -20,8 +20,12 @@ orange `#D5501F`, action `#A83B14`, peach `#F7A06E`, ink `#1E1713`, green `#2F5D
 fonts: Inter Tight 800, Inter, JetBrains Mono, Fraunces wordmark; motion: press 100ms,
 menus 200ms, `--v4-ease` cubic-bezier 0.22, 1, 0.36, 1). Shared tappable class:
 `v4Interactive` in `src/lib/v4/ui.ts` (hover, press scale 0.98, gold/orange focus ring).
-Overlays (course sheet, popover, toasts) mount in `#v4-portal-root` inside `[data-v4]`,
-`z-[80]` / `z-[81]`, above the tab bar (`z-50`).
+v4 cards are a hairline sage border with no drop shadow. The desktop sidebar is 260px
+of sage, collapsing to a 68px icon rail (button and Cmd/Ctrl+B). The choice is the
+`v4_sidebar` cookie, per browser. Course and lesson reading columns cap at 720px.
+Overlays (course sheet, popover, toasts, command palette) mount in `#v4-portal-root`
+inside `[data-v4]`. Menus are `z-[80]` / `z-[81]`, the palette is `z-[90]`, above the
+tab bar (`z-50`).
 **Mock exam skin (`v4_mock`, off by default):** same PMQ/PFQ mock components, visual only.
 Opt-in via `.v4Root` / `data-v4-mock` in `MockExamRunner.module.css` (sage surfaces, Inter
 stack, JetBrains Mono timer chip). Timed mock hides rail, tab bar and toasts. Free mock

@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { DesktopRail } from "@/components/v4/DesktopRail";
 import { TabBar } from "@/components/v4/TabBar";
 import { MobileSwitcherSlot } from "@/components/v4/MobileSwitcherSlot";
 import { NavPendingProvider, useNavPending } from "@/components/v4/nav-pending";
+import { V4_NAV_ITEMS } from "@/components/v4/nav-items";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
+import { V4CommandPalette } from "@/components/v4/V4CommandPalette";
 import { V4PortalTarget } from "@/components/v4/v4-portal";
 import { skeletonForHref } from "@/components/v4/V4Skeleton";
 import { V4Toaster } from "@/components/v4/V4Toaster";
@@ -16,26 +18,68 @@ import {
   courseSlugFromPathname,
   type OwnedCourseOption,
 } from "@/lib/v4/active-course";
+import type { V4ShellLearner } from "@/lib/v4/shell-data";
+import { writeSidebarCollapsed } from "@/lib/v4/sidebar-pref";
 
 type AppShellProps = {
   children: React.ReactNode;
   courses: OwnedCourseOption[];
   activeSlug: string | null;
-  examDate: string | null;
+  sidebarCollapsed: boolean;
+  learner: V4ShellLearner;
 };
 
 function ShellBody({
   children,
   courses,
   activeSlug,
-  examDate,
+  sidebarCollapsed,
+  learner,
 }: AppShellProps) {
   const { pendingHref } = useNavPending();
   const { v4Mock } = useV4Flags();
   const pathname = usePathname();
+  const router = useRouter();
   const inTimedMock = /\/mock(\/|$)/.test(pathname ?? "");
   /** Full-screen timed mock when Phase 3 skin is on (LIC-224). */
   const focusMock = v4Mock && inTimedMock;
+  const [collapsed, setCollapsed] = useState(sidebarCollapsed);
+  const collapsedRef = useRef(collapsed);
+  collapsedRef.current = collapsed;
+
+  useEffect(() => {
+    setCollapsed(sidebarCollapsed);
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    for (const item of V4_NAV_ITEMS) {
+      router.prefetch(item.href);
+    }
+  }, [router]);
+
+  const toggleSidebar = useCallback(() => {
+    const next = !collapsedRef.current;
+    collapsedRef.current = next;
+    setCollapsed(next);
+    writeSidebarCollapsed(next);
+  }, []);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (focusMock) return;
+      if (event.altKey || event.shiftKey || event.repeat) return;
+      if (!(event.metaKey || event.ctrlKey)) return;
+      if (event.key.toLowerCase() !== "b") return;
+      const target = event.target;
+      if (target instanceof HTMLElement && target.isContentEditable) {
+        return;
+      }
+      event.preventDefault();
+      toggleSidebar();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focusMock, toggleSidebar]);
 
   useEffect(() => {
     const slug = courseSlugFromPathname(pathname);
@@ -53,7 +97,9 @@ function ShellBody({
           <DesktopRail
             courses={courses}
             activeSlug={activeSlug}
-            examDate={examDate}
+            collapsed={collapsed}
+            onToggle={toggleSidebar}
+            learner={learner}
           />
         )}
         <div className="flex min-w-0 flex-1 flex-col">
@@ -76,6 +122,7 @@ function ShellBody({
         </div>
         {focusMock ? null : <TabBar />}
         {focusMock ? null : <V4Toaster />}
+        {focusMock ? null : <V4CommandPalette activeSlug={activeSlug} />}
       </V4PortalTarget>
     </div>
   );
