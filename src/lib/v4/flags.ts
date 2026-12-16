@@ -9,6 +9,8 @@
  * - `V4_APP_DEFAULT`: `off` | `on`. `on` at switch-over.
  * - `V4_MOCK_USER_IDS` / `V4_MOCK_DEFAULT`: same pattern for the Phase 3 mock
  *   reskin. `v4_mock` is only ever true when `v4_app` is also true.
+ * - `V4_SLY_USER_IDS` / `V4_SLY_DEFAULT`: Sly coach (LIC-245). `v4_sly` is
+ *   only ever true when `v4_app` is also true. Default off.
  *
  * Exam-week guard: when the default is on, a learner whose exam date is within
  * 7 days stays on the old UI unless they set cookie `lic_v4_optin=1`.
@@ -33,6 +35,8 @@ export type V4FlagEnv = {
   V4_APP_DEFAULT?: string;
   V4_MOCK_USER_IDS?: string;
   V4_MOCK_DEFAULT?: string;
+  V4_SLY_USER_IDS?: string;
+  V4_SLY_DEFAULT?: string;
 };
 
 function parseIdList(raw: string | undefined): Set<string> {
@@ -115,4 +119,35 @@ export function isV4Mock(
   if (user?.id && allowlist.has(user.id)) return true;
 
   return isDefaultOn(env.V4_MOCK_DEFAULT);
+}
+
+/**
+ * Cheap check: could this user have `v4_sly` without reading profile or
+ * cookies? False means the caller must not do any Sly work.
+ */
+export function v4SlyPossiblyOn(
+  userId: string | null | undefined,
+  env: V4FlagEnv = process.env as V4FlagEnv,
+): boolean {
+  if (!userId) return false;
+  if (parseIdList(env.V4_SLY_USER_IDS).has(userId)) return true;
+  return isDefaultOn(env.V4_SLY_DEFAULT);
+}
+
+/**
+ * Sly coach (LIC-245). Requires `v4_app` first. Default off.
+ */
+export function isV4Sly(
+  user: V4FlagUser | null | undefined,
+  profile: V4FlagProfile | null | undefined,
+  cookies: V4CookieStore,
+  env: V4FlagEnv = process.env as V4FlagEnv,
+  now: Date = new Date(),
+): boolean {
+  if (!isV4App(user, profile, cookies, env, now)) return false;
+
+  const allowlist = parseIdList(env.V4_SLY_USER_IDS);
+  if (user?.id && allowlist.has(user.id)) return true;
+
+  return isDefaultOn(env.V4_SLY_DEFAULT);
 }

@@ -1,7 +1,11 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getUserProfile } from "@/lib/profile";
 import { getSlyEntitlement } from "@/lib/pmq/queries";
 import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
+import { slyCoachSystemPrompt } from "@/lib/sly/coach-turn";
+import { isV4Sly, v4SlyPossiblyOn } from "@/lib/v4/flags";
 import { streamTutorModel } from "@/lib/tutor/callTutorModel";
 import { buildSystemPrompt } from "@/lib/tutor/buildSystemPrompt";
 import {
@@ -210,13 +214,30 @@ export async function POST(request: Request) {
     }
 
     const loObjective = loadLoContent(loNumber)?.lo_code ?? `LO${loNumber}`;
-    const systemPrompt = buildSystemPrompt({
+    let systemPrompt = buildSystemPrompt({
       loNumber,
       weakAreas,
       recentMistakes,
       spacedReview,
       examPace,
     });
+
+    // LIC-245: coach prompt and mastery job only when v4_sly can be on.
+    // Default off does no profile read and leaves this prompt unchanged.
+    if (v4SlyPossiblyOn(user.id)) {
+      const cookieStore = await cookies();
+      const profile = await getUserProfile(supabase, user);
+      if (isV4Sly(user, profile, cookieStore)) {
+        const coachPrompt = await slyCoachSystemPrompt({
+          supabase,
+          userId: user.id,
+          courseId,
+          loNumber,
+          feature: entitlement?.feature ?? null,
+        });
+        if (coachPrompt) systemPrompt = coachPrompt;
+      }
+    }
 
     const prior = history
       .filter((m) => m.learning_objective !== COURSE_COMPLETION_LO)

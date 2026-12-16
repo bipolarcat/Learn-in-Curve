@@ -1,0 +1,114 @@
+/**
+ * Builds the v4 Sly coach prompt for one turn (LIC-245).
+ * Caller must already know `v4_sly` is on. Returns null on failure so the
+ * existing tutor prompt can stay in place.
+ */
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { loNumberFromLabel } from "@/lib/pmq/lo-number";
+import { createServiceClient } from "@/lib/supabase/admin";
+import { loadLoContent } from "@/lib/tutor/loadLoContent";
+import { buildSlyCoachPrompt } from "@/lib/sly/coach-prompt";
+import {
+  buildContextPack,
+  licLoFromUnknown,
+  type ContextPackMastery,
+} from "@/lib/sly/context-pack";
+import type { MasteryBand } from "@/lib/sly/mastery";
+import { runMasteryJob } from "@/lib/sly/mastery-job";
+
+const QUESTION_ID_LIMIT = 12;
+
+const BANDS = new Set<MasteryBand>([
+  "not_started",
+  "weak",
+  "shaky",
+  "strong",
+]);
+
+async function readLoMastery(
+  supabase: SupabaseClient,
+  userId: string,
+  courseId: string,
+  loNumber: number,
+): Promise<ContextPackMastery | null> {
+  const { data, error } = await supabase
+    .from("learner_lo_mastery")
+    .select("lo_number, score, band, item_count")
+    .eq("user_id", userId)
+    .eq("course_id", courseId)
+    .eq("lo_number", loNumber)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const band = data.band as MasteryBand;
+  if (!BANDS.has(band)) return null;
+  return {
+    loNumber: data.lo_number as number,
+    score: data.score as number,
+    band,
+    itemCount: data.item_count as number,
+  };
+}
+
+async function listQuestionIds(
+  supabase: SupabaseClient,
+  courseId: string,
+  loNumber: number,
+): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("questions")
+    .select("id, learning_objective")
+    .eq("course_id", courseId);
+  if (error) {
+    console.error("sly question ids:", error.message);
+    return [];
+  }
+  const ids: string[] = [];
+  for (const row of data ?? []) {
+    if (loNumberFromLabel(row.learning_objective) !== loNumber) continue;
+    ids.push(String(row.id));
+    if (ids.length >= QUESTION_ID_LIMIT) break;
+  }
+  return ids;
+}
+
+export async function slyCoachSystemPrompt(input: {
+  supabase: SupabaseClient;
+  userId: string;
+  courseId: string;
+  loNumber: number;
+  feature: string | null | undefined;
+}): Promise<string | null> {
+  try {
+    let admin: SupabaseClient | null = null;
+    try {
+      admin = createServiceClient();
+    } catch {
+      admin = null;
+    }
+    await runMasteryJob({
+      supabase: input.supabase,
+      userId: input.userId,
+      feature: input.feature,
+      v4Sly: true,
+      admin,
+    });
+    const lo = licLoFromUnknown(loadLoContent(input.loNumber));
+    const [mastery, questionIds] = await Promise.all([
+      readLoMastery(
+        input.supabase,
+        input.userId,
+        input.courseId,
+        input.loNumber,
+      ),
+      listQuestionIds(input.supabase, input.courseId, input.loNumber),
+    ]);
+    return buildSlyCoachPrompt(
+      buildContextPack({ lo, mastery, questionIds }),
+    );
+  } catch (err) {
+    console.error("sly coach prompt:", err);
+    return null;
+  }
+}
