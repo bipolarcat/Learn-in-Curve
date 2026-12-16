@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { slyComposerChips } from "@/lib/v4/composer-chips";
-import type { SlyPlanCourse, SlyPlanItem } from "@/lib/v4/sly-plan";
-import { v4CardQuiet, v4Focus, v4Press } from "@/lib/v4/ui";
+import {
+  examWeekPlanNote,
+  type SlyPlanCourse,
+  type SlyPlanItem,
+} from "@/lib/v4/sly-plan";
+import { v4CardQuiet, v4Focus, v4Muted, v4Press } from "@/lib/v4/ui";
 
 /**
  * AI Pro home. Until the coach ships, the field opens today's Sly.
@@ -13,10 +17,12 @@ export function SlyComposer({
   items,
   course,
   daysUntilExam,
+  examWeek = false,
 }: {
   items: SlyPlanItem[];
   course: SlyPlanCourse;
   daysUntilExam: number | null;
+  examWeek?: boolean;
 }) {
   const chips = slyComposerChips(items, { course, daysUntilExam });
 
@@ -28,6 +34,9 @@ export function SlyComposer({
       >
         What shall we work on today?
       </Link>
+      {examWeek ? (
+        <p className={`${v4Muted} mt-3`}>{examWeekPlanNote(course)}</p>
+      ) : null}
       {chips.length > 0 ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {chips.map((chip) => (

@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { ExamDatePicker } from "@/components/v4/dashboard/ExamDatePicker";
 import { v4Card, v4Muted } from "@/lib/v4/ui";
-import type { SlyPlanCourse } from "@/lib/v4/sly-plan";
+import {
+  examWeekDashboardCopy,
+  isExamWeekDays,
+  type SlyPlanCourse,
+} from "@/lib/v4/sly-plan";
 
 function formatExamDate(iso: string): string {
   const d = new Date(`${iso}T12:00:00`);
@@ -56,6 +60,9 @@ export function ExamCard({
         {examDate ? formatExamDate(examDate) : "When is your exam?"}
       </button>
       {open ? <ExamDatePicker examDate={examDate} compact /> : null}
+      {isExamWeekDays(daysUntilExam) ? (
+        <p className={`${v4Muted} mt-3`}>{examWeekDashboardCopy(course)}</p>
+      ) : null}
       <p className="mt-4 text-sm font-medium text-[color:var(--v4-ink)]">
         {sealedCount} of {totalLos} {unit} sealed
         {needWorkCount > 0 ? ` · ${needWorkCount} need work` : ""}

@@ -1,4 +1,8 @@
-import type { SlyPlanCourse, SlyPlanItem } from "@/lib/v4/sly-plan";
+import {
+  isExamWeekDays,
+  type SlyPlanCourse,
+  type SlyPlanItem,
+} from "@/lib/v4/sly-plan";
 
 export type SlyComposerChip = {
   label: string;
@@ -58,9 +62,7 @@ function chipLabel(
   }
   if (item.rule === "mock") {
     const days = opts.daysUntilExam;
-    if (days == null || days < 0) return "Sit a mock";
-    if (days === 0) return "Mock today";
-    if (days === 1) return "Mock in 1 day";
+    if (days == null || days < 0 || isExamWeekDays(days)) return "Sit a mock";
     return `Mock in ${days} days`;
   }
   if (item.rule === "command_words") return "Command words";
