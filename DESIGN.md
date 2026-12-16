@@ -30,6 +30,9 @@ tab bar (`z-50`).
 Opt-in via `.v4Root` / `data-v4-mock` in `MockExamRunner.module.css` (sage surfaces, Inter
 stack, JetBrains Mono timer chip). Timed mock hides rail, tab bar and toasts. Free mock
 stays on the cream look. Flag off is pixel-identical to today.
+PWA install (LIC-238, `v4_app` only): manifest theme colour forest `#0F3A27`,
+splash and offline background off-white `#FAFAF7`. Flag off adds no manifest link,
+service worker or prompt.
 Until `v4_app` is on
 for everyone and this file is rewritten, the live cream site below stays the standard for
 the public site and for signed-in users with the flag off.

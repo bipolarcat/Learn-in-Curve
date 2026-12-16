@@ -38,6 +38,7 @@ import {
 import { LO_STAGE_COUNT } from "@/lib/pmq/lo-stages";
 import { countDueRetries } from "@/lib/v4/mistakes-deck-sync";
 import { daysUntilExamDate } from "@/lib/v4/flags";
+import { loadHomeScreenPromptEligible } from "@/lib/v4/home-screen-prompt";
 import { timed } from "@/lib/v4/server-timing";
 
 export type V4ContinueState = {
@@ -67,6 +68,8 @@ export type V4DashboardSlowModel = {
   plan: SlyPlanResult;
   week: WeekStripDay[];
   continueStudy: V4ContinueState;
+  /** True after a second study day. The card still hides once dismissed. */
+  showHomeScreenPrompt: boolean;
 };
 
 export type V4DashboardModel = V4DashboardFastModel &
@@ -153,17 +156,17 @@ export async function loadV4DashboardSlow(
     const course = courseKind(shell.activeSlug);
 
     if (course === "pfq") {
-      const [tier, card, scores, stats, retriesDueCount] = await timed(
-        "dashboard.slow.pfq.parallel",
-        () =>
+      const [tier, card, scores, stats, retriesDueCount, showHomeScreenPrompt] =
+        await timed("dashboard.slow.pfq.parallel", () =>
           Promise.all([
             getPfqTier(supabase, user.id),
             getPfqDashboardCardState(user.id),
             getPfqObjectiveQuizScores(supabase, user.id),
             getUserCourseStats(supabase, user.id, PFQ_COURSE_ID),
             countDueRetries(supabase, user.id, "pfq"),
+            loadHomeScreenPromptEligible(supabase, user.id),
           ]),
-      );
+        );
 
       const stageReachedByLo: Record<number, number> = {};
       for (let n = 1; n <= 10; n += 1) {
@@ -228,21 +231,31 @@ export async function loadV4DashboardSlow(
           currentStreak: stats.current_streak,
         }),
         continueStudy,
+        showHomeScreenPrompt,
       };
     }
 
-    const [sections, completedIds, stageMap, scores, stats, tier, retriesDueCount] =
-      await timed("dashboard.slow.pmq.parallel", () =>
-        Promise.all([
-          getPmqSections(supabase),
-          getCompletedSectionIds(supabase, user.id),
-          getLoStageReachedMap(supabase, user.id),
-          getPmqLoQuizScores(supabase, user.id),
-          getUserCourseStats(supabase, user.id),
-          getPmqTier(supabase, user.id),
-          countDueRetries(supabase, user.id, "pmq"),
-        ]),
-      );
+    const [
+      sections,
+      completedIds,
+      stageMap,
+      scores,
+      stats,
+      tier,
+      retriesDueCount,
+      showHomeScreenPrompt,
+    ] = await timed("dashboard.slow.pmq.parallel", () =>
+      Promise.all([
+        getPmqSections(supabase),
+        getCompletedSectionIds(supabase, user.id),
+        getLoStageReachedMap(supabase, user.id),
+        getPmqLoQuizScores(supabase, user.id),
+        getUserCourseStats(supabase, user.id),
+        getPmqTier(supabase, user.id),
+        countDueRetries(supabase, user.id, "pmq"),
+        loadHomeScreenPromptEligible(supabase, user.id),
+      ]),
+    );
 
     const sealedLoNumbers = sections
       .filter((s) => completedIds.includes(s.id))
@@ -307,6 +320,7 @@ export async function loadV4DashboardSlow(
         currentStreak: stats.current_streak,
       }),
       continueStudy,
+      showHomeScreenPrompt,
     };
   });
 }

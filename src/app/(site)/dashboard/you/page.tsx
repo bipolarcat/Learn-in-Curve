@@ -17,6 +17,7 @@ import { JoinWaitlistButton } from "@/components/pmq/JoinWaitlistButton";
 import { PFQ_AI_PRO_NOTIFY_KEY } from "@/lib/notify/lists";
 import { SendFeedbackButton } from "@/components/SendFeedbackButton";
 import { SignOutButton } from "@/components/SignOutButton";
+import { AddToHomeSection } from "@/components/v4/pwa/AddToHomeSection";
 import { ThemeChoiceRow } from "@/components/v4/you/ThemeChoiceRow";
 import { parseThemeChoice } from "@/lib/theme-routes";
 import { ExamDatePicker } from "@/components/v4/dashboard/ExamDatePicker";
@@ -88,6 +89,8 @@ export default async function V4YouPage() {
         <p className={`${v4Muted} mt-1`}>Exam date for this account</p>
         <ExamDatePicker examDate={profile.target_exam_date} compact />
       </section>
+
+      <AddToHomeSection />
 
       <section className={`${v4Card} mt-4`}>
         <h2 className="font-[family-name:var(--v4-font-display)] text-lg font-extrabold">

@@ -7,6 +7,9 @@ import { V4FlagProvider } from "@/components/v4/V4FlagContext";
 import { V4AnalyticsPerson } from "@/components/v4/V4AnalyticsPerson";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
+import { v4PwaMetadata } from "@/lib/v4/pwa-document";
+
+export const generateMetadata = v4PwaMetadata;
 
 export default async function CoursesLayout({
   children,

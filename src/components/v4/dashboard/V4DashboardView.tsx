@@ -8,6 +8,7 @@ import { PlanCard } from "@/components/v4/dashboard/PlanCard";
 import { SlyComposer } from "@/components/v4/dashboard/SlyComposer";
 import { ContinueCard } from "@/components/v4/dashboard/ContinueCard";
 import { WeekStrip } from "@/components/v4/dashboard/WeekStrip";
+import { PwaHomePrompt } from "@/components/v4/pwa/PwaHomePrompt";
 import { trackV4DashboardViewed } from "@/lib/analytics/events";
 import { v4Page } from "@/lib/v4/ui";
 import type {
@@ -59,34 +60,42 @@ export function V4DashboardSlowView({
     });
   }, [model.course, model.tier, model.plan.state]);
 
+  const prompt = <PwaHomePrompt eligible={model.showHomeScreenPrompt} />;
+
   if (model.plan.examPassedPrompt) {
     return (
+      <>
+        {prompt}
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="hidden lg:block" />
+          <div className="grid gap-4">
+            <ContinueCard continueStudy={model.continueStudy} />
+            <WeekStrip days={model.week} />
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {prompt}
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <div className="hidden lg:block" />
+        {model.tier === "ai_pro" ? (
+          <SlyComposer
+            items={model.plan.items}
+            course={model.course}
+            daysUntilExam={model.plan.daysUntilExam}
+          />
+        ) : (
+          <PlanCard items={model.plan.items} tier={model.tier} />
+        )}
         <div className="grid gap-4">
           <ContinueCard continueStudy={model.continueStudy} />
           <WeekStrip days={model.week} />
         </div>
       </div>
-    );
-  }
-
-  return (
-    <div className="mt-4 grid gap-4 lg:grid-cols-2">
-      {model.tier === "ai_pro" ? (
-        <SlyComposer
-          items={model.plan.items}
-          course={model.course}
-          daysUntilExam={model.plan.daysUntilExam}
-        />
-      ) : (
-        <PlanCard items={model.plan.items} tier={model.tier} />
-      )}
-      <div className="grid gap-4">
-        <ContinueCard continueStudy={model.continueStudy} />
-        <WeekStrip days={model.week} />
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -109,6 +118,7 @@ export function V4DashboardView({
           avatarId={model.profile.avatar_id}
         />
       )}
+      <PwaHomePrompt eligible={model.showHomeScreenPrompt} />
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <div className="grid gap-4">
           {model.plan.examPassedPrompt ? (
