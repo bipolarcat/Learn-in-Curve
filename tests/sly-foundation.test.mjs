@@ -9,6 +9,8 @@ import {
 } from "../src/lib/sly/context-pack.ts";
 import {
   aggregateMastery,
+  MASTERY_REFRESH_MS,
+  masteryComputedAtIsFresh,
   masteryJobShouldRun,
   writeLearnerMastery,
 } from "../src/lib/sly/mastery.ts";
@@ -18,9 +20,14 @@ import {
   recallAttemptToAnswer,
 } from "../src/lib/sly/mastery-job.ts";
 import {
+  createCoachReplyBuffer,
+  loadBankQuestionForCard,
   parseQuestionCards,
+  QUESTION_CARD_FALLBACK,
   renderQuestionCard,
   renderQuestionCardText,
+  resolveCoachAssistantReply,
+  visibleCoachChunk,
 } from "../src/lib/sly/question-card.ts";
 
 const COURSE = "11111111-1111-1111-1111-111111111111";
@@ -322,4 +329,193 @@ test("a question card renders the real bank question and drops other LOs", () =>
     parseQuestionCards('{"card": "note", "question_id": "q-real"}'),
     [],
   );
+});
+
+test("mastery job skips a profile under 15 minutes old and runs otherwise", () => {
+  const now = Date.parse("2026-12-16T12:00:00.000Z");
+  const fresh = new Date(now - MASTERY_REFRESH_MS + 1).toISOString();
+  const boundary = new Date(now - MASTERY_REFRESH_MS).toISOString();
+  const older = new Date(now - MASTERY_REFRESH_MS - 1).toISOString();
+
+  assert.equal(masteryComputedAtIsFresh(null, now), false);
+  assert.equal(masteryComputedAtIsFresh("", now), false);
+  assert.equal(masteryComputedAtIsFresh("not-a-date", now), false);
+  assert.equal(masteryComputedAtIsFresh(fresh, now), true);
+  assert.equal(masteryComputedAtIsFresh(boundary, now), false);
+  assert.equal(masteryComputedAtIsFresh(older, now), false);
+  // A future timestamp is not "under 15 minutes old", so the job still runs.
+  assert.equal(
+    masteryComputedAtIsFresh(new Date(now + 1000).toISOString(), now),
+    false,
+  );
+});
+
+const CARD_JSON = '{"card": "question", "question_id": "q-real"}';
+
+test("coach chat streams the bank question and never the card JSON", async () => {
+  const chunks = ['{"card": "question",', ' "question_id": "q-real"}'];
+  const buffer = createCoachReplyBuffer();
+  const live = [];
+  for (const chunk of chunks) {
+    const text = visibleCoachChunk(true, buffer, chunk);
+    if (text) live.push(text);
+  }
+  assert.deepEqual(live, []);
+  assert.equal(buffer.isHolding(), true);
+
+  const bank = {
+    id: "q-real",
+    loNumber: 1,
+    prompt: "Which life cycle finishes one phase before the next starts?",
+    options: ["Linear", "Iterative"],
+    correctAnswer: "hidden",
+  };
+  const saved = await resolveCoachAssistantReply({
+    modelText: CARD_JSON,
+    courseId: COURSE,
+    loNumber: 1,
+    loadQuestion: async (questionId) => {
+      assert.equal(questionId, "q-real");
+      return bank;
+    },
+  });
+  assert.equal(saved, renderQuestionCardText(renderQuestionCard(
+    { card: "question", question_id: "q-real" },
+    bank,
+    1,
+  )));
+  assert.match(saved, /A\. Linear/);
+  assert.doesNotMatch(saved, /question_id/);
+  assert.doesNotMatch(saved, /\{/);
+  assert.doesNotMatch(saved, /hidden/);
+
+  // The route sends this string as the only chunk, then saves it.
+  live.push(saved);
+  assert.equal(live.join(""), saved);
+});
+
+test("a card id outside this course and LO is a fallback, never JSON", async () => {
+  const wrongLo = await resolveCoachAssistantReply({
+    modelText: CARD_JSON,
+    courseId: COURSE,
+    loNumber: 1,
+    loadQuestion: async () => ({
+      id: "q-real",
+      loNumber: 2,
+      prompt: "Governance structures only",
+      options: ["A"],
+    }),
+  });
+  assert.equal(wrongLo, QUESTION_CARD_FALLBACK);
+  assert.doesNotMatch(wrongLo, /question_id/);
+  assert.doesNotMatch(wrongLo, /\{/);
+
+  const missing = await resolveCoachAssistantReply({
+    modelText: CARD_JSON,
+    courseId: COURSE,
+    loNumber: 1,
+    loadQuestion: async () => null,
+  });
+  assert.equal(missing, QUESTION_CARD_FALLBACK);
+
+  const broken = await resolveCoachAssistantReply({
+    modelText: '{"card": "question"',
+    courseId: COURSE,
+    loNumber: 1,
+    loadQuestion: async () => {
+      throw new Error("lookup should not run");
+    },
+  });
+  assert.equal(broken, QUESTION_CARD_FALLBACK);
+
+  const prose = await resolveCoachAssistantReply({
+    modelText: "Start with the definition of a linear life cycle.",
+    courseId: COURSE,
+    loNumber: 1,
+    loadQuestion: async () => {
+      throw new Error("prose should not look up a question");
+    },
+  });
+  assert.match(prose, /linear life cycle/);
+});
+
+test("question lookup keeps this course and LO and skips the answer", async () => {
+  const selects = [];
+  const filters = [];
+  const client = {
+    from(table) {
+      assert.equal(table, "questions");
+      return {
+        select(columns) {
+          selects.push(columns);
+          return {
+            eq(column, value) {
+              filters.push([column, value]);
+              return this;
+            },
+            maybeSingle: async () => ({
+              data: {
+                id: "q-real",
+                course_id: COURSE,
+                learning_objective: "LO1",
+                prompt: "Which life cycle finishes one phase before the next starts?",
+                options: { A: "Linear", B: "Iterative" },
+                correct_answer: "must not be selected",
+              },
+              error: null,
+            }),
+          };
+        },
+      };
+    },
+  };
+
+  const question = await loadBankQuestionForCard(client, "q-real", COURSE, 1);
+  assert.equal(selects[0], "id, prompt, options, learning_objective, course_id");
+  assert.doesNotMatch(selects[0], /correct/);
+  assert.deepEqual(filters, [
+    ["id", "q-real"],
+    ["course_id", COURSE],
+  ]);
+  assert.equal(question.loNumber, 1);
+  assert.equal(question.correctAnswer, undefined);
+  assert.equal(question.options.A, "Linear");
+
+  const otherLo = {
+    from() {
+      return {
+        select() {
+          return {
+            eq() {
+              return this;
+            },
+            maybeSingle: async () => ({
+              data: {
+                id: "q-real",
+                course_id: COURSE,
+                learning_objective: "LO9",
+                prompt: "Another topic",
+                options: null,
+              },
+              error: null,
+            }),
+          };
+        },
+      };
+    },
+  };
+  assert.equal(await loadBankQuestionForCard(otherLo, "q-real", COURSE, 1), null);
+});
+
+test("flag off streams a card chunk unchanged", () => {
+  const buffer = createCoachReplyBuffer();
+  const raw = visibleCoachChunk(false, buffer, CARD_JSON);
+  assert.equal(raw, CARD_JSON);
+  assert.equal(buffer.isHolding(), false);
+
+  const proseBuffer = createCoachReplyBuffer();
+  const first = visibleCoachChunk(true, proseBuffer, "Try the definition. ");
+  const second = visibleCoachChunk(true, proseBuffer, "Then stop.");
+  assert.equal(first + second, "Try the definition. Then stop.");
+  assert.equal(proseBuffer.isHolding(), false);
 });

@@ -67,6 +67,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-16** - LIC-245: coach chat renders a bank question instead of card JSON, and skips the mastery job when the profile is under 15 minutes old. `src/app/api/tutor/chat/route.ts`, `src/lib/sly/`.
 - **2026-12-16** - LIC-245: v4 Sly foundation behind `v4_sly` (learner profile, mastery job, context pack, coach prompt, question cards). Migration file only. `src/lib/sly/`, `supabase/migrations/20261216221000_sly_foundation.sql`.
 - **2026-12-16** - LIC-238: v4 Add to Home Screen behind `v4_app` (manifest, offline shell, Dashboard prompt after the second study day, You tab steps). No migration.
 - **2026-12-16** - LIC-244: v4 shell sidebar (260px, collapses, remembered per browser), AI Pro dashboard composer, command palette. Behind `v4_app`. `src/components/v4/`, `src/lib/v4/`.

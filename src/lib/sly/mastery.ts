@@ -10,6 +10,24 @@
 
 export const MASTERY_MIN_ITEMS = 3;
 
+/** Skip a repeat mastery job while the newest row is under 15 minutes old. */
+export const MASTERY_REFRESH_MS = 15 * 60 * 1000;
+
+/**
+ * True when `computed_at` is under 15 minutes old.
+ * No row, a bad timestamp, or 15 minutes and older means the job should run.
+ */
+export function masteryComputedAtIsFresh(
+  computedAt: string | null | undefined,
+  nowMs: number,
+): boolean {
+  if (computedAt == null || computedAt === "") return false;
+  const then = Date.parse(computedAt);
+  if (!Number.isFinite(then)) return false;
+  const age = nowMs - then;
+  return age >= 0 && age < MASTERY_REFRESH_MS;
+}
+
 export type MasteryBand = "not_started" | "weak" | "shaky" | "strong";
 
 export type MasterySource = "quiz" | "mock" | "recall";

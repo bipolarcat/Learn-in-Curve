@@ -14,7 +14,10 @@ import {
   licLoFromUnknown,
   type ContextPackMastery,
 } from "@/lib/sly/context-pack";
-import type { MasteryBand } from "@/lib/sly/mastery";
+import {
+  masteryComputedAtIsFresh,
+  type MasteryBand,
+} from "@/lib/sly/mastery";
 import { runMasteryJob } from "@/lib/sly/mastery-job";
 
 const QUESTION_ID_LIMIT = 12;
@@ -25,6 +28,25 @@ const BANDS = new Set<MasteryBand>([
   "shaky",
   "strong",
 ]);
+
+async function newestMasteryComputedAt(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("learner_lo_mastery")
+    .select("computed_at")
+    .eq("user_id", userId)
+    .order("computed_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const value = data.computed_at as unknown;
+  if (typeof value === "string") return value;
+  if (value instanceof Date) return value.toISOString();
+  return null;
+}
 
 async function readLoMastery(
   supabase: SupabaseClient,
@@ -87,13 +109,28 @@ export async function slyCoachSystemPrompt(input: {
     } catch {
       admin = null;
     }
-    await runMasteryJob({
-      supabase: input.supabase,
-      userId: input.userId,
-      feature: input.feature,
-      v4Sly: true,
-      admin,
-    });
+    // Recompute only on the first backfill, or when the newest row is
+    // 15 minutes old or older. A fresh profile skips the full answer scan.
+    let profileFresh = false;
+    try {
+      const newest = await newestMasteryComputedAt(
+        input.supabase,
+        input.userId,
+      );
+      profileFresh = masteryComputedAtIsFresh(newest, Date.now());
+    } catch (err) {
+      console.error("sly mastery freshness:", err);
+      profileFresh = false;
+    }
+    if (!profileFresh) {
+      await runMasteryJob({
+        supabase: input.supabase,
+        userId: input.userId,
+        feature: input.feature,
+        v4Sly: true,
+        admin,
+      });
+    }
     const lo = licLoFromUnknown(loadLoContent(input.loNumber));
     const [mastery, questionIds] = await Promise.all([
       readLoMastery(
