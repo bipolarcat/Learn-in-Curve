@@ -314,3 +314,17 @@ Neither `tsc` nor the unit tests could see any of this. It was caught by Sim not
 - **A Supabase `update` that matches no rows is not an error.** `{ error }` comes back null and the write is silently lost. When "the row must exist" matters, either upsert or check the affected-row count. This is the single easiest way to ship a button that appears to work and does nothing.
 - **Fallback defaults encode an assumption, so pick them deliberately.** `emptyProfile` now uses a far-past sentinel (`WHATS_NEW_UNKNOWN`, 1970-01-01) for `whats_new_seen_at` rather than `now()`. A missing row means we know nothing about that user, and the honest reading of nothing is "has not seen it", not "already caught up". Any future per-user flag on `profiles` (streaks, email preferences, onboarding progress) faces the same choice: ask what the absent case should mean before copying `now()`.
 - **When a migration reports a row count, sanity-check it against the business.** The bug was invisible to every automated check and obvious the moment a real user count was held next to it.
+
+## Unattended Mac runner (LIC-237)
+
+Polls Linear every 5 minutes via `launchd`. Labels: `grok-ready` (build on `v4/<id>`), `claude-approved` (merge + `npm run deploy`), `needs-sim` (skip). Kill switch: `~/.lic-runner-paused`. Lock: `~/.lic-runner.lock`. Log: `~/Library/Logs/lic-runner.log`. Secrets stay in `~/.lic-runner.env` (never the repo). Loop rules live at the top of LIC-215.
+
+### Install (once on Sim's Mac)
+
+```bash
+cp scripts/agent-runner.env.example ~/.lic-runner.env
+# edit ~/.lic-runner.env and set LINEAR_API_KEY=…
+node scripts/agent-runner.mjs --install
+```
+
+Optional dry run: `node scripts/agent-runner.mjs --dry-run`. Pause: `touch ~/.lic-runner-paused`. Uninstall: `node scripts/agent-runner.mjs --uninstall`.

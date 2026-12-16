@@ -71,6 +71,8 @@ Pricing may change again when Sly becomes a coaching layer.
 - **2026-12-16** - LIC-242: v4 exam week mode (last 7 days). Plan switches to mocks, retries and command words, with dashboard copy. No new LO suggestions. Behind `v4_app`. No migration.
 - **2026-12-16** - LIC-238: v4 Add to Home Screen behind `v4_app` (manifest, offline shell, Dashboard prompt after the second study day, You tab steps). No migration.
 - **2026-12-16** - LIC-244: v4 shell sidebar (260px, collapses, remembered per browser), AI Pro dashboard composer, command palette. Behind `v4_app`. `src/components/v4/`, `src/lib/v4/`.
+- **2026-12-16** - LIC-237: unattended Mac runner (`scripts/agent-runner.mjs`,
+  launchd plist, OPERATIONS install). Branch only; not installed or deployed.
 - **2026-12-13** - **v3.32** deployed (LIC-212): exam-date calendar on classic
   dashboard course cards portals above sibling cards.
 - **2026-12-13** - **v3.31** deployed (LIC-235): home founder strip hidden; refund

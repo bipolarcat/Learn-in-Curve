@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  LIC unattended runner (LIC-237).
+  Placeholders __NODE__, __RUNNER__, __REPO__, __HOME__, __LOG__ are filled by
+  `node scripts/agent-runner.mjs --install`.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.learnincurve.agent-runner</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__NODE__</string>
+    <string>__RUNNER__</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__REPO__</string>
+  <key>StartInterval</key>
+  <integer>300</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>__LOG__</string>
+  <key>StandardErrorPath</key>
+  <string>__LOG__</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>__HOME__</string>
+    <key>PATH</key>
+    <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:__HOME__/.local/bin</string>
+    <key>LIC_REPO</key>
+    <string>__REPO__</string>
+  </dict>
+</dict>
+</plist>
