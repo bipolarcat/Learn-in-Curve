@@ -11,6 +11,10 @@ import {
   V4_DAILY_GOAL_MINUTES,
 } from "../src/lib/v4/sly-plan.ts";
 import { buildWeekStrip } from "../src/lib/v4/week-strip.ts";
+import {
+  maskToStudyDays,
+  studyDaysToMask,
+} from "../src/lib/v4/study-settings.ts";
 
 const TODAY = new Date("2026-12-13T12:00:00");
 
@@ -52,6 +56,9 @@ test("new learner: Start Day 1 LO 1 and exam date prompt", () => {
   const plan = buildSlyPlan(base({ examDate: null }));
   assert.equal(plan.state, "new_learner");
   assert.equal(plan.showExamDatePrompt, true);
+  assert.equal(plan.restDay, false);
+  assert.equal(plan.dailyGoalMinutes, 20);
+  assert.equal(plan.items.length, 1);
   assert.equal(plan.items[0].rule, "start_day_1");
   assert.equal(plan.items[0].loNumber, 1);
   assert.equal(plan.items[0].href, "/lo/1?stage=0");
@@ -342,4 +349,67 @@ test("week strip only marks consecutive streak days", () => {
   assert.equal(days.at(-2).studied, true);
   assert.equal(days.at(-3).studied, true);
   assert.equal(days.at(-4).studied, false);
+  assert.equal(days.some((day) => day.rest), false);
+});
+
+test("daily goal of 10 fits fewer tasks than 20", () => {
+  const shared = {
+    quizScores: [{ loNumber: 4, correct: 1, total: 10 }],
+    sealedLoNumbers: [1],
+    stageReachedByLo: { 1: 5, 4: 1 },
+  };
+  const small = buildSlyPlan(base({ ...shared, dailyGoalMinutes: 10 }));
+  const normal = buildSlyPlan(base(shared));
+  assert.ok(small.items.length < normal.items.length);
+  assert.equal(small.dailyGoalMinutes, 10);
+  assert.equal(normal.dailyGoalMinutes, 20);
+  assert.equal(normal.restDay, false);
+});
+
+test("daily goal of 40 adds further learning outcomes the same day", () => {
+  const shared = {
+    sealedLoNumbers: [1],
+    stageReachedByLo: { 1: 5 },
+  };
+  const normal = buildSlyPlan(base(shared));
+  const large = buildSlyPlan(base({ ...shared, dailyGoalMinutes: 40 }));
+  const minutes = (plan) => plan.items.reduce((sum, item) => sum + item.minutes, 0);
+  assert.ok(minutes(large) > minutes(normal));
+  assert.ok(minutes(large) <= 40);
+  assert.equal(large.dailyGoalMinutes, 40);
+});
+
+test("a non-study day is a rest day with no study items", () => {
+  const plan = buildSlyPlan(
+    base({
+      studyDays: [1, 2, 3, 4, 5],
+      dailyGoalMinutes: 40,
+    }),
+  );
+  assert.equal(plan.restDay, true);
+  assert.deepEqual(plan.items, []);
+  assert.notEqual(plan.state, "exam_passed");
+});
+
+test("week strip marks a scheduled day off as rest", () => {
+  const days = buildWeekStrip({
+    lastActivityDate: "2026-12-13",
+    currentStreak: 1,
+    today: TODAY,
+    studyDays: [1, 2, 3, 4, 5],
+  });
+  const sunday = days.at(-1);
+  assert.equal(sunday.isToday, true);
+  assert.equal(sunday.studied, true);
+  assert.equal(sunday.rest, false);
+  const saturday = days.at(-2);
+  assert.equal(saturday.studied, false);
+  assert.equal(saturday.rest, true);
+});
+
+test("study day mask round trip", () => {
+  assert.equal(studyDaysToMask([0, 1, 2, 3, 4, 5, 6]), 127);
+  assert.deepEqual(maskToStudyDays(127), [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(maskToStudyDays(0), []);
+  assert.equal(studyDaysToMask([1, 2, 3, 4, 5]), 62);
 });

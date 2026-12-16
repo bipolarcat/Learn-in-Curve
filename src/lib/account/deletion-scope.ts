@@ -34,6 +34,7 @@ export const USER_ID_TABLES = [
   "tutor_spaced_reviews",
   "tutor_usage_credits",
   "user_course_stats",
+  "learner_study_settings",
 ] as const;
 
 /** Tables keyed by email address rather than user id. */

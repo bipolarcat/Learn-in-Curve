@@ -7,6 +7,8 @@ export type WeekStripDay = {
   /** YYYY-MM-DD */
   date: string;
   studied: boolean;
+  /** Scheduled day off. A studied rest day stays studied. */
+  rest: boolean;
   isToday: boolean;
   weekday: string;
 };
@@ -30,6 +32,11 @@ export function buildWeekStrip(input: {
   lastActivityDate: string | null;
   currentStreak: number;
   today?: Date;
+  /**
+   * Date.getDay() values the learner revises on.
+   * Omit for all seven days. Empty means every day is a rest day.
+   */
+  studyDays?: number[];
 }): WeekStripDay[] {
   const today = input.today ? new Date(input.today) : new Date();
   today.setHours(12, 0, 0, 0);
@@ -48,14 +55,19 @@ export function buildWeekStrip(input: {
     }
   }
 
+  const study =
+    input.studyDays == null ? null : new Set(input.studyDays);
+
   const days: WeekStripDay[] = [];
   for (let i = 6; i >= 0; i -= 1) {
     const d = new Date(today);
     d.setDate(d.getDate() - i);
     const date = ymd(d);
+    const didStudy = studied.has(date);
     days.push({
       date,
-      studied: studied.has(date),
+      studied: didStudy,
+      rest: study != null && !study.has(d.getDay()) && !didStudy,
       isToday: i === 0,
       weekday: WEEKDAYS[d.getDay()] ?? "",
     });

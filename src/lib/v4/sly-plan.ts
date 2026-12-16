@@ -8,9 +8,14 @@
  */
 
 import { daysUntilExamDate } from "@/lib/v4/flags";
+import {
+  resolveDailyGoal,
+  resolveStudyDays,
+  V4_DEFAULT_DAILY_GOAL_MINUTES,
+} from "@/lib/v4/study-settings";
 
 export const SLY_PLAN_RETRIES_ENABLED = true;
-export const V4_DAILY_GOAL_MINUTES = 20;
+export const V4_DAILY_GOAL_MINUTES = V4_DEFAULT_DAILY_GOAL_MINUTES;
 export const V4_DEFAULT_PACE_DAYS = 28;
 export const V4_NEEDS_WORK_MAX_RATIO = 0.55;
 export const V4_EXAM_WEEK_DAYS = 7;
@@ -73,6 +78,13 @@ export type SlyPlanInput = {
   commandWordsHref: string;
   pricingHref: string;
   retriesEnabled?: boolean;
+  /** 10, 20 or 40. Omit for the default 20. */
+  dailyGoalMinutes?: number;
+  /**
+   * Date.getDay() values, 0 Sunday through 6 Saturday.
+   * Omit for all seven days. An empty array means every day is a rest day.
+   */
+  studyDays?: number[];
 };
 
 export type SlyPlanResult = {
@@ -85,6 +97,9 @@ export type SlyPlanResult = {
   items: SlyPlanItem[];
   showExamDatePrompt: boolean;
   examPassedPrompt: boolean;
+  /** Today is not one of the learner's study days. */
+  restDay: boolean;
+  dailyGoalMinutes: number;
 };
 
 export function nextStageIndex(reachedCount: number): number {
@@ -188,9 +203,43 @@ function packItems(items: SlyPlanItem[], cap: number): SlyPlanItem[] {
 }
 
 /**
+ * 10 and 20 use the original priority list, so a saved default of 20 matches
+ * the plan learners already see. 40 fills the rest of the budget with further
+ * unsealed learning outcomes.
+ */
+function packForGoal(
+  priority: SlyPlanItem[],
+  extras: SlyPlanItem[],
+  cap: number,
+): SlyPlanItem[] {
+  const packed = packItems(priority, cap);
+  if (cap <= V4_DAILY_GOAL_MINUTES) return packed;
+
+  const out = [...packed];
+  const seen = new Set<string>();
+  let used = 0;
+  for (const item of packed) {
+    seen.add(`${item.rule}:${item.loNumber ?? item.href}`);
+    if (!item.blurred) used += item.minutes;
+  }
+  for (const item of extras) {
+    const key = `${item.rule}:${item.loNumber ?? item.href}`;
+    if (seen.has(key) || item.blurred) continue;
+    if (used + item.minutes > cap) break;
+    out.push(item);
+    used += item.minutes;
+    seen.add(key);
+  }
+  return out;
+}
+
+/**
  * Build today's Sly Plan. Pure: same inputs always produce the same result.
  */
 export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
+  const dailyGoalMinutes = resolveDailyGoal(input.dailyGoalMinutes);
+  const studyDays = resolveStudyDays(input.studyDays);
+  const restDay = !studyDays.includes(input.today.getDay());
   const retriesOn = input.retriesEnabled ?? SLY_PLAN_RETRIES_ENABLED;
   const sealed = new Set(input.sealedLoNumbers);
   const sealedCount = sealed.size;
@@ -231,6 +280,24 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
       items: [],
       showExamDatePrompt: false,
       examPassedPrompt,
+      restDay: false,
+      dailyGoalMinutes,
+    };
+  }
+
+  if (restDay) {
+    return {
+      state,
+      daysUntilExam,
+      paceDays,
+      sealedCount,
+      needWorkCount,
+      losBehind,
+      items: [],
+      showExamDatePrompt,
+      examPassedPrompt: false,
+      restDay: true,
+      dailyGoalMinutes,
     };
   }
 
@@ -344,6 +411,8 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
         items,
         showExamDatePrompt,
         examPassedPrompt,
+        restDay: false,
+        dailyGoalMinutes,
       };
     }
 
@@ -380,6 +449,8 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
       items,
       showExamDatePrompt,
       examPassedPrompt,
+      restDay: false,
+      dailyGoalMinutes,
     };
   }
 
@@ -411,6 +482,26 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
     unique.push(item);
   }
 
+  const includedLos = new Set(
+    unique
+      .map((item) => item.loNumber)
+      .filter((n): n is number => n != null),
+  );
+  const extras: SlyPlanItem[] = [];
+  for (const n of input.planOrder) {
+    if (sealed.has(n) || includedLos.has(n)) continue;
+    extras.push({
+      rule: "next_on_pace",
+      title: `Next: ${loLabel(input.course, n)}`,
+      minutes: V4_LO_MINUTES,
+      href: input.loHref(
+        n,
+        nextStageIndex(input.stageReachedByLo[n] ?? 0),
+      ),
+      loNumber: n,
+    });
+  }
+
   return {
     state,
     daysUntilExam,
@@ -421,8 +512,10 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
     items:
       examWeek || allSealed
         ? unique
-        : packItems(unique, V4_DAILY_GOAL_MINUTES),
+        : packForGoal(unique, extras, dailyGoalMinutes),
     showExamDatePrompt,
     examPassedPrompt,
+    restDay: false,
+    dailyGoalMinutes,
   };
 }

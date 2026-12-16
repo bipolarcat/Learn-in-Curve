@@ -19,6 +19,8 @@ import { SendFeedbackButton } from "@/components/SendFeedbackButton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { AddToHomeSection } from "@/components/v4/pwa/AddToHomeSection";
 import { ThemeChoiceRow } from "@/components/v4/you/ThemeChoiceRow";
+import { StudySettings } from "@/components/v4/you/StudySettings";
+import { loadStudySettings } from "@/lib/v4/study-settings";
 import { parseThemeChoice } from "@/lib/theme-routes";
 import { ExamDatePicker } from "@/components/v4/dashboard/ExamDatePicker";
 import { StudyReminderControls } from "@/components/v4/you/StudyReminderControls";
@@ -45,13 +47,15 @@ export default async function V4YouPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/auth/sign-in");
 
-  const [shell, profile, pmqTier, pfqTier, slyEntitlement] = await Promise.all([
-    loadV4ShellData(supabase, user),
-    getUserProfile(supabase, user),
-    getPmqTier(supabase, user.id, PMQ_COURSE_ID),
-    getPfqTier(supabase, user.id),
-    getSlyEntitlement(supabase, user.id, PMQ_COURSE_ID),
-  ]);
+  const [shell, profile, pmqTier, pfqTier, slyEntitlement, study] =
+    await Promise.all([
+      loadV4ShellData(supabase, user),
+      getUserProfile(supabase, user),
+      getPmqTier(supabase, user.id, PMQ_COURSE_ID),
+      getPfqTier(supabase, user.id),
+      getSlyEntitlement(supabase, user.id, PMQ_COURSE_ID),
+      loadStudySettings(supabase, user.id),
+    ]);
 
   const themeCookie = (await cookies()).get("lic_theme")?.value;
   const appearanceInitial =
@@ -89,8 +93,14 @@ export default async function V4YouPage() {
         <h2 className="font-[family-name:var(--v4-font-display)] text-lg font-extrabold">
           Study
         </h2>
-        <p className={`${v4Muted} mt-1`}>Exam date for this account</p>
+        <p className={`${v4Muted} mt-1`}>
+          Exam date, daily goal and study days for this account
+        </p>
         <ExamDatePicker examDate={profile.target_exam_date} compact />
+        <StudySettings
+          dailyGoalMinutes={study.dailyGoalMinutes}
+          studyDays={study.studyDays}
+        />
       </section>
 
       <section className={`${v4Card} mt-4`}>
