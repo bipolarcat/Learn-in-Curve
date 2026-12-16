@@ -34,6 +34,9 @@ const LOCK_PATH = path.join(HOME, ".lic-runner.lock");
 const LOG_PATH = path.join(HOME, "Library", "Logs", "lic-runner.log");
 const STATE_DIR = path.join(HOME, ".lic-runner");
 const WORKTREE_ROOT = path.join(STATE_DIR, "worktrees");
+/** Dedicated checkout for merge + deploy. Never touches Sim's working copy. */
+export const DEPLOY_WORKTREE_DIR = path.join(STATE_DIR, "deploy");
+const ENV_LOCAL_NAME = ".env.local";
 const PLIST_LABEL = "com.learnincurve.agent-runner";
 const PLIST_DEST = path.join(HOME, "Library", "LaunchAgents", `${PLIST_LABEL}.plist`);
 const PLIST_SRC = path.join(__dirname, "launchd", `${PLIST_LABEL}.plist`);
@@ -340,23 +343,26 @@ function git(cfg, args, opts = {}) {
   }).trim();
 }
 
+function removeWorktreeIfPresent(cfg, worktreePath) {
+  if (!fs.existsSync(worktreePath)) return;
+  try {
+    git(cfg, ["worktree", "remove", "--force", worktreePath]);
+  } catch {
+    fs.rmSync(worktreePath, { recursive: true, force: true });
+    try {
+      git(cfg, ["worktree", "prune"]);
+    } catch {
+      // ignore
+    }
+  }
+}
+
 function ensureWorktree(cfg, branch) {
   fs.mkdirSync(WORKTREE_ROOT, { recursive: true });
   const worktreePath = path.join(WORKTREE_ROOT, branch.replace(/\//g, "-"));
   git(cfg, ["fetch", cfg.remote, cfg.masterBranch, "--quiet"]);
 
-  if (fs.existsSync(worktreePath)) {
-    try {
-      git(cfg, ["worktree", "remove", "--force", worktreePath]);
-    } catch {
-      fs.rmSync(worktreePath, { recursive: true, force: true });
-      try {
-        git(cfg, ["worktree", "prune"]);
-      } catch {
-        // ignore
-      }
-    }
-  }
+  removeWorktreeIfPresent(cfg, worktreePath);
 
   // Drop local branch if it exists but is stale; recreate from remote master.
   try {
@@ -373,7 +379,125 @@ function ensureWorktree(cfg, branch) {
     worktreePath,
     `${cfg.remote}/${cfg.masterBranch}`,
   ]);
+  prepareBuildOnlyEnv(cfg.repoRoot, worktreePath);
   return worktreePath;
+}
+
+const DEPLOY_BRANCH_LOCAL = "lic-runner-deploy";
+
+/**
+ * Persistent worktree for merge + deploy. Uses branch `lic-runner-deploy`
+ * (not `master`) so it never fights Sim's checkout. Resets to origin/master
+ * before each deploy.
+ */
+function ensureDeployWorktree(cfg) {
+  fs.mkdirSync(STATE_DIR, { recursive: true });
+  git(cfg, ["fetch", cfg.remote, cfg.masterBranch, "--quiet"]);
+
+  const deployPath = DEPLOY_WORKTREE_DIR;
+  if (!fs.existsSync(path.join(deployPath, ".git")) && !fs.existsSync(deployPath)) {
+    git(cfg, [
+      "worktree",
+      "add",
+      "-B",
+      DEPLOY_BRANCH_LOCAL,
+      deployPath,
+      `${cfg.remote}/${cfg.masterBranch}`,
+    ]);
+  } else if (!fs.existsSync(path.join(deployPath, ".git"))) {
+    // Path exists but is not a worktree (partial failure). Recreate.
+    fs.rmSync(deployPath, { recursive: true, force: true });
+    git(cfg, [
+      "worktree",
+      "add",
+      "-B",
+      DEPLOY_BRANCH_LOCAL,
+      deployPath,
+      `${cfg.remote}/${cfg.masterBranch}`,
+    ]);
+  }
+
+  git(cfg, ["fetch", cfg.remote, "--quiet"], { cwd: deployPath });
+  git(cfg, ["checkout", "-B", DEPLOY_BRANCH_LOCAL], { cwd: deployPath });
+  git(cfg, ["reset", "--hard", `${cfg.remote}/${cfg.masterBranch}`], {
+    cwd: deployPath,
+  });
+  git(cfg, ["clean", "-fd"], { cwd: deployPath });
+
+  // Deploy may need full local secrets for `npm run build` before push.
+  // Copy from Sim's main checkout; never into build worktrees.
+  copyEnvLocal(cfg.repoRoot, deployPath);
+  return deployPath;
+}
+
+/** Public / build-safe keys only. No service roles, Stripe secrets, etc. */
+export function isSafeBuildEnvKey(key) {
+  return key.startsWith("NEXT_PUBLIC_");
+}
+
+export function filterSafeBuildEnvLines(raw) {
+  const out = [];
+  for (const line of String(raw).split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq < 1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    if (isSafeBuildEnvKey(key)) out.push(trimmed);
+  }
+  return out;
+}
+
+/**
+ * Strip any full .env.local from a build worktree and write public keys only.
+ * Source is Sim's repo .env.local when present; never copies secrets.
+ */
+export function prepareBuildOnlyEnv(repoRoot, worktreePath) {
+  const dest = path.join(worktreePath, ENV_LOCAL_NAME);
+  for (const name of [ENV_LOCAL_NAME, ".env", ".env.development.local"]) {
+    const p = path.join(worktreePath, name);
+    if (fs.existsSync(p)) fs.unlinkSync(p);
+  }
+  const source = path.join(repoRoot, ENV_LOCAL_NAME);
+  if (!fs.existsSync(source)) {
+    log(`build env: no ${ENV_LOCAL_NAME} in repo - build may need NEXT_PUBLIC_*`);
+    return { wrote: false, keys: [] };
+  }
+  const lines = filterSafeBuildEnvLines(fs.readFileSync(source, "utf8"));
+  fs.writeFileSync(
+    dest,
+    `# LIC runner build-only env (NEXT_PUBLIC_* only). Do not add secrets.\n${lines.join("\n")}${lines.length ? "\n" : ""}`,
+    "utf8",
+  );
+  return {
+    wrote: true,
+    keys: lines.map((l) => l.slice(0, l.indexOf("="))),
+  };
+}
+
+function copyEnvLocal(repoRoot, destRoot) {
+  const source = path.join(repoRoot, ENV_LOCAL_NAME);
+  const dest = path.join(destRoot, ENV_LOCAL_NAME);
+  if (!fs.existsSync(source)) return;
+  fs.copyFileSync(source, dest);
+}
+
+/**
+ * After a failed deploy: if a merge commit already exists, hard-reset the
+ * deploy worktree to the pre-merge SHA. merge --abort only works mid-merge.
+ */
+export function deployFailureRollback({ preMergeSha, headSha, mergeInProgress }) {
+  if (mergeInProgress) {
+    return { action: "merge-abort", resetTo: null };
+  }
+  if (preMergeSha && headSha && preMergeSha !== headSha) {
+    return { action: "reset-hard", resetTo: preMergeSha };
+  }
+  return { action: "none", resetTo: null };
+}
+
+export function deployWorktreePath(stateDir = STATE_DIR) {
+  return path.join(stateDir, "deploy");
 }
 
 function remoteBranchExists(cfg, branch) {
@@ -394,13 +518,14 @@ function readSiteVersion(repoRoot) {
 
 // --- grok headless --------------------------------------------------------
 
-function buildPrompt(issue, branch, worktreePath) {
+export function buildPrompt(issue, branch, worktreePath) {
   return [
     `Work Linear issue ${issue.identifier} (team LIC).`,
     `Read the run rules at the top of LIC-215 first.`,
     `You are already in a clean git worktree at ${worktreePath} on branch ${branch} (from latest master).`,
     `Implement the ticket. Follow DESIGN.md for any UI.`,
     `Do not merge to master. Do not run npm run deploy. Do not change production env vars.`,
+    `Do not apply migrations, run seeds, run supabase db push, or run SQL against any database. Write migration files only; they are applied in the deploy step after Claude's audit.`,
     `Hard stops from LIC-215: if the work needs Stripe/checkout/entitlements/payments changes, or destructive/backfill edits to real learner rows, or a decision you cannot answer from the ticket / LIC-208 / v4 spec / mockups: stop, do not push a half-finished branch, and say needs-sim in your final line.`,
     `When done: run npm run build and npm run test:unit, commit, push origin ${branch}.`,
     `Do not move Linear state or labels yourself; the Mac runner will comment and set In Review.`,
@@ -549,6 +674,41 @@ function extractSummary(stdout) {
   return tail ? `\`\`\`\n${tail}\n\`\`\`` : "";
 }
 
+function isMergeInProgress(cfg, cwd) {
+  try {
+    git(cfg, ["rev-parse", "-q", "--verify", "MERGE_HEAD"], { cwd });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function applyDeployRollback(cfg, deployPath, preMergeSha) {
+  let headSha = "";
+  try {
+    headSha = git(cfg, ["rev-parse", "HEAD"], { cwd: deployPath });
+  } catch {
+    headSha = "";
+  }
+  const plan = deployFailureRollback({
+    preMergeSha,
+    headSha,
+    mergeInProgress: isMergeInProgress(cfg, deployPath),
+  });
+  if (plan.action === "merge-abort") {
+    try {
+      git(cfg, ["merge", "--abort"], { cwd: deployPath });
+    } catch {
+      // ignore; hard-reset below recovers a stuck merge
+    }
+  }
+  // Always restore the deploy worktree to the recorded pre-merge SHA when we have one.
+  if (preMergeSha) {
+    git(cfg, ["reset", "--hard", preMergeSha], { cwd: deployPath });
+  }
+  return plan;
+}
+
 async function runDeployJobs(cfg) {
   const approved = (await listIssuesByLabel(cfg, LABEL_CLAUDE_APPROVED)).filter(
     (i) => !hasLabel(i, LABEL_NEEDS_SIM),
@@ -563,24 +723,36 @@ async function runDeployJobs(cfg) {
     log(`deploy: ${issue.identifier} from ${branch}`);
 
     if (dryRun) {
-      log(`dry-run: would merge ${branch} and npm run deploy`);
+      log(`dry-run: would merge ${branch} in ${DEPLOY_WORKTREE_DIR} and npm run deploy`);
       continue;
     }
 
+    let deployPath;
+    let preMergeSha = "";
     try {
       if (!remoteBranchExists(cfg, branch)) {
         throw new Error(`remote branch ${branch} not found`);
       }
-      git(cfg, ["fetch", cfg.remote, "--quiet"]);
-      git(cfg, ["checkout", cfg.masterBranch]);
-      git(cfg, ["pull", "--ff-only", cfg.remote, cfg.masterBranch]);
-      git(cfg, ["merge", "--no-ff", `${cfg.remote}/${branch}`, "-m", `Merge ${branch} (${issue.identifier})`]);
+      deployPath = ensureDeployWorktree(cfg);
+      preMergeSha = git(cfg, ["rev-parse", "HEAD"], { cwd: deployPath });
+      log(`deploy: worktree ${deployPath} at ${preMergeSha.slice(0, 8)}`);
 
-      runNpm(cfg.repoRoot, ["run", "build"]);
-      runNpm(cfg.repoRoot, ["run", "test:unit"]);
-      runNpm(cfg.repoRoot, ["run", "deploy", "--", "--yes"]);
+      git(cfg, [
+        "merge",
+        "--no-ff",
+        `${cfg.remote}/${branch}`,
+        "-m",
+        `Merge ${branch} (${issue.identifier})`,
+      ], { cwd: deployPath });
 
-      const version = readSiteVersion(cfg.repoRoot);
+      if (!fs.existsSync(path.join(deployPath, "node_modules"))) {
+        runNpm(deployPath, ["ci"]);
+      }
+      runNpm(deployPath, ["run", "build"]);
+      runNpm(deployPath, ["run", "test:unit"]);
+      runNpm(deployPath, ["run", "deploy", "--", "--yes"]);
+
+      const version = readSiteVersion(deployPath);
       await commentOnIssue(
         cfg,
         issue.id,
@@ -593,15 +765,18 @@ async function runDeployJobs(cfg) {
       log(`deploy: ${issue.identifier} → v${version}`);
     } catch (err) {
       log(`deploy failed ${issue.identifier}: ${err.message}`);
-      try {
-        git(cfg, ["merge", "--abort"]);
-      } catch {
-        // ignore
+      if (deployPath && preMergeSha) {
+        try {
+          const plan = applyDeployRollback(cfg, deployPath, preMergeSha);
+          log(`deploy: rollback ${plan.action}${plan.resetTo ? ` → ${plan.resetTo.slice(0, 8)}` : ""}`);
+        } catch (rollbackErr) {
+          log(`deploy: rollback failed: ${rollbackErr.message}`);
+        }
       }
       await commentOnIssue(
         cfg,
         issue.id,
-        `**Runner (deploy):** failed for \`${branch}\`.\n\n\`\`\`\n${err.message}\n\`\`\`\n\nAdded \`${LABEL_NEEDS_SIM}\`. Master left as before the merge attempt.`,
+        `**Runner (deploy):** failed for \`${branch}\`.\n\n\`\`\`\n${err.message}\n\`\`\`\n\nAdded \`${LABEL_NEEDS_SIM}\`. Deploy worktree reset to pre-merge SHA \`${preMergeSha.slice(0, 8) || "unknown"}\` (Sim's checkout untouched).`,
       );
       await setIssueLabelsAndState(cfg, issue, {
         remove: [LABEL_CLAUDE_APPROVED],
