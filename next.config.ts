@@ -28,8 +28,20 @@ const nextConfig: NextConfig = {
    * only - production keeps normal static caching.
    */
   async headers() {
-    if (process.env.NODE_ENV !== "development") return [];
+    const manifest = [
+      {
+        source: "/manifest.webmanifest",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "application/manifest+json; charset=utf-8",
+          },
+        ],
+      },
+    ];
+    if (process.env.NODE_ENV !== "development") return manifest;
     return [
+      ...manifest,
       {
         source: "/:path*",
         headers: [

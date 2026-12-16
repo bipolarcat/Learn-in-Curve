@@ -12,6 +12,7 @@ import { V4CommandPalette } from "@/components/v4/V4CommandPalette";
 import { V4PortalTarget } from "@/components/v4/v4-portal";
 import { skeletonForHref } from "@/components/v4/V4Skeleton";
 import { V4Toaster } from "@/components/v4/V4Toaster";
+import { PwaInstallProvider } from "@/components/v4/pwa/PwaInstallProvider";
 import {
   ACTIVE_COURSE_COOKIE,
   ACTIVE_COURSE_COOKIE_MAX_AGE,
@@ -134,8 +135,10 @@ function ShellBody({
  */
 export function AppShell(props: AppShellProps) {
   return (
-    <NavPendingProvider>
-      <ShellBody {...props} />
-    </NavPendingProvider>
+    <PwaInstallProvider>
+      <NavPendingProvider>
+        <ShellBody {...props} />
+      </NavPendingProvider>
+    </PwaInstallProvider>
   );
 }
