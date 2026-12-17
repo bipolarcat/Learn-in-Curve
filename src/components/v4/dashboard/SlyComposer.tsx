@@ -18,40 +18,50 @@ export function SlyComposer({
   course,
   daysUntilExam,
   examWeek = false,
+  restDay = false,
 }: {
   items: SlyPlanItem[];
   course: SlyPlanCourse;
   daysUntilExam: number | null;
   examWeek?: boolean;
+  restDay?: boolean;
 }) {
   const chips = slyComposerChips(items, { course, daysUntilExam });
 
   return (
     <section className={`${v4CardQuiet} min-h-[16rem]`} aria-label="Sly">
-      <Link
-        href="/dashboard/sly"
-        className={`flex min-h-28 w-full items-start rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-4 py-4 text-lg text-[color:var(--v4-ink-secondary)] ${v4Press} ${v4Focus}`}
-      >
-        What shall we work on today?
-      </Link>
-      {examWeek ? (
-        <p className={`${v4Muted} mt-3`}>{examWeekPlanNote(course)}</p>
-      ) : null}
-      {chips.length > 0 ? (
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {chips.map((chip) => (
-            <li key={`${chip.label}-${chip.href}`}>
-              <Link
-                href={chip.href}
-                className={`inline-flex min-h-11 items-center rounded-full border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-3 text-sm font-semibold text-[color:var(--v4-ink)] ${v4Press} ${v4Focus} hover:border-[color:var(--v4-green)] hover:text-[color:var(--v4-green)]`}
-              >
-                {chip.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {restDay ? (
+        <p className={v4Muted}>
+          Rest day. Your plan is here on the next study day.
+        </p>
       ) : (
-        <div className="mt-3 min-h-11" aria-hidden />
+        <>
+          <Link
+            href="/dashboard/sly"
+            className={`flex min-h-28 w-full items-start rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-4 py-4 text-lg text-[color:var(--v4-ink-secondary)] ${v4Press} ${v4Focus}`}
+          >
+            What shall we work on today?
+          </Link>
+          {examWeek ? (
+            <p className={`${v4Muted} mt-3`}>{examWeekPlanNote(course)}</p>
+          ) : null}
+          {chips.length > 0 ? (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {chips.map((chip) => (
+                <li key={`${chip.label}-${chip.href}`}>
+                  <Link
+                    href={chip.href}
+                    className={`inline-flex min-h-11 items-center rounded-full border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-3 text-sm font-semibold text-[color:var(--v4-ink)] ${v4Press} ${v4Focus} hover:border-[color:var(--v4-green)] hover:text-[color:var(--v4-green)]`}
+                  >
+                    {chip.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-3 min-h-11" aria-hidden />
+          )}
+        </>
       )}
     </section>
   );

@@ -51,6 +51,7 @@ const EXPECTED_USER_ID_TABLES = [
   "tutor_spaced_reviews",
   "tutor_usage_credits",
   "user_course_stats",
+  "learner_study_settings",
 ];
 
 const EXPECTED_EMAIL_TABLES = [

@@ -15,68 +15,76 @@ export function PlanCard({
   tier,
   course,
   examWeek = false,
+  dailyGoalMinutes,
+  restDay,
 }: {
   items: SlyPlanItem[];
   tier: SlyPlanTier;
   course: SlyPlanCourse;
   examWeek?: boolean;
+  dailyGoalMinutes: number;
+  restDay: boolean;
 }) {
+  const note = restDay
+    ? "Rest day. Your plan is here on the next study day."
+    : examWeek
+      ? examWeekPlanNote(course)
+      : `About ${dailyGoalMinutes} minutes. One thing at a time.`;
+
   return (
     <section className={`${v4Card} min-h-[16rem]`}>
       <h2 className="font-[family-name:var(--v4-font-display)] text-xl font-extrabold text-[color:var(--v4-ink)]">
         Today
       </h2>
-      <p className={`${v4Muted} mt-1`}>
-        {examWeek
-          ? examWeekPlanNote(course)
-          : "About 20 minutes. One thing at a time."}
-      </p>
-      <ul className="mt-4 grid gap-2">
-        {items.map((item) => {
-          if (item.rule === "unlock") {
+      <p className={`${v4Muted} mt-1`}>{note}</p>
+      {restDay ? null : (
+        <ul className="mt-4 grid gap-2">
+          {items.map((item) => {
+            if (item.rule === "unlock") {
+              return (
+                <li key={item.rule}>
+                  <Link href={item.href} className={`${v4BtnPrimary} w-full`}>
+                    {item.title}
+                  </Link>
+                </li>
+              );
+            }
+            if (item.blurred) {
+              return (
+                <li
+                  key={`${item.rule}-blur`}
+                  className="min-h-11 rounded-[var(--v4-radius-button)] bg-[color:var(--v4-ground)] px-3 py-3 blur-[6px] select-none"
+                  aria-hidden
+                >
+                  <span className="text-sm font-semibold">{item.title}</span>
+                </li>
+              );
+            }
             return (
-              <li key={item.rule}>
-                <Link href={item.href} className={`${v4BtnPrimary} w-full`}>
-                  {item.title}
+              <li key={`${item.rule}-${item.loNumber ?? item.href}`}>
+                <Link
+                  href={item.href}
+                  onClick={() =>
+                    trackV4PlanItemStarted({
+                      rule: item.rule,
+                      lo_number: item.loNumber,
+                      tier,
+                    })
+                  }
+                  className={v4Row}
+                >
+                  <span className="text-sm font-semibold">{item.title}</span>
+                  {item.minutes > 0 ? (
+                    <span className={`${v4Muted} shrink-0 tabular-nums`}>
+                      {item.minutes} min
+                    </span>
+                  ) : null}
                 </Link>
               </li>
             );
-          }
-          if (item.blurred) {
-            return (
-              <li
-                key={`${item.rule}-blur`}
-                className="min-h-11 rounded-[var(--v4-radius-button)] bg-[color:var(--v4-ground)] px-3 py-3 blur-[6px] select-none"
-                aria-hidden
-              >
-                <span className="text-sm font-semibold">{item.title}</span>
-              </li>
-            );
-          }
-          return (
-            <li key={`${item.rule}-${item.loNumber ?? item.href}`}>
-              <Link
-                href={item.href}
-                onClick={() =>
-                  trackV4PlanItemStarted({
-                    rule: item.rule,
-                    lo_number: item.loNumber,
-                    tier,
-                  })
-                }
-                className={v4Row}
-              >
-                <span className="text-sm font-semibold">{item.title}</span>
-                {item.minutes > 0 ? (
-                  <span className={`${v4Muted} shrink-0 tabular-nums`}>
-                    {item.minutes} min
-                  </span>
-                ) : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+          })}
+        </ul>
+      )}
     </section>
   );
 }

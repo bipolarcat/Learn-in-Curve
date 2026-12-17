@@ -41,6 +41,7 @@ import { LO_STAGE_COUNT } from "@/lib/pmq/lo-stages";
 import { countDueRetries } from "@/lib/v4/mistakes-deck-sync";
 import { daysUntilExamDate } from "@/lib/v4/flags";
 import { loadHomeScreenPromptEligible } from "@/lib/v4/home-screen-prompt";
+import { loadStudySettings } from "@/lib/v4/study-settings";
 import { timed } from "@/lib/v4/server-timing";
 
 export type V4ContinueState = {
@@ -175,13 +176,17 @@ export async function loadV4DashboardSlow(
   user: User,
 ): Promise<V4DashboardSlowModel> {
   return timed("dashboard.slow.total", async () => {
-    const [shell, profile] = await timed("dashboard.slow.shell+profile", () =>
-      Promise.all([
-        loadV4ShellData(supabase, user),
-        getUserProfile(supabase, user),
-      ]),
+    const [shell, profile, study] = await timed(
+      "dashboard.slow.shell+profile",
+      () =>
+        Promise.all([
+          loadV4ShellData(supabase, user),
+          getUserProfile(supabase, user),
+          loadStudySettings(supabase, user.id),
+        ]),
     );
 
+    const today = new Date();
     const course = courseKind(shell.activeSlug);
 
     if (course === "pfq") {
@@ -207,8 +212,10 @@ export async function loadV4DashboardSlow(
       const plan = buildSlyPlan({
         course: "pfq",
         tier,
-        today: new Date(),
+        today,
         examDate: profile.target_exam_date,
+        dailyGoalMinutes: study.dailyGoalMinutes,
+        studyDays: study.studyDays,
         totalLos: 10,
         sealedLoNumbers: card.completedObjectives,
         stageReachedByLo,
@@ -266,6 +273,8 @@ export async function loadV4DashboardSlow(
         week: buildWeekStrip({
           lastActivityDate: stats.last_activity_date,
           currentStreak: stats.current_streak,
+          today,
+          studyDays: study.studyDays,
         }),
         continueStudy,
         showHomeScreenPrompt,
@@ -307,8 +316,10 @@ export async function loadV4DashboardSlow(
     const plan = buildSlyPlan({
       course: "pmq",
       tier,
-      today: new Date(),
+      today,
       examDate: profile.target_exam_date,
+      dailyGoalMinutes: study.dailyGoalMinutes,
+      studyDays: study.studyDays,
       totalLos: PMQ_SECTION_COUNT,
       sealedLoNumbers,
       stageReachedByLo,
@@ -363,6 +374,8 @@ export async function loadV4DashboardSlow(
       week: buildWeekStrip({
         lastActivityDate: stats.last_activity_date,
         currentStreak: stats.current_streak,
+        today,
+        studyDays: study.studyDays,
       }),
       continueStudy,
       showHomeScreenPrompt,

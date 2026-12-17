@@ -67,6 +67,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-17** - LIC-239: rebased daily goal and study days onto the v4 sidebar, Sly composer, pocket practice and exam week. Migration file unchanged (already applied).
 - **2026-12-17** - LIC-252: migration guard rejects a second alter-table action, and allows revoke or drop policy only on tables created in the same file. `scripts/migration-guard.mjs`, `tests/migration-guard.test.mjs`. No migration.
 - **2026-12-17** - LIC-252: runner applies additive migrations after a guard, rebases before merge, and fast-forwards the main checkout. `scripts/agent-runner.mjs`, `scripts/migration-guard.mjs`, `.gitattributes`. No migration.
 - **2026-12-17** - LIC-236: a lapsed PMQ mock break starts Part 2 from `break_ends_at` instead of expiring the paper. The 180-minute budget, or a Part 2 deadline that has already run out, still ends the sitting. Ships for every learner. `src/lib/pmq/mock-terminate.ts`, `src/lib/pmq/mock-actions.ts`. No migration.
@@ -83,6 +84,7 @@ Pricing may change again when Sly becomes a coaching layer.
   hard-reset rollback. Branch only; not installed or deployed.
 - **2026-12-16** - LIC-237: unattended Mac runner (`scripts/agent-runner.mjs`,
   launchd plist, OPERATIONS install). Branch only; not installed or deployed.
+- **2026-12-16** - LIC-239: v4 You daily goal (10, 20 or 40 minutes) and study days. Dashboard plan and week strip read them. New table `learner_study_settings`.
 - **2026-12-13** - **v3.32** deployed (LIC-212): exam-date calendar on classic
   dashboard course cards portals above sibling cards.
 - **2026-12-13** - **v3.31** deployed (LIC-235): home founder strip hidden; refund
