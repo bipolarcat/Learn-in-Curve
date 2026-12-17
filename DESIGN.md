@@ -40,7 +40,8 @@ the public site and for signed-in users with the flag off.
 
 ## v4 motion
 
-Scoped to `[data-v4]` in `src/styles/v4-tokens.css`. Public pages keep section 10.
+Scoped to `[data-v4]` in `src/styles/v4-tokens.css`. Public pages keep section 10
+until `v4_site` is on. That redesign has its own motion section below.
 Only `transform` and `opacity` animate. No bounce. No interaction longer than 300ms.
 
 | Token | Value | Use |
@@ -63,6 +64,34 @@ Answer checks use `V4AnswerFeedback`: the correct or wrong line is immediate, th
 the explanation uses `.v4-explain-in`. Same component on quiz, PFQ practice,
 Mistakes retries and Pocket practice. Recall sheets use the panel timing, and the
 correct or wrong colour on a chip snaps.
+
+## v4 public site
+
+Behind `v4_site`, not `v4_app`. Default off. On for a signed-in user in
+`V4_APP_USER_IDS`, for a browser with cookie `v4_site=1`, or when
+`V4_SITE_DEFAULT` is `on`. `/preview/v4-site?on=1` or `0` sets that cookie and
+refuses anyone not on the allowlist. Flag off: public pages stay the cream
+system in the sections below.
+
+Scoped to `[data-v4-site]` in `src/styles/v4-tokens.css`. Colours reuse the v4
+set. Forest `#0F3A27` is the footer slab. The pill nav is `#FFFDF8` with a
+`#E5DED3` hairline. Type: Inter Tight 800 for display, Inter for body, Fraunces
+italic for the one accent phrase. Loaded with `next/font` on the root layout.
+Components live in `src/components/v4-site/`.
+
+Motion is `transform` and opacity only. Cards, questions and text do not move.
+`prefers-reduced-motion` turns every animation off. A drawn stroke stays drawn.
+
+| Token | Value | Use |
+|---|---|---|
+| `--v4-site-bob-duration` | 5s ease-in-out, loop | Peach circle |
+| `--v4-site-jiggle-duration` | 3.2s ease-in-out, loop | Forest square, sage tile |
+| `--v4-site-spin-duration` | 14s linear, loop | Ink star |
+| `--v4-site-draw-duration` | 1.4s, ease-out, 0.3s delay, once | Squiggle and arrow |
+| `--v4-site-tap-duration` | 120ms, scale 0.97 | Start free press |
+| `--v4-site-ease` | cubic-bezier(0.22, 1, 0.36, 1) | Draw and press |
+
+Keyframes: `v4-site-bob`, `v4-site-jiggle`, `v4-site-spin`, `v4-site-draw`.
 
 ## 1. The look in one paragraph
 

@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { SiteHeaderWithAuth } from "@/components/SiteHeaderWithAuth";
 import { ConditionalSiteFooter } from "@/components/ConditionalSiteFooter";
+import { V4SiteFooter } from "@/components/v4-site/V4SiteFooter";
+import { V4SiteNav } from "@/components/v4-site/V4SiteNav";
 import { ConditionalSiteChrome } from "@/components/ConditionalSiteChrome";
 import { SkipLink } from "@/components/SkipLink";
 import { AnalyticsIdentify } from "@/components/analytics/AnalyticsIdentify";
@@ -25,7 +27,14 @@ export default async function SiteLayout({
   );
 
   return (
-    <V4FlagProvider value={{ v4App: flags.v4App, v4Mock: flags.v4Mock, v4Sly: flags.v4Sly }}>
+    <V4FlagProvider
+      value={{
+        v4App: flags.v4App,
+        v4Mock: flags.v4Mock,
+        v4Sly: flags.v4Sly,
+        v4Site: flags.v4Site,
+      }}
+    >
       <div className="flex min-h-screen flex-col">
         <SkipLink />
         {user ? <AnalyticsIdentify userId={user.id} /> : null}
@@ -33,8 +42,8 @@ export default async function SiteLayout({
           <OAuthSignedInBeacon />
         </Suspense>
         <ConditionalSiteChrome
-          header={<SiteHeaderWithAuth />}
-          footer={<ConditionalSiteFooter />}
+          header={flags.v4Site ? <V4SiteNav /> : <SiteHeaderWithAuth />}
+          footer={flags.v4Site ? <V4SiteFooter /> : <ConditionalSiteFooter />}
         >
           <main id="main-content" className="flex-1">
             {children}

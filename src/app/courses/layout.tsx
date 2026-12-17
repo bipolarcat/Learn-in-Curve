@@ -1,5 +1,7 @@
 import { SiteHeaderWithAuth } from "@/components/SiteHeaderWithAuth";
 import { CoursesSiteFooter } from "@/components/CoursesSiteFooter";
+import { V4SiteFooter } from "@/components/v4-site/V4SiteFooter";
+import { V4SiteNav } from "@/components/v4-site/V4SiteNav";
 import { ConditionalSiteChrome } from "@/components/ConditionalSiteChrome";
 import { SkipLink } from "@/components/SkipLink";
 import { AnalyticsIdentify } from "@/components/analytics/AnalyticsIdentify";
@@ -22,14 +24,21 @@ export default async function CoursesLayout({
   ]);
 
   return (
-    <V4FlagProvider value={{ v4App: flags.v4App, v4Mock: flags.v4Mock, v4Sly: flags.v4Sly }}>
+    <V4FlagProvider
+      value={{
+        v4App: flags.v4App,
+        v4Mock: flags.v4Mock,
+        v4Sly: flags.v4Sly,
+        v4Site: flags.v4Site,
+      }}
+    >
       <div className="flex min-h-screen min-w-0 flex-col text-ink font-body">
         <SkipLink />
         {user ? <AnalyticsIdentify userId={user.id} /> : null}
         <V4AnalyticsPerson />
         <ConditionalSiteChrome
-          header={<SiteHeaderWithAuth />}
-          footer={<CoursesSiteFooter />}
+          header={flags.v4Site ? <V4SiteNav /> : <SiteHeaderWithAuth />}
+          footer={flags.v4Site ? <V4SiteFooter /> : <CoursesSiteFooter />}
         >
           <main id="main-content" className="min-w-0 flex-1">
             {children}

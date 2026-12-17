@@ -6,12 +6,14 @@ export type V4FlagContextValue = {
   v4App: boolean;
   v4Mock: boolean;
   v4Sly: boolean;
+  v4Site: boolean;
 };
 
 const V4FlagContext = createContext<V4FlagContextValue>({
   v4App: false,
   v4Mock: false,
   v4Sly: false,
+  v4Site: false,
 });
 
 export function V4FlagProvider({
