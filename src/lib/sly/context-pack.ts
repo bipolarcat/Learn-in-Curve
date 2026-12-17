@@ -38,7 +38,31 @@ export type ContextPack = {
     band: MasteryBand;
     itemCount: number;
   } | null;
+  /** No mastery rows yet: the pack points at LO 1, never LO 0. */
+  freshLearner?: boolean;
 };
+
+const MIN_COURSE_LO = 1;
+const MAX_COURSE_LO = 24;
+
+/** PMQ and PFQ learning objectives are numbered from 1. Never 0, never above 24. */
+export function courseLoNumber(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isInteger(value)) return null;
+  if (value < MIN_COURSE_LO || value > MAX_COURSE_LO) return null;
+  return value;
+}
+
+/**
+ * LO the coach may talk about. A learner with no mastery rows starts at
+ * LO 1. Any other number outside 1 to 24 is also LO 1.
+ */
+export function resolveCoachLoNumber(input: {
+  requestedLo: number;
+  hasMasteryRows: boolean;
+}): number {
+  if (!input.hasMasteryRows) return MIN_COURSE_LO;
+  return courseLoNumber(input.requestedLo) ?? MIN_COURSE_LO;
+}
 
 export type LicLoLibrary = Record<number, LicLoContent>;
 
@@ -47,8 +71,10 @@ export function selectLicLo(
   library: LicLoLibrary,
   loNumber: number,
 ): LicLoContent | null {
+  if (courseLoNumber(loNumber) == null) return null;
   const lo = library[loNumber];
   if (!lo || lo.loNumber !== loNumber) return null;
+  if (courseLoNumber(lo.loNumber) == null) return null;
   return lo;
 }
 
@@ -82,8 +108,8 @@ function asPairs(
 export function licLoFromUnknown(source: unknown): LicLoContent | null {
   if (!source || typeof source !== "object") return null;
   const record = source as Record<string, unknown>;
-  const loNumber = record.loNumber ?? record.lo_number;
-  if (typeof loNumber !== "number" || !Number.isInteger(loNumber)) return null;
+  const loNumber = courseLoNumber(record.loNumber ?? record.lo_number);
+  if (loNumber == null) return null;
 
   const definitions = asPairs(
     record.definitions ?? record.key_definitions,
@@ -121,23 +147,18 @@ export function buildContextPack(input: {
   lo: LicLoContent | null;
   mastery?: ContextPackMastery | null;
   questionIds?: string[];
+  freshLearner?: boolean;
 }): ContextPack {
-  const lo = input.lo;
-  const mastery =
-    input.mastery && lo && input.mastery.loNumber === lo.loNumber
-      ? {
-          score: input.mastery.score,
-          band: input.mastery.band,
-          itemCount: input.mastery.itemCount,
-        }
-      : null;
   const questionIds = (input.questionIds ?? []).filter(
     (id) => typeof id === "string" && id.length > 0,
   );
+  const loNumber = input.lo ? courseLoNumber(input.lo.loNumber) : null;
+  const lo = input.lo && loNumber != null ? input.lo : null;
+  const freshLearner = input.freshLearner === true;
 
-  if (!lo) {
+  if (!lo || loNumber == null) {
     return {
-      loNumber: 0,
+      loNumber: 1,
       title: "",
       learningOutcomes: [],
       definitions: [],
@@ -146,8 +167,20 @@ export function buildContextPack(input: {
       examTips: [],
       questionIds,
       mastery: null,
+      freshLearner,
     };
   }
+
+  const mastery =
+    !freshLearner &&
+    input.mastery &&
+    input.mastery.loNumber === lo.loNumber
+      ? {
+          score: input.mastery.score,
+          band: input.mastery.band,
+          itemCount: input.mastery.itemCount,
+        }
+      : null;
 
   return {
     loNumber: lo.loNumber,
@@ -159,20 +192,27 @@ export function buildContextPack(input: {
     examTips: [...lo.examTips],
     questionIds,
     mastery,
+    freshLearner,
   };
 }
 
 /** Plain text for the model. Only pack fields, in a fixed order. */
 export function serializeContextPack(pack: ContextPack): string {
-  const lines: string[] = [
-    `LO ${pack.loNumber}: ${pack.title}`.trim(),
-  ];
+  const loNumber = courseLoNumber(pack.loNumber);
+  const lines: string[] = [];
+  if (loNumber && pack.title) {
+    lines.push(`LO ${loNumber}: ${pack.title}`);
+  }
 
-  if (pack.mastery) {
+  if (pack.freshLearner) {
+    const start = loNumber ?? 1;
+    const named = pack.title ? `LO ${start}: ${pack.title}` : `LO ${start}`;
+    lines.push(`Fresh learner: no mastery rows yet. Start at ${named}.`);
+  } else if (pack.mastery && loNumber) {
     lines.push(
       `Mastery: ${pack.mastery.band}, score ${pack.mastery.score}, items ${pack.mastery.itemCount}.`,
     );
-  } else {
+  } else if (loNumber) {
     lines.push("Mastery: no scored items for this LO yet.");
   }
 

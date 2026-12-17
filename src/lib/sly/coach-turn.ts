@@ -11,7 +11,9 @@ import { loadLoContent } from "@/lib/tutor/loadLoContent";
 import { buildSlyCoachPrompt } from "@/lib/sly/coach-prompt";
 import {
   buildContextPack,
+  courseLoNumber,
   licLoFromUnknown,
+  resolveCoachLoNumber,
   type ContextPackMastery,
 } from "@/lib/sly/context-pack";
 import {
@@ -95,13 +97,19 @@ async function listQuestionIds(
   return ids;
 }
 
+export type SlyCoachPrompt = {
+  prompt: string;
+  /** LO the pack names. 1 to 24. A fresh learner is always 1. */
+  loNumber: number;
+};
+
 export async function slyCoachSystemPrompt(input: {
   supabase: SupabaseClient;
   userId: string;
   courseId: string;
   loNumber: number;
   feature: string | null | undefined;
-}): Promise<string | null> {
+}): Promise<SlyCoachPrompt | null> {
   try {
     let admin: SupabaseClient | null = null;
     try {
@@ -111,12 +119,12 @@ export async function slyCoachSystemPrompt(input: {
     }
     // Recompute only on the first backfill, or when the newest row is
     // 15 minutes old or older. A fresh profile skips the full answer scan.
+    let newest: string | null = null;
+    let masteryKnown = false;
     let profileFresh = false;
     try {
-      const newest = await newestMasteryComputedAt(
-        input.supabase,
-        input.userId,
-      );
+      newest = await newestMasteryComputedAt(input.supabase, input.userId);
+      masteryKnown = true;
       profileFresh = masteryComputedAtIsFresh(newest, Date.now());
     } catch (err) {
       console.error("sly mastery freshness:", err);
@@ -130,20 +138,47 @@ export async function slyCoachSystemPrompt(input: {
         v4Sly: true,
         admin,
       });
+      try {
+        newest = await newestMasteryComputedAt(input.supabase, input.userId);
+        masteryKnown = true;
+      } catch (err) {
+        console.error("sly mastery freshness:", err);
+      }
     }
-    const lo = licLoFromUnknown(loadLoContent(input.loNumber));
+    const hasMasteryRows = masteryKnown && newest != null;
+    const loNumber = masteryKnown
+      ? resolveCoachLoNumber({
+          requestedLo: input.loNumber,
+          hasMasteryRows,
+        })
+      : (courseLoNumber(input.loNumber) ?? 1);
+    let lo = licLoFromUnknown(loadLoContent(loNumber));
+    if (!lo && loNumber !== 1) {
+      lo = licLoFromUnknown(loadLoContent(1));
+    }
+    const resolvedLo =
+      lo && courseLoNumber(lo.loNumber) ? lo.loNumber : loNumber;
     const [mastery, questionIds] = await Promise.all([
-      readLoMastery(
-        input.supabase,
-        input.userId,
-        input.courseId,
-        input.loNumber,
-      ),
-      listQuestionIds(input.supabase, input.courseId, input.loNumber),
+      hasMasteryRows
+        ? readLoMastery(
+            input.supabase,
+            input.userId,
+            input.courseId,
+            resolvedLo,
+          )
+        : Promise.resolve(null),
+      listQuestionIds(input.supabase, input.courseId, resolvedLo),
     ]);
-    return buildSlyCoachPrompt(
-      buildContextPack({ lo, mastery, questionIds }),
-    );
+    const pack = buildContextPack({
+      lo,
+      mastery,
+      questionIds,
+      freshLearner: masteryKnown && !hasMasteryRows,
+    });
+    return {
+      prompt: buildSlyCoachPrompt(pack),
+      loNumber: pack.loNumber,
+    };
   } catch (err) {
     console.error("sly coach prompt:", err);
     return null;

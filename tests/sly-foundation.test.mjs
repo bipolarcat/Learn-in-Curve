@@ -4,6 +4,7 @@ import { buildSlyCoachPrompt, SLY_COACHING_RULES, SLY_GROUNDING_RULE } from "../
 import {
   buildContextPack,
   licLoFromUnknown,
+  resolveCoachLoNumber,
   selectLicLo,
   serializeContextPack,
 } from "../src/lib/sly/context-pack.ts";
@@ -20,6 +21,7 @@ import {
   recallAttemptToAnswer,
 } from "../src/lib/sly/mastery-job.ts";
 import {
+  coachReplyDelivery,
   createCoachReplyBuffer,
   loadBankQuestionForCard,
   parseQuestionCards,
@@ -518,4 +520,222 @@ test("flag off streams a card chunk unchanged", () => {
   const second = visibleCoachChunk(true, proseBuffer, "Then stop.");
   assert.equal(first + second, "Try the definition. Then stop.");
   assert.equal(proseBuffer.isHolding(), false);
+});
+
+const CARD_BANK = {
+  id: "q-real",
+  loNumber: 1,
+  prompt: "Which life cycle finishes one phase before the next starts?",
+  options: ["Linear", "Iterative"],
+  correctAnswer: "hidden",
+};
+
+function renderedCardText() {
+  return renderQuestionCardText(
+    renderQuestionCard({ card: "question", question_id: "q-real" }, CARD_BANK, 1),
+  );
+}
+
+async function playCoachReply(chunks, loadQuestion) {
+  const buffer = createCoachReplyBuffer();
+  let streamed = "";
+  for (const chunk of chunks) {
+    const text = visibleCoachChunk(true, buffer, chunk);
+    if (text) streamed += text;
+  }
+  const modelText = chunks.join("");
+  const delivery = await coachReplyDelivery({
+    modelText,
+    streamedProse: streamed,
+    courseId: COURSE,
+    loNumber: 1,
+    loadQuestion,
+  });
+  const live = streamed + delivery.events.map((event) => event.text).join("");
+  return { streamed, delivery, live, holding: buffer.isHolding() };
+}
+
+test("a question card at the start, middle, end, or in a json fence is rendered, never JSON", async () => {
+  const loadQuestion = async (questionId) => {
+    assert.equal(questionId, "q-real");
+    return CARD_BANK;
+  };
+  const shown = renderedCardText();
+
+  const atStart = await playCoachReply(
+    ['{"card": "question",', ' "question_id": "q-real"}'],
+    loadQuestion,
+  );
+  assert.equal(atStart.streamed, "");
+  assert.equal(atStart.holding, true);
+  assert.equal(atStart.delivery.saved, shown);
+  assert.equal(atStart.live, shown);
+  assert.ok(atStart.delivery.events.some((event) => event.type === "card"));
+  assert.doesNotMatch(atStart.live, /question_id/);
+  assert.doesNotMatch(atStart.live, /\{/);
+  assert.doesNotMatch(atStart.live, /hidden/);
+
+  const inMiddle = await playCoachReply(
+    ["You are starting fresh. ", CARD_JSON, " Give it a go."],
+    loadQuestion,
+  );
+  assert.equal(inMiddle.streamed, "You are starting fresh. ");
+  assert.doesNotMatch(inMiddle.streamed, /question_id/);
+  assert.equal(
+    inMiddle.delivery.saved,
+    `You are starting fresh. ${shown} Give it a go.`,
+  );
+  assert.equal(inMiddle.live, inMiddle.delivery.saved);
+  assert.doesNotMatch(inMiddle.live, /\{/);
+
+  const atEnd = await playCoachReply(
+    ["Start with the definition. ", CARD_JSON],
+    loadQuestion,
+  );
+  assert.equal(atEnd.streamed, "Start with the definition. ");
+  assert.equal(atEnd.delivery.saved, `Start with the definition. ${shown}`);
+  assert.equal(atEnd.live, atEnd.delivery.saved);
+  assert.doesNotMatch(atEnd.saved ?? atEnd.delivery.saved, /question_id/);
+
+  const fenced = [
+    "Try this.\n",
+    "```json\n",
+    CARD_JSON,
+    "\n```\n",
+    "Then stop.",
+  ];
+  const inFence = await playCoachReply(fenced, loadQuestion);
+  assert.equal(inFence.streamed, "Try this.\n");
+  assert.doesNotMatch(inFence.streamed, /```/);
+  assert.doesNotMatch(inFence.streamed, /question_id/);
+  assert.equal(inFence.delivery.saved, `Try this.\n${shown}\nThen stop.`);
+  assert.equal(inFence.live, inFence.delivery.saved);
+  assert.doesNotMatch(inFence.live, /question_id/);
+  assert.doesNotMatch(inFence.live, /```/);
+  assert.equal(parseQuestionCards(fenced.join("")).length, 1);
+});
+
+test("an unknown question id drops the card and keeps the prose", async () => {
+  const played = await playCoachReply(
+    ["Before ", CARD_JSON, " after"],
+    async () => null,
+  );
+  assert.equal(played.streamed, "Before ");
+  assert.equal(
+    played.delivery.saved,
+    `Before ${QUESTION_CARD_FALLBACK} after`,
+  );
+  assert.equal(played.live, played.delivery.saved);
+  assert.ok(played.delivery.events.every((event) => event.type === "chunk"));
+  assert.doesNotMatch(played.delivery.saved, /\{/);
+  assert.doesNotMatch(played.delivery.saved, /question_id/);
+});
+
+test("a brace that is not a question card still streams as prose", () => {
+  const buffer = createCoachReplyBuffer();
+  const text = visibleCoachChunk(true, buffer, "Use a set {of ideas} today.");
+  assert.equal(text, "Use a set {of ideas} today.");
+  assert.equal(buffer.isHolding(), false);
+});
+
+test("fresh learner context points at LO 1 and never says LO 0", () => {
+  assert.equal(
+    resolveCoachLoNumber({ requestedLo: 0, hasMasteryRows: false }),
+    1,
+  );
+  assert.equal(
+    resolveCoachLoNumber({ requestedLo: 8, hasMasteryRows: false }),
+    1,
+  );
+  assert.equal(
+    resolveCoachLoNumber({ requestedLo: 8, hasMasteryRows: true }),
+    8,
+  );
+  assert.equal(
+    resolveCoachLoNumber({ requestedLo: 0, hasMasteryRows: true }),
+    1,
+  );
+  assert.equal(
+    resolveCoachLoNumber({ requestedLo: 30, hasMasteryRows: true }),
+    1,
+  );
+
+  assert.equal(licLoFromUnknown({ lo_number: 0, title: "Zero" }), null);
+  assert.equal(licLoFromUnknown({ lo_number: 25, title: "Too high" }), null);
+  assert.equal(
+    selectLicLo(
+      {
+        0: {
+          loNumber: 0,
+          title: "Zero",
+          learningOutcomes: [],
+          definitions: [],
+          misconceptions: [],
+          recap: [],
+          examTips: [],
+        },
+      },
+      0,
+    ),
+    null,
+  );
+
+  const lo = licLoFromUnknown({
+    lo_number: 1,
+    title: "Life cycles",
+    learning_outcomes: ["Know a linear life cycle."],
+  });
+  assert.ok(lo);
+  const pack = buildContextPack({
+    lo,
+    freshLearner: true,
+    questionIds: ["q-1"],
+  });
+  const text = serializeContextPack(pack);
+  const prompt = buildSlyCoachPrompt(pack);
+  assert.equal(pack.loNumber, 1);
+  assert.match(text, /LO 1: Life cycles/);
+  assert.match(text, /Fresh learner: no mastery rows yet\. Start at LO 1: Life cycles\./);
+  assert.doesNotMatch(text, /LO 0\b/);
+  assert.doesNotMatch(text, /LO 25\b/);
+  assert.doesNotMatch(prompt, /LO 0\b/);
+  assert.match(prompt, /LO 1: Life cycles/);
+
+  const missing = buildContextPack({ lo: null });
+  const missingText = serializeContextPack(missing);
+  assert.equal(missing.loNumber, 1);
+  assert.doesNotMatch(missingText, /LO 0\b/);
+
+  const zero = buildContextPack({
+    lo: {
+      loNumber: 0,
+      title: "Zero",
+      learningOutcomes: [],
+      definitions: [],
+      misconceptions: [],
+      recap: [],
+      examTips: [],
+    },
+  });
+  assert.equal(zero.loNumber, 1);
+  assert.equal(zero.title, "");
+  assert.doesNotMatch(serializeContextPack(zero), /LO 0\b/);
+  assert.doesNotMatch(serializeContextPack(zero), /Zero/);
+
+  const staying = serializeContextPack(
+    buildContextPack({
+      lo: {
+        loNumber: 2,
+        title: "Governance structures",
+        learningOutcomes: [],
+        definitions: [],
+        misconceptions: [],
+        recap: [],
+        examTips: [],
+      },
+    }),
+  );
+  assert.match(staying, /LO 2: Governance structures/);
+  assert.doesNotMatch(staying, /Fresh learner/);
+  assert.doesNotMatch(staying, /LO 0\b/);
 });

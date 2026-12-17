@@ -6,10 +6,10 @@ import { getSlyEntitlement } from "@/lib/pmq/queries";
 import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
 import { slyCoachSystemPrompt } from "@/lib/sly/coach-turn";
 import {
+  coachReplyDelivery,
   createCoachReplyBuffer,
   loadBankQuestionForCard,
   QUESTION_CARD_FALLBACK,
-  resolveCoachAssistantReply,
   visibleCoachChunk,
 } from "@/lib/sly/question-card";
 import { isV4Sly, v4SlyPossiblyOn } from "@/lib/v4/flags";
@@ -229,6 +229,7 @@ export async function POST(request: Request) {
       examPace,
     });
     let coachActive = false;
+    let coachLoNumber = loNumber;
 
     // LIC-245: coach prompt and mastery job only when v4_sly can be on.
     // Default off does no profile read and leaves this prompt unchanged.
@@ -236,15 +237,16 @@ export async function POST(request: Request) {
       const cookieStore = await cookies();
       const profile = await getUserProfile(supabase, user);
       if (isV4Sly(user, profile, cookieStore)) {
-        const coachPrompt = await slyCoachSystemPrompt({
+        const coachTurn = await slyCoachSystemPrompt({
           supabase,
           userId: user.id,
           courseId,
           loNumber,
           feature: entitlement?.feature ?? null,
         });
-        if (coachPrompt) {
-          systemPrompt = coachPrompt;
+        if (coachTurn) {
+          systemPrompt = coachTurn.prompt;
+          coachLoNumber = coachTurn.loNumber;
           coachActive = true;
         }
       }
@@ -305,6 +307,8 @@ export async function POST(request: Request) {
           let inputTokens = 0;
           let outputTokens = 0;
           let fullContent = "";
+          let streamedProse = "";
+          let rawModel = "";
           const coachBuffer = coachActive ? createCoachReplyBuffer() : null;
 
           for await (const event of streamTutorModel(
@@ -312,12 +316,16 @@ export async function POST(request: Request) {
             conversationHistory,
           )) {
             if (event.type === "chunk") {
+              rawModel += event.text;
               const text = visibleCoachChunk(
                 coachActive,
                 coachBuffer,
                 event.text,
               );
-              if (text) send({ type: "chunk", text });
+              if (text) {
+                streamedProse += text;
+                send({ type: "chunk", text });
+              }
             } else {
               fullContent = event.result.content;
               inputTokens = event.result.inputTokens;
@@ -325,29 +333,33 @@ export async function POST(request: Request) {
             }
           }
 
-          // A coach card is JSON until we swap in the bank question.
-          // Hold it, then stream and save the rendered text only.
-          if (coachActive && fullContent.trimStart().startsWith("{")) {
+          // Cut a question card out wherever it sits, then stream and save
+          // the prose plus the rendered question. Never the raw JSON.
+          if (coachActive) {
+            const modelText = fullContent.trim() ? fullContent : rawModel;
             try {
-              fullContent = await resolveCoachAssistantReply({
-                modelText: fullContent,
+              const delivery = await coachReplyDelivery({
+                modelText,
+                streamedProse,
                 courseId,
-                loNumber,
+                loNumber: coachLoNumber,
                 loadQuestion: (questionId) =>
                   loadBankQuestionForCard(
                     supabase,
                     questionId,
                     courseId,
-                    loNumber,
+                    coachLoNumber,
                   ),
               });
+              for (const piece of delivery.events) {
+                if (piece.text) send({ type: piece.type, text: piece.text });
+              }
+              fullContent = delivery.saved;
             } catch (err) {
               console.error("sly question card:", err);
               fullContent = QUESTION_CARD_FALLBACK;
+              send({ type: "chunk", text: fullContent });
             }
-            if (fullContent) send({ type: "chunk", text: fullContent });
-          } else if (coachBuffer?.isHolding() && fullContent) {
-            send({ type: "chunk", text: fullContent });
           }
 
           const { data: assistantRow, error: assistantInsertError } =
