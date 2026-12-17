@@ -5,10 +5,20 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
 import { loNumberFromLabel } from "@/lib/pmq/lo-number";
+import { PFQ_COURSE_ID } from "@/lib/pfq/constants";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { loadLoContent } from "@/lib/tutor/loadLoContent";
 import { buildSlyCoachPrompt } from "@/lib/sly/coach-prompt";
+import {
+  deckRetryOffer,
+  formatRetryCoachSection,
+  pickPacingLo,
+  recallRetryOffer,
+  slyPacingMode,
+} from "@/lib/sly/retry-pacing";
+import { readRetrySignals } from "@/lib/sly/retry-loop";
 import {
   buildContextPack,
   courseLoNumber,
@@ -185,12 +195,68 @@ export async function slyCoachSystemPrompt(input: {
       questionIds,
       freshLearner: masteryKnown && !hasMasteryRows,
     });
+    const retrySection = await retrySectionForCoach({
+      supabase: input.supabase,
+      userId: input.userId,
+      courseId: input.courseId,
+    });
     return {
-      prompt: buildSlyCoachPrompt(pack),
+      prompt: buildSlyCoachPrompt(pack, retrySection),
       loNumber: pack.loNumber,
     };
   } catch (err) {
     console.error("sly coach prompt:", err);
+    return null;
+  }
+}
+
+function coachCourse(courseId: string): "pmq" | "pfq" | null {
+  if (courseId === PMQ_COURSE_ID) return "pmq";
+  if (courseId === PFQ_COURSE_ID) return "pfq";
+  return null;
+}
+
+async function retrySectionForCoach(input: {
+  supabase: SupabaseClient;
+  userId: string;
+  courseId: string;
+}): Promise<string | null> {
+  const course = coachCourse(input.courseId);
+  if (!course) return null;
+  try {
+    const now = new Date();
+    const signals = await readRetrySignals({
+      supabase: input.supabase,
+      userId: input.userId,
+      course,
+      courseId: input.courseId,
+      now,
+    });
+    const mode = slyPacingMode(signals.daysUntilExam);
+    const total = course === "pfq" ? 10 : 24;
+    const planOrder = Array.from({ length: total }, (_, index) => index + 1);
+    const favouredLo =
+      mode === "exam_week" || signals.bands.length === 0
+        ? null
+        : pickPacingLo({
+            mode,
+            planOrder,
+            sealed: new Set(),
+            bands: signals.bands,
+          });
+    const offerText = signals.deckMissedAt
+      ? deckRetryOffer(signals.deckMissedAt, now)
+      : signals.recall
+        ? recallRetryOffer(signals.recall, now)
+        : null;
+    return formatRetryCoachSection({
+      mode,
+      course,
+      offerText,
+      favouredLo,
+    });
+  } catch (err) {
+    console.error("sly retry loop:", err);
     return null;
   }
 }

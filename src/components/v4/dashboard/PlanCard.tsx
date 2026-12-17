@@ -17,6 +17,8 @@ export function PlanCard({
   examWeek = false,
   dailyGoalMinutes,
   restDay,
+  pacingNote = "",
+  pacingMode = "middle",
 }: {
   items: SlyPlanItem[];
   tier: SlyPlanTier;
@@ -24,6 +26,8 @@ export function PlanCard({
   examWeek?: boolean;
   dailyGoalMinutes: number;
   restDay: boolean;
+  pacingNote?: string;
+  pacingMode?: "far" | "middle" | "exam_week";
 }) {
   const note = restDay
     ? "Rest day. Your plan is here on the next study day."
@@ -32,11 +36,17 @@ export function PlanCard({
       : `About ${dailyGoalMinutes} minutes. One thing at a time.`;
 
   return (
-    <section className={`${v4Card} min-h-[16rem]`}>
+    <section
+      className={`${v4Card} min-h-[16rem]`}
+      data-pacing={pacingMode}
+    >
       <h2 className="font-[family-name:var(--v4-font-display)] text-xl font-extrabold text-[color:var(--v4-ink)]">
         Today
       </h2>
       <p className={`${v4Muted} mt-1`}>{note}</p>
+      {!restDay && !examWeek && pacingNote ? (
+        <p className={`${v4Muted} mt-1 v4-pacing-note`}>{pacingNote}</p>
+      ) : null}
       {restDay ? null : (
         <ul className="mt-4 grid gap-2">
           {items.map((item) => {

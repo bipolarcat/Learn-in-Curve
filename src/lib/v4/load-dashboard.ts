@@ -39,6 +39,11 @@ import {
 } from "@/lib/v4/lo-href";
 import { LO_STAGE_COUNT } from "@/lib/pmq/lo-stages";
 import { countDueRetries } from "@/lib/v4/mistakes-deck-sync";
+import {
+  leadOfferFromSignals,
+  pacingLoFromSignals,
+  readRetrySignals,
+} from "@/lib/sly/retry-loop";
 import { daysUntilExamDate } from "@/lib/v4/flags";
 import { loadHomeScreenPromptEligible } from "@/lib/v4/home-screen-prompt";
 import { loadStudySettings } from "@/lib/v4/study-settings";
@@ -190,7 +195,7 @@ export async function loadV4DashboardSlow(
     const course = courseKind(shell.activeSlug);
 
     if (course === "pfq") {
-      const [tier, card, scores, stats, retriesDueCount, showHomeScreenPrompt] =
+      const [tier, card, scores, stats, retriesDueCount, showHomeScreenPrompt, retrySignals] =
         await timed("dashboard.slow.pfq.parallel", () =>
           Promise.all([
             getPfqTier(supabase, user.id),
@@ -199,6 +204,14 @@ export async function loadV4DashboardSlow(
             getUserCourseStats(supabase, user.id, PFQ_COURSE_ID),
             countDueRetries(supabase, user.id, "pfq"),
             loadHomeScreenPromptEligible(supabase, user.id),
+            readRetrySignals({
+              supabase,
+              userId: user.id,
+              course: "pfq",
+              courseId: PFQ_COURSE_ID,
+              now: today,
+              examDate: profile.target_exam_date,
+            }),
           ]),
         );
 
@@ -223,6 +236,12 @@ export async function loadV4DashboardSlow(
         planOrder,
         retriesDueCount,
         retriesEnabled: SLY_PLAN_RETRIES_ENABLED,
+        leadOffer: leadOfferFromSignals("pfq", retrySignals, today),
+        pacingLoNumber: pacingLoFromSignals(
+          retrySignals,
+          planOrder,
+          card.completedObjectives,
+        ),
         loHref: (n, s) => v4LoHref("pfq", n, s),
         practiceHref: "/dashboard/practice",
         mockHref: v4MockHref("pfq"),
@@ -290,6 +309,7 @@ export async function loadV4DashboardSlow(
       tier,
       retriesDueCount,
       showHomeScreenPrompt,
+      retrySignals,
     ] = await timed("dashboard.slow.pmq.parallel", () =>
       Promise.all([
         getPmqSections(supabase),
@@ -300,6 +320,14 @@ export async function loadV4DashboardSlow(
         getPmqTier(supabase, user.id),
         countDueRetries(supabase, user.id, "pmq"),
         loadHomeScreenPromptEligible(supabase, user.id),
+        readRetrySignals({
+          supabase,
+          userId: user.id,
+          course: "pmq",
+          courseId: PMQ_COURSE_ID,
+          now: today,
+          examDate: profile.target_exam_date,
+        }),
       ]),
     );
 
@@ -327,6 +355,8 @@ export async function loadV4DashboardSlow(
       planOrder: [...planOrder],
       retriesDueCount,
       retriesEnabled: SLY_PLAN_RETRIES_ENABLED,
+      leadOffer: leadOfferFromSignals("pmq", retrySignals, today),
+      pacingLoNumber: pacingLoFromSignals(retrySignals, [...planOrder], sealedLoNumbers),
       loHref: (n, s) => v4LoHref("pmq", n, s),
       practiceHref: "/dashboard/practice",
       mockHref: v4MockHref("pmq"),

@@ -38,7 +38,9 @@ function chipLabel(
 ): string | null {
   if (item.rule === "retries_due") {
     const n = Number.parseInt(item.title, 10);
-    if (!Number.isFinite(n) || n < 1) return item.title;
+    if (!Number.isFinite(n) || n < 1 || !/^\d/.test(item.title)) {
+      return "Another go";
+    }
     return n === 1 ? "Retry 1 miss" : `Retry ${n} misses`;
   }
   if (
