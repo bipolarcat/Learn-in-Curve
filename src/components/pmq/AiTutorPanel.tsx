@@ -499,7 +499,10 @@ export function AiTutorPanel({
                   m.id === optimisticUserId ? event.message! : m,
                 ),
               );
-            } else if (event.type === "chunk" && event.text) {
+            } else if (
+              (event.type === "chunk" || event.type === "card") &&
+              event.text
+            ) {
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === optimisticAssistantId

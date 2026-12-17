@@ -69,6 +69,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 - **2026-12-17** - LIC-254: v4 motion tokens (instant press, 140ms release, 240ms panels), shared answer feedback, skeletons aligned to the tab layouts. `src/styles/v4-tokens.css`, `src/components/v4/`, `DESIGN.md`. No migration.
 - **2026-12-17** - LIC-253: Practice tab shows only the Mistakes deck and mocks. Per-LO quiz and recall stay inside each LO. `src/components/v4/practice/V4PracticeView.tsx`, `src/lib/v4/load-practice.ts`, `tests/v4-practice.test.mjs`. No migration.
+- **2026-12-17** - LIC-255: Sly cuts a question card out of a reply wherever it sits, including a json fence, and a fresh learner's context pack starts at LO 1. `src/lib/sly/question-card.ts`, `src/lib/sly/context-pack.ts`, `src/lib/sly/coach-turn.ts`, `src/app/api/tutor/chat/route.ts`. No migration.
 - **2026-12-17** - LIC-239: rebased daily goal and study days onto the v4 sidebar, Sly composer, pocket practice and exam week. Migration file unchanged (already applied).
 - **2026-12-17** - LIC-252: migration guard rejects a second alter-table action, and allows revoke or drop policy only on tables created in the same file. `scripts/migration-guard.mjs`, `tests/migration-guard.test.mjs`. No migration.
 - **2026-12-17** - LIC-252: runner applies additive migrations after a guard, rebases before merge, and fast-forwards the main checkout. `scripts/agent-runner.mjs`, `scripts/migration-guard.mjs`, `.gitattributes`. No migration.
