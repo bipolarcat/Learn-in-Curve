@@ -5,11 +5,13 @@ import { createContext, useContext } from "react";
 export type V4FlagContextValue = {
   v4App: boolean;
   v4Mock: boolean;
+  v4Sly: boolean;
 };
 
 const V4FlagContext = createContext<V4FlagContextValue>({
   v4App: false,
   v4Mock: false,
+  v4Sly: false,
 });
 
 export function V4FlagProvider({

@@ -24,7 +24,7 @@ import {
 export type V4ShellLearner = {
   name: string;
   avatarId: AvatarId;
-  /** Can open Sly. The recent-chats list stays empty until sly_sessions exists. */
+  /** Can open Sly. Recent chats stay empty until a session row is written. */
   slyUnlocked: boolean;
 };
 

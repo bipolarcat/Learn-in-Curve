@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isV4App, isV4Mock, daysUntilExamDate } from "../src/lib/v4/flags.ts";
+import {
+  isV4App,
+  isV4Mock,
+  isV4Sly,
+  v4SlyPossiblyOn,
+  daysUntilExamDate,
+} from "../src/lib/v4/flags.ts";
 
 const USER = { id: "user-allow" };
 const OTHER = { id: "user-other" };
@@ -83,4 +89,31 @@ test("v4_mock allowlist works only when v4_app is also true", () => {
   };
   assert.equal(isV4Mock(USER, null, cookieStore(), env, NOW), true);
   assert.equal(isV4Mock(OTHER, null, cookieStore(), env, NOW), false);
+});
+
+test("v4_sly default off is not possibly on", () => {
+  const env = { V4_SLY_DEFAULT: "off" };
+  assert.equal(v4SlyPossiblyOn(OTHER.id, env), false);
+  assert.equal(v4SlyPossiblyOn(null, env), false);
+});
+
+test("v4_sly without v4_app returns false", () => {
+  const env = {
+    V4_APP_DEFAULT: "off",
+    V4_SLY_DEFAULT: "on",
+    V4_SLY_USER_IDS: "user-other",
+  };
+  assert.equal(isV4Sly(OTHER, null, cookieStore(), env, NOW), false);
+});
+
+test("v4_sly allowlist works only when v4_app is also true", () => {
+  const env = {
+    V4_APP_USER_IDS: "user-allow",
+    V4_APP_DEFAULT: "off",
+    V4_SLY_USER_IDS: "user-allow",
+    V4_SLY_DEFAULT: "off",
+  };
+  assert.equal(v4SlyPossiblyOn(USER.id, env), true);
+  assert.equal(isV4Sly(USER, null, cookieStore(), env, NOW), true);
+  assert.equal(isV4Sly(OTHER, null, cookieStore(), env, NOW), false);
 });

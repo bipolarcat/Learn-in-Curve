@@ -25,7 +25,7 @@ export default async function SiteLayout({
   );
 
   return (
-    <V4FlagProvider value={{ v4App: flags.v4App, v4Mock: flags.v4Mock }}>
+    <V4FlagProvider value={{ v4App: flags.v4App, v4Mock: flags.v4Mock, v4Sly: flags.v4Sly }}>
       <div className="flex min-h-screen flex-col">
         <SkipLink />
         {user ? <AnalyticsIdentify userId={user.id} /> : null}

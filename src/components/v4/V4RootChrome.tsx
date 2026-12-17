@@ -25,7 +25,7 @@ export async function V4RootChrome({
   const shell = user ? await loadV4ShellData(supabase, user) : null;
 
   return (
-    <V4FlagProvider value={{ v4App: flags.v4App, v4Mock: flags.v4Mock }}>
+    <V4FlagProvider value={{ v4App: flags.v4App, v4Mock: flags.v4Mock, v4Sly: flags.v4Sly }}>
       <V4ShellGate
         enabled={Boolean(shell)}
         courses={shell?.courses ?? []}

@@ -1,7 +1,18 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getUserProfile } from "@/lib/profile";
 import { getSlyEntitlement } from "@/lib/pmq/queries";
 import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
+import { slyCoachSystemPrompt } from "@/lib/sly/coach-turn";
+import {
+  createCoachReplyBuffer,
+  loadBankQuestionForCard,
+  QUESTION_CARD_FALLBACK,
+  resolveCoachAssistantReply,
+  visibleCoachChunk,
+} from "@/lib/sly/question-card";
+import { isV4Sly, v4SlyPossiblyOn } from "@/lib/v4/flags";
 import { streamTutorModel } from "@/lib/tutor/callTutorModel";
 import { buildSystemPrompt } from "@/lib/tutor/buildSystemPrompt";
 import {
@@ -210,13 +221,34 @@ export async function POST(request: Request) {
     }
 
     const loObjective = loadLoContent(loNumber)?.lo_code ?? `LO${loNumber}`;
-    const systemPrompt = buildSystemPrompt({
+    let systemPrompt = buildSystemPrompt({
       loNumber,
       weakAreas,
       recentMistakes,
       spacedReview,
       examPace,
     });
+    let coachActive = false;
+
+    // LIC-245: coach prompt and mastery job only when v4_sly can be on.
+    // Default off does no profile read and leaves this prompt unchanged.
+    if (v4SlyPossiblyOn(user.id)) {
+      const cookieStore = await cookies();
+      const profile = await getUserProfile(supabase, user);
+      if (isV4Sly(user, profile, cookieStore)) {
+        const coachPrompt = await slyCoachSystemPrompt({
+          supabase,
+          userId: user.id,
+          courseId,
+          loNumber,
+          feature: entitlement?.feature ?? null,
+        });
+        if (coachPrompt) {
+          systemPrompt = coachPrompt;
+          coachActive = true;
+        }
+      }
+    }
 
     const prior = history
       .filter((m) => m.learning_objective !== COURSE_COMPLETION_LO)
@@ -273,18 +305,49 @@ export async function POST(request: Request) {
           let inputTokens = 0;
           let outputTokens = 0;
           let fullContent = "";
+          const coachBuffer = coachActive ? createCoachReplyBuffer() : null;
 
           for await (const event of streamTutorModel(
             systemPrompt,
             conversationHistory,
           )) {
             if (event.type === "chunk") {
-              send({ type: "chunk", text: event.text });
+              const text = visibleCoachChunk(
+                coachActive,
+                coachBuffer,
+                event.text,
+              );
+              if (text) send({ type: "chunk", text });
             } else {
               fullContent = event.result.content;
               inputTokens = event.result.inputTokens;
               outputTokens = event.result.outputTokens;
             }
+          }
+
+          // A coach card is JSON until we swap in the bank question.
+          // Hold it, then stream and save the rendered text only.
+          if (coachActive && fullContent.trimStart().startsWith("{")) {
+            try {
+              fullContent = await resolveCoachAssistantReply({
+                modelText: fullContent,
+                courseId,
+                loNumber,
+                loadQuestion: (questionId) =>
+                  loadBankQuestionForCard(
+                    supabase,
+                    questionId,
+                    courseId,
+                    loNumber,
+                  ),
+              });
+            } catch (err) {
+              console.error("sly question card:", err);
+              fullContent = QUESTION_CARD_FALLBACK;
+            }
+            if (fullContent) send({ type: "chunk", text: fullContent });
+          } else if (coachBuffer?.isHolding() && fullContent) {
+            send({ type: "chunk", text: fullContent });
           }
 
           const { data: assistantRow, error: assistantInsertError } =
