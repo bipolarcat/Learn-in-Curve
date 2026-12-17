@@ -28,7 +28,10 @@ import {
   type LoBreakdownRow,
 } from "@/lib/free-mock/scoring";
 import type { FreeMockExamId, FreeMockItem } from "@/lib/free-mock/types";
+import { V4FreeMockQuestion } from "@/components/v4-site/V4FreeMockQuestion";
 import styles from "@/components/pmq/PracticeQuiz.module.css";
+
+const OPTION_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 type Phase = "quiz" | "gate" | "results";
 
@@ -47,6 +50,8 @@ export type FreeMockExamClientProps = {
   examId: FreeMockExamId;
   items: FreeMockItem[];
   isSignedIn: boolean;
+  /** Visual only. Scoring, navigation and the email gate stay the same. */
+  appearance?: "classic" | "v4";
   config: Pick<
     FreeMockExamConfig,
     | "displayName"
@@ -92,6 +97,7 @@ export function FreeMockExamClient({
   items,
   isSignedIn,
   config,
+  appearance = "classic",
 }: FreeMockExamClientProps) {
   const total = items.length;
   const maxScore = total;
@@ -107,6 +113,8 @@ export function FreeMockExamClient({
   const [results, setResults] = useState<ResultsPayload | null>(null);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const startedTracked = useRef(false);
+  const v4Surface =
+    "rounded-[28px] border-[1.5px] border-[color:var(--v4-ink)] bg-white px-6 py-8 font-v4-body text-[color:var(--v4-ink)] shadow-[var(--v4-site-card-shadow)] sm:px-10 sm:py-10";
 
   useEffect(() => {
     if (startedTracked.current) return;
@@ -247,7 +255,11 @@ export function FreeMockExamClient({
       maxScore > 0 ? Math.round((localScore / maxScore) * 100) : 0;
     return (
       <section
-        className="rounded-xl border border-black/[0.08] bg-paper px-5 py-6 sm:px-7 sm:py-8"
+        className={
+          appearance === "v4"
+            ? v4Surface
+            : "rounded-xl border border-black/[0.08] bg-paper px-5 py-6 sm:px-7 sm:py-8"
+        }
         aria-labelledby="free-mock-gate-title"
       >
         <p className="m-0 font-body text-[12px] font-medium tracking-tight text-olive">
@@ -353,7 +365,11 @@ export function FreeMockExamClient({
     return (
       <>
         <section
-          className="rounded-xl border border-ink/10 bg-paper px-5 py-6 sm:px-7 sm:py-8"
+          className={
+            appearance === "v4"
+              ? v4Surface
+              : "rounded-xl border border-ink/10 bg-paper px-5 py-6 sm:px-7 sm:py-8"
+          }
           aria-labelledby="free-mock-results-title"
         >
           <p className="m-0 font-body text-[11px] font-bold tracking-[-0.01em] text-orange">
@@ -466,6 +482,80 @@ export function FreeMockExamClient({
 
   const canContinue = locked || answerComplete(question, draft);
   const continueLabel = qi < total - 1 ? "Continue" : "Finish";
+
+  if (appearance === "v4") {
+    const firstUnanswered = items.findIndex((item) => !answers[item.id]);
+    const reachableThrough = firstUnanswered === -1 ? total - 1 : firstUnanswered;
+    const dropdown = question.type === "dropdown" && question.dropdowns;
+    return (
+      <V4FreeMockQuestion
+        index={qi}
+        total={total}
+        reachableThrough={reachableThrough}
+        onJump={(index) => goTo(index)}
+        prompt={question.prompt}
+        options={
+          dropdown
+            ? null
+            : (question.options ?? []).map((label, optionIndex) => {
+                const letter = OPTION_LETTERS[optionIndex] ?? "";
+                return {
+                  letter,
+                  label,
+                  selected: mcqValue === letter,
+                };
+              })
+        }
+        onSelect={(letter) => setDraft({ kind: "mcq", letter })}
+        selectDisabled={locked || Boolean(navPending)}
+        customBody={
+          dropdown && question.dropdowns ? (
+            <>
+              <h2 id="free-mock-quiz-title" className="sr-only">
+                Question {qi + 1} of {total}
+              </h2>
+              <InlineDropdownResponseFields
+                prompt={question.prompt}
+                options={question.dropdowns}
+                values={dropdownValues}
+                disabled={locked || Boolean(navPending)}
+                questionNumber={qi + 1}
+                questionTotal={total}
+                onChange={(key, value) => {
+                  setDraft((prev) => {
+                    const base =
+                      prev?.kind === "dropdown"
+                        ? prev.values
+                        : emptyDropdownValues(question);
+                    return {
+                      kind: "dropdown",
+                      values: { ...base, [key]: value },
+                    };
+                  });
+                }}
+                getState={(key): ResponseVisualState => {
+                  return dropdownValues[key] ? "selected" : "default";
+                }}
+              />
+            </>
+          ) : undefined
+        }
+        hint={
+          canContinue
+            ? "Answers are marked at the end."
+            : "Choose an answer to continue."
+        }
+        canContinue={canContinue}
+        continueLabel={continueLabel}
+        onContinue={handleContinue}
+        onPrevious={handlePrevious}
+        showPrevious={qi > 0}
+        previousPending={navPending === "prev"}
+        continuePending={navPending === "next"}
+        navPending={Boolean(navPending)}
+      />
+    );
+  }
 
   return (
     <section

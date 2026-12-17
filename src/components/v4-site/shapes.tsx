@@ -18,11 +18,14 @@ export function V4PeachCircle({ className = "" }: ShapeProps) {
 }
 
 /** Green rounded square from the design. Green, so it reads on the forest slab. */
-export function V4ForestSquare({ className = "" }: ShapeProps) {
+export function V4ForestSquare({
+  className = "",
+  radiusClass = "rounded-[22px]",
+}: ShapeProps & { radiusClass?: string }) {
   return (
     <div
       aria-hidden
-      className={`v4-site-jiggle rounded-[22px] bg-[color:var(--v4-green)] ${className}`}
+      className={`v4-site-jiggle ${radiusClass} bg-[color:var(--v4-green)] ${className}`}
     />
   );
 }
@@ -39,7 +42,9 @@ export function V4SageTile({ className = "" }: ShapeProps) {
 export function V4InkStar({
   className = "",
   tone = "ink",
-}: ShapeProps & { tone?: "ink" | "paper" }) {
+  filled = false,
+  motion = true,
+}: ShapeProps & { tone?: "ink" | "paper"; filled?: boolean; motion?: boolean }) {
   const color =
     tone === "paper" ? "text-[color:var(--v4-ground)]" : "text-[color:var(--v4-ink)]";
   return (
@@ -47,10 +52,11 @@ export function V4InkStar({
       aria-hidden
       viewBox="0 0 60 60"
       fill="none"
-      className={`v4-site-spin ${color} ${className}`}
+      className={`${motion ? "v4-site-spin" : ""} ${color} ${className}`}
     >
       <path
         d="M30 6 L34 24 L52 28 L34 33 L30 52 L26 33 L8 28 L26 24 Z"
+        fill={filled ? "var(--v4-ground)" : "none"}
         stroke="currentColor"
         strokeWidth="3"
         strokeLinejoin="round"
