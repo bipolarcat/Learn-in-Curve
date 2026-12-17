@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { slyComposerChips } from "@/lib/v4/composer-chips";
+import { WEAKEST_SESSION_HREF } from "@/lib/sly/weakest-session";
 import {
   examWeekPlanNote,
   type SlyPlanCourse,
   type SlyPlanItem,
 } from "@/lib/v4/sly-plan";
-import { v4CardQuiet, v4Focus, v4Muted, v4Press } from "@/lib/v4/ui";
+import { v4BtnPrimary, v4CardQuiet, v4Focus, v4Muted, v4Press } from "@/lib/v4/ui";
 
 /**
- * AI Pro home. A due miss is the first line and opens that retry.
+ * AI Pro home. Start with Sly opens the weakest-LO session when v4_sly
+ * is on. A due miss is the first line of the plan and opens that retry.
  * Otherwise the field opens today's Sly. Chips are the rest of the plan.
  */
 export function SlyComposer({
@@ -37,6 +40,7 @@ export function SlyComposer({
     offer ? items.filter((item) => item !== offer) : items,
     { course, daysUntilExam },
   );
+  const { v4Sly } = useV4Flags();
 
   return (
     <section
@@ -44,6 +48,15 @@ export function SlyComposer({
       aria-label="Sly"
       data-pacing={pacingMode}
     >
+      {v4Sly ? (
+        <Link
+          href={WEAKEST_SESSION_HREF}
+          className={`${v4BtnPrimary} mb-3 w-full`}
+          data-sly-start=""
+        >
+          Start with Sly
+        </Link>
+      ) : null}
       {restDay ? (
         <p className={v4Muted}>
           Rest day. Your plan is here on the next study day.

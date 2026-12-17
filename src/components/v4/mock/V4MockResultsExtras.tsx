@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StartWithSlyLink } from "@/components/v4/sly/StartWithSlyLink";
 import type { MarksLostRow, WhyRightRow } from "@/lib/v4/mock-results";
 import { v4Card, v4Muted } from "@/lib/v4/ui";
 
@@ -74,6 +75,7 @@ export function V4MockResultsExtras({
           </ul>
         </section>
       ) : null}
+      <StartWithSlyLink />
     </div>
   );
 }

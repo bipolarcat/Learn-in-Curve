@@ -26,6 +26,7 @@ export const USER_ID_TABLES = [
   "pfq_practice_sessions",
   "profiles",
   "section_progress",
+  "sly_session_answers",
   "sly_sessions",
   "study_reminder_prefs",
   "study_reminder_sends",
