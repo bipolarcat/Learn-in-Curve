@@ -1,9 +1,10 @@
 /**
- * Study reminder cron (LIC-240).
+ * Study reminder cron (LIC-240, hourly trigger LIC-262).
  *
  * POST or GET with `Authorization: Bearer $STUDY_REMINDERS_CRON_SECRET`.
  * Sends nothing unless STUDY_REMINDERS_SEND=test, and then only to
- * V4_APP_USER_IDS. `?dryRun=1` reports who is due and does not send.
+ * V4_APP_USER_IDS. Dry run (`STUDY_REMINDERS_DRY_RUN=1`, `?dry=1`, or
+ * `?dryRun=1`) reports who is due and does not send.
  *
  * There is no live mode. Real learners stay off until Sim approves.
  */
@@ -11,6 +12,7 @@
 import { NextResponse } from "next/server";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { runStudyReminders } from "@/lib/v4/run-study-reminders";
+import { reminderDryRunRequested } from "@/lib/v4/study-reminders";
 import { cronSecretMatches } from "@/lib/v4/study-reminder-token";
 
 export const runtime = "nodejs";
@@ -23,7 +25,10 @@ async function handle(request: Request) {
   }
 
   const url = new URL(request.url);
-  const dryRun = url.searchParams.get("dryRun") === "1";
+  const dryRun = reminderDryRunRequested(
+    url.searchParams,
+    process.env.STUDY_REMINDERS_DRY_RUN,
+  );
 
   try {
     const result = await runStudyReminders({

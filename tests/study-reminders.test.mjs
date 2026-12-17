@@ -14,6 +14,8 @@ import {
   dueReminderKinds,
   formatReminderTime,
   londonClock,
+  planReminderDeliveries,
+  reminderDryRunRequested,
   reminderRecipientAllowed,
   reminderSendMode,
   studyDayFromLookup,
@@ -198,6 +200,110 @@ test("send mode is test-only and allowlist-only", () => {
     }),
     false,
   );
+});
+
+test("off mode never plans a send, and test mode only includes the users it is given", () => {
+  const dueUser = learner({ userId: "user-a" });
+  const other = learner({ userId: "user-c" });
+  const now = new Date("2026-12-17T19:00:00.000Z");
+
+  const onlyAllowlisted = planReminderDeliveries({
+    dryRun: false,
+    now,
+    users: [dueUser],
+  });
+  assert.deepEqual(
+    onlyAllowlisted.deliveries.map((row) => row.userId),
+    ["user-a"],
+  );
+  assert.equal(
+    onlyAllowlisted.deliveries.some((row) => row.userId === other.userId),
+    false,
+  );
+  assert.equal(onlyAllowlisted.skipped, 0);
+  assert.equal(onlyAllowlisted.deliveries[0].kind, "daily");
+  assert.equal(onlyAllowlisted.deliveries[0].sendKey, "2026-12-17");
+
+  const job = readFileSync(
+    join(root, "src/lib/v4/run-study-reminders.ts"),
+    "utf8",
+  );
+  const modeGate = job.indexOf('if (mode !== "test")');
+  const client = job.indexOf("createServiceClient()");
+  assert.ok(modeGate > 0 && modeGate < client);
+  assert.match(job, /parseUserIdList\(env\.V4_APP_USER_IDS\)/);
+  assert.match(job, /V4_APP_USER_IDS/);
+});
+
+test("dry run lists who is due and produces no deliveries", () => {
+  const now = new Date("2026-12-17T19:00:00.000Z");
+  const planned = planReminderDeliveries({
+    dryRun: true,
+    now,
+    users: [learner({ userId: "user-a" })],
+  });
+  assert.deepEqual(planned.due, [{ userId: "user-a", kinds: ["daily"] }]);
+  assert.deepEqual(planned.deliveries, []);
+  assert.equal(planned.skipped, 1);
+
+  const job = readFileSync(
+    join(root, "src/lib/v4/run-study-reminders.ts"),
+    "utf8",
+  );
+  const dryGate = job.indexOf("if (dryRun)");
+  const sendAt = job.indexOf("const ok = await sendEmail");
+  assert.ok(dryGate > 0 && dryGate < sendAt);
+});
+
+test("a second run the same London day does not plan the same email", () => {
+  const now = new Date("2026-12-17T19:00:00.000Z");
+  const again = new Date("2026-12-17T19:40:00.000Z");
+  const first = planReminderDeliveries({
+    dryRun: false,
+    now,
+    users: [learner({ userId: "user-a" })],
+  });
+  const second = planReminderDeliveries({
+    dryRun: false,
+    now: again,
+    users: [
+      learner({
+        userId: "user-a",
+        sentClaims: ["daily:2026-12-17"],
+      }),
+    ],
+  });
+  assert.equal(first.deliveries.length, 1);
+  assert.deepEqual(second.deliveries, []);
+  assert.deepEqual(second.due, []);
+  assert.equal(second.skipped, 0);
+
+  const job = readFileSync(
+    join(root, "src/lib/v4/run-study-reminders.ts"),
+    "utf8",
+  );
+  const claimAt = job.indexOf("const claimed = await claimSend");
+  const sendAt = job.indexOf("const ok = await sendEmail");
+  assert.ok(claimAt > 0 && claimAt < sendAt);
+  assert.match(job, /study_reminder_sends/);
+  assert.match(job, /23505/);
+});
+
+test("dry run is an env flag or a query flag, and still needs the secret at the route", () => {
+  const params = new URLSearchParams();
+  assert.equal(reminderDryRunRequested(params, undefined), false);
+  assert.equal(reminderDryRunRequested(params, "1"), true);
+  assert.equal(reminderDryRunRequested(params, "0"), false);
+  assert.equal(reminderDryRunRequested(new URLSearchParams("dry=1"), undefined), true);
+  assert.equal(reminderDryRunRequested(new URLSearchParams("dryRun=1"), undefined), true);
+
+  const route = readFileSync(
+    join(root, "src/app/api/cron/study-reminders/route.ts"),
+    "utf8",
+  );
+  assert.match(route, /cronSecretMatches/);
+  assert.match(route, /status: 401/);
+  assert.match(route, /reminderDryRunRequested/);
 });
 
 test("default time label is 7:00 pm", () => {

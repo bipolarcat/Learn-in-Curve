@@ -64,9 +64,11 @@ Pricing may change again when Sly becomes a coaching layer.
 - Exclude Sim's own and test accounts from any user or sales figure.
 - Local dev points at the production database. No seeding or destructive writes.
 - Any number claimed on the site must be provable (keep the evidence).
+- Study reminder mail stays off until Claude sets two Railway variables on the web service after merge: `STUDY_REMINDERS_SEND=test` and `STUDY_REMINDERS_CRON_SECRET` (a random value, never committed). The same secret goes on a separate cron service (start `node scripts/cron-study-reminders.mjs`, schedule `0 * * * *`, restart Never, build `node -e "process.exit(0)"`, config file `railway.cron.json`). Do not put that schedule on the web service. `STUDY_REMINDERS_DRY_RUN=1` previews and sends nothing. Real learner sends stay off until Sim says so.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-17** - LIC-262: hourly study reminder cron. `scripts/cron-study-reminders.mjs` POSTs to `/api/cron/study-reminders`. `railway.cron.json` is a separate service (`0 * * * *`), not the web app. Dry run via `STUDY_REMINDERS_DRY_RUN=1` or `?dry=1`. After merge Claude sets `STUDY_REMINDERS_SEND=test` and `STUDY_REMINDERS_CRON_SECRET` on Railway. No migration.
 - **2026-12-17** - LIC-247: page-aware Sly (Ask Sly, Why was I wrong?, Test the traps) opens the docked coach for AI Pro and existing Sly buyers when `v4_sly` is on. Starter, Pro, and a timed mock see no buttons. `src/lib/sly/page-help.ts`, `src/components/sly/SlyPageHelp.tsx`, `src/components/pmq/AiTutorPanel.tsx`. No migration.
 - **2026-12-17** - LIC-248: Sly offers a due Mistakes deck or recall miss first, and paces by exam date (not started then weak, weak and shaky, or exam week). `src/lib/sly/retry-pacing.ts`, `src/lib/sly/retry-loop.ts`, `src/lib/v4/sly-plan.ts`, dashboard plan and composer. No migration.
 - **2026-12-17** - LIC-256: v4 public site foundation behind `v4_site` (allowlist, preview cookie, or `V4_SITE_DEFAULT`). Pill nav and green slab footer on public pages when the flag is on. `src/lib/v4/flags.ts`, `src/components/v4-site/`, `src/styles/v4-tokens.css`, `DESIGN.md`. No migration.

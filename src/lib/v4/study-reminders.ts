@@ -70,6 +70,18 @@ export function reminderSendMode(raw: string | undefined): "off" | "test" {
   return raw?.trim().toLowerCase() === "test" ? "test" : "off";
 }
 
+/**
+ * True when this run must not send.
+ * `STUDY_REMINDERS_DRY_RUN=1`, `?dry=1`, or the older `?dryRun=1`.
+ */
+export function reminderDryRunRequested(
+  searchParams: { get(name: string): string | null },
+  envDry: string | undefined,
+): boolean {
+  if (envDry?.trim() === "1") return true;
+  return searchParams.get("dry") === "1" || searchParams.get("dryRun") === "1";
+}
+
 export function parseUserIdList(raw: string | undefined): string[] {
   const seen = new Set<string>();
   for (const part of (raw ?? "").split(",")) {
@@ -192,6 +204,54 @@ export function reminderClaim(
 ): string {
   if (kind === "daily") return `${kind}:${londonDate}`;
   return `${kind}:${examDate.slice(0, 10)}`;
+}
+
+export type ReminderPlanUser = ReminderCandidate & { userId: string };
+
+export type ReminderDelivery = {
+  userId: string;
+  kind: ReminderKind;
+  sendKey: string;
+};
+
+/**
+ * Who would get which email. A dry run fills `due` and sends nothing
+ * (`deliveries` stays empty). An already recorded claim is not due again.
+ */
+export function planReminderDeliveries(input: {
+  dryRun: boolean;
+  now: Date;
+  users: readonly ReminderPlanUser[];
+}): {
+  due: { userId: string; kinds: ReminderKind[] }[];
+  skipped: number;
+  deliveries: ReminderDelivery[];
+} {
+  const clock = londonClock(input.now);
+  const due: { userId: string; kinds: ReminderKind[] }[] = [];
+  const deliveries: ReminderDelivery[] = [];
+  let skipped = 0;
+
+  for (const user of input.users) {
+    const kinds = dueReminderKinds(user, input.now);
+    const exam = user.examDate?.slice(0, 10) ?? "";
+    if (kinds.length === 0 || !/^\d{4}-\d{2}-\d{2}$/.test(exam)) continue;
+    due.push({ userId: user.userId, kinds });
+    if (input.dryRun) {
+      skipped += kinds.length;
+      continue;
+    }
+    for (const kind of kinds) {
+      const claim = reminderClaim(kind, clock.date, exam);
+      deliveries.push({
+        userId: user.userId,
+        kind,
+        sendKey: claim.slice(kind.length + 1),
+      });
+    }
+  }
+
+  return { due, skipped, deliveries };
 }
 
 export function dueReminderKinds(
