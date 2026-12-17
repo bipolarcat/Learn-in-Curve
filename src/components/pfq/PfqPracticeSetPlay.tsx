@@ -4,6 +4,7 @@ import { useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { submitPfqPracticeAnswer } from "@/lib/pfq/practice-actions";
 import type { PfqPublicQuestion } from "@/lib/pfq/types";
 import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
+import { SlyPageHelpButton } from "@/components/sly/SlyPageHelp";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -276,6 +277,18 @@ export function PfqPracticeSetPlay({ sessionId, questions }: Props) {
                 </p>
               )}
               <PfqTip tip={result.tip} />
+              {!result.correct && current ? (
+                <SlyPageHelpButton
+                  task="why_wrong"
+                  stage="drill"
+                  stageLabel="Drill"
+                  loNumber={current.objective}
+                  questionId={current.id}
+                  questionType={current.type}
+                  learnerAnswer={selectedLetter}
+                  detailLabel={`Question ${qi + 1}`}
+                />
+              ) : null}
               {!result.correct
                 ? (() => {
                     const callout = resolveTrapCallout(current.traps);

@@ -26,6 +26,8 @@ import {
   type LoStageId,
 } from "@/lib/pmq/lo-stages";
 import { AiTutorPanel } from "@/components/pmq/AiTutorPanel";
+import { SlyPageHelpProvider } from "@/components/sly/SlyPageHelp";
+import { showSlyPageHelp } from "@/lib/sly/page-help";
 import { DemoBanner } from "@/components/pmq/DemoBanner";
 import { PMQ_COURSE_ID, PMQ_SLUG } from "@/lib/pmq/constants";
 import { getDisplayFirstName } from "@/lib/user-display";
@@ -158,6 +160,13 @@ export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
   // Strip Pro Insights tip text before it reaches the client RSC payload.
   const { body: viewBody } = redactPmqInsights(body, userTier, loNumber);
   const v4Flags = await resolveV4Flags();
+  const slyPageHelp = showSlyPageHelp({
+    v4Sly: v4Flags.v4Sly,
+    tier: userTier,
+    slyEntitled: canAccessSlyFromFeature(slyEntitlement?.feature),
+    trial: false,
+    inTimedMock: false,
+  });
 
   return (
     <>
@@ -172,6 +181,12 @@ export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
 
       {showWelcome ? <Lesson1WelcomeStrip /> : null}
 
+      <SlyPageHelpProvider
+        enabled={slyPageHelp}
+        courseKey="pmq"
+        courseId={course.id}
+        loNumber={loNumber}
+      >
       <LoStudyJourney
         loNumber={loNumber}
         loTitle={section.title}
@@ -218,6 +233,7 @@ export default async function PmqLoPage({ params, searchParams }: LoPageProps) {
         userAvatarId={profile?.avatar_id}
       />
       ) : null}
+      </SlyPageHelpProvider>
     </>
   );
 }

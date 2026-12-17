@@ -17,11 +17,13 @@ import {
   getMockExamQuestions,
   getPmqCourse,
   getPmqTier,
+  getSlyEntitlement,
   toPublicMockQuestions,
 } from "@/lib/pmq/queries";
-import { canAccessMockExam, tierAtLeast, tierForMockExam } from "@/lib/pmq/tiers";
+import { canAccessMockExam, canAccessSlyFromFeature, tierAtLeast, tierForMockExam } from "@/lib/pmq/tiers";
 import { getPmqPlan } from "@/lib/pmq/plans";
 import { createClient } from "@/lib/supabase/server";
+import { showSlyPageHelp } from "@/lib/sly/page-help";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 
 export default async function PmqMockExamPage({
@@ -112,7 +114,19 @@ export default async function PmqMockExamPage({
           getExamSessionFlags(supabase, user.id, activeSession.id),
         ])
       : [[], []];
-  const v4Flags = await resolveV4Flags();
+  const [v4Flags, slyEntitlement] = await Promise.all([
+    resolveV4Flags(),
+    user
+      ? getSlyEntitlement(supabase, user.id, course.id)
+      : Promise.resolve(null),
+  ]);
+  const slyPageHelp = showSlyPageHelp({
+    v4Sly: v4Flags.v4Sly,
+    tier: userTier,
+    slyEntitled: canAccessSlyFromFeature(slyEntitlement?.feature),
+    trial: false,
+    inTimedMock: false,
+  });
   const safeInitialAttempts = initialAttempts.map((attempt) => ({
     ...attempt,
     is_correct: null,
@@ -135,6 +149,7 @@ export default async function PmqMockExamPage({
       isDemo={isDemoSkipAuth() && !user}
       v4App={v4Flags.v4App}
       v4Mock={v4Flags.v4Mock}
+      slyPageHelp={slyPageHelp}
     />
   );
 }

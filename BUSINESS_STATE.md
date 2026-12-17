@@ -67,6 +67,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-17** - LIC-247: page-aware Sly (Ask Sly, Why was I wrong?, Test the traps) opens the docked coach for AI Pro and existing Sly buyers when `v4_sly` is on. Starter, Pro, and a timed mock see no buttons. `src/lib/sly/page-help.ts`, `src/components/sly/SlyPageHelp.tsx`, `src/components/pmq/AiTutorPanel.tsx`. No migration.
 - **2026-12-17** - LIC-256: v4 public site foundation behind `v4_site` (allowlist, preview cookie, or `V4_SITE_DEFAULT`). Pill nav and green slab footer on public pages when the flag is on. `src/lib/v4/flags.ts`, `src/components/v4-site/`, `src/styles/v4-tokens.css`, `DESIGN.md`. No migration.
 - **2026-12-17** - LIC-254: v4 motion tokens (instant press, 140ms release, 240ms panels), shared answer feedback, skeletons aligned to the tab layouts. `src/styles/v4-tokens.css`, `src/components/v4/`, `DESIGN.md`. No migration.
 - **2026-12-17** - LIC-253: Practice tab shows only the Mistakes deck and mocks. Per-LO quiz and recall stay inside each LO. `src/components/v4/practice/V4PracticeView.tsx`, `src/lib/v4/load-practice.ts`, `tests/v4-practice.test.mjs`. No migration.

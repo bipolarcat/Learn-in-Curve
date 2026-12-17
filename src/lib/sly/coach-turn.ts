@@ -109,6 +109,11 @@ export async function slyCoachSystemPrompt(input: {
   courseId: string;
   loNumber: number;
   feature: string | null | undefined;
+  /**
+   * Page-aware help names the LO on the page (LIC-247). Do not remap a
+   * fresh learner to LO 1 for that turn.
+   */
+  pinRequestedLo?: boolean;
 }): Promise<SlyCoachPrompt | null> {
   try {
     let admin: SupabaseClient | null = null;
@@ -146,12 +151,17 @@ export async function slyCoachSystemPrompt(input: {
       }
     }
     const hasMasteryRows = masteryKnown && newest != null;
-    const loNumber = masteryKnown
-      ? resolveCoachLoNumber({
-          requestedLo: input.loNumber,
-          hasMasteryRows,
-        })
-      : (courseLoNumber(input.loNumber) ?? 1);
+    const pinnedLo = input.pinRequestedLo
+      ? courseLoNumber(input.loNumber)
+      : null;
+    const loNumber =
+      pinnedLo ??
+      (masteryKnown
+        ? resolveCoachLoNumber({
+            requestedLo: input.loNumber,
+            hasMasteryRows,
+          })
+        : (courseLoNumber(input.loNumber) ?? 1));
     let lo = licLoFromUnknown(loadLoContent(loNumber));
     if (!lo && loNumber !== 1) {
       lo = licLoFromUnknown(loadLoContent(1));

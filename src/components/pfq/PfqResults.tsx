@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Spinner } from "@/components/ui/spinner";
 import styles from "@/components/pmq/MockExamRunner.module.css";
+import { SlyPageHelpButton } from "@/components/sly/SlyPageHelp";
 import { PFQ_LEARN_HREF } from "@/lib/pfq/constants";
 import type { PfqMockSet } from "@/lib/pfq/generator";
 import { PFQ_PASS_MARK } from "@/lib/pfq/outcomes";
@@ -181,6 +182,18 @@ export function PfqResults({
                 label={v4App ? "Why it's right" : "Explanation"}
                 body={current.explanation}
                 accent
+              />
+            ) : null}
+            {current.correct === false ? (
+              <SlyPageHelpButton
+                task="why_wrong"
+                stage="mock_review"
+                stageLabel="Mock review"
+                loNumber={current.objective}
+                questionId={current.id}
+                questionType={current.type}
+                learnerAnswer={current.selected ?? ""}
+                detailLabel={`Question ${reviewIndex + 1}`}
               />
             ) : null}
           </article>

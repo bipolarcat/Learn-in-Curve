@@ -3,6 +3,9 @@ import { PfqMockSession } from "@/components/pfq/PfqMockSession";
 import { loadPfqAttempt } from "@/lib/pfq/actions";
 import { requirePfqProOrRedirect } from "@/lib/pfq/require-pro";
 import { getPfqTier } from "@/lib/pfq/entitlement";
+import { getSlyEntitlement } from "@/lib/pmq/queries";
+import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
+import { showSlyPageHelp } from "@/lib/sly/page-help";
 import { createClient } from "@/lib/supabase/server";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 import { PFQ_MOCK_HREF } from "@/lib/pfq/constants";
@@ -30,12 +33,20 @@ export default async function PfqMockAttemptPage({ params }: Props) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const flags = await resolveV4Flags();
-  const [tier, loaded] = await Promise.all([
+  const [flags, tier, loaded, slyEntitlement] = await Promise.all([
+    resolveV4Flags(),
     getPfqTier(supabase, user?.id),
     loadPfqAttempt({ attemptId }),
+    user ? getSlyEntitlement(supabase, user.id) : Promise.resolve(null),
   ]);
   const mockSet = loaded.ok ? loaded.mockSet ?? undefined : undefined;
+  const slyPageHelp = showSlyPageHelp({
+    v4Sly: flags.v4Sly,
+    tier,
+    slyEntitled: canAccessSlyFromFeature(slyEntitlement?.feature),
+    trial: false,
+    inTimedMock: false,
+  });
 
   return (
     <PfqMockSession
@@ -44,6 +55,7 @@ export default async function PfqMockAttemptPage({ params }: Props) {
       mockSet={mockSet}
       v4App={flags.v4App}
       v4Mock={flags.v4Mock}
+      slyPageHelp={slyPageHelp}
     />
   );
 }

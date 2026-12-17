@@ -15,6 +15,7 @@ type PfqMockSessionProps = {
   attemptId?: string;
   v4App?: boolean;
   v4Mock?: boolean;
+  slyPageHelp?: boolean;
 };
 
 /**
@@ -27,6 +28,7 @@ export function PfqMockSession({
   attemptId,
   v4App = false,
   v4Mock = false,
+  slyPageHelp = false,
 }: PfqMockSessionProps) {
   const [overallSeconds, setOverallSeconds] = useState<number | null>(null);
   const [timerActive, setTimerActive] = useState(false);
@@ -87,6 +89,7 @@ export function PfqMockSession({
             mockSet={mockSetProp}
             v4App={v4App}
             v4Mock={v4Mock}
+            slyPageHelp={slyPageHelp}
             onTimerMeta={onTimerMeta}
           />
         </div>

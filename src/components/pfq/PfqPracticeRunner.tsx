@@ -11,6 +11,7 @@ import {
 } from "@/lib/pfq/practice-actions";
 import type { PfqPublicQuestion } from "@/lib/pfq/types";
 import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
+import { SlyPageHelpButton } from "@/components/sly/SlyPageHelp";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { Spinner } from "@/components/ui/spinner";
 import { stampCtaPrimary, stampCtaSecondary } from "@/components/stamp-chip";
@@ -343,6 +344,18 @@ export function PfqPracticeRunner({
               </>
             )}
             <PfqTip tip={feedback.tip} />
+            {!feedback.correct && current ? (
+              <SlyPageHelpButton
+                task="why_wrong"
+                stage="drill"
+                stageLabel="Drill"
+                loNumber={current.objective}
+                questionId={current.id}
+                questionType={current.type}
+                learnerAnswer={selected ?? ""}
+                detailLabel={`Question ${index + 1}`}
+              />
+            ) : null}
             {!feedback.correct
               ? (() => {
                   const callout = resolveTrapCallout(current.traps);

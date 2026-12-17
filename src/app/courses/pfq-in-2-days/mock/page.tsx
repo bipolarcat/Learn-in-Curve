@@ -6,6 +6,9 @@ import { PfqCheckoutButton } from "@/components/pfq/PfqCheckoutButton";
 import { PfqMockSession } from "@/components/pfq/PfqMockSession";
 import { listPfqMockSetSummaries } from "@/lib/pfq/actions";
 import { getPfqTier } from "@/lib/pfq/entitlement";
+import { getSlyEntitlement } from "@/lib/pmq/queries";
+import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
+import { showSlyPageHelp } from "@/lib/sly/page-help";
 import { createClient } from "@/lib/supabase/server";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 import {
@@ -101,13 +104,24 @@ export default async function PfqMockStartPage({ searchParams }: Props) {
     }
   }
 
-  const flags = await resolveV4Flags();
+  const [flags, slyEntitlement] = await Promise.all([
+    resolveV4Flags(),
+    getSlyEntitlement(supabase, user.id),
+  ]);
+  const slyPageHelp = showSlyPageHelp({
+    v4Sly: flags.v4Sly,
+    tier,
+    slyEntitled: canAccessSlyFromFeature(slyEntitlement?.feature),
+    trial: false,
+    inTimedMock: false,
+  });
   return (
     <PfqMockSession
       userTier={tier}
       mockSet={mockSet}
       v4App={flags.v4App}
       v4Mock={flags.v4Mock}
+      slyPageHelp={slyPageHelp}
     />
   );
 }

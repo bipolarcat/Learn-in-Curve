@@ -1,0 +1,164 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  SLY_DOCK_WIDTH_PX,
+  SLY_PAGE_HELP_QUESTION_TYPES,
+  formatLearnerAnswer,
+  pageHelpInstruction,
+  parsePageHelp,
+  showSlyPageHelp,
+  slyContextChip,
+  slyPageHelpKickoff,
+  slyPhoneCloseScroll,
+  whyWrongSupportsQuestionType,
+} from "../src/lib/sly/page-help.ts";
+
+const base = {
+  v4Sly: true,
+  tier: "ai_pro",
+  slyEntitled: true,
+  trial: false,
+  inTimedMock: false,
+};
+
+test("page help is AI Pro, trial, or an existing Sly entitlement", () => {
+  assert.equal(showSlyPageHelp(base), true);
+  assert.equal(
+    showSlyPageHelp({ ...base, tier: "pro", slyEntitled: false }),
+    false,
+  );
+  assert.equal(
+    showSlyPageHelp({
+      ...base,
+      tier: "pro",
+      slyEntitled: false,
+      trial: true,
+    }),
+    true,
+  );
+  assert.equal(
+    showSlyPageHelp({
+      ...base,
+      tier: "starter",
+      slyEntitled: false,
+      trial: true,
+    }),
+    false,
+  );
+  assert.equal(
+    showSlyPageHelp({ ...base, tier: "starter", slyEntitled: true }),
+    true,
+  );
+  assert.equal(showSlyPageHelp({ ...base, v4Sly: false }), false);
+  assert.equal(showSlyPageHelp({ ...base, inTimedMock: true }), false);
+});
+
+test("context chip names the LO, stage, and question", () => {
+  assert.equal(
+    slyContextChip({
+      loNumber: 4,
+      stageLabel: "Drill",
+      detail: "Question 3",
+    }),
+    "LO 4 · Drill · Question 3",
+  );
+  assert.equal(
+    slyContextChip({ loNumber: 2, stageLabel: "Learn", detail: "2a" }),
+    "LO 2 · Learn · 2a",
+  );
+  assert.equal(
+    slyContextChip({ loNumber: 7, stageLabel: "Polish" }),
+    "LO 7 · Polish",
+  );
+});
+
+test("why was I wrong covers every PMQ and PFQ question type", () => {
+  for (const type of SLY_PAGE_HELP_QUESTION_TYPES) {
+    assert.equal(whyWrongSupportsQuestionType(type), true);
+    const page = parsePageHelp({
+      task: "why_wrong",
+      courseKey: type === "single" || type === "multi_select" ? "pfq" : "pmq",
+      stage: "practice",
+      stageLabel: "Drill",
+      loNumber: 5,
+      questionId: "q-1",
+      questionLabel: "Question 1",
+      questionType: type,
+      learnerAnswer: "B",
+    });
+    assert.ok(page);
+    const text = pageHelpInstruction({
+      page,
+      questionPrompt: "What is a risk?",
+      explanation: "A risk is an uncertain event.",
+    });
+    assert.match(text, new RegExp(`Question type: ${type}`));
+    assert.match(text, /Learner answer: B/);
+    assert.match(text, /exactly one follow-up/);
+    assert.match(text, /Do not give the follow-up answer/);
+    assert.equal(slyPageHelpKickoff("why_wrong"), "Why was I wrong?");
+  }
+});
+
+test("ask and test the traps name the slide or the trap stage", () => {
+  const ask = parsePageHelp({
+    task: "ask",
+    courseKey: "pmq",
+    stage: "learn",
+    stageLabel: "Learn",
+    loNumber: 3,
+    slideId: "3b",
+    questionLabel: "3b",
+  });
+  assert.equal(slyPageHelpKickoff("ask"), "Ask Sly");
+  assert.match(pageHelpInstruction({ page: ask }), /Slide: 3b/);
+  assert.match(pageHelpInstruction({ page: ask }), /this slide/);
+
+  const traps = parsePageHelp({
+    task: "test_traps",
+    courseKey: "pmq",
+    stage: "apply",
+    stageLabel: "Polish",
+    loNumber: 3,
+  });
+  assert.equal(slyPageHelpKickoff("test_traps"), "Test the traps");
+  assert.match(pageHelpInstruction({ page: traps }), /One trap only/);
+  assert.match(pageHelpInstruction({ page: traps }), /Stage: Polish/);
+});
+
+test("PFQ page task stays on that question", () => {
+  const page = parsePageHelp({
+    task: "why_wrong",
+    courseKey: "pfq",
+    stage: "drill",
+    stageLabel: "Drill",
+    loNumber: 8,
+    questionId: "pfq-1",
+    questionType: "multi_select",
+    learnerAnswer: "a, c",
+  });
+  const text = pageHelpInstruction({
+    page,
+    explanation: "Both owners sign the charter.",
+  });
+  assert.match(text, /Course: PFQ/);
+  assert.match(text, /only the LIC question and LIC explanation/);
+  assert.match(text, /LIC explanation: Both owners sign the charter/);
+});
+
+test("phone close returns the scroll captured at open", () => {
+  assert.equal(slyPhoneCloseScroll(842.4), 842);
+  assert.equal(slyPhoneCloseScroll(0), 0);
+  assert.equal(slyPhoneCloseScroll(-20), 0);
+  assert.equal(SLY_DOCK_WIDTH_PX, 380);
+});
+
+test("learner answers stay short and drop the answer key shape", () => {
+  assert.equal(formatLearnerAnswer("  B  "), "B");
+  assert.equal(
+    formatLearnerAnswer({ risk: "threat", issue: "late" }),
+    "risk: threat; issue: late",
+  );
+  assert.equal(parsePageHelp(null), null);
+  assert.equal(parsePageHelp({ task: "why_wrong", courseKey: "pmq" }), null);
+});

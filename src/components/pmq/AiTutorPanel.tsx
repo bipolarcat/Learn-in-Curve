@@ -28,6 +28,15 @@ import {
   trackTutorOpened,
 } from "@/lib/analytics/events";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
+import { useSlyPageHelp } from "@/components/sly/SlyPageHelp";
+import {
+  SLY_DOCK_WIDTH_PX,
+  parsePageHelp,
+  slyContextChip,
+  slyPageHelpKickoff,
+  slyPhoneCloseScroll,
+  type SlyPageHelpPayload,
+} from "@/lib/sly/page-help";
 
 type AiTutorPanelProps = {
   isUnlocked: boolean;
@@ -110,6 +119,7 @@ export function AiTutorPanel({
   onV4MobileClose,
 }: AiTutorPanelProps) {
   const { v4App } = useV4Flags();
+  const pageHelp = useSlyPageHelp();
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState("");
   const [failedSend, setFailedSend] = useState<string | null>(null);
@@ -132,6 +142,8 @@ export function AiTutorPanel({
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const messagesRef = useRef<ChatMessage[]>([]);
   messagesRef.current = messages;
+  const pageHelpSendRef = useRef<SlyPageHelpPayload | null>(null);
+  const sentPageNonce = useRef<number | null>(null);
 
   const chatLocked = !!capReason;
   const showLockedSummary = courseComplete && !hasEntitlement;
@@ -154,13 +166,16 @@ export function AiTutorPanel({
     });
   }, [loNumber]);
 
+  const clearPageHelp = pageHelp.clear;
   const closePanel = useCallback(() => {
+    clearPageHelp();
+    pageHelpSendRef.current = null;
     if (v4SlyTab && isV4PhoneViewport() && onV4MobileClose) {
       onV4MobileClose();
       return;
     }
     setExpanded(false);
-  }, [onV4MobileClose, v4SlyTab]);
+  }, [clearPageHelp, onV4MobileClose, v4SlyTab]);
 
   useEffect(() => {
     if (!v4SlyTab || !isUnlocked) return;
@@ -213,9 +228,20 @@ export function AiTutorPanel({
   }, [input, resizeTextarea]);
 
   useEffect(() => {
-    if (!expanded) return;
+    if (!pageHelp.active) return;
+    setExpanded(true);
+  }, [pageHelp.active]);
 
-    const scrollY = window.scrollY;
+  useEffect(() => {
+    if (!expanded) return;
+    const docked =
+      pageHelp.active != null && !isV4PhoneViewport();
+    if (docked) return;
+
+    const scrollY =
+      pageHelp.active != null
+        ? slyPhoneCloseScroll(pageHelp.active.scrollY)
+        : window.scrollY;
     const { body, documentElement: html } = document;
     const prev = {
       bodyOverflow: body.style.overflow,
@@ -246,10 +272,11 @@ export function AiTutorPanel({
       body.style.paddingRight = prev.bodyPaddingRight;
       window.scrollTo(0, scrollY);
     };
-  }, [expanded]);
+  }, [expanded, pageHelp.active]);
 
   useEffect(() => {
     if (!expanded) return;
+    const docked = pageHelp.active != null && !isV4PhoneViewport();
 
     const panel = panelRef.current;
     const previouslyFocused = restoreFocusRef.current;
@@ -273,7 +300,7 @@ export function AiTutorPanel({
         return;
       }
 
-      if (e.key !== "Tab" || !panel) return;
+      if (e.key !== "Tab" || !panel || docked) return;
 
       const focusable = getFocusableElements(panel);
       if (focusable.length === 0) {
@@ -303,7 +330,7 @@ export function AiTutorPanel({
       window.clearTimeout(focusTimer);
       previouslyFocused?.focus?.();
     };
-  }, [expanded, chatLocked, closePanel]);
+  }, [expanded, chatLocked, closePanel, pageHelp.active]);
 
   const loadHistory = useCallback(async () => {
     const soft = messagesRef.current.length > 0;
@@ -345,6 +372,11 @@ export function AiTutorPanel({
   async function handleSend(messageOverride?: string) {
     const trimmed = (messageOverride ?? input).trim();
     if (!trimmed || sending || chatLocked) return;
+    const attached =
+      pageHelpSendRef.current &&
+      trimmed === slyPageHelpKickoff(pageHelpSendRef.current.task)
+        ? pageHelpSendRef.current
+        : null;
 
     trackTutorMessageSent({
       surface: "course",
@@ -394,7 +426,12 @@ export function AiTutorPanel({
       const res = await fetch("/api/tutor/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courseId, loNumber, message: trimmed }),
+        body: JSON.stringify({
+          courseId,
+          loNumber: attached?.loNumber ?? loNumber,
+          message: trimmed,
+          ...(attached ? { pageHelp: attached } : {}),
+        }),
       });
 
       const contentType = res.headers.get("content-type") ?? "";
@@ -903,6 +940,38 @@ export function AiTutorPanel({
     );
   }
 
+  const handleSendRef = useRef(handleSend);
+  handleSendRef.current = handleSend;
+
+  useEffect(() => {
+    const active = pageHelp.active;
+    if (!active || !expanded || loadingHistory || chatLocked) return;
+    if (!AI_TUTOR_LAUNCHED) return;
+    if (sentPageNonce.current === active.nonce) return;
+    const payload = parsePageHelp({
+      task: active.task,
+      courseKey: pageHelp.courseKey,
+      stage: active.stage,
+      stageLabel: active.stageLabel,
+      loNumber: active.loNumber,
+      slideId: active.slideId,
+      questionId: active.questionId,
+      questionLabel: active.detailLabel,
+      questionType: active.questionType,
+      learnerAnswer: active.learnerAnswer,
+    });
+    if (!payload) return;
+    sentPageNonce.current = active.nonce;
+    pageHelpSendRef.current = payload;
+    void handleSendRef.current(slyPageHelpKickoff(active.task));
+  }, [
+    chatLocked,
+    expanded,
+    loadingHistory,
+    pageHelp.active,
+    pageHelp.courseKey,
+  ]);
+
   const launcherPulse =
     showPayUrge || launcherLockedHint
       ? "motion-safe:animate-[sly-launcher-glow_3.6s_ease-in-out_infinite]"
@@ -921,9 +990,24 @@ export function AiTutorPanel({
   const showMobileLauncher = !expanded && !v4SlyTab;
   const showDesktopLauncher = !expanded;
   const overlayZ = v4App ? "z-[60]" : "z-40";
-  const panelZ = v4App
-    ? "z-[61] max-md:!bottom-[env(safe-area-inset-bottom)] max-md:!h-[calc(100dvh-env(safe-area-inset-bottom))] max-md:!max-h-none"
+  const pageDocked = pageHelp.active != null;
+  const pageChip = pageHelp.active
+    ? slyContextChip({
+        loNumber: pageHelp.active.loNumber,
+        stageLabel: pageHelp.active.stageLabel,
+        detail: pageHelp.active.detailLabel,
+      })
     : "";
+  const panelZ = [
+    v4App
+      ? "z-[61] max-md:!bottom-[env(safe-area-inset-bottom)] max-md:!h-[calc(100dvh-env(safe-area-inset-bottom))] max-md:!max-h-none"
+      : "",
+    pageDocked
+      ? "max-md:!inset-0 max-md:!h-dvh max-md:!max-h-none max-md:!rounded-none md:!w-[380px] md:!max-w-[380px]"
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <>
@@ -964,13 +1048,14 @@ export function AiTutorPanel({
             type="button"
             tabIndex={-1}
             aria-label="Close Sly, your AI tutor"
-            className={`fixed inset-0 bg-ink/40 ${overlayZ}`}
+            className={`fixed inset-0 bg-ink/40 ${overlayZ} ${pageDocked ? "md:hidden" : ""}`}
             onClick={closePanel}
           />
           <SlyPanelShell
             ref={panelRef}
             label="Sly, your AI tutor"
             className={panelZ}
+            data-sly-dock={pageDocked ? String(SLY_DOCK_WIDTH_PX) : undefined}
           >
             <SlyPanelHeader>
               <SlyFace size={28} />
@@ -979,7 +1064,11 @@ export function AiTutorPanel({
                   {!AI_TUTOR_LAUNCHED ? "Sly · coming soon" : "Sly"}
                 </h2>
                 <p className="truncate text-[10px] font-medium leading-tight text-paper/70">
-                  {!AI_TUTOR_LAUNCHED ? "On the way" : "Your AI tutor"}
+                  {pageChip
+                    ? pageChip
+                    : !AI_TUTOR_LAUNCHED
+                      ? "On the way"
+                      : "Your AI tutor"}
                 </p>
               </div>
               {AI_TUTOR_LAUNCHED && hasEntitlement && fairUsage ? (
@@ -1018,6 +1107,14 @@ export function AiTutorPanel({
               <div className="relative flex min-h-0 flex-1 flex-col bg-transparent">
                 {renderWallpaper()}
                 {renderMetaStrip()}
+                {pageChip ? (
+                  <p
+                    data-sly-context-chip=""
+                    className="relative z-10 mx-4 mt-3 w-fit rounded bg-ink/[0.06] px-2 py-1 text-[11px] font-semibold text-ink/60"
+                  >
+                    {pageChip}
+                  </p>
+                ) : null}
                 <div
                   ref={scrollContainerRef}
                   className={`${slyChromeStyles.scroll} relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4`}

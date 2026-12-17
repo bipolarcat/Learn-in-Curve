@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import type { CoreContentBlock as CoreContentBlockType } from "@/types/pmq";
 import { CoreContentBlock } from "@/components/pmq/CoreContentBlock";
+import { SlyPageHelpButton } from "@/components/sly/SlyPageHelp";
 import { PfqTakeawayBody } from "@/components/pfq/PfqTakeawayBody";
 import {
   OutcomeCodeBadge,
@@ -692,6 +693,10 @@ export function Lo1CoreContentStudy({
         </header>
         <div className="px-3.5 pb-6 pt-3.5">
           {renderBody(active)}
+          <AskSlyForSlide
+            code={active.outcome_code}
+            objectiveNumber={objectiveNumber}
+          />
         </div>
       </section>
     );
@@ -737,12 +742,39 @@ export function Lo1CoreContentStudy({
               </header>
               <div className="min-w-0 [&_.pmq-markdown]:mt-0 [&_.pmq-markdown]:w-full [&_.pmq-markdown_p]:w-full [&_.pmq-markdown_ul]:w-full [&_.pmq-markdown_ol]:w-full">
                 {renderBody(block)}
+                <AskSlyForSlide
+                  code={block.outcome_code}
+                  objectiveNumber={objectiveNumber}
+                />
               </div>
             </article>
           );
         })}
       </div>
     </section>
+  );
+}
+
+function AskSlyForSlide({
+  code,
+  objectiveNumber,
+}: {
+  code: string;
+  objectiveNumber?: number;
+}) {
+  const fromCode = Number(code.match(/^(\d{1,2})/)?.[1]);
+  const loNumber =
+    objectiveNumber ??
+    (Number.isInteger(fromCode) && fromCode >= 1 ? fromCode : undefined);
+  return (
+    <SlyPageHelpButton
+      task="ask"
+      stage="learn"
+      stageLabel="Learn"
+      slideId={code}
+      detailLabel={code}
+      loNumber={loNumber}
+    />
   );
 }
 
