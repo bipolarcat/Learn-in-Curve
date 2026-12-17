@@ -152,6 +152,28 @@ export function V4SlySkeleton() {
   );
 }
 
+/** Cold Practice tab: intro line, deck card, mocks list. */
+export function V4PracticeSkeleton() {
+  return (
+    <div className={v4Page} aria-busy="true">
+      <V4Skeleton className="h-8 w-36" />
+      <V4Skeleton className="mt-2 h-4 w-full max-w-md" />
+      <div className={`${v4Card} mt-5`}>
+        <V4Skeleton className="h-6 w-40" />
+        <V4Skeleton className="mt-3 h-4 w-56" />
+        <V4Skeleton className="mt-4 h-24 w-full" />
+      </div>
+      <div className={`${v4Card} mt-4`}>
+        <V4Skeleton className="h-6 w-24" />
+        <V4Skeleton className="mt-3 h-11 w-full" />
+        <V4Skeleton className="mt-2 h-11 w-full" />
+        <V4Skeleton className="mt-2 h-11 w-full" />
+        <V4Skeleton className="mt-2 h-11 w-full" />
+      </div>
+    </div>
+  );
+}
+
 export function V4ListSkeleton({ reading = false }: { reading?: boolean }) {
   return (
     <div className={reading ? v4Reading : v4Page} aria-busy="true">
@@ -181,10 +203,10 @@ export function skeletonForHref(href: string) {
   ) {
     return <V4ListSkeleton reading />;
   }
-  if (
-    href.startsWith("/dashboard/practice") ||
-    href.startsWith("/dashboard/pocket")
-  ) {
+  if (href.startsWith("/dashboard/practice")) {
+    return <V4PracticeSkeleton />;
+  }
+  if (href.startsWith("/dashboard/pocket")) {
     return <V4ListSkeleton />;
   }
   if (href.startsWith("/dashboard/sly")) {

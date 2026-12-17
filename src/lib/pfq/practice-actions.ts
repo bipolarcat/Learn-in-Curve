@@ -23,6 +23,7 @@ import { PFQ_PRACTICE_ENABLED } from "@/lib/pfq/constants";
 import { PFQ_OBJECTIVES, PFQ_OUTCOME_COUNT } from "@/lib/pfq/outcomes";
 import { buildCoverageFromSignals } from "@/lib/pfq/coverage";
 import { upsertCoverageSignals } from "@/lib/pfq/coverage-signals";
+import { refreshLearnerMistakesDeck } from "@/lib/v4/refresh-practice-deck";
 import {
   getPfqFreeSampleQuestionIds,
   PFQ_FREE_SAMPLE_SIZE,
@@ -470,6 +471,10 @@ export async function submitPfqPracticeAnswer(input: {
         },
       ],
     });
+
+    if (!correct) {
+      await refreshLearnerMistakesDeck("pfq", access.userId);
+    }
 
     return {
       ok: true,

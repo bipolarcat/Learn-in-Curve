@@ -1,37 +1,25 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
-import { PFQ_COURSE_ID } from "@/lib/pfq/constants";
 import { getPmqTier } from "@/lib/pmq/queries";
 import { getPfqTier } from "@/lib/pfq/entitlement";
 import type { SlyPlanCourse } from "@/lib/v4/sly-plan";
 import { buildV4PracticeModel } from "@/lib/v4/practice-model";
-import {
-  countDueRetries,
-  listDueDeckRows,
-  syncMistakesDeck,
-} from "@/lib/v4/mistakes-deck-sync";
+import { countDueRetries, listDueDeckRows } from "@/lib/v4/mistakes-deck-sync";
 import type { DeckQuestion } from "@/components/v4/practice/DeckRetryCard";
 
+/**
+ * Read the Mistakes deck and the mock list. Does not scan or write attempts.
+ * A sync on this path made every visit a fresh RSC request (LIC-261).
+ * Quiz, mock and deck-retry actions refresh the deck and revalidate the route.
+ */
 export async function loadV4Practice(
   supabase: SupabaseClient,
   user: User,
   course: SlyPlanCourse,
 ) {
-  const courseId = course === "pfq" ? PFQ_COURSE_ID : PMQ_COURSE_ID;
-  const tier =
+  const [tier, dueCount, dueRows] = await Promise.all([
     course === "pfq"
-      ? await getPfqTier(supabase, user.id)
-      : await getPmqTier(supabase, user.id);
-
-  await syncMistakesDeck({
-    supabase,
-    userId: user.id,
-    course,
-    courseId,
-    tier,
-  });
-
-  const [dueCount, dueRows] = await Promise.all([
+      ? getPfqTier(supabase, user.id)
+      : getPmqTier(supabase, user.id),
     countDueRetries(supabase, user.id, course),
     listDueDeckRows(supabase, user.id, course),
   ]);

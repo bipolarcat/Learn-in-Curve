@@ -130,6 +130,21 @@ export function isV4Mock(
 }
 
 /**
+ * Cheap check: could this user have `v4_app` without reading profile or
+ * cookies? False means the caller must not do v4 work.
+ * Allowlisted ids are on. Everyone else is on only when the default is on.
+ * Exam week still needs `isV4App`.
+ */
+export function v4AppPossiblyOn(
+  userId: string | null | undefined,
+  env: V4FlagEnv = process.env as V4FlagEnv,
+): boolean {
+  if (!userId) return false;
+  if (parseIdList(env.V4_APP_USER_IDS).has(userId)) return true;
+  return isDefaultOn(env.V4_APP_DEFAULT);
+}
+
+/**
  * Cheap check: could this user have `v4_sly` without reading profile or
  * cookies? False means the caller must not do any Sly work.
  */

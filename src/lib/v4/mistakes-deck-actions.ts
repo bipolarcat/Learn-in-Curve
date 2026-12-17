@@ -7,6 +7,7 @@ import { getPmqTier } from "@/lib/pmq/queries";
 import { getPfqTier } from "@/lib/pfq/entitlement";
 import { scheduleAfterCorrect, scheduleAfterMiss } from "@/lib/v4/mistakes-deck";
 import { syncMistakesDeck } from "@/lib/v4/mistakes-deck-sync";
+import { revalidateV4PracticeSurfaces } from "@/lib/v4/refresh-practice-deck";
 
 export async function syncMyMistakesDeck(
   course: "pmq" | "pfq",
@@ -25,6 +26,7 @@ export async function syncMyMistakesDeck(
     courseId: course === "pfq" ? PFQ_COURSE_ID : PMQ_COURSE_ID,
     tier,
   });
+  revalidateV4PracticeSurfaces();
   return { ok: true };
 }
 
@@ -131,6 +133,8 @@ export async function submitDeckRetry(input: {
     console.error("deck retry update failed:", updateError.message);
     return { ok: false, error: "Could not save retry" };
   }
+
+  revalidateV4PracticeSurfaces();
 
   return {
     ok: true,
