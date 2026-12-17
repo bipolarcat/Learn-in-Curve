@@ -14,11 +14,10 @@ import { newReminderToken } from "@/lib/v4/study-reminder-token";
 import {
   calendarDaysUntil,
   defaultReminderPrefs,
-  dueReminderKinds,
   londonClock,
   normalizeSendMinute,
   parseUserIdList,
-  reminderClaim,
+  planReminderDeliveries,
   reminderSendMode,
   studyDayFromLookup,
   type ReminderKind,
@@ -55,8 +54,12 @@ export type StudyReminderRunResult = {
   ok: true;
   mode: "off" | "test";
   dryRun: boolean;
+  /** Allowlisted users this run looked at. Zero when sending is off. */
   considered: number;
+  /** Emails actually handed to the sender. */
   sent: number;
+  /** Due emails that were not sent, including a dry run. */
+  skipped: number;
   due: { userId: string; kinds: ReminderKind[] }[];
 };
 
@@ -67,12 +70,6 @@ function prefsFromRow(row: PrefsRow | undefined): ReminderPrefs & { token: strin
     sendMinute: normalizeSendMinute(row.send_minute),
     token: row.unsubscribe_token,
   };
-}
-
-function claimParts(kind: ReminderKind, londonDate: string, examDate: string) {
-  const claim = reminderClaim(kind, londonDate, examDate);
-  const sendKey = claim.slice(kind.length + 1);
-  return { claim, sendKey };
 }
 
 async function ensureToken(
@@ -139,22 +136,36 @@ export async function runStudyReminders(input: {
   now?: Date;
   dryRun?: boolean;
   env?: { STUDY_REMINDERS_SEND?: string; V4_APP_USER_IDS?: string };
+  /** Tests pass a stand-in. Production uses the service role client. */
+  admin?: SupabaseClient;
+  loadStudy?: typeof loadReminderStudy;
+  send?: typeof sendStudyReminderEmail;
 }): Promise<StudyReminderRunResult> {
   const env = input.env ?? process.env;
   const dryRun = input.dryRun === true;
   const mode = reminderSendMode(env.STUDY_REMINDERS_SEND);
+  const idle = {
+    ok: true as const,
+    dryRun,
+    considered: 0,
+    sent: 0,
+    skipped: 0,
+    due: [] as { userId: string; kinds: ReminderKind[] }[],
+  };
   if (mode !== "test") {
-    return { ok: true, mode: "off", dryRun, considered: 0, sent: 0, due: [] };
+    return { ...idle, mode: "off" };
   }
 
   const ids = parseUserIdList(env.V4_APP_USER_IDS).slice(0, MAX_TEST_RECIPIENTS);
   if (ids.length === 0) {
-    return { ok: true, mode: "test", dryRun, considered: 0, sent: 0, due: [] };
+    return { ...idle, mode: "test" };
   }
 
   const now = input.now ?? new Date();
   const clock = londonClock(now);
-  const admin = createServiceClient();
+  const admin = input.admin ?? createServiceClient();
+  const loadStudy = input.loadStudy ?? loadReminderStudy;
+  const sendEmail = input.send ?? sendStudyReminderEmail;
 
   const [profilesRes, prefsRes, sendsRes, studyDaysRes] = await Promise.all([
     admin
@@ -212,59 +223,96 @@ export async function runStudyReminders(input: {
     sentByUser.set(row.user_id, list);
   }
 
-  const due: { userId: string; kinds: ReminderKind[] }[] = [];
-  let sent = 0;
-
-  for (const userId of ids) {
-    const profile = profiles.get(userId);
-    const examDate = profile?.target_exam_date?.slice(0, 10) ?? null;
-    const settings = prefsFromRow(prefs.get(userId));
-    const studyDay = studyDayFromLookup(
-      {
-        failed: studyDaysFailed,
-        mask: studyDaysFailed ? null : (studyDayByUser.get(userId) ?? null),
-      },
-      clock.isoWeekday,
-    );
-    const kinds = dueReminderKinds(
-      {
-        ...settings,
-        examDate,
+  const planned = planReminderDeliveries({
+    dryRun,
+    now,
+    users: ids.map((userId) => {
+      const profile = profiles.get(userId);
+      const settings = prefsFromRow(prefs.get(userId));
+      return {
+        userId,
+        enabled: settings.enabled,
+        sendMinute: settings.sendMinute,
+        examDate: profile?.target_exam_date?.slice(0, 10) ?? null,
         sentClaims: sentByUser.get(userId) ?? [],
-        studyDay,
-      },
-      now,
-    );
-    if (kinds.length === 0 || !examDate) continue;
-    due.push({ userId, kinds });
-    if (dryRun) continue;
+        studyDay: studyDayFromLookup(
+          {
+            failed: studyDaysFailed,
+            mask: studyDaysFailed ? null : (studyDayByUser.get(userId) ?? null),
+          },
+          clock.isoWeekday,
+        ),
+      };
+    }),
+  });
 
+  if (dryRun) {
+    return {
+      ok: true,
+      mode: "test",
+      dryRun,
+      considered: ids.length,
+      sent: 0,
+      skipped: planned.skipped,
+      due: planned.due,
+    };
+  }
+
+  const deliveriesByUser = new Map<string, typeof planned.deliveries>();
+  for (const delivery of planned.deliveries) {
+    const list = deliveriesByUser.get(delivery.userId);
+    if (list) list.push(delivery);
+    else deliveriesByUser.set(delivery.userId, [delivery]);
+  }
+
+  let sent = 0;
+  let skipped = 0;
+
+  for (const [userId, deliveries] of deliveriesByUser) {
+    const profile = profiles.get(userId);
+    const examDate = profile?.target_exam_date?.slice(0, 10) ?? "";
+    const settings = prefsFromRow(prefs.get(userId));
     const days = calendarDaysUntil(examDate, clock.date);
-    if (days == null || days < 0) continue;
+    if (days == null || days < 0) {
+      skipped += deliveries.length;
+      continue;
+    }
 
     const { data: userData, error: userError } =
       await admin.auth.admin.getUserById(userId);
     const email = userData.user?.email?.trim() ?? "";
     if (userError || !email.includes("@")) {
       console.error("[study-reminders] no email", userId);
+      skipped += deliveries.length;
       continue;
     }
 
-    const study = await loadReminderStudy(admin, userId, examDate, now);
-    if (!study) continue;
+    const study = await loadStudy(admin, userId, examDate, now);
+    if (!study) {
+      skipped += deliveries.length;
+      continue;
+    }
 
     const token = await ensureToken(admin, userId, settings.token);
     if (!token) {
       console.error("[study-reminders] no off token", userId);
+      skipped += deliveries.length;
       continue;
     }
 
-    for (const kind of kinds) {
-      const { sendKey } = claimParts(kind, clock.date, examDate);
-      const claimed = await claimSend(admin, userId, kind, sendKey);
-      if (!claimed) continue;
-      const ok = await sendStudyReminderEmail({
-        kind,
+    for (const delivery of deliveries) {
+      const claimed = await claimSend(
+        admin,
+        userId,
+        delivery.kind,
+        delivery.sendKey,
+      );
+      if (!claimed) {
+        skipped += 1;
+        continue;
+      }
+      const ok = await sendEmail({
+        kind: delivery.kind,
         to: email,
         days,
         planMinutes: study.planMinutes,
@@ -272,10 +320,11 @@ export async function runStudyReminders(input: {
         firstName: profile?.first_name ?? null,
         origin: input.origin,
         token,
-        idempotencyKey: `study-reminder-${userId}-${kind}-${sendKey}`,
+        idempotencyKey: `study-reminder-${userId}-${delivery.kind}-${delivery.sendKey}`,
       });
       if (!ok) {
-        await releaseClaim(admin, userId, kind, sendKey);
+        await releaseClaim(admin, userId, delivery.kind, delivery.sendKey);
+        skipped += 1;
         continue;
       }
       sent += 1;
@@ -288,6 +337,7 @@ export async function runStudyReminders(input: {
     dryRun,
     considered: ids.length,
     sent,
-    due,
+    skipped,
+    due: planned.due,
   };
 }
