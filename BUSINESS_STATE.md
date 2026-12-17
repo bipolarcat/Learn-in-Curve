@@ -67,6 +67,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-17** - LIC-252: migration guard rejects a second alter-table action, and allows revoke or drop policy only on tables created in the same file. `scripts/migration-guard.mjs`, `tests/migration-guard.test.mjs`. No migration.
 - **2026-12-17** - LIC-252: runner applies additive migrations after a guard, rebases before merge, and fast-forwards the main checkout. `scripts/agent-runner.mjs`, `scripts/migration-guard.mjs`, `.gitattributes`. No migration.
 - **2026-12-17** - LIC-251: Tailwind now scans `src/lib`, so v4 primary buttons get their `--v4-action` fill. `tailwind.config.ts`. No migration.
 - **2026-12-17** - LIC-241: v4 Pocket practice, a 2-minute set of 5 from the Dashboard. Misses first, then weak LOs. Behind `v4_app`. No migration.

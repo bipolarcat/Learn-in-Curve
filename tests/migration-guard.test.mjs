@@ -77,16 +77,87 @@ test("rejects add column not null without a default", () => {
   assert.match(result.reasons.join(" "), /not null without a default/);
 });
 
-test("allows enable row level security, policy, grant, revoke, comment", () => {
+test("allows enable row level security, policy, grant, and comment on any table", () => {
   const sql = `
-    alter table public.example enable row level security;
-    drop policy if exists example_select on public.example;
-    create policy example_select on public.example for select using (auth.uid() = id);
-    grant select, insert, update on public.example to authenticated;
-    revoke all on public.example from anon, authenticated;
-    comment on table public.example is 'hello';
+    alter table public.profiles enable row level security;
+    create policy example_select on public.profiles for select using (auth.uid() = id);
+    grant select, insert, update on public.profiles to authenticated;
+    comment on table public.profiles is 'hello';
   `;
   assert.equal(review(sql).ok, true);
+});
+
+test("one action per alter table", () => {
+  const rejected = [
+    "alter table t add column a int, alter b type text;",
+    "alter table t add column a int, drop constraint c;",
+    "alter table t add column a int, alter column b drop not null;",
+  ];
+  for (const sql of rejected) {
+    const result = review(sql);
+    assert.equal(result.ok, false, sql);
+    assert.match(result.reasons.join(" "), /one action per alter table/, sql);
+  }
+
+  assert.equal(
+    review(
+      "alter table public.tutor_messages add column if not exists session_id uuid references public.sly_sessions (id) on delete set null;",
+    ).ok,
+    true,
+  );
+  assert.equal(
+    review(
+      "alter table public.tutor_messages add column amount numeric(10, 2);",
+    ).ok,
+    true,
+  );
+  assert.equal(
+    review(
+      "alter table public.tutor_messages add column note text default 'a, b';",
+    ).ok,
+    true,
+  );
+});
+
+test("allows revoke and drop policy if exists only on a table created earlier in the file", () => {
+  const sql = `
+    create table public.widget (id int);
+    revoke all on widget from authenticated;
+    drop policy if exists widget_read on public.widget;
+    create table gadget (id int);
+    revoke all on public.gadget from authenticated;
+    drop policy if exists gadget_read on gadget;
+  `;
+  const result = review(sql);
+  assert.equal(result.ok, true, result.reasons.join("\n"));
+});
+
+test("rejects revoke and drop policy on a table this file did not create", () => {
+  const cases = [
+    [
+      "revoke all on public.profiles from authenticated;",
+      /revoke on public\.profiles is only allowed for a table created in this file/,
+    ],
+    [
+      "drop policy if exists x on public.profiles;",
+      /drop policy on public\.profiles is only allowed for a table created in this file/,
+    ],
+    [
+      `revoke all on public.widget from authenticated;
+       create table public.widget (id int);`,
+      /revoke on public\.widget is only allowed for a table created in this file/,
+    ],
+    [
+      `create table public.widget (id int);
+       revoke all on public.widget, public.profiles from authenticated;`,
+      /revoke on public\.profiles is only allowed for a table created in this file/,
+    ],
+  ];
+  for (const [sql, pattern] of cases) {
+    const result = review(sql);
+    assert.equal(result.ok, false, sql);
+    assert.match(result.reasons.join(" "), pattern, sql);
+  }
 });
 
 test("allows create or replace function only for a new name", () => {
