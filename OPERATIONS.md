@@ -317,7 +317,7 @@ Neither `tsc` nor the unit tests could see any of this. It was caught by Sim not
 
 ## Unattended Mac runner (LIC-237)
 
-Polls Linear every 5 minutes via `launchd`. Labels: `grok-ready` (build on `v4/<id>`), `claude-approved` (merge + `npm run deploy`), `needs-sim` (skip). Kill switch: `~/.lic-runner-paused`. Lock: `~/.lic-runner.lock`. Log: `~/Library/Logs/lic-runner.log`. Secrets stay in `~/.lic-runner.env` (never the repo). Build worktrees get `NEXT_PUBLIC_*` only (no production `.env.local`). Deploys run in `~/.lic-runner/deploy`, not Sim's checkout; failed deploys hard-reset that worktree to the pre-merge SHA. Loop rules live at the top of LIC-215.
+Polls Linear every 5 minutes via `launchd`. Labels: `grok-ready` (build on `v4/<id>`), `claude-approved` (merge + `npm run deploy`), `needs-sim` (skip). Kill switch: `~/.lic-runner-paused`. Lock: `~/.lic-runner.lock`. Log: `~/Library/Logs/lic-runner.log`. Secrets stay in `~/.lic-runner.env` (never the repo). Sim pastes the Supabase direct connection string (port 5432, not the transaction pooler) into `~/.lic-runner.env` as `SUPABASE_DB_URL` once; the runner applies additive migrations on deploy only when that is set. Build worktrees get `NEXT_PUBLIC_*` only (no production `.env.local`). Deploys run in `~/.lic-runner/deploy`, not Sim's checkout; failed deploys hard-reset that worktree to the pre-merge SHA. Loop rules live at the top of LIC-215.
 
 ### Install (once on Sim's Mac)
 
