@@ -6,44 +6,74 @@ import { getPfqTier } from "@/lib/pfq/entitlement";
 import type { SlyPlanCourse } from "@/lib/v4/sly-plan";
 import { buildV4PracticeModel } from "@/lib/v4/practice-model";
 import {
+  countDeckRows,
   countDueRetries,
   listDueDeckRows,
   syncMistakesDeck,
 } from "@/lib/v4/mistakes-deck-sync";
+import { backfillMistakesDeckIfEmpty } from "@/lib/v4/practice-deck-guard";
 import type { DeckQuestion } from "@/components/v4/practice/DeckRetryCard";
 
+/**
+ * Read the Mistakes deck and the mock list.
+ * A learner with no deck rows for this course gets one sync of old misses.
+ * That sync does not bust the route, so the next visit (rows exist) stays a cached read.
+ * Quiz, mock and deck-retry actions refresh the deck after that.
+ */
 export async function loadV4Practice(
   supabase: SupabaseClient,
   user: User,
   course: SlyPlanCourse,
 ) {
   const courseId = course === "pfq" ? PFQ_COURSE_ID : PMQ_COURSE_ID;
-  const tier =
+  const [tier, dueCount, dueRows, deckRows] = await Promise.all([
     course === "pfq"
-      ? await getPfqTier(supabase, user.id)
-      : await getPmqTier(supabase, user.id);
+      ? getPfqTier(supabase, user.id)
+      : getPmqTier(supabase, user.id),
+    countDueRetries(supabase, user.id, course),
+    listDueDeckRows(supabase, user.id, course),
+    countDeckRows(supabase, user.id, course),
+  ]);
 
-  await syncMistakesDeck({
-    supabase,
-    userId: user.id,
-    course,
-    courseId,
-    tier,
+  const backfilled = await backfillMistakesDeckIfEmpty({
+    rowCount: deckRows,
+    sync: () =>
+      syncMistakesDeck({
+        supabase,
+        userId: user.id,
+        course,
+        courseId,
+        tier,
+      }),
   });
 
-  const [dueCount, dueRows] = await Promise.all([
+  if (!backfilled) {
+    return buildV4PracticeModel({
+      course,
+      tier,
+      dueCount,
+      questions: await loadDeckQuestions(
+        supabase,
+        course,
+        dueRows.map((r) => String(r.question_id)),
+      ),
+    });
+  }
+
+  const [freshDue, freshRows] = await Promise.all([
     countDueRetries(supabase, user.id, course),
     listDueDeckRows(supabase, user.id, course),
   ]);
 
-  const ids = dueRows.map((r) => String(r.question_id));
-  const questions = await loadDeckQuestions(supabase, course, ids);
-
   return buildV4PracticeModel({
     course,
     tier,
-    dueCount,
-    questions,
+    dueCount: freshDue,
+    questions: await loadDeckQuestions(
+      supabase,
+      course,
+      freshRows.map((r) => String(r.question_id)),
+    ),
   });
 }
 

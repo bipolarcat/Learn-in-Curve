@@ -43,6 +43,7 @@ import {
   topUpCreditGbpCents,
 } from "@/lib/tutor/constants";
 import type { PmqQuestion } from "@/types/pmq";
+import { refreshLearnerMistakesDeck } from "@/lib/v4/refresh-practice-deck";
 
 const PMQ_PATHS = [
   `/courses/${PMQ_SLUG}`,
@@ -298,6 +299,9 @@ export async function submitQuizAttempt(input: {
   }
 
   revalidatePmqPaths(input.loNumber);
+  if (input.isCorrect === false) {
+    await refreshLearnerMistakesDeck("pmq", user.id);
+  }
   return {
     ok: true as const,
     xpAwarded: gamification.xpAwarded,

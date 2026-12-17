@@ -20,6 +20,7 @@ import {
   type MockScoreBreakdown,
 } from "@/lib/pmq/mock-scoring";
 import { gradeWrittenAttempts } from "@/lib/pmq/mock-written-grading";
+import { refreshLearnerMistakesDeck } from "@/lib/v4/refresh-practice-deck";
 import {
   getAiTutorEntitlement,
   getAiTutorPriceCents,
@@ -655,6 +656,7 @@ export async function finalizeMockExam(input: { sessionId: string }) {
     }
   }
   revalidatePath(pmqMockHref(session.tier, session.exam_set));
+  await refreshLearnerMistakesDeck("pmq", user.id);
   return { ok: true as const, totalScore, passed, breakdown };
 }
 

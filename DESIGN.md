@@ -58,7 +58,9 @@ Only `transform` and `opacity` animate. No bounce. No interaction longer than 30
 
 `prefers-reduced-motion`: fade only (opacity). No scale, no slide. The skeleton
 pulse stops. Tab content (`.v4-page-in`) is opaque on the first frame so a warm
-tab switch is not hidden behind a fade.
+tab switch is not hidden behind a fade. A cold Practice visit uses
+`V4PracticeSkeleton`: title line, intro line, deck card, mocks list. It does
+not say Loading.
 
 Answer checks use `V4AnswerFeedback`: the correct or wrong line is immediate, then
 the explanation uses `.v4-explain-in`. Same component on quiz, PFQ practice,

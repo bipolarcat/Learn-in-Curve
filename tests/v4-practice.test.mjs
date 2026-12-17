@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import {
+  backfillMistakesDeckIfEmpty,
+  settleMistakesDeckWork,
+} from "../src/lib/v4/practice-deck-guard.ts";
 import { buildV4PracticeModel } from "../src/lib/v4/practice-model.ts";
 
 function assertNoPerLoRows(model) {
@@ -59,6 +63,122 @@ test("practice loader returns that model and does not build per-LO rows", () => 
   assert.equal(loader.includes("quizLos"), false);
   assert.equal(loader.includes("recallLos"), false);
   assert.equal(loader.includes("v4LoHref"), false);
+  assert.match(loader, /backfillMistakesDeckIfEmpty\(/);
+  assert.match(loader, /syncMistakesDeck\(/);
+  assert.equal(loader.includes("revalidatePath"), false);
+  assert.equal(loader.includes("refreshLearnerMistakesDeck"), false);
+});
+
+test("practice cold skeleton is the deck and mocks shape, not the word Loading", () => {
+  const skeleton = readFileSync(
+    new URL("../src/components/v4/V4Skeleton.tsx", import.meta.url),
+    "utf8",
+  );
+  const start = skeleton.indexOf("export function V4PracticeSkeleton");
+  const end = skeleton.indexOf("export function V4ListSkeleton");
+  assert.ok(start > -1 && end > start);
+  const body = skeleton.slice(start, end);
+  assert.equal(body.includes("Loading"), false);
+  assert.match(body, /aria-busy="true"/);
+  const loading = readFileSync(
+    new URL("../src/app/(site)/dashboard/practice/loading.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(loading, /V4PracticeSkeleton/);
+});
+
+test("quiz, mock and deck retry refresh the deck and revalidate Practice", () => {
+  const refresh = readFileSync(
+    new URL("../src/lib/v4/refresh-practice-deck.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(refresh, /revalidatePath\(V4_PRACTICE_HREF\)/);
+  assert.match(refresh, /settleMistakesDeckWork\(/);
+  assert.match(refresh, /syncMistakesDeck\(/);
+  assert.match(refresh, /if \(!flags\.v4App\) return/);
+  assert.match(refresh, /v4AppPossiblyOn\(/);
+  const guard = readFileSync(
+    new URL("../src/lib/v4/practice-deck-guard.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(guard, /try \{/);
+  assert.match(guard, /console\.error\("mistakes deck refresh failed:"/);
+
+  const deckActions = readFileSync(
+    new URL("../src/lib/v4/mistakes-deck-actions.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(deckActions, /revalidateV4PracticeSurfaces\(\)/);
+
+  for (const file of [
+    "../src/lib/pmq/actions.ts",
+    "../src/lib/pmq/mock-actions.ts",
+    "../src/lib/pfq/actions.ts",
+    "../src/lib/pfq/practice-actions.ts",
+  ]) {
+    const source = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.match(source, /refreshLearnerMistakesDeck\(/);
+  }
+});
+
+test("a throwing deck sync still resolves", async () => {
+  const logged = [];
+  const original = console.error;
+  console.error = (...args) => {
+    logged.push(args.map(String).join(" "));
+  };
+  try {
+    await settleMistakesDeckWork(async () => {
+      throw new Error("deck down");
+    });
+  } finally {
+    console.error = original;
+  }
+  assert.equal(logged.length, 1);
+  assert.match(logged[0], /mistakes deck refresh failed/);
+  assert.match(logged[0], /deck down/);
+});
+
+test("no rows: sync once, rows exist: no sync", async () => {
+  let syncs = 0;
+  const sync = async () => {
+    syncs += 1;
+  };
+  assert.equal(
+    await backfillMistakesDeckIfEmpty({ rowCount: 0, sync }),
+    true,
+  );
+  assert.equal(syncs, 1);
+  assert.equal(
+    await backfillMistakesDeckIfEmpty({ rowCount: 3, sync }),
+    false,
+  );
+  assert.equal(syncs, 1);
+  assert.equal(
+    await backfillMistakesDeckIfEmpty({ rowCount: null, sync }),
+    false,
+  );
+  assert.equal(syncs, 1);
+
+  const logged = [];
+  const original = console.error;
+  console.error = (...args) => {
+    logged.push(args.map(String).join(" "));
+  };
+  try {
+    assert.equal(
+      await backfillMistakesDeckIfEmpty({
+        rowCount: 0,
+        sync: async () => {
+          throw new Error("backfill down");
+        },
+      }),
+      true,
+    );
+  } finally {
+    console.error = original;
+  }
+  assert.match(logged.join("\n"), /mistakes deck backfill failed/);
 });
 
 test("practice screen lists Mistakes then Mocks, not quiz or recall by LO", () => {

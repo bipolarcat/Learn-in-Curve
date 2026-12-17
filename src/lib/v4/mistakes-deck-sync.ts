@@ -288,6 +288,24 @@ export async function syncMistakesDeck(input: {
   return { wrote };
 }
 
+/** Every deck row for this course, including cleared and not-yet-due cards. */
+export async function countDeckRows(
+  supabase: SupabaseClient,
+  userId: string,
+  course: DeckCourse,
+): Promise<number | null> {
+  const { count, error } = await supabase
+    .from("mistakes_deck")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("course", course);
+  if (error) {
+    console.error("mistakes_deck row count failed:", error.message);
+    return null;
+  }
+  return count ?? 0;
+}
+
 export async function countDueRetries(
   supabase: SupabaseClient,
   userId: string,

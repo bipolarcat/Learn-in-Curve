@@ -8,6 +8,7 @@ import {
   canSetV4SitePreview,
   resolveV4SitePreview,
   v4SitePreviewCookie,
+  v4AppPossiblyOn,
   v4SlyPossiblyOn,
   daysUntilExamDate,
 } from "../src/lib/v4/flags.ts";
@@ -93,6 +94,17 @@ test("v4_mock allowlist works only when v4_app is also true", () => {
   };
   assert.equal(isV4Mock(USER, null, cookieStore(), env, NOW), true);
   assert.equal(isV4Mock(OTHER, null, cookieStore(), env, NOW), false);
+});
+
+test("v4_app possibly on skips everyone when the default is off", () => {
+  const env = { V4_APP_USER_IDS: "user-allow", V4_APP_DEFAULT: "off" };
+  assert.equal(v4AppPossiblyOn(USER.id, env), true);
+  assert.equal(v4AppPossiblyOn(OTHER.id, env), false);
+  assert.equal(v4AppPossiblyOn(null, env), false);
+  assert.equal(
+    v4AppPossiblyOn(OTHER.id, { V4_APP_DEFAULT: "on" }),
+    true,
+  );
 });
 
 test("v4_sly default off is not possibly on", () => {

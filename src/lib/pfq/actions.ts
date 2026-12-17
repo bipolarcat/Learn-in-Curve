@@ -16,6 +16,7 @@ import { toPublicPfqQuestion, assertNoSecretsInPublicPayload } from "@/lib/pfq/p
 import { getPfqTier } from "@/lib/pfq/entitlement";
 import { canAccessPfqMock } from "@/lib/pfq/tiers";
 import { upsertCoverageSignals } from "@/lib/pfq/coverage-signals";
+import { refreshLearnerMistakesDeck } from "@/lib/v4/refresh-practice-deck";
 import { asQuestionRow } from "@/lib/pfq/question-row";
 import type {
   PfqAttemptRow,
@@ -719,6 +720,7 @@ export async function submitPfqAttempt(input: {
           question_id: v.question_id,
         })),
       });
+      await refreshLearnerMistakesDeck("pfq", userId);
     }
 
     return { ok: true, results };
