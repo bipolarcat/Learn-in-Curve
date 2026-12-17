@@ -3,10 +3,12 @@ import Link from "next/link";
 import { FREE_MOCK_EXAM_IDS, FREE_MOCK_EXAMS } from "@/lib/free-mock/config";
 import type { FreeMockExamId } from "@/lib/free-mock/types";
 import { MockMeExamCard } from "@/components/MockMeExamCard";
+import { V4MockMe } from "@/components/v4-site/V4MockMe";
 import { SoftNavBackLink } from "@/components/SoftNavBackLink";
 import { parseSoftNavFrom, SOFT_NAV_BACK } from "@/lib/soft-nav-back";
 import styles from "./MockMePage.module.css";
 import { ogImages, twitterImages } from "@/lib/seo/og";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
@@ -84,6 +86,11 @@ export default async function MockMeHubPage({
   // Always offer Back to home on this hub so menu/direct visits get it too.
   const back =
     from === "home" || from == null ? SOFT_NAV_BACK.home : SOFT_NAV_BACK[from];
+
+  const flags = await resolveV4Flags();
+  if (flags.v4Site) {
+    return <V4MockMe backHref={back.href} backLabel={back.label} />;
+  }
 
   return (
     <div className={styles.page}>

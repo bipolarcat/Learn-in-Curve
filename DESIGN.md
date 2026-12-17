@@ -92,8 +92,15 @@ Motion is `transform` and opacity only. Cards, questions and text do not move.
 | `--v4-site-draw-duration` | 1.4s, ease-out, 0.3s delay, once | Squiggle and arrow |
 | `--v4-site-tap-duration` | 120ms, scale 0.97 | Start free press |
 | `--v4-site-ease` | cubic-bezier(0.22, 1, 0.36, 1) | Draw and press |
+| `--v4-site-disabled` | `#B7AEA6` | Free-mock Continue before an answer |
+| `--v4-site-card-shadow` | `0 24px 48px` at 14% ink | Free-mock question card |
 
 Keyframes: `v4-site-bob`, `v4-site-jiggle`, `v4-site-spin`, `v4-site-draw`.
+
+Plans, courses, Mock Me and the free mocks (LIC-258) use this frame when
+`v4_site` is on. Flag off leaves those pages on the cream system. Prices,
+feature lines, buy buttons, quiz scoring and the email gate stay the existing
+ones. The free-mock FAQ keeps today's questions and answers, in three cards.
 
 ## 1. The look in one paragraph
 

@@ -242,6 +242,10 @@ html.dark .v4-toast {
   --v4-ink: #1e1713;
   --v4-green: #2f5d4a;
   --v4-forest: #0f3a27;
+  --v4-ink-secondary: color-mix(in srgb, var(--v4-ink) 70%, transparent);
+  /* Continue, before an answer is chosen (LIC-258). */
+  --v4-site-disabled: #b7aea6;
+  --v4-site-card-shadow: 0 24px 48px rgb(30 23 19 / 0.14);
   --v4-site-nav: #fffdf8;
   --v4-site-line: #e5ded3;
   --v4-site-link: #d3e2d8;

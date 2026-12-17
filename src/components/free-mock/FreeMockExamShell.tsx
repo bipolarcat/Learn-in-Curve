@@ -1,7 +1,9 @@
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { FreeMockExamClient } from "@/components/free-mock/FreeMockExamClient";
 import { SoftNavBackLink } from "@/components/SoftNavBackLink";
+import { V4FreeMockPage } from "@/components/v4-site/V4FreeMockPage";
 import type { FreeMockExamConfig } from "@/lib/free-mock/config";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 import { createClient } from "@/lib/supabase/server";
 import {
   FREE_MOCK_SOFT_NAV_BACK,
@@ -17,7 +19,10 @@ export async function FreeMockExamShell({
   config,
   searchParams,
 }: FreeMockExamShellProps) {
-  const supabase = await createClient();
+  const [supabase, flags] = await Promise.all([
+    createClient(),
+    resolveV4Flags(),
+  ]);
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -55,6 +60,28 @@ export async function FreeMockExamShell({
       ? config.mark
       : null;
 
+  const quiz = (
+    <FreeMockExamClient
+      examId={config.examId}
+      items={config.items}
+      config={config}
+      isSignedIn={isSignedIn}
+      appearance={flags.v4Site ? "v4" : "classic"}
+    />
+  );
+
+  if (flags.v4Site) {
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+        <V4FreeMockPage config={config}>{quiz}</V4FreeMockPage>
+      </>
+    );
+  }
+
   return (
     <div className="pb-16 pt-8 sm:pb-20 sm:pt-10">
       <script
@@ -89,14 +116,7 @@ export async function FreeMockExamShell({
           </p>
         </header>
 
-        <div className="mx-auto mt-10 w-full max-w-[46rem]">
-          <FreeMockExamClient
-            examId={config.examId}
-            items={config.items}
-            config={config}
-            isSignedIn={isSignedIn}
-          />
-        </div>
+        <div className="mx-auto mt-10 w-full max-w-[46rem]">{quiz}</div>
 
         <div className="mx-auto mt-14 w-full max-w-[46rem]">
           <FaqAccordion

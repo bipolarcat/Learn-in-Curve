@@ -13,8 +13,11 @@ import {
 import { tierAtLeast } from "@/lib/pmq/tiers";
 import { PmqPlanCards } from "@/components/pmq/PmqPlanCards";
 import { PricingBackLink } from "@/components/pmq/PricingBackLink";
+import { V4Plans } from "@/components/v4-site/V4Plans";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { buildTitle } from "@/lib/seo/title";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
+import { FREE_MOCK_EXAMS } from "@/lib/free-mock/config";
 
 const PMQ_COURSE_HREF = `/courses/${PMQ_SLUG}`;
 
@@ -75,6 +78,22 @@ export default async function PmqPricingPage({
     !!user &&
     !ownsAiPro &&
     intentValue === PMQ_AI_PRO_INTENT_VALUE;
+
+  const flags = await resolveV4Flags();
+  if (flags.v4Site) {
+    return (
+      <V4Plans
+        course="pmq"
+        isSignedIn={!!user}
+        ownsPro={ownsPro}
+        ownsAiPro={ownsAiPro}
+        resumeProCheckout={resumeProCheckout}
+        resumeAiProCheckout={resumeAiProCheckout}
+        mockQuestionCount={FREE_MOCK_EXAMS["apm-pmq"].questionCount}
+      />
+    );
+  }
+
   return (
     <section className="wrap py-10 sm:py-14">
       <div className="mx-auto max-w-[62rem]">

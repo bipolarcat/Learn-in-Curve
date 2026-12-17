@@ -11,8 +11,11 @@ import {
 import { pfqTierAtLeast } from "@/lib/pfq/tiers";
 import { PfqPlanCards } from "@/components/pfq/PfqPlanCards";
 import { PricingBackLink } from "@/components/pmq/PricingBackLink";
+import { V4Plans } from "@/components/v4-site/V4Plans";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { buildTitle } from "@/lib/seo/title";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
+import { FREE_MOCK_EXAMS } from "@/lib/free-mock/config";
 
 const PFQ_PRICE_LABEL = formatPfqPriceGbp();
 
@@ -40,6 +43,21 @@ export default async function PfqPricingPage({ searchParams }: Props) {
     !hasPro &&
     params?.[PFQ_PRO_INTENT_PARAM] === PFQ_PRO_INTENT_VALUE &&
     PFQ_CHECKOUT_ENABLED;
+
+  const flags = await resolveV4Flags();
+  if (flags.v4Site) {
+    return (
+      <V4Plans
+        course="pfq"
+        isSignedIn={!!user}
+        ownsPro={hasPro}
+        ownsAiPro={false}
+        resumeProCheckout={resumeCheckout}
+        resumeAiProCheckout={false}
+        mockQuestionCount={FREE_MOCK_EXAMS["apm-pfq"].questionCount}
+      />
+    );
+  }
 
   return (
     <section className="wrap py-10 sm:py-14">
