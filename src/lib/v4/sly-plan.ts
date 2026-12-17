@@ -7,6 +7,7 @@
  * command words. No new LO suggestions. No model call.
  */
 
+import { slyPacingMode, slyPacingNote, type SlyPacingMode } from "@/lib/sly/retry-pacing";
 import { daysUntilExamDate } from "@/lib/v4/flags";
 import {
   resolveDailyGoal,
@@ -78,6 +79,16 @@ export type SlyPlanInput = {
   commandWordsHref: string;
   pricingHref: string;
   retriesEnabled?: boolean;
+  /**
+   * Specific due-item sentence. Replaces the generic "N retries due" row
+   * and is offered first. LIC-248.
+   */
+  leadOffer?: SlyPlanItem | null;
+  /**
+   * When set, this LO is the weak-spot row instead of the lowest quiz ratio.
+   * Omit to keep the quiz-ratio pick.
+   */
+  pacingLoNumber?: number | null;
   /** 10, 20 or 40. Omit for the default 20. */
   dailyGoalMinutes?: number;
   /**
@@ -100,6 +111,9 @@ export type SlyPlanResult = {
   /** Today is not one of the learner's study days. */
   restDay: boolean;
   dailyGoalMinutes: number;
+  /** Far, middle, or exam week. No exam date is middle. LIC-248. */
+  pacingMode: SlyPacingMode;
+  pacingNote: string;
 };
 
 export function nextStageIndex(reachedCount: number): number {
@@ -268,6 +282,8 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
 
   const showExamDatePrompt = daysUntilExam == null && !examPassed;
   const examPassedPrompt = examPassed;
+  const pacingMode = slyPacingMode(daysUntilExam);
+  const pacingNote = slyPacingNote(pacingMode, input.course);
 
   if (examPassed) {
     return {
@@ -282,6 +298,8 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
       examPassedPrompt,
       restDay: false,
       dailyGoalMinutes,
+      pacingMode,
+      pacingNote,
     };
   }
 
@@ -298,6 +316,8 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
       examPassedPrompt: false,
       restDay: true,
       dailyGoalMinutes,
+      pacingMode,
+      pacingNote,
     };
   }
 
@@ -310,11 +330,14 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
     return n < nextUnsealed && (input.stageReachedByLo[n] ?? 0) < 5;
   });
 
-  const weakestTarget = overdueUnfinished
+  let weakestTarget = overdueUnfinished
     ? overdueUnfinished
     : weakest && loNeedsWork(weakest)
       ? weakest.loNumber
       : weakest?.loNumber ?? null;
+  if (typeof input.pacingLoNumber === "number") {
+    weakestTarget = input.pacingLoNumber;
+  }
 
   const retriesItem: SlyPlanItem | null =
     retriesOn && input.retriesDueCount > 0
@@ -329,6 +352,7 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
           loNumber: null,
         }
       : null;
+  const retryRow = input.leadOffer ?? retriesItem;
 
   const startItem: SlyPlanItem = {
     rule: "start_day_1",
@@ -390,7 +414,7 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
   if (input.tier === "starter") {
     if (examWeek) {
       const items: SlyPlanItem[] = [];
-      if (retriesItem) items.push(retriesItem);
+      if (retryRow) items.push(retryRow);
       if (starterMockIsLocked(input.course)) {
         items.push({
           ...mockItem,
@@ -413,6 +437,8 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
         examPassedPrompt,
         restDay: false,
         dailyGoalMinutes,
+        pacingMode,
+        pacingNote,
       };
     }
 
@@ -420,6 +446,7 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
       weakestItem ??
       (newLearner ? startItem : paceItem);
     const items: SlyPlanItem[] = [
+      ...(retryRow ? [retryRow] : []),
       real,
       {
         rule: "next_on_pace",
@@ -451,22 +478,25 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
       examPassedPrompt,
       restDay: false,
       dailyGoalMinutes,
+      pacingMode,
+      pacingNote,
     };
   }
 
   const candidates: SlyPlanItem[] = [];
 
   if (examWeek) {
-    if (retriesItem) candidates.push(retriesItem);
+    if (retryRow) candidates.push(retryRow);
     candidates.push(mockItem, commandItem);
   } else if (newLearner) {
+    if (retryRow) candidates.push(retryRow);
     candidates.push(startItem);
   } else if (allSealed) {
-    if (retriesItem) candidates.push(retriesItem);
+    if (retryRow) candidates.push(retryRow);
     if (weakestItem) candidates.push(weakestItem);
     candidates.push(mockItem);
   } else {
-    if (retriesItem) candidates.push(retriesItem);
+    if (retryRow) candidates.push(retryRow);
     if (weakestItem) candidates.push(weakestItem);
     if (paceItem.loNumber !== weakestItem?.loNumber) {
       candidates.push(paceItem);
@@ -517,5 +547,7 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
     examPassedPrompt,
     restDay: false,
     dailyGoalMinutes,
+    pacingMode,
+    pacingNote,
   };
 }

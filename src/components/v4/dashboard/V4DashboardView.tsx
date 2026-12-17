@@ -90,6 +90,8 @@ export function V4DashboardSlowView({
             daysUntilExam={model.plan.daysUntilExam}
             examWeek={model.plan.state === "exam_week"}
             restDay={model.plan.restDay}
+            pacingNote={model.plan.pacingNote}
+            pacingMode={model.plan.pacingMode}
           />
         ) : (
           <PlanCard
@@ -99,6 +101,8 @@ export function V4DashboardSlowView({
             examWeek={model.plan.state === "exam_week"}
             dailyGoalMinutes={model.plan.dailyGoalMinutes}
             restDay={model.plan.restDay}
+            pacingNote={model.plan.pacingNote}
+            pacingMode={model.plan.pacingMode}
           />
         )}
         <div className="grid gap-4">
@@ -155,6 +159,8 @@ export function V4DashboardView({
                 daysUntilExam={model.plan.daysUntilExam}
                 examWeek={model.plan.state === "exam_week"}
                 restDay={model.plan.restDay}
+                pacingNote={model.plan.pacingNote}
+                pacingMode={model.plan.pacingMode}
               />
             ) : (
               <PlanCard
@@ -164,6 +170,8 @@ export function V4DashboardView({
                 examWeek={model.plan.state === "exam_week"}
                 dailyGoalMinutes={model.plan.dailyGoalMinutes}
                 restDay={model.plan.restDay}
+                pacingNote={model.plan.pacingNote}
+                pacingMode={model.plan.pacingMode}
               />
             )
           ) : null}

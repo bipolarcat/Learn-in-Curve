@@ -10,8 +10,8 @@ import {
 import { v4CardQuiet, v4Focus, v4Muted, v4Press } from "@/lib/v4/ui";
 
 /**
- * AI Pro home. Until the coach ships, the field opens today's Sly.
- * Chips are today's plan, and they go to that work.
+ * AI Pro home. A due miss is the first line and opens that retry.
+ * Otherwise the field opens today's Sly. Chips are the rest of the plan.
  */
 export function SlyComposer({
   items,
@@ -19,17 +19,31 @@ export function SlyComposer({
   daysUntilExam,
   examWeek = false,
   restDay = false,
+  pacingNote = "",
+  pacingMode = "middle",
 }: {
   items: SlyPlanItem[];
   course: SlyPlanCourse;
   daysUntilExam: number | null;
   examWeek?: boolean;
   restDay?: boolean;
+  pacingNote?: string;
+  pacingMode?: "far" | "middle" | "exam_week";
 }) {
-  const chips = slyComposerChips(items, { course, daysUntilExam });
+  const offer = items.find(
+    (item) => item.rule === "retries_due" && !item.blurred,
+  );
+  const chips = slyComposerChips(
+    offer ? items.filter((item) => item !== offer) : items,
+    { course, daysUntilExam },
+  );
 
   return (
-    <section className={`${v4CardQuiet} min-h-[16rem]`} aria-label="Sly">
+    <section
+      className={`${v4CardQuiet} min-h-[16rem]`}
+      aria-label="Sly"
+      data-pacing={pacingMode}
+    >
       {restDay ? (
         <p className={v4Muted}>
           Rest day. Your plan is here on the next study day.
@@ -37,13 +51,17 @@ export function SlyComposer({
       ) : (
         <>
           <Link
-            href="/dashboard/sly"
-            className={`flex min-h-28 w-full items-start rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-4 py-4 text-lg text-[color:var(--v4-ink-secondary)] ${v4Press} ${v4Focus}`}
+            href={offer ? offer.href : "/dashboard/sly"}
+            className={`flex min-h-28 w-full items-start rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-4 py-4 text-lg text-[color:var(--v4-ink-secondary)] ${v4Press} ${v4Focus}${offer ? " v4-retry-offer" : ""}`}
           >
-            What shall we work on today?
+            {offer ? offer.title : "What shall we work on today?"}
           </Link>
           {examWeek ? (
-            <p className={`${v4Muted} mt-3`}>{examWeekPlanNote(course)}</p>
+            <p className={`${v4Muted} mt-3 v4-pacing-note`}>
+              {examWeekPlanNote(course)}
+            </p>
+          ) : pacingNote ? (
+            <p className={`${v4Muted} mt-3 v4-pacing-note`}>{pacingNote}</p>
           ) : null}
           {chips.length > 0 ? (
             <ul className="mt-3 flex flex-wrap gap-2">

@@ -32,12 +32,15 @@ export const SLY_GROUNDING_RULE = [
   "If it is not in this pack, say you do not have it for this LO and point at the LO in the course.",
 ].join(" ");
 
-export function buildSlyCoachPrompt(pack: ContextPack): string {
+export function buildSlyCoachPrompt(
+  pack: ContextPack,
+  retrySection?: string | null,
+): string {
   const rules = SLY_COACHING_RULES.map(
     (rule, index) => `${index + 1}. ${rule}`,
   ).join("\n");
 
-  return [
+  const lines = [
     "You are Sly, the exam coach inside Learn in Curve.",
     "You help the learner pass this exam. You are not a general project-management chat.",
     "",
@@ -56,5 +59,10 @@ export function buildSlyCoachPrompt(pack: ContextPack): string {
     "",
     "Context pack:",
     serializeContextPack(pack),
-  ].join("\n");
+  ];
+  const retry = retrySection?.trim();
+  if (retry) {
+    lines.push("", retry);
+  }
+  return lines.join("\n");
 }
