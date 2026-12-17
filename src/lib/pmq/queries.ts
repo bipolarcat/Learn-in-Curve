@@ -741,7 +741,7 @@ export async function getActiveExamSession(
   if (error) throw error;
   if (!data) return null;
 
-  // Self-heals a session left stuck in "break" past its 30-minute window
+  // Self-heals a session left past a deadline. A lapsed break starts Part 2
   // (lazy, on-read - see expireBreakIfNeeded in mock-terminate.ts).
   const reconciled = await expireBreakIfNeeded(
     supabase,
@@ -805,8 +805,9 @@ export async function getMockExamSetSummaries(
     console.error("mock exam summaries query failed:", sessionsError.message);
   }
 
-  // Self-heal any session stuck past a deadline (unattended Part 1, expired
-  // break, unattended Part 2, or the 180-minute hard cap) before it's used
+  // Self-heal any session stuck past a deadline (unattended Part 1, a lapsed
+  // break that should already be Part 2, unattended Part 2, or the 180-minute
+  // hard cap) before it's used
   // to compute what the exam selector shows (see expireBreakIfNeeded in
   // mock-terminate.ts - same lazy on-read reconciliation as
   // getActiveExamSession).

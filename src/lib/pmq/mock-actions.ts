@@ -471,6 +471,16 @@ export async function startMockPartTwo(sessionId: string) {
     session.status !== "break" ||
     !session.part_1_submitted_at
   ) {
+    // A lapsed break is already Part 2 when ownedSession returns. The
+    // open-tab timer calls this at break end, so that is a successful
+    // start and the deadline stays anchored to break_ends_at.
+    if (
+      session?.status === "active" &&
+      session.current_part === 2 &&
+      session.part_2_deadline_at
+    ) {
+      return { ok: true as const, deadlineAt: session.part_2_deadline_at };
+    }
     return session?.status === "abandoned" || session?.status === "expired"
       ? { error: "Break time ran out - this exam is now complete." }
       : { error: "Break unavailable." };

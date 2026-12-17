@@ -1,10 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MockExamConfig } from "@/types/pmq";
 import {
+  MOCK_EXAM_PART_MINUTES,
+  MOCK_EXAM_PART_QUESTION_COUNT,
   MOCK_EXAM_TOTAL_BUDGET_MINUTES,
   MOCK_EXAM_TOTAL_MARKS,
   deadlineFromStart,
   isDeadlineExpired,
+  partDurationMinutes,
 } from "@/lib/pmq/mock-domain";
 import {
   scoreMockSession,
@@ -221,9 +224,13 @@ export async function expireSession<T extends TerminableSession>(
  * 3. Part 2 left open past its own 75-minute deadline - expires with a
  *    scored result (objective marks + best-effort written grading).
  *
- * Plus the original check this function started as: an unattended break
- * window (`break_ends_at` expired) expires rather than letting Part 2
- * start days later.
+ * Plus a lapsed break (`break_ends_at` passed). That used to expire the
+ * whole paper. It now starts Part 2, with the clock anchored to
+ * `break_ends_at`, so a learner who closed the tab loses break time and
+ * Part 2 time, not the sitting. If that Part 2 deadline has also passed,
+ * the existing Part 2 expiry scores it. Only the 180-minute budget, or a
+ * Part 2 deadline that has already run out, ends the sitting. PFQ mocks
+ * have no break, so this path is PMQ only.
  *
  * This is a lazy, on-read check (no cron in this app) - a stuck session
  * only flips state the next time something touches it via one of this
@@ -326,16 +333,79 @@ export async function expireBreakIfNeeded<
     session.break_ends_at &&
     isDeadlineExpired(session.break_ends_at, now)
   ) {
-    return expireSession(
-      supabase,
-      userId,
-      courseId,
-      session,
-      ["break"],
-      "expired",
-    );
+    const partMinutes = partMinutesFromSnapshot(session.config_snapshot);
+    const part2StartedAt = session.break_ends_at;
+    const part2DeadlineAt = deadlineFromStart(part2StartedAt, partMinutes);
+    const { data } = await supabase
+      .from("exam_sessions")
+      .update({
+        status: "active",
+        current_part: 2,
+        current_question_id: firstPartTwoQuestionId(session.config_snapshot),
+        part_2_started_at: part2StartedAt,
+        part_2_deadline_at: part2DeadlineAt,
+        deadline_at: part2DeadlineAt,
+      })
+      .eq("id", session.id)
+      .eq("user_id", userId)
+      .eq("course_id", courseId)
+      .eq("status", "break")
+      .is("part_2_started_at", null)
+      .select(
+        "status, current_part, current_question_id, part_2_started_at, part_2_deadline_at, deadline_at",
+      )
+      .maybeSingle();
+    if (!data) return session;
+
+    const started = {
+      ...session,
+      status: data.status as string,
+      current_part: data.current_part as 1 | 2,
+      current_question_id: (data.current_question_id as string | null) ?? null,
+      part_2_started_at: data.part_2_started_at as string,
+      part_2_deadline_at: data.part_2_deadline_at as string,
+      deadline_at: data.deadline_at as string,
+    };
+
+    // Part 2's own clock ran out while the learner was away. Score it as
+    // expired (same as an unattended Part 2) instead of handing back an
+    // active paper whose timer is already at zero.
+    if (isDeadlineExpired(part2DeadlineAt, now)) {
+      return expireSession(
+        supabase,
+        userId,
+        courseId,
+        started,
+        ["active"],
+        "expired",
+      );
+    }
+
+    return started;
   }
 
   return session;
+}
+
+function partMinutesFromSnapshot(
+  config: TerminableSession["config_snapshot"],
+): number {
+  if (
+    config &&
+    (typeof config.part_duration_minutes === "number" ||
+      typeof config.time_allowed_minutes === "number")
+  ) {
+    return partDurationMinutes(config);
+  }
+  return MOCK_EXAM_PART_MINUTES;
+}
+
+function firstPartTwoQuestionId(
+  config: TerminableSession["config_snapshot"],
+): string | null {
+  const ids = config?.question_ids;
+  if (!ids?.length) return null;
+  const index = config?.break_after_question ?? MOCK_EXAM_PART_QUESTION_COUNT;
+  return ids[index] ?? null;
 }
 
