@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
 import { submitPocketAnswer } from "@/lib/v4/pocket-actions";
 import {
   formatPocketClock,
@@ -14,6 +15,7 @@ import {
   v4BtnPrimary,
   v4BtnSecondary,
   v4Card,
+  v4Choice,
   v4H1,
   v4Muted,
   v4Page,
@@ -62,7 +64,10 @@ function PocketRun({
   const [choice, setChoice] = useState("");
   const [pending, setPending] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [mark, setMark] = useState<boolean | null>(null);
+  const [explanation, setExplanation] = useState("");
   const [note, setNote] = useState<string | null>(null);
+  const lock = useRef(false);
   const [answers, setAnswers] = useState<SavedAnswer[]>([]);
   const [phase, setPhase] = useState<"question" | "results">("question");
   const [endedBecause, setEndedBecause] = useState<"done" | "time" | null>(null);
@@ -90,7 +95,8 @@ function PocketRun({
   const timedOut = endedBecause === "time" && answers.length < questions.length;
 
   async function check() {
-    if (!question || !choice || pending || checked) return;
+    if (!question || !choice || pending || checked || lock.current) return;
+    lock.current = true;
     setPending(true);
     const result = await submitPocketAnswer({
       course,
@@ -98,14 +104,19 @@ function PocketRun({
       submittedAnswer: choice,
     });
     setPending(false);
+    lock.current = false;
     if (!result.ok) {
       setNote(result.error);
+      setMark(null);
+      setExplanation("");
       return;
     }
     setAnswers((current) => [
       ...current,
       { correct: result.correct, saved: result.saved },
     ]);
+    setMark(result.correct);
+    setExplanation(result.explanation);
     setNote(
       result.correct
         ? result.cleared
@@ -125,6 +136,8 @@ function PocketRun({
     setIndex((current) => current + 1);
     setChoice("");
     setChecked(false);
+    setMark(null);
+    setExplanation("");
     setNote(null);
   }
 
@@ -175,17 +188,21 @@ function PocketRun({
         <ul className="mt-3 grid gap-2">
           {options.map((option) => {
             const selected = choice === option.value;
+            const state =
+              checked && selected
+                ? mark
+                  ? "correct"
+                  : "wrong"
+                : selected
+                  ? "selected"
+                  : "idle";
             return (
               <li key={option.value}>
                 <button
                   type="button"
                   disabled={pending || checked}
                   aria-pressed={selected}
-                  className={`min-h-11 w-full break-words rounded-[var(--v4-radius-button)] border px-3 py-2 text-left text-sm ${
-                    selected
-                      ? "border-[color:var(--v4-green)] bg-[color:var(--v4-sage)]"
-                      : "border-[color:var(--v4-sage-line)]"
-                  }`}
+                  className={v4Choice(state)}
                   onClick={() => setChoice(option.value)}
                 >
                   {option.label}
@@ -203,12 +220,24 @@ function PocketRun({
             type="button"
             className={`${v4BtnPrimary} mt-4 w-full disabled:bg-[color:var(--v4-sage-line)] disabled:text-[color:var(--v4-ink)] disabled:opacity-100 sm:w-auto`}
             disabled={!choice || pending}
+            aria-busy={pending}
             onClick={() => void check()}
           >
             {pending ? "Checking..." : "Check"}
           </button>
         )}
-        {note ? <p className={`${v4Muted} mt-2`}>{note}</p> : null}
+        {checked && note && mark != null ? (
+          <V4AnswerFeedback
+            className="mt-3"
+            tone={mark ? "correct" : "wrong"}
+            verdict={note}
+            explanation={explanation}
+          />
+        ) : note ? (
+          <p className={`${v4Muted} mt-2`} role="alert">
+            {note}
+          </p>
+        ) : null}
       </section>
     </div>
   );

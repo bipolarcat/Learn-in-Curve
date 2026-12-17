@@ -53,7 +53,10 @@ export async function submitDeckRetry(input: {
   course: "pmq" | "pfq";
   questionId: string;
   submittedAnswer: string | Record<string, string>;
-}): Promise<{ ok: true; correct: boolean; cleared: boolean } | { ok: false; error: string }> {
+}): Promise<
+  | { ok: true; correct: boolean; cleared: boolean; explanation: string }
+  | { ok: false; error: string }
+> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Not signed in" };
 
@@ -69,13 +72,16 @@ export async function submitDeckRetry(input: {
     .maybeSingle();
 
   if (error || !row) return { ok: false, error: "Not in the deck" };
-  if (row.cleared_at) return { ok: true, correct: true, cleared: true };
+  if (row.cleared_at) {
+    return { ok: true, correct: true, cleared: true, explanation: "" };
+  }
 
   let correct = false;
+  let explanation = "";
   if (input.course === "pmq") {
     const { data: question } = await supabase
       .from("questions")
-      .select("correct_answer")
+      .select("correct_answer, explanation")
       .eq("id", input.questionId)
       .maybeSingle();
     correct = answersMatch(
@@ -83,16 +89,18 @@ export async function submitDeckRetry(input: {
         null,
       input.submittedAnswer,
     );
+    explanation = explanationText(question?.explanation);
   } else {
     const { data: question } = await supabase
       .from("pfq_questions")
-      .select("answer")
+      .select("answer, explanation")
       .eq("id", input.questionId)
       .maybeSingle();
     const expected = String(question?.answer ?? "");
     correct =
       typeof input.submittedAnswer === "string" &&
       expected.toLowerCase() === input.submittedAnswer.toLowerCase();
+    explanation = explanationText(question?.explanation);
   }
 
   const now = new Date();
@@ -128,5 +136,10 @@ export async function submitDeckRetry(input: {
     ok: true,
     correct,
     cleared: Boolean(next.clearedAt),
+    explanation,
   };
+}
+
+function explanationText(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
 }

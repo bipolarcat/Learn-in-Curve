@@ -19,7 +19,13 @@ import {
 } from "@/lib/v4/pocket-practice";
 
 export type PocketAnswerResult =
-  | { ok: true; correct: boolean; cleared: boolean; saved: boolean }
+  | {
+      ok: true;
+      correct: boolean;
+      cleared: boolean;
+      saved: boolean;
+      explanation: string;
+    }
   | { ok: false; error: string };
 
 type DeckState = DeckSchedule & { clearedAt: Date | null };
@@ -52,7 +58,9 @@ export async function submitPocketAnswer(input: {
     loadDeckState(supabase, user.id, input.course, questionId),
   ]);
 
-  let marked: { ok: true; correct: boolean } | { ok: false; error: string };
+  let marked:
+    | { ok: true; correct: boolean; explanation: string }
+    | { ok: false; error: string };
   try {
     marked =
       input.course === "pmq"
@@ -79,6 +87,7 @@ export async function submitPocketAnswer(input: {
     correct: marked.correct,
     cleared: written.cleared,
     saved: written.saved,
+    explanation: marked.explanation,
   };
 }
 
@@ -115,10 +124,12 @@ async function markPmq(
   questionId: string,
   submitted: string,
   inDeck: boolean,
-): Promise<{ ok: true; correct: boolean } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; correct: boolean; explanation: string } | { ok: false; error: string }
+> {
   const { data, error } = await supabase
     .from("questions")
-    .select("question_type, context, correct_answer, options")
+    .select("question_type, context, correct_answer, options, explanation")
     .eq("id", questionId)
     .maybeSingle();
   if (error || !data) return { ok: false, error: "That question is not available." };
@@ -139,6 +150,7 @@ async function markPmq(
       submitted,
       options,
     }),
+    explanation: explanationText(data.explanation),
   };
 }
 
@@ -147,11 +159,13 @@ async function markPfq(
   questionId: string,
   submitted: string,
   inDeck: boolean,
-): Promise<{ ok: true; correct: boolean } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; correct: boolean; explanation: string } | { ok: false; error: string }
+> {
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("pfq_questions")
-    .select("type, answer, options, mock_set, active")
+    .select("type, answer, options, mock_set, active, explanation")
     .eq("id", questionId)
     .maybeSingle();
   if (error || !data) return { ok: false, error: "That question is not available." };
@@ -185,7 +199,12 @@ async function markPfq(
       submitted,
       options,
     }),
+    explanation: explanationText(data.explanation),
   };
+}
+
+function explanationText(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
 }
 
 async function writeDeck(input: {

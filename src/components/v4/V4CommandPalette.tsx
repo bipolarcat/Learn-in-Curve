@@ -10,7 +10,7 @@ import {
   type V4PaletteItem,
 } from "@/lib/v4/command-palette";
 import { writeV4LastNavHrefClient } from "@/lib/v4/last-nav";
-import { v4Focus } from "@/lib/v4/ui";
+import { v4Focus, v4Press } from "@/lib/v4/ui";
 
 const GROUP_LABEL: Record<V4PaletteItem["group"], string> = {
   ask: "Sly",
@@ -26,6 +26,11 @@ export function V4CommandPalette({
   const router = useRouter();
   const { setPendingHref } = useNavPending();
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const openRef = useRef(false);
+  const closingRef = useRef(false);
+  openRef.current = open;
+  closingRef.current = closing;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -44,9 +49,14 @@ export function V4CommandPalette({
       if (!(event.metaKey || event.ctrlKey)) return;
       if (event.key.toLowerCase() !== "k") return;
       event.preventDefault();
+      if (openRef.current) {
+        if (!closingRef.current) setClosing(true);
+        return;
+      }
       setQuery("");
       setActive(0);
-      setOpen((current) => !current);
+      setClosing(false);
+      setOpen(true);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -56,6 +66,15 @@ export function V4CommandPalette({
     if (!open) return;
     inputRef.current?.focus();
   }, [open]);
+
+  useEffect(() => {
+    if (!closing) return;
+    const id = window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, 320);
+    return () => window.clearTimeout(id);
+  }, [closing]);
 
   useEffect(() => {
     if (!open) return;
@@ -75,7 +94,14 @@ export function V4CommandPalette({
   const current = shown[active] ?? null;
 
   function close() {
+    setClosing(true);
+  }
+
+  function finishClose(event: React.AnimationEvent<HTMLDivElement>) {
+    if (!closing) return;
+    if (event.target !== event.currentTarget) return;
     setOpen(false);
+    setClosing(false);
   }
 
   function go(item: V4PaletteItem) {
@@ -121,14 +147,15 @@ export function V4CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-start justify-center bg-[color:color-mix(in_srgb,var(--v4-ink)_28%,transparent)] px-4 pt-[12vh]"
+      className="v4-fade-in fixed inset-0 z-[90] flex items-start justify-center bg-[color:color-mix(in_srgb,var(--v4-ink)_28%,transparent)] px-4 pt-[12vh]"
       onMouseDown={close}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="v4-menu-in w-full max-w-lg overflow-hidden rounded-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)]"
+        className={`${closing ? "v4-panel-out" : "v4-menu-in"} w-full max-w-lg overflow-hidden rounded-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)]`}
+        onAnimationEnd={finishClose}
         onMouseDown={(event) => event.stopPropagation()}
         onKeyDown={onListKey}
       >
@@ -172,7 +199,7 @@ export function V4CommandPalette({
                     type="button"
                     role="option"
                     aria-selected={selected}
-                    className={`flex min-h-11 w-full items-center rounded-[var(--v4-radius-button)] px-3 text-left text-sm ${
+                    className={`flex min-h-11 w-full items-center rounded-[var(--v4-radius-button)] px-3 text-left text-sm ${v4Press} ${v4Focus} ${
                       selected
                         ? "bg-[color:var(--v4-sage)] font-semibold text-[color:var(--v4-green)]"
                         : "text-[color:var(--v4-ink)]"

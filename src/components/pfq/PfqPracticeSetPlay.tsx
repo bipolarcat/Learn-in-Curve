@@ -3,6 +3,8 @@
 import { useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { submitPfqPracticeAnswer } from "@/lib/pfq/practice-actions";
 import type { PfqPublicQuestion } from "@/lib/pfq/types";
+import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
+import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { Spinner } from "@/components/ui/spinner";
 import {
   CheckAnswerHintHost,
@@ -47,6 +49,7 @@ function keyForLetter(question: PfqPublicQuestion, letter: string): string | nul
 }
 
 export function PfqPracticeSetPlay({ sessionId, questions }: Props) {
+  const { v4App } = useV4Flags();
   const questionTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [qi, setQi] = useState(0);
   const [selectedById, setSelectedById] = useState<Record<string, string>>({});
@@ -258,11 +261,20 @@ export function PfqPracticeSetPlay({ sessionId, questions }: Props) {
 
           {result ? (
             <>
-              <p className={styles.feedback} aria-live="polite">
-                {result.correct
-                  ? `Correct - ${result.explanation}`
-                  : `Not quite - ${result.explanation}`}
-              </p>
+              {v4App ? (
+                <V4AnswerFeedback
+                  className="mt-3"
+                  tone={result.correct ? "correct" : "wrong"}
+                  verdict={result.correct ? "Correct" : "Not quite"}
+                  explanation={result.explanation}
+                />
+              ) : (
+                <p className={styles.feedback} aria-live="polite">
+                  {result.correct
+                    ? `Correct - ${result.explanation}`
+                    : `Not quite - ${result.explanation}`}
+                </p>
+              )}
               <PfqTip tip={result.tip} />
               {!result.correct
                 ? (() => {

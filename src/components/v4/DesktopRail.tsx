@@ -28,7 +28,7 @@ export function DesktopRail({
   return (
     <aside
       id="v4-sidebar"
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)] py-4 transition-[width] duration-[var(--v4-motion)] ease-[var(--v4-ease)] md:flex ${
+      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)] py-4 md:flex ${
         collapsed ? "w-[68px] px-2" : "w-[260px] px-3"
       }`}
       aria-label="App navigation"

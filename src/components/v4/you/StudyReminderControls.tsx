@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { saveStudyReminders } from "@/lib/v4/study-reminder-actions";
 import {
   formatReminderTime,
@@ -19,14 +19,18 @@ export function StudyReminderControls({
   const [sendMinute, setSendMinute] = useState(initialSendMinute);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const lock = useRef(false);
 
   function apply(next: { enabled: boolean; sendMinute: number }) {
+    if (lock.current) return;
+    lock.current = true;
     const prev = { enabled, sendMinute };
     setEnabled(next.enabled);
     setSendMinute(next.sendMinute);
     setError(null);
     setPending(true);
     void saveStudyReminders(next).then((result) => {
+      lock.current = false;
       setPending(false);
       if (!result.ok) {
         setEnabled(prev.enabled);
@@ -48,9 +52,10 @@ export function StudyReminderControls({
           }`}
           aria-pressed={enabled}
           disabled={pending}
+          aria-busy={pending}
           onClick={() => apply({ enabled: true, sendMinute })}
         >
-          On
+          {pending && enabled ? "Saving..." : "On"}
         </button>
         <button
           type="button"
@@ -61,9 +66,10 @@ export function StudyReminderControls({
           }`}
           aria-pressed={!enabled}
           disabled={pending}
+          aria-busy={pending}
           onClick={() => apply({ enabled: false, sendMinute })}
         >
-          Off
+          {pending && !enabled ? "Saving..." : "Off"}
         </button>
       </div>
 

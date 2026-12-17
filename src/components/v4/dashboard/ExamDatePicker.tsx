@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { saveExamDeadline } from "@/lib/profile-actions";
 import { v4Muted } from "@/lib/v4/ui";
 import { v4Toast } from "@/lib/v4/toast";
@@ -17,22 +17,29 @@ export function ExamDatePicker({
   const [value, setValue] = useState(examDate ?? "");
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const lock = useRef(false);
 
   function save(next: string) {
+    if (lock.current) return;
+    lock.current = true;
     const prev = value;
     setValue(next);
     setMsg(null);
     const fd = new FormData();
     fd.set("target_exam_date", next);
     start(async () => {
-      const result = await saveExamDeadline(fd);
-      if (!result.ok) {
-        setValue(prev);
-        setMsg(result.error);
-        return;
+      try {
+        const result = await saveExamDeadline(fd);
+        if (!result.ok) {
+          setValue(prev);
+          setMsg(result.error);
+          return;
+        }
+        v4Toast("Exam date saved");
+        router.refresh();
+      } finally {
+        lock.current = false;
       }
-      v4Toast("Exam date saved");
-      router.refresh();
     });
   }
 
@@ -45,6 +52,7 @@ export function ExamDatePicker({
         type="date"
         value={value}
         aria-busy={pending}
+        disabled={pending}
         onChange={(e) => save(e.target.value)}
         className="min-h-11 w-full rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-3 text-sm text-[color:var(--v4-ink)]"
       />

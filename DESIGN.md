@@ -17,8 +17,9 @@ them back.**
 sage palette and type stack, scoped to `[data-v4]` only. Tokens live in
 `src/styles/v4-tokens.css` (light: ground `#FAFAF7`, sage `#E6EFE9`, sage-line `#CFDDD3`,
 orange `#D5501F`, action `#A83B14`, peach `#F7A06E`, ink `#1E1713`, green `#2F5D4A`;
-fonts: Inter Tight 800, Inter, JetBrains Mono, Fraunces wordmark; motion: press 100ms,
-menus 200ms, `--v4-ease` cubic-bezier 0.22, 1, 0.36, 1). Shared tappable class:
+fonts: Inter Tight 800, Inter, JetBrains Mono, Fraunces wordmark; motion: press is
+instant, release 140ms, panels 240ms, `--v4-ease-out` cubic-bezier 0.22, 1, 0.36, 1,
+`--v4-ease-in` cubic-bezier 0.4, 0, 1, 1). Shared tappable class:
 `v4Interactive` in `src/lib/v4/ui.ts` (hover, press scale 0.98, gold/orange focus ring).
 v4 cards are a hairline sage border with no drop shadow. The desktop sidebar is 260px
 of sage, collapsing to a 68px icon rail (button and Cmd/Ctrl+B). The choice is the
@@ -36,6 +37,32 @@ service worker or prompt.
 Until `v4_app` is on
 for everyone and this file is rewritten, the live cream site below stays the standard for
 the public site and for signed-in users with the flag off.
+
+## v4 motion
+
+Scoped to `[data-v4]` in `src/styles/v4-tokens.css`. Public pages keep section 10.
+Only `transform` and `opacity` animate. No bounce. No interaction longer than 300ms.
+
+| Token | Value | Use |
+|---|---|---|
+| `--v4-motion-instant` | 0ms | Pressed state, on the same frame |
+| `--v4-motion-tap` | 140ms | Press release, toggles (120 to 160) |
+| `--v4-motion-panel` | 240ms | Panels, sheets, explanation slide (200 to 260) |
+| `--v4-motion-slow` | 280ms | Skeleton pulse, still under 300ms |
+| `--v4-ease-out` | cubic-bezier(0.22, 1, 0.36, 1) | Enter |
+| `--v4-ease-in` | cubic-bezier(0.4, 0, 1, 1) | Exit |
+
+`--v4-motion-fast` and `--v4-motion` alias the tap and panel tokens.
+`--v4-ease` aliases ease-out.
+
+`prefers-reduced-motion`: fade only (opacity). No scale, no slide. The skeleton
+pulse stops. Tab content (`.v4-page-in`) is opaque on the first frame so a warm
+tab switch is not hidden behind a fade.
+
+Answer checks use `V4AnswerFeedback`: the correct or wrong line is immediate, then
+the explanation uses `.v4-explain-in`. Same component on quiz, PFQ practice,
+Mistakes retries and Pocket practice. Recall sheets use the panel timing, and the
+correct or wrong colour on a chip snaps.
 
 ## 1. The look in one paragraph
 

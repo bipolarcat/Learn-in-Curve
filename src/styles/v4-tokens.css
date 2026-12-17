@@ -26,10 +26,16 @@
   --v4-radius-card: 16px;
   --v4-radius-button: 12px;
   --v4-shadow-soft: 0 1px 2px rgb(30 23 19 / 0.04), 0 8px 24px rgb(30 23 19 / 0.06);
-  --v4-motion-fast: 100ms;
-  --v4-motion: 200ms;
-  --v4-motion-slow: 300ms;
-  --v4-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Taps 120 to 160ms. Panels 200 to 260ms. Nothing interactive exceeds 300ms. */
+  --v4-motion-tap: 140ms;
+  --v4-motion-panel: 240ms;
+  --v4-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --v4-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --v4-motion-fast: var(--v4-motion-tap);
+  --v4-motion: var(--v4-motion-panel);
+  --v4-motion-slow: 280ms;
+  --v4-ease: var(--v4-ease-out);
+  --v4-motion-instant: 0ms;
   /* Phone tab bar + safe area (LIC-228); matches AppShell bottom padding. */
   --v4-tab-bar-clearance: 4.5rem;
 
@@ -52,22 +58,7 @@ html.dark [data-v4],
   background-color: var(--v4-ground);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-v4] {
-    --v4-motion-fast: 0ms;
-    --v4-motion: 0ms;
-    --v4-motion-slow: 0ms;
-  }
-
-  [data-v4] .v4-page-in,
-  [data-v4] .v4-menu-in,
-  [data-v4] .v4-shimmer,
-  .v4-menu-in {
-    animation: none !important;
-  }
-}
-
-@keyframes v4-page-in {
+@keyframes v4-fade {
   from {
     opacity: 0;
   }
@@ -76,44 +67,108 @@ html.dark [data-v4],
   }
 }
 
-@keyframes v4-menu-in {
+@keyframes v4-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes v4-panel-in {
   from {
     opacity: 0;
-    transform: scale(0.97);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
+  }
+}
+
+@keyframes v4-panel-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes v4-explain-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
 @keyframes v4-shimmer {
-  0% {
-    background-position: 100% 0;
+  from {
+    opacity: 0.55;
   }
-  100% {
-    background-position: -100% 0;
+  to {
+    opacity: 1;
   }
 }
 
+/* Tab content stays opaque on the first frame so a warm switch is not hidden. */
 [data-v4] .v4-page-in {
-  animation: v4-page-in 150ms var(--v4-ease) both;
+  animation: none;
+}
+
+[data-v4] .v4-press {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition-property: transform, opacity;
+  transition-duration: var(--v4-motion-tap);
+  transition-timing-function: var(--v4-ease-out);
+}
+
+[data-v4] .v4-press:active {
+  transform: scale(0.98);
+  transition-duration: var(--v4-motion-instant);
+}
+
+[data-v4] .v4-toggle {
+  transition-property: transform;
+  transition-duration: var(--v4-motion-tap);
+  transition-timing-function: var(--v4-ease-out);
 }
 
 [data-v4] .v4-menu-in,
-.v4-menu-in {
-  animation: v4-menu-in 150ms var(--v4-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+.v4-menu-in,
+[data-v4] .v4-panel[data-state="open"] {
+  animation: v4-panel-in var(--v4-motion-panel) var(--v4-ease-out) both;
+}
+
+[data-v4] .v4-panel[data-state="closed"],
+[data-v4] .v4-panel-out {
+  animation: v4-panel-out var(--v4-motion-panel) var(--v4-ease-in) both;
+}
+
+[data-v4] .v4-fade-in {
+  animation: v4-fade var(--v4-motion-panel) var(--v4-ease-out) both;
+}
+
+[data-v4] .v4-explain-in {
+  animation: v4-explain-in var(--v4-motion-panel) var(--v4-ease-out) both;
+}
+
+/* Recall chips: the correct or wrong colour is immediate. The sheet still fades. */
+[data-v4-recall] [class*="duration-"] {
+  transition-duration: 0ms !important;
 }
 
 [data-v4] .v4-shimmer {
-  background-image: linear-gradient(
-    90deg,
-    var(--v4-sage) 0%,
-    color-mix(in srgb, var(--v4-ground) 70%, var(--v4-sage)) 50%,
-    var(--v4-sage) 100%
-  );
-  background-size: 200% 100%;
-  animation: v4-shimmer 1.2s var(--v4-ease) infinite;
+  background-color: var(--v4-sage);
+  animation: v4-shimmer var(--v4-motion-slow) var(--v4-ease-out) infinite alternate;
 }
 
 [data-v4] .v4-toast,
@@ -132,4 +187,42 @@ html.dark .v4-toast {
   border-color: var(--v4-sage-line, #2a3c34);
   background: var(--v4-ground, #1e1713);
   color: var(--v4-ink, #fafaf7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-v4] {
+    --v4-motion-tap: 120ms;
+    --v4-motion-panel: 160ms;
+    --v4-motion-slow: 160ms;
+  }
+
+  [data-v4] .v4-press {
+    transition-property: opacity;
+  }
+
+  [data-v4] .v4-press:active,
+  [data-v4] .v4-toggle {
+    transform: none;
+    transition: none;
+  }
+
+  [data-v4] .v4-menu-in,
+  [data-v4] .v4-panel[data-state="open"],
+  [data-v4] .v4-explain-in,
+  [data-v4] .v4-fade-in,
+  .v4-menu-in {
+    animation-name: v4-fade;
+    animation-duration: var(--v4-motion-tap);
+  }
+
+  [data-v4] .v4-panel[data-state="closed"],
+  [data-v4] .v4-panel-out {
+    animation-name: v4-fade-out;
+    animation-duration: var(--v4-motion-tap);
+  }
+
+  [data-v4] .v4-shimmer,
+  .v4-shimmer {
+    animation: none !important;
+  }
 }

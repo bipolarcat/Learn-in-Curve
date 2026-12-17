@@ -2,8 +2,8 @@
 export const v4Focus =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v4-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--v4-ground)]";
 
-export const v4Press =
-  "transition-[transform,background-color,color,opacity] duration-[var(--v4-motion-fast)] ease-[var(--v4-ease)] active:scale-[0.98]";
+/** Instant press, eased release. Timing lives in v4-tokens.css (LIC-254). */
+export const v4Press = "v4-press";
 
 export const v4Hover =
   "hover:bg-[color:color-mix(in_srgb,var(--v4-sage)_80%,transparent)]";
@@ -31,6 +31,19 @@ export const v4BtnPrimary =
 
 export const v4BtnSecondary =
   `inline-flex min-h-11 items-center justify-center rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-4 text-sm font-semibold text-[color:var(--v4-ink)] ${v4Interactive} disabled:pointer-events-none disabled:opacity-60`;
+
+/** Quiz-style option. Selected, correct and wrong colours snap. Press is instant. */
+export function v4Choice(state: "idle" | "selected" | "correct" | "wrong"): string {
+  const tone =
+    state === "correct"
+      ? "border-[color:var(--v4-green)] bg-[color:var(--v4-sage)]"
+      : state === "wrong"
+        ? "border-[color:var(--v4-orange)] bg-[color:var(--v4-ground)]"
+        : state === "selected"
+          ? "border-[color:var(--v4-green)] bg-[color:var(--v4-sage)]"
+          : "border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)]";
+  return `min-h-11 w-full break-words rounded-[var(--v4-radius-button)] border px-3 py-2 text-left text-sm ${v4Press} ${v4Focus} disabled:pointer-events-none ${tone}`;
+}
 
 export const v4Row =
   `flex min-h-11 w-full items-center justify-between gap-3 rounded-[var(--v4-radius-button)] bg-[color:var(--v4-ground)] px-3 py-2 text-left text-sm font-semibold text-[color:var(--v4-ink)] no-underline ${v4Interactive}`;

@@ -8,7 +8,7 @@ import {
   V4DashboardFastView,
   V4DashboardSlowView,
 } from "@/components/v4/dashboard/V4DashboardView";
-import { V4DashboardSlowSkeleton, V4Skeleton } from "@/components/v4/V4Skeleton";
+import { V4DashboardFastSkeleton, V4DashboardSlowSkeleton } from "@/components/v4/V4Skeleton";
 import { v4Page } from "@/lib/v4/ui";
 import { timed } from "@/lib/v4/server-timing";
 
@@ -41,7 +41,7 @@ export function V4DashboardRoute() {
   const start = performance.now();
   const tree = (
     <div className={v4Page}>
-      <Suspense fallback={<V4Skeleton className="h-40 w-full" />}>
+      <Suspense fallback={<V4DashboardFastSkeleton />}>
         <FastSlot />
       </Suspense>
       <Suspense fallback={<V4DashboardSlowSkeleton />}>

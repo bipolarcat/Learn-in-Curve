@@ -9,6 +9,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
+import { useV4Flags } from "@/components/v4/V4FlagContext";
+import { splitAnswerFeedback } from "@/lib/v4/answer-feedback";
 import { submitQuizAttempt } from "@/lib/pmq/actions";
 import {
   trackHintViewed,
@@ -806,6 +809,8 @@ function QuestionBody({
   hidePrompt?: boolean;
   prompt?: string;
 }) {
+  const { v4App } = useV4Flags();
+  const parts = feedback ? splitAnswerFeedback(feedback) : null;
   return (
     <div className="w-full min-w-0">
       {!hidePrompt && prompt ? (
@@ -817,10 +822,19 @@ function QuestionBody({
         </p>
       ) : null}
       {children}
-      {feedback ? (
-        <p className={styles.feedback} aria-live="polite">
-          {feedback}
-        </p>
+      {feedback && parts ? (
+        v4App ? (
+          <V4AnswerFeedback
+            className="mt-3"
+            tone={parts.tone}
+            verdict={parts.verdict}
+            explanation={parts.explanation}
+          />
+        ) : (
+          <p className={styles.feedback} aria-live="polite">
+            {feedback}
+          </p>
+        )
       ) : null}
     </div>
   );
