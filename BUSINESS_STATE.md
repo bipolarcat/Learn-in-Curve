@@ -67,6 +67,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-17** - LIC-241: v4 Pocket practice, a 2-minute set of 5 from the Dashboard. Misses first, then weak LOs. Behind `v4_app`. No migration.
 - **2026-12-16** - LIC-242: v4 exam week mode (last 7 days). Plan switches to mocks, retries and command words, with dashboard copy. No new LO suggestions. Behind `v4_app`. No migration.
 - **2026-12-16** - LIC-238: v4 Add to Home Screen behind `v4_app` (manifest, offline shell, Dashboard prompt after the second study day, You tab steps). No migration.
 - **2026-12-16** - LIC-244: v4 shell sidebar (260px, collapses, remembered per browser), AI Pro dashboard composer, command palette. Behind `v4_app`. `src/components/v4/`, `src/lib/v4/`.

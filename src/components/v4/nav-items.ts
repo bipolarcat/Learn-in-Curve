@@ -28,7 +28,11 @@ export function isV4NavActive(
 ): boolean {
   if (!pathname) return false;
   if (id === "dashboard") {
-    return pathname === "/dashboard" || pathname === "/dashboard/";
+    return (
+      pathname === "/dashboard" ||
+      pathname === "/dashboard/" ||
+      pathname.startsWith("/dashboard/pocket")
+    );
   }
   if (id === "course") {
     return (

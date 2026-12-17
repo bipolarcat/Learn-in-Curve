@@ -102,6 +102,7 @@ test("command palette can jump to any LO, a tab, or Ask Sly", () => {
   const pmq = buildV4Palette("pmq");
   assert.ok(pmq.some((item) => item.label === "Ask Sly"));
   assert.ok(pmq.some((item) => item.label === "Practice"));
+  assert.ok(pmq.some((item) => item.href === "/dashboard/pocket"));
   const los = pmq.filter((item) => item.group === "lo");
   assert.equal(los.length, 24);
   const lo22 = filterV4Palette(pmq, "budget");
