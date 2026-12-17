@@ -11,13 +11,20 @@
  *   reskin. `v4_mock` is only ever true when `v4_app` is also true.
  * - `V4_SLY_USER_IDS` / `V4_SLY_DEFAULT`: Sly coach (LIC-245). `v4_sly` is
  *   only ever true when `v4_app` is also true. Default off.
+ * - `v4_site` (LIC-256): public pages. Independent of `v4_app`. On when the
+ *   signed-in user is in `V4_APP_USER_IDS`, the browser has cookie `v4_site=1`,
+ *   or `V4_SITE_DEFAULT` is `on`. Signed-out visitors can have it via the cookie
+ *   only (set from `/preview/v4-site` while allowlisted). No exam-week guard.
  *
  * Exam-week guard: when the default is on, a learner whose exam date is within
  * 7 days stays on the old UI unless they set cookie `lic_v4_optin=1`.
- * Allowlisted users skip the guard.
+ * Allowlisted users skip the guard. This guard is for `v4_app` only.
  */
 
 export const V4_OPTIN_COOKIE = "lic_v4_optin";
+
+/** Preview cookie for the public site redesign. Value `1` turns it on. */
+export const V4_SITE_COOKIE = "v4_site";
 
 export type V4FlagUser = { id: string };
 
@@ -37,6 +44,7 @@ export type V4FlagEnv = {
   V4_MOCK_DEFAULT?: string;
   V4_SLY_USER_IDS?: string;
   V4_SLY_DEFAULT?: string;
+  V4_SITE_DEFAULT?: string;
 };
 
 function parseIdList(raw: string | undefined): Set<string> {
@@ -150,4 +158,67 @@ export function isV4Sly(
   if (user?.id && allowlist.has(user.id)) return true;
 
   return isDefaultOn(env.V4_SLY_DEFAULT);
+}
+
+/**
+ * Public site redesign (LIC-256). Does not require `v4_app` or a session.
+ * Allowlisted signed-in users are always on, so they can set the preview
+ * cookie and then look at the new site signed out.
+ */
+export function isV4Site(
+  user: V4FlagUser | null | undefined,
+  cookies: V4CookieStore,
+  env: V4FlagEnv = process.env as V4FlagEnv,
+): boolean {
+  if (user?.id && parseIdList(env.V4_APP_USER_IDS).has(user.id)) return true;
+  if (cookies.get(V4_SITE_COOKIE)?.value?.trim() === "1") return true;
+  return isDefaultOn(env.V4_SITE_DEFAULT);
+}
+
+/** Only a signed-in allowlisted user may set or clear the preview cookie. */
+export function canSetV4SitePreview(
+  user: V4FlagUser | null | undefined,
+  env: V4FlagEnv = process.env as V4FlagEnv,
+): boolean {
+  if (!user?.id) return false;
+  return parseIdList(env.V4_APP_USER_IDS).has(user.id);
+}
+
+export type V4SitePreviewDecision =
+  | { ok: true; on: boolean }
+  | { ok: false; status: 403 | 400 };
+
+/** `on` query is `"1"` or `"0"`. Anyone else is refused. */
+export function resolveV4SitePreview(
+  user: V4FlagUser | null | undefined,
+  onParam: string | null,
+  env: V4FlagEnv = process.env as V4FlagEnv,
+): V4SitePreviewDecision {
+  if (!canSetV4SitePreview(user, env)) return { ok: false, status: 403 };
+  if (onParam !== "1" && onParam !== "0") return { ok: false, status: 400 };
+  return { ok: true, on: onParam === "1" };
+}
+
+const V4_SITE_COOKIE_MAX_AGE = 60 * 60 * 24 * 400;
+
+export function v4SitePreviewCookie(on: boolean): {
+  value: string;
+  options: {
+    path: "/";
+    httpOnly: true;
+    sameSite: "lax";
+    secure: boolean;
+    maxAge: number;
+  };
+} {
+  return {
+    value: on ? "1" : "",
+    options: {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: on ? V4_SITE_COOKIE_MAX_AGE : 0,
+    },
+  };
 }

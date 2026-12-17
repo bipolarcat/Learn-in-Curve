@@ -67,6 +67,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-17** - LIC-256: v4 public site foundation behind `v4_site` (allowlist, preview cookie, or `V4_SITE_DEFAULT`). Pill nav and green slab footer on public pages when the flag is on. `src/lib/v4/flags.ts`, `src/components/v4-site/`, `src/styles/v4-tokens.css`, `DESIGN.md`. No migration.
 - **2026-12-17** - LIC-254: v4 motion tokens (instant press, 140ms release, 240ms panels), shared answer feedback, skeletons aligned to the tab layouts. `src/styles/v4-tokens.css`, `src/components/v4/`, `DESIGN.md`. No migration.
 - **2026-12-17** - LIC-253: Practice tab shows only the Mistakes deck and mocks. Per-LO quiz and recall stay inside each LO. `src/components/v4/practice/V4PracticeView.tsx`, `src/lib/v4/load-practice.ts`, `tests/v4-practice.test.mjs`. No migration.
 - **2026-12-17** - LIC-255: Sly cuts a question card out of a reply wherever it sits, including a json fence, and a fresh learner's context pack starts at LO 1. `src/lib/sly/question-card.ts`, `src/lib/sly/context-pack.ts`, `src/lib/sly/coach-turn.ts`, `src/app/api/tutor/chat/route.ts`. No migration.

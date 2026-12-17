@@ -22,8 +22,10 @@ import { ProLockHintHost } from "@/components/pmq/ProLockHint";
 import { buildTitle } from "@/lib/seo/title";
 import { ogImages, twitterImages } from "@/lib/seo/og";
 
+/** Italic is the one accent phrase on the v4 public site (LIC-256). */
 const fraunces = Fraunces({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-fraunces",
   display: "swap",
 });
