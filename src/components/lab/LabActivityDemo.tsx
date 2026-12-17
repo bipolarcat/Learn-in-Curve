@@ -123,6 +123,9 @@ const ACTIVITY_BY_MODE = {
   groupup: GROUPUP,
 } as const;
 
+/** Same recall demos the live homepage uses. v4 home imports these (LIC-257). */
+export const HOME_RECALL_DEMOS = ACTIVITY_BY_MODE;
+
 type LabActivityDemoProps = {
   isSignedIn?: boolean;
   /**
