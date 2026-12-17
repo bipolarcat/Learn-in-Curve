@@ -67,6 +67,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-17** - LIC-254: v4 motion tokens (instant press, 140ms release, 240ms panels), shared answer feedback, skeletons aligned to the tab layouts. `src/styles/v4-tokens.css`, `src/components/v4/`, `DESIGN.md`. No migration.
 - **2026-12-17** - LIC-239: rebased daily goal and study days onto the v4 sidebar, Sly composer, pocket practice and exam week. Migration file unchanged (already applied).
 - **2026-12-17** - LIC-252: migration guard rejects a second alter-table action, and allows revoke or drop policy only on tables created in the same file. `scripts/migration-guard.mjs`, `tests/migration-guard.test.mjs`. No migration.
 - **2026-12-17** - LIC-252: runner applies additive migrations after a guard, rebases before merge, and fast-forwards the main checkout. `scripts/agent-runner.mjs`, `scripts/migration-guard.mjs`, `.gitattributes`. No migration.

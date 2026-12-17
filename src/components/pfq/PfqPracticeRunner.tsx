@@ -10,6 +10,8 @@ import {
   type FinishPfqFreeSampleSummaryResult,
 } from "@/lib/pfq/practice-actions";
 import type { PfqPublicQuestion } from "@/lib/pfq/types";
+import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
+import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { Spinner } from "@/components/ui/spinner";
 import { stampCtaPrimary, stampCtaSecondary } from "@/components/stamp-chip";
 import styles from "@/components/pfq/PfqPracticeRunner.module.css";
@@ -41,6 +43,7 @@ export function PfqPracticeRunner({
   objectiveTitle,
   embedded = false,
 }: Props) {
+  const { v4App } = useV4Flags();
   const isFreeSample = mode === "free-sample";
   const [phase, setPhase] = useState<"ready" | "run" | "done">("ready");
   const [error, setError] = useState("");
@@ -320,11 +323,25 @@ export function PfqPracticeRunner({
             }`}
             role="status"
           >
-            <p className={styles.feedbackLabel}>
-              {feedback.correct ? "Correct" : "Not quite"} · outcome{" "}
-              {feedback.learning_outcome}
-            </p>
-            <p className={styles.feedbackBody}>{feedback.explanation}</p>
+            {v4App ? (
+              <V4AnswerFeedback
+                tone={feedback.correct ? "correct" : "wrong"}
+                verdict={
+                  feedback.correct
+                    ? "Correct"
+                    : `Not quite. Outcome ${feedback.learning_outcome}`
+                }
+                explanation={feedback.explanation}
+              />
+            ) : (
+              <>
+                <p className={styles.feedbackLabel}>
+                  {feedback.correct ? "Correct" : "Not quite"} · outcome{" "}
+                  {feedback.learning_outcome}
+                </p>
+                <p className={styles.feedbackBody}>{feedback.explanation}</p>
+              </>
+            )}
             <PfqTip tip={feedback.tip} />
             {!feedback.correct
               ? (() => {

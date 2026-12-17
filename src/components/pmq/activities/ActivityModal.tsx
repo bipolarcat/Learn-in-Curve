@@ -14,6 +14,8 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import { RotateCcw, X } from "lucide-react";
+import { useV4Flags } from "@/components/v4/V4FlagContext";
+import { useV4PortalContainer } from "@/components/v4/v4-portal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -71,7 +73,11 @@ export function ActivityModal({
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
+  const { v4App } = useV4Flags();
+  const portal = useV4PortalContainer();
   const [mounted, setMounted] = useState(false);
+  const v4EaseOut = [0.22, 1, 0.36, 1] as const;
+  const v4EaseIn = [0.4, 0, 1, 1] as const;
 
   useEffect(() => {
     setMounted(true);
@@ -116,8 +122,10 @@ export function ActivityModal({
           exit={{ opacity: 0 }}
           transition={
             reduceMotion
-              ? { duration: 0.01 }
-              : { duration: 0.18, ease: appleEase }
+              ? { duration: v4App ? 0.12 : 0.01 }
+              : v4App
+                ? { duration: 0.24, ease: v4EaseOut }
+                : { duration: 0.18, ease: appleEase }
           }
         >
           <motion.div
@@ -127,8 +135,10 @@ export function ActivityModal({
             animate={{ opacity: 1 }}
             transition={
               reduceMotion
-                ? { duration: 0.01 }
-                : { duration: 0.22, ease: appleEase }
+                ? { duration: v4App ? 0.12 : 0.01 }
+                : v4App
+                  ? { duration: 0.24, ease: v4EaseOut }
+                  : { duration: 0.22, ease: appleEase }
             }
             onMouseDown={onClose}
           />
@@ -142,25 +152,31 @@ export function ActivityModal({
             initial={
               reduceMotion
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 0.96, y: 12 }
+                : v4App
+                  ? { opacity: 0, y: 8 }
+                  : { opacity: 0, scale: 0.96, y: 12 }
             }
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={
               reduceMotion
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 0.97, y: 8 }
+                : v4App
+                  ? { opacity: 0, y: 6, transition: { duration: 0.24, ease: v4EaseIn } }
+                  : { opacity: 0, scale: 0.97, y: 8 }
             }
             transition={
               reduceMotion
-                ? { duration: 0.08 }
-                : {
-                    ...panelSpring,
-                    opacity: {
-                      type: "tween",
-                      duration: 0.22,
-                      ease: appleEase,
-                    },
-                  }
+                ? { duration: v4App ? 0.12 : 0.08 }
+                : v4App
+                  ? { duration: 0.24, ease: v4EaseOut }
+                  : {
+                      ...panelSpring,
+                      opacity: {
+                        type: "tween",
+                        duration: 0.22,
+                        ease: appleEase,
+                      },
+                    }
             }
             style={{ transformOrigin: "50% 50%" }}
             className={cn(
@@ -219,6 +235,7 @@ export function ActivityModal({
                 "min-h-0 flex-1 px-5 pb-5 pt-4 sm:px-6",
                 scrollable ? "overflow-y-auto" : "overflow-hidden",
               )}
+              {...(v4App ? { "data-v4-recall": "" } : {})}
             >
               {children}
             </div>
@@ -232,6 +249,6 @@ export function ActivityModal({
         </motion.div>
       ) : null}
     </AnimatePresence>,
-    document.body,
+    v4App && portal ? portal : document.body,
   );
 }

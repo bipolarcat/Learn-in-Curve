@@ -196,7 +196,7 @@ export function CourseSwitcher({
       >
         <span className="min-w-0 truncate">{active.title}</span>
         <ChevronDown
-          className={`size-4 shrink-0 text-[color:var(--v4-ink-secondary)] transition-transform duration-[var(--v4-motion)] ${
+          className={`v4-toggle size-4 shrink-0 text-[color:var(--v4-ink-secondary)] ${
             open ? "rotate-180" : ""
           }`}
           strokeWidth={1.75}
@@ -216,7 +216,7 @@ export function CourseSwitcher({
             align="start"
             sideOffset={6}
             side={density === "compact" ? "right" : "bottom"}
-            className={`v4-menu-in z-[80] origin-top rounded-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground,#fafaf7)] shadow-[var(--v4-shadow-soft)] ${
+            className={`v4-panel z-[80] origin-top rounded-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground,#fafaf7)] shadow-[var(--v4-shadow-soft)] ${
               density === "compact"
                 ? "w-64"
                 : "w-[var(--radix-popover-trigger-width)]"
@@ -240,7 +240,7 @@ export function CourseSwitcher({
     <Drawer.Root open={open} onOpenChange={setOpen} container={portal}>
       <Drawer.Trigger asChild>{trigger}</Drawer.Trigger>
       <Drawer.Portal container={portal ?? undefined}>
-        <Drawer.Overlay className="fixed inset-0 z-[80] bg-[color:color-mix(in_srgb,var(--v4-ink,#1e1713)_40%,transparent)]" />
+        <Drawer.Overlay className="v4-fade-in fixed inset-0 z-[80] bg-[color:color-mix(in_srgb,var(--v4-ink,#1e1713)_40%,transparent)]" />
         <Drawer.Content className="fixed inset-x-0 bottom-0 z-[81] flex flex-col rounded-t-[var(--v4-radius-card)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground,#fafaf7)] pb-[env(safe-area-inset-bottom)] shadow-[var(--v4-shadow-soft)] outline-none">
           <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-[color:var(--v4-sage-line)]" />
           <Drawer.Title className="sr-only">Choose course</Drawer.Title>
