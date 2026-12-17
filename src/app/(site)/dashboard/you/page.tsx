@@ -21,6 +21,8 @@ import { AddToHomeSection } from "@/components/v4/pwa/AddToHomeSection";
 import { ThemeChoiceRow } from "@/components/v4/you/ThemeChoiceRow";
 import { parseThemeChoice } from "@/lib/theme-routes";
 import { ExamDatePicker } from "@/components/v4/dashboard/ExamDatePicker";
+import { StudyReminderControls } from "@/components/v4/you/StudyReminderControls";
+import { readStudyReminderSettings } from "@/lib/v4/study-reminder-prefs";
 import { AvatarImage } from "@/components/AvatarImage";
 import {
   v4BtnPrimary,
@@ -57,6 +59,7 @@ export default async function V4YouPage() {
       ? profile.theme_preference
       : parseThemeChoice(themeCookie);
 
+  const reminders = await readStudyReminderSettings(supabase, user.id);
   const slyOn = canAccessSlyFromFeature(slyEntitlement?.feature);
   const name =
     [profile.first_name, profile.last_name].filter(Boolean).join(" ") ||
@@ -88,6 +91,26 @@ export default async function V4YouPage() {
         </h2>
         <p className={`${v4Muted} mt-1`}>Exam date for this account</p>
         <ExamDatePicker examDate={profile.target_exam_date} compact />
+      </section>
+
+      <section className={`${v4Card} mt-4`}>
+        <h2 className="font-[family-name:var(--v4-font-display)] text-lg font-extrabold">
+          Reminders
+        </h2>
+        <p className={`${v4Muted} mt-1`}>
+          A daily note at the time you pick (UK time), plus a countdown 14, 7
+          and 1 day before your exam. Turn this off here or from any of those
+          emails.
+        </p>
+        {profile.target_exam_date ? null : (
+          <p className={`${v4Muted} mt-2`}>
+            Nothing is sent until you set an exam date.
+          </p>
+        )}
+        <StudyReminderControls
+          initialEnabled={reminders.enabled}
+          initialSendMinute={reminders.sendMinute}
+        />
       </section>
 
       <AddToHomeSection />

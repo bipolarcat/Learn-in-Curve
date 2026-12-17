@@ -27,6 +27,8 @@ export const USER_ID_TABLES = [
   "profiles",
   "section_progress",
   "sly_sessions",
+  "study_reminder_prefs",
+  "study_reminder_sends",
   "tutor_deadline_nudges",
   "tutor_messages",
   "tutor_spaced_reviews",
