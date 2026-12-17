@@ -9,6 +9,7 @@ import { SlyComposer } from "@/components/v4/dashboard/SlyComposer";
 import { ContinueCard } from "@/components/v4/dashboard/ContinueCard";
 import { WeekStrip } from "@/components/v4/dashboard/WeekStrip";
 import { PwaHomePrompt } from "@/components/v4/pwa/PwaHomePrompt";
+import { PocketPracticeCard } from "@/components/v4/dashboard/PocketPracticeCard";
 import { trackV4DashboardViewed } from "@/lib/analytics/events";
 import { v4Page } from "@/lib/v4/ui";
 import type {
@@ -43,6 +44,7 @@ export function V4DashboardFastView({ model }: { model: V4DashboardFastModel }) 
         )}
         <div className="hidden lg:block" aria-hidden />
       </div>
+      <PocketPracticeCard />
     </>
   );
 }
@@ -125,6 +127,7 @@ export function V4DashboardView({
         />
       )}
       <PwaHomePrompt eligible={model.showHomeScreenPrompt} />
+      <PocketPracticeCard />
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <div className="grid gap-4">
           {model.plan.examPassedPrompt ? (

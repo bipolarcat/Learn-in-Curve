@@ -44,6 +44,13 @@ const TABS: readonly V4PaletteItem[] = [
     keywords: "practice mistakes",
   },
   {
+    id: "tab-pocket",
+    group: "tab",
+    label: "Pocket practice",
+    href: "/dashboard/pocket",
+    keywords: "pocket practice commute timer mistakes",
+  },
+  {
     id: "tab-you",
     group: "tab",
     label: "You",

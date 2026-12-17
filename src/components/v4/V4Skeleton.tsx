@@ -135,6 +135,7 @@ export function skeletonForHref(href: string) {
   }
   if (
     href.startsWith("/dashboard/practice") ||
+    href.startsWith("/dashboard/pocket") ||
     href.startsWith("/dashboard/sly")
   ) {
     return <V4ListSkeleton />;
