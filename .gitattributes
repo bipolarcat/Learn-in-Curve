@@ -1,4 +1,5 @@
 * text=auto eol=lf
+BUSINESS_STATE.md merge=union
 
 *.png binary
 *.jpg binary

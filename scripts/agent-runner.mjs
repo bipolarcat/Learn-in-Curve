@@ -5,8 +5,12 @@
  * Polls Linear every launchd tick:
  *  1. Build: highest-priority `grok-ready` (not `needs-sim`) → worktree +
  *     headless `grok -p`, push `v4/<id>`, comment, strip label, In Review.
- *  2. Deploy: each `claude-approved` → merge to master, build/tests,
+ *     An existing `v4/<id>` branch is checked out as-is. The prompt rebases
+ *     it onto origin/master before the fix list.
+ *  2. Deploy: each `claude-approved` → rebase onto origin/master, apply
+ *     additive migrations (guarded), merge to master, build/tests,
  *     `npm run deploy -- --yes`, comment version, strip label.
+ *     A rebase clash goes back to `grok-ready` for 3 rounds.
  *
  * Secrets: `~/.lic-runner.env` (never the repo).
  * Kill switch: `~/.lic-runner-paused` → exit 0 immediately.
@@ -23,6 +27,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  replaceFunctionNames,
+  reviewMigration,
+} from "./migration-guard.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT_DEFAULT = path.resolve(__dirname, "..");
@@ -111,6 +119,7 @@ function resolveConfig() {
     teamKey: get("LIC_TEAM_KEY", TEAM_KEY),
     remote: get("LIC_GIT_REMOTE", "origin"),
     masterBranch: get("LIC_MASTER_BRANCH", "master"),
+    supabaseDbUrl: get("SUPABASE_DB_URL", "").trim(),
   };
 }
 
@@ -295,6 +304,19 @@ async function getLabelId(cfg, labelName) {
   return hit.id;
 }
 
+async function listIssueComments(cfg, issueId) {
+  const data = await linearRequest(
+    cfg.linearApiKey,
+    `query ($id: String!) {
+      issue(id: $id) {
+        comments(first: 100) { nodes { body } }
+      }
+    }`,
+    { id: issueId },
+  );
+  return (data.issue?.comments?.nodes || []).map((node) => node.body || "");
+}
+
 async function commentOnIssue(cfg, issueId, body) {
   await linearRequest(
     cfg.linearApiKey,
@@ -360,27 +382,28 @@ function removeWorktreeIfPresent(cfg, worktreePath) {
 function ensureWorktree(cfg, branch) {
   fs.mkdirSync(WORKTREE_ROOT, { recursive: true });
   const worktreePath = path.join(WORKTREE_ROOT, branch.replace(/\//g, "-"));
-  git(cfg, ["fetch", cfg.remote, cfg.masterBranch, "--quiet"]);
+  const remoteHasBranch = remoteBranchExists(cfg, branch);
+  const fetchArgs = ["fetch", cfg.remote, cfg.masterBranch];
+  if (remoteHasBranch) fetchArgs.push(branch);
+  fetchArgs.push("--quiet");
+  git(cfg, fetchArgs);
 
   removeWorktreeIfPresent(cfg, worktreePath);
 
-  // Drop local branch if it exists but is stale; recreate from remote master.
   try {
     git(cfg, ["branch", "-D", branch]);
   } catch {
-    // may not exist
+    // may not exist, or may still be checked out elsewhere
   }
 
-  git(cfg, [
-    "worktree",
-    "add",
-    "-B",
-    branch,
-    worktreePath,
-    `${cfg.remote}/${cfg.masterBranch}`,
-  ]);
+  // Existing ticket branch: start from that tip so Grok can rebase onto
+  // master. New ticket: start from origin/master.
+  const startPoint = remoteHasBranch
+    ? `${cfg.remote}/${branch}`
+    : `${cfg.remote}/${cfg.masterBranch}`;
+  git(cfg, ["worktree", "add", "-B", branch, worktreePath, startPoint]);
   prepareBuildOnlyEnv(cfg.repoRoot, worktreePath);
-  return worktreePath;
+  return { worktreePath, existingBranch: remoteHasBranch };
 }
 
 const DEPLOY_BRANCH_LOCAL = "lic-runner-deploy";
@@ -418,6 +441,11 @@ function ensureDeployWorktree(cfg) {
   }
 
   git(cfg, ["fetch", cfg.remote, "--quiet"], { cwd: deployPath });
+  try {
+    git(cfg, ["rebase", "--abort"], { cwd: deployPath });
+  } catch {
+    // no rebase in progress
+  }
   git(cfg, ["checkout", "-B", DEPLOY_BRANCH_LOCAL], { cwd: deployPath });
   git(cfg, ["reset", "--hard", `${cfg.remote}/${cfg.masterBranch}`], {
     cwd: deployPath,
@@ -500,6 +528,416 @@ export function deployWorktreePath(stateDir = STATE_DIR) {
   return path.join(stateDir, "deploy");
 }
 
+function gitStatus(cfg, args, opts = {}) {
+  const cwd = opts.cwd || cfg.repoRoot;
+  const result = spawnSync("git", args, { cwd, encoding: "utf8" });
+  return {
+    status: result.status ?? 1,
+    stdout: (result.stdout || "").trim(),
+    stderr: (result.stderr || "").trim(),
+  };
+}
+
+export function scrubSecret(message, secret) {
+  let out = String(message || "");
+  const hidden = String(secret || "").trim();
+  if (hidden) out = out.split(hidden).join("[redacted]");
+  return out;
+}
+
+export const REBASE_CLASH_NOTE = "rebase onto origin/master, keep both sides";
+export const REBASE_CLASH_ROUNDS_BEFORE_SIM = 3;
+export const MAIN_CHECKOUT_DEFAULT = "/Users/sims/Projects/Learn-in-Curve";
+
+export function mainCheckoutPath() {
+  return process.env.LIC_MAIN_CHECKOUT || MAIN_CHECKOUT_DEFAULT;
+}
+
+export function clashRoundsSoFar(commentBodies) {
+  return (commentBodies || []).reduce(
+    (count, body) =>
+      count + (String(body).includes(REBASE_CLASH_NOTE) ? 1 : 0),
+    0,
+  );
+}
+
+export function planRebaseClash({ priorRounds, conflictFiles }) {
+  const round = priorRounds + 1;
+  const files = conflictFiles || [];
+  if (round <= REBASE_CLASH_ROUNDS_BEFORE_SIM) {
+    return {
+      action: "grok-ready",
+      add: [LABEL_GROK_READY],
+      remove: [LABEL_CLAUDE_APPROVED, LABEL_NEEDS_SIM],
+      round,
+      conflictFiles: files,
+    };
+  }
+  return {
+    action: "needs-sim",
+    add: [LABEL_NEEDS_SIM],
+    remove: [LABEL_CLAUDE_APPROVED, LABEL_GROK_READY],
+    round,
+    conflictFiles: files,
+  };
+}
+
+export function formatRebaseClashComment({ branch, plan }) {
+  const files = plan.conflictFiles.length
+    ? plan.conflictFiles.map((file) => `- \`${file}\``).join("\n")
+    : "- (git did not name the files)";
+  const labelLine =
+    plan.action === "grok-ready"
+      ? `Clash round ${plan.round} of ${REBASE_CLASH_ROUNDS_BEFORE_SIM}. Removed \`${LABEL_CLAUDE_APPROVED}\`. Added \`${LABEL_GROK_READY}\`.`
+      : `Clash round ${plan.round}. Removed \`${LABEL_CLAUDE_APPROVED}\`. Added \`${LABEL_NEEDS_SIM}\` after ${REBASE_CLASH_ROUNDS_BEFORE_SIM} clash rounds.`;
+  return [
+    `**Runner (deploy):** rebase of \`${branch}\` onto \`origin/master\` clashed.`,
+    "",
+    "Clashing files:",
+    files,
+    "",
+    REBASE_CLASH_NOTE,
+    "",
+    labelLine,
+  ].join("\n");
+}
+
+export function parseMigrationNameStatus(diffText) {
+  const added = [];
+  const blocked = [];
+  for (const line of String(diffText || "").split("\n")) {
+    if (!line.trim()) continue;
+    const parts = line.split("\t");
+    const status = parts[0];
+    if (status === "A" && parts[1] && parts[1].endsWith(".sql")) {
+      added.push(parts[1]);
+    } else {
+      blocked.push(line.trim());
+    }
+  }
+  added.sort();
+  return { added, blocked };
+}
+
+export function migrationFileIdentity(filePath) {
+  const base = path.basename(filePath);
+  const match = /^(\d{8,})_(.+)\.sql$/.exec(base);
+  if (!match) return null;
+  return { version: match[1], name: match[2], filename: base };
+}
+
+export function planMigrationDeploy({
+  addedFiles,
+  blockedFiles,
+  guardFailures,
+  dbUrl,
+}) {
+  const blocked = blockedFiles || [];
+  const failures = guardFailures || [];
+  const added = addedFiles || [];
+  const url = String(dbUrl || "").trim();
+
+  if (blocked.length) {
+    return {
+      action: "needs-sim",
+      comment: `This branch changes migration files that are already in master (${blocked.join(", ")}). The runner only applies new files under supabase/migrations. Nothing was applied.`,
+    };
+  }
+  if (failures.length) {
+    const lines = failures
+      .map((failure) => `${failure.file}: ${failure.reason}`)
+      .join(" ");
+    return {
+      action: "needs-sim",
+      comment: `The migration guard rejected this branch. ${lines} Nothing was applied.`,
+    };
+  }
+  if (added.length && !url) {
+    return { action: "needs-sim", comment: "SUPABASE_DB_URL not set" };
+  }
+  if (!added.length) return { action: "proceed", comment: "" };
+  return { action: "apply", comment: "" };
+}
+
+export function migrationNeedsSimComment(reason) {
+  return `**Runner (deploy):** did not merge.\n\n${reason}\n\nAdded \`${LABEL_NEEDS_SIM}\`.`;
+}
+
+export function formatMigrationAppliedNote({ applied, skipped }) {
+  const parts = [];
+  if (applied?.length) {
+    parts.push(
+      `Migrations applied: ${applied.map((file) => `\`${file}\``).join(", ")}.`,
+    );
+  }
+  if (skipped?.length) {
+    parts.push(
+      `Already in schema_migrations, not run again: ${skipped.map((file) => `\`${file}\``).join(", ")}.`,
+    );
+  }
+  if (!parts.length) return "";
+  return `\n\n${parts.join(" ")}`;
+}
+
+export function planMainCheckoutFastForward({ branch, dirty, checkoutExists }) {
+  if (!checkoutExists) return { action: "skip", reason: "missing" };
+  if (branch !== "master") return { action: "skip", reason: "not on master" };
+  if (dirty) return { action: "skip", reason: "dirty" };
+  return { action: "ff-only", reason: "" };
+}
+
+function restoreDeployBranch(cfg, deployPath) {
+  try {
+    git(cfg, ["rebase", "--abort"], { cwd: deployPath });
+  } catch {
+    // not rebasing
+  }
+  const masterRef = `${cfg.remote}/${cfg.masterBranch}`;
+  git(cfg, ["checkout", "-B", DEPLOY_BRANCH_LOCAL, masterRef], {
+    cwd: deployPath,
+  });
+  git(cfg, ["reset", "--hard", masterRef], { cwd: deployPath });
+  git(cfg, ["clean", "-fd"], { cwd: deployPath });
+}
+
+function rebaseFeatureBranch(cfg, deployPath, branch) {
+  if (!branch.startsWith("v4/")) {
+    throw new Error(`refusing to rebase unsafe branch ${branch}`);
+  }
+  const masterRef = `${cfg.remote}/${cfg.masterBranch}`;
+  git(cfg, ["fetch", cfg.remote, cfg.masterBranch, branch], {
+    cwd: deployPath,
+  });
+  try {
+    git(cfg, ["rebase", "--abort"], { cwd: deployPath });
+  } catch {
+    // not rebasing
+  }
+  git(cfg, ["checkout", "-B", "lic-runner-rebase", `${cfg.remote}/${branch}`], {
+    cwd: deployPath,
+  });
+  const rebase = gitStatus(cfg, ["rebase", masterRef], { cwd: deployPath });
+  if (rebase.status === 0) {
+    return { clean: true, conflictFiles: [] };
+  }
+  const listed = gitStatus(cfg, ["diff", "--name-only", "--diff-filter=U"], {
+    cwd: deployPath,
+  });
+  const conflictFiles = listed.stdout
+    ? listed.stdout.split("\n").map((file) => file.trim()).filter(Boolean)
+    : [];
+  const text = `${rebase.stdout}\n${rebase.stderr}`;
+  const isClash =
+    conflictFiles.length > 0 ||
+    /conflict/i.test(text) ||
+    /could not apply/i.test(text);
+  restoreDeployBranch(cfg, deployPath);
+  if (!isClash) {
+    throw new Error(
+      `Rebase of ${branch} onto ${masterRef} failed: ${rebase.stderr || rebase.stdout || "unknown git error"}`,
+    );
+  }
+  return { clean: false, conflictFiles };
+}
+
+function forcePushRebasedBranch(cfg, deployPath, branch) {
+  if (!branch.startsWith("v4/") || branch === "master" || branch === "main") {
+    throw new Error(`refusing to force-push ${branch}`);
+  }
+  const push = gitStatus(
+    cfg,
+    ["push", "--force-with-lease", cfg.remote, `HEAD:${branch}`],
+    { cwd: deployPath },
+  );
+  if (push.status !== 0) {
+    throw new Error(
+      `Force-push of ${branch} failed: ${scrubSecret(push.stderr || push.stdout, cfg.supabaseDbUrl)}`,
+    );
+  }
+}
+
+async function loadPg(repoRoot) {
+  try {
+    return await import("pg");
+  } catch (err) {
+    log(`pg is not installed (${err.message}); running npm install`);
+    execFileSync("npm", ["install", "--include=dev"], {
+      cwd: repoRoot,
+      stdio: "inherit",
+      env: process.env,
+    });
+    return await import("pg");
+  }
+}
+
+async function defaultConnect(dbUrl, repoRoot) {
+  const loaded = await loadPg(repoRoot);
+  const Client = loaded.Client || loaded.default?.Client;
+  if (!Client) throw new Error("pg Client export missing");
+  const local = /localhost|127\.0\.0\.1/.test(dbUrl);
+  const client = new Client({
+    connectionString: dbUrl,
+    ssl: local ? undefined : { rejectUnauthorized: false },
+  });
+  await client.connect();
+  return client;
+}
+
+async function schemaMigrationColumns(client) {
+  const res = await client.query(
+    `select column_name from information_schema.columns
+     where table_schema = 'supabase_migrations'
+       and table_name = 'schema_migrations'`,
+  );
+  return new Set(res.rows.map((row) => row.column_name));
+}
+
+async function insertSchemaMigration(client, columns, file) {
+  if (!columns.has("version")) {
+    throw new Error(
+      "supabase_migrations.schema_migrations has no version column",
+    );
+  }
+  const fields = ["version"];
+  const values = [file.version];
+  if (columns.has("name")) {
+    fields.push("name");
+    values.push(file.name);
+  }
+  if (columns.has("statements")) {
+    fields.push("statements");
+    values.push(file.statements);
+  }
+  const placeholders = values.map((_, index) => `$${index + 1}`).join(", ");
+  await client.query(
+    `insert into supabase_migrations.schema_migrations (${fields.join(", ")})
+     values (${placeholders})
+     on conflict (version) do nothing`,
+    values,
+  );
+}
+
+export async function applyAdditiveMigrations({
+  dbUrl,
+  files,
+  connect,
+  repoRoot,
+}) {
+  if (!String(dbUrl || "").trim()) {
+    throw new Error("SUPABASE_DB_URL not set");
+  }
+  const prepared = files.map((file) => {
+    const review = reviewMigration(file.sql);
+    if (!review.ok) {
+      throw new Error(
+        `${file.filename}: ${review.reasons.join("; ")}. Nothing was applied.`,
+      );
+    }
+    return { ...file, statements: review.statements };
+  });
+
+  let client;
+  try {
+    client = await (connect
+      ? connect(dbUrl)
+      : defaultConnect(dbUrl, repoRoot));
+    const existing = [];
+    for (const file of prepared) {
+      for (const fn of replaceFunctionNames(file.sql)) {
+        const res = await client.query(
+          `select 1
+           from pg_proc p
+           join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = $1 and p.proname = $2
+           limit 1`,
+          [fn.schema, fn.name],
+        );
+        if (res.rowCount) existing.push(`${fn.schema}.${fn.name}`);
+      }
+    }
+    if (existing.length) {
+      throw new Error(
+        `function ${existing.join(", ")} already exists; create or replace is only allowed for a new function name. Nothing was applied.`,
+      );
+    }
+
+    await client.query("begin");
+    const applied = [];
+    const skipped = [];
+    let columns = null;
+    for (const file of prepared) {
+      const seen = await client.query(
+        "select version from supabase_migrations.schema_migrations where version = $1",
+        [file.version],
+      );
+      if (seen.rowCount) {
+        skipped.push(file.filename);
+        continue;
+      }
+      for (const statement of file.statements) {
+        await client.query(statement);
+      }
+      if (!columns) columns = await schemaMigrationColumns(client);
+      await insertSchemaMigration(client, columns, file);
+      applied.push(file.filename);
+    }
+    await client.query("commit");
+    return { applied, skipped };
+  } catch (err) {
+    if (client) {
+      try {
+        await client.query("rollback");
+      } catch {
+        // no open transaction
+      }
+    }
+    const message = scrubSecret(err.message, dbUrl);
+    if (message.includes("Nothing was applied")) {
+      throw new Error(message);
+    }
+    if (message.startsWith("Migration apply failed")) {
+      throw new Error(message);
+    }
+    throw new Error(
+      `Migration apply failed and was rolled back: ${message}`,
+    );
+  } finally {
+    if (client) {
+      try {
+        await client.end();
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
+function fastForwardMainCheckout(cfg) {
+  const checkout = mainCheckoutPath();
+  if (!fs.existsSync(path.join(checkout, ".git"))) {
+    log(`main checkout missing (${checkout}) - skip fast-forward`);
+    return;
+  }
+  const branch = git(cfg, ["rev-parse", "--abbrev-ref", "HEAD"], {
+    cwd: checkout,
+  });
+  const porcelain = git(cfg, ["status", "--porcelain"], { cwd: checkout });
+  const plan = planMainCheckoutFastForward({
+    branch,
+    dirty: porcelain.length > 0,
+    checkoutExists: true,
+  });
+  if (plan.action !== "ff-only") {
+    log(`main checkout skip (${plan.reason})`);
+    return;
+  }
+  git(cfg, ["fetch", cfg.remote, cfg.masterBranch], { cwd: checkout });
+  git(cfg, ["merge", "--ff-only", `${cfg.remote}/${cfg.masterBranch}`], {
+    cwd: checkout,
+  });
+  log(`main checkout fast-forwarded to ${cfg.remote}/${cfg.masterBranch}`);
+}
+
 function remoteBranchExists(cfg, branch) {
   try {
     git(cfg, ["ls-remote", "--exit-code", "--heads", cfg.remote, branch]);
@@ -518,11 +956,15 @@ function readSiteVersion(repoRoot) {
 
 // --- grok headless --------------------------------------------------------
 
-export function buildPrompt(issue, branch, worktreePath) {
+export function buildPrompt(issue, branch, worktreePath, options = {}) {
+  const existingBranch = options.existingBranch === true;
+  const where = existingBranch
+    ? `You are already in a git worktree at ${worktreePath} on branch ${branch}. This branch already exists. First rebase it onto origin/master, keeping both sides of any clash, before doing the fix list.`
+    : `You are already in a clean git worktree at ${worktreePath} on branch ${branch} (from latest master).`;
   return [
     `Work Linear issue ${issue.identifier} (team LIC).`,
     `Read the run rules at the top of LIC-215 first.`,
-    `You are already in a clean git worktree at ${worktreePath} on branch ${branch} (from latest master).`,
+    where,
     `Implement the ticket. Follow DESIGN.md for any UI.`,
     `Do not merge to master. Do not run npm run deploy. Do not change production env vars.`,
     `Do not apply migrations, run seeds, run supabase db push, or run SQL against any database. Write migration files only; they are applied in the deploy step after Claude's audit.`,
@@ -613,8 +1055,11 @@ async function runBuildJob(cfg) {
   }
 
   let worktreePath;
+  let existingBranch = false;
   try {
-    worktreePath = ensureWorktree(cfg, branch);
+    const created = ensureWorktree(cfg, branch);
+    worktreePath = created.worktreePath;
+    existingBranch = created.existingBranch;
   } catch (err) {
     log(`build: worktree failed: ${err.message}`);
     await commentOnIssue(
@@ -629,7 +1074,7 @@ async function runBuildJob(cfg) {
     return;
   }
 
-  const prompt = buildPrompt(issue, branch, worktreePath);
+  const prompt = buildPrompt(issue, branch, worktreePath, { existingBranch });
   const result = await runGrokHeadless(cfg, { cwd: worktreePath, prompt });
 
   const pushed = remoteBranchExists(cfg, branch);
@@ -723,12 +1168,15 @@ async function runDeployJobs(cfg) {
     log(`deploy: ${issue.identifier} from ${branch}`);
 
     if (dryRun) {
-      log(`dry-run: would merge ${branch} in ${DEPLOY_WORKTREE_DIR} and npm run deploy`);
+      log(
+        `dry-run: would rebase ${branch}, apply additive migrations if any, merge in ${DEPLOY_WORKTREE_DIR}, deploy`,
+      );
       continue;
     }
 
     let deployPath;
     let preMergeSha = "";
+    let appliedMigrations = [];
     try {
       if (!remoteBranchExists(cfg, branch)) {
         throw new Error(`remote branch ${branch} not found`);
@@ -737,13 +1185,117 @@ async function runDeployJobs(cfg) {
       preMergeSha = git(cfg, ["rev-parse", "HEAD"], { cwd: deployPath });
       log(`deploy: worktree ${deployPath} at ${preMergeSha.slice(0, 8)}`);
 
-      git(cfg, [
-        "merge",
-        "--no-ff",
-        `${cfg.remote}/${branch}`,
-        "-m",
-        `Merge ${branch} (${issue.identifier})`,
-      ], { cwd: deployPath });
+      const rebase = rebaseFeatureBranch(cfg, deployPath, branch);
+      if (!rebase.clean) {
+        const comments = await listIssueComments(cfg, issue.id);
+        const plan = planRebaseClash({
+          priorRounds: clashRoundsSoFar(comments),
+          conflictFiles: rebase.conflictFiles,
+        });
+        await commentOnIssue(
+          cfg,
+          issue.id,
+          formatRebaseClashComment({ branch, plan }),
+        );
+        await setIssueLabelsAndState(cfg, issue, {
+          remove: plan.remove,
+          add: plan.add,
+        });
+        log(
+          `deploy: ${issue.identifier} rebase clash round ${plan.round} → ${plan.action}`,
+        );
+        continue;
+      }
+
+      const diff = git(
+        cfg,
+        [
+          "diff",
+          "--name-status",
+          `${cfg.remote}/${cfg.masterBranch}...HEAD`,
+          "--",
+          "supabase/migrations",
+        ],
+        { cwd: deployPath },
+      );
+      const changes = parseMigrationNameStatus(diff);
+      const loaded = [];
+      const invalidNames = [];
+      for (const rel of changes.added) {
+        const id = migrationFileIdentity(rel);
+        if (!id) {
+          invalidNames.push(rel);
+          continue;
+        }
+        loaded.push({
+          ...id,
+          path: rel,
+          sql: fs.readFileSync(path.join(deployPath, rel), "utf8"),
+        });
+      }
+      const guardFailures = [];
+      for (const file of loaded) {
+        const review = reviewMigration(file.sql);
+        if (!review.ok) {
+          guardFailures.push({
+            file: file.filename,
+            reason: review.reasons.join("; "),
+          });
+        }
+      }
+      const gate = planMigrationDeploy({
+        addedFiles: loaded.map((file) => file.filename),
+        blockedFiles: [...changes.blocked, ...invalidNames],
+        guardFailures,
+        dbUrl: cfg.supabaseDbUrl,
+      });
+      if (gate.action === "needs-sim") {
+        restoreDeployBranch(cfg, deployPath);
+        await commentOnIssue(
+          cfg,
+          issue.id,
+          migrationNeedsSimComment(gate.comment),
+        );
+        await setIssueLabelsAndState(cfg, issue, {
+          remove: [LABEL_CLAUDE_APPROVED],
+          add: [LABEL_NEEDS_SIM],
+        });
+        log(`deploy: ${issue.identifier} migration stop`);
+        continue;
+      }
+
+      forcePushRebasedBranch(cfg, deployPath, branch);
+
+      let migrationNote = "";
+      if (gate.action === "apply") {
+        const result = await applyAdditiveMigrations({
+          dbUrl: cfg.supabaseDbUrl,
+          files: loaded,
+          repoRoot: cfg.repoRoot,
+        });
+        appliedMigrations = result.applied;
+        migrationNote = formatMigrationAppliedNote(result);
+        log(
+          `deploy: migrations applied=${result.applied.join(",") || "-"} skipped=${result.skipped.join(",") || "-"}`,
+        );
+      }
+
+      const masterRef = `${cfg.remote}/${cfg.masterBranch}`;
+      git(cfg, ["fetch", cfg.remote, branch], { cwd: deployPath });
+      git(cfg, ["checkout", "-B", DEPLOY_BRANCH_LOCAL, masterRef], {
+        cwd: deployPath,
+      });
+      git(
+        cfg,
+        [
+          "merge",
+          "--no-ff",
+          `${cfg.remote}/${branch}`,
+          "-m",
+          `Merge ${branch} (${issue.identifier})`,
+        ],
+        { cwd: deployPath },
+      );
 
       if (!fs.existsSync(path.join(deployPath, "node_modules"))) {
         runNpm(deployPath, ["ci"]);
@@ -756,27 +1308,45 @@ async function runDeployJobs(cfg) {
       await commentOnIssue(
         cfg,
         issue.id,
-        `**Runner (deploy):** shipped **v${version}** from \`${branch}\`.\n\nLeft In Review for Claude's live check before Done.`,
+        `**Runner (deploy):** shipped **v${version}** from \`${branch}\`.${migrationNote}\n\nLeft In Review for Claude's live check before Done.`,
       );
       await setIssueLabelsAndState(cfg, issue, {
         remove: [LABEL_CLAUDE_APPROVED],
         stateName: STATE_IN_REVIEW,
       });
       log(`deploy: ${issue.identifier} → v${version}`);
+      try {
+        fastForwardMainCheckout(cfg);
+      } catch (ffErr) {
+        log(`main checkout fast-forward failed: ${ffErr.message}`);
+      }
     } catch (err) {
       log(`deploy failed ${issue.identifier}: ${err.message}`);
       if (deployPath && preMergeSha) {
         try {
+          if (!isMergeInProgress(cfg, deployPath)) {
+            try {
+              git(cfg, ["rebase", "--abort"], { cwd: deployPath });
+            } catch {
+              // not rebasing
+            }
+            git(cfg, ["checkout", "-B", DEPLOY_BRANCH_LOCAL], {
+              cwd: deployPath,
+            });
+          }
           const plan = applyDeployRollback(cfg, deployPath, preMergeSha);
           log(`deploy: rollback ${plan.action}${plan.resetTo ? ` → ${plan.resetTo.slice(0, 8)}` : ""}`);
         } catch (rollbackErr) {
           log(`deploy: rollback failed: ${rollbackErr.message}`);
         }
       }
+      const appliedNote = appliedMigrations.length
+        ? `\n\nThese migrations were already applied and were not rolled back: ${appliedMigrations.map((file) => `\`${file}\``).join(", ")}.`
+        : "";
       await commentOnIssue(
         cfg,
         issue.id,
-        `**Runner (deploy):** failed for \`${branch}\`.\n\n\`\`\`\n${err.message}\n\`\`\`\n\nAdded \`${LABEL_NEEDS_SIM}\`. Deploy worktree reset to pre-merge SHA \`${preMergeSha.slice(0, 8) || "unknown"}\` (Sim's checkout untouched).`,
+        `**Runner (deploy):** failed for \`${branch}\`.\n\n\`\`\`\n${scrubSecret(err.message, cfg.supabaseDbUrl)}\n\`\`\`\n\nAdded \`${LABEL_NEEDS_SIM}\`. Deploy worktree reset to pre-merge SHA \`${preMergeSha.slice(0, 8) || "unknown"}\` (Sim's checkout untouched).${appliedNote}`,
       );
       await setIssueLabelsAndState(cfg, issue, {
         remove: [LABEL_CLAUDE_APPROVED],
@@ -816,7 +1386,7 @@ function installLaunchAgent(cfg) {
     die(`launchctl load failed: ${load.stderr || load.stdout}`);
   }
   log(`installed ${PLIST_DEST}`);
-  log(`create ${ENV_PATH} with LINEAR_API_KEY=… (and optional LIC_REPO, GROK_BIN)`);
+  log(`create ${ENV_PATH} with LINEAR_API_KEY=… and SUPABASE_DB_URL=… (direct Postgres, port 5432)`);
   log(`kill switch: touch ${PAUSE_PATH}`);
 }
 
