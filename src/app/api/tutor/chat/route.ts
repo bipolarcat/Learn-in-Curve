@@ -5,6 +5,11 @@ import { getUserProfile } from "@/lib/profile";
 import { getSlyEntitlement } from "@/lib/pmq/queries";
 import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
 import { slyCoachSystemPrompt } from "@/lib/sly/coach-turn";
+import { loadPageHelpBankFields } from "@/lib/sly/page-help-bank";
+import {
+  pageHelpInstruction,
+  parsePageHelp,
+} from "@/lib/sly/page-help";
 import {
   coachReplyDelivery,
   createCoachReplyBuffer,
@@ -133,7 +138,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
 
-  let body: { courseId?: string; loNumber?: number; message?: string };
+  let body: {
+    courseId?: string;
+    loNumber?: number;
+    message?: string;
+    pageHelp?: unknown;
+  };
   try {
     body = await request.json();
   } catch {
@@ -141,6 +151,7 @@ export async function POST(request: Request) {
   }
 
   const { courseId, loNumber, message } = body;
+  const pageHelp = parsePageHelp(body.pageHelp);
   if (!courseId || !loNumber || !message?.trim()) {
     return NextResponse.json(
       { error: "courseId, loNumber, and message are required" },
@@ -237,17 +248,27 @@ export async function POST(request: Request) {
       const cookieStore = await cookies();
       const profile = await getUserProfile(supabase, user);
       if (isV4Sly(user, profile, cookieStore)) {
+        const pinPageLo = pageHelp?.courseKey === "pmq";
         const coachTurn = await slyCoachSystemPrompt({
           supabase,
           userId: user.id,
           courseId,
-          loNumber,
+          loNumber: pinPageLo ? pageHelp.loNumber : loNumber,
           feature: entitlement?.feature ?? null,
+          pinRequestedLo: pinPageLo,
         });
         if (coachTurn) {
           systemPrompt = coachTurn.prompt;
           coachLoNumber = coachTurn.loNumber;
           coachActive = true;
+          if (pageHelp) {
+            const bank = await loadPageHelpBankFields(supabase, pageHelp);
+            systemPrompt = `${systemPrompt}\n\n${pageHelpInstruction({
+              page: pageHelp,
+              questionPrompt: bank?.prompt,
+              explanation: bank?.explanation,
+            })}`;
+          }
         }
       }
     }

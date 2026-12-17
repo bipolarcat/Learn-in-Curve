@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
+import { SlyPageHelpButton } from "@/components/sly/SlyPageHelp";
+import { formatLearnerAnswer } from "@/lib/sly/page-help";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { splitAnswerFeedback } from "@/lib/v4/answer-feedback";
 import { submitQuizAttempt } from "@/lib/pmq/actions";
@@ -382,6 +384,17 @@ function McqQuestion({
       prompt={question.prompt}
       feedback={feedback}
       submitted={submitted}
+      whyWrong={
+        submitted && selected !== correctLetter
+          ? {
+              questionId: question.id,
+              questionType: question.question_type,
+              learnerAnswer: selected ?? "",
+              loNumber,
+              questionNumber,
+            }
+          : null
+      }
     >
       <McqResponseFields
         options={options}
@@ -592,6 +605,17 @@ function DropdownQuestion({
       feedback={feedback}
       submitted={submitted}
       hidePrompt
+      whyWrong={
+        submitted && !dropdownIsCorrect(values, correct)
+          ? {
+              questionId: question.id,
+              questionType: question.question_type,
+              learnerAnswer: formatLearnerAnswer(values),
+              loNumber,
+              questionNumber,
+            }
+          : null
+      }
     >
       <InlineDropdownResponseFields
         prompt={question.prompt}
@@ -770,6 +794,17 @@ function RevealAnswerQuestion({
       prompt={question.prompt}
       submitted={revealed}
       feedback=""
+      whyWrong={
+        revealed
+          ? {
+              questionId: question.id,
+              questionType: question.question_type,
+              learnerAnswer: "",
+              loNumber,
+              questionNumber,
+            }
+          : null
+      }
     >
       <button
         type="button"
@@ -800,6 +835,7 @@ function QuestionBody({
   feedback,
   hidePrompt = false,
   prompt,
+  whyWrong = null,
 }: {
   questionNumber: number;
   questionTotal: number;
@@ -808,6 +844,13 @@ function QuestionBody({
   submitted?: boolean;
   hidePrompt?: boolean;
   prompt?: string;
+  whyWrong?: {
+    questionId: string;
+    questionType: string;
+    learnerAnswer: string;
+    loNumber: number;
+    questionNumber: number;
+  } | null;
 }) {
   const { v4App } = useV4Flags();
   const parts = feedback ? splitAnswerFeedback(feedback) : null;
@@ -835,6 +878,18 @@ function QuestionBody({
             {feedback}
           </p>
         )
+      ) : null}
+      {whyWrong ? (
+        <SlyPageHelpButton
+          task="why_wrong"
+          stage="practice"
+          stageLabel="Drill"
+          loNumber={whyWrong.loNumber}
+          questionId={whyWrong.questionId}
+          questionType={whyWrong.questionType}
+          learnerAnswer={whyWrong.learnerAnswer}
+          detailLabel={`Question ${whyWrong.questionNumber}`}
+        />
       ) : null}
     </div>
   );

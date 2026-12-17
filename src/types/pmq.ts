@@ -323,6 +323,8 @@ export type MockExamReview = {
   questionId: string;
   prompt: string;
   questionType: QuestionType;
+  /** LO label from the bank, when the review query includes it. */
+  learningObjective?: string | null;
   options: string[] | Record<string, string[]> | null;
   part: number;
   position: number;

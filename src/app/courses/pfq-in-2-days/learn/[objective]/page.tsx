@@ -11,7 +11,15 @@ import { getPfqLesson } from "@/lib/pfq/content";
 import { pfqSectionId } from "@/lib/pfq/section-ids";
 import { pfqObjectiveDisplayTitle } from "@/lib/pfq/outcome-titles";
 import { PfqObjectiveLessonView } from "@/components/pfq/PfqObjectiveLesson";
+import { AiTutorPanel } from "@/components/pmq/AiTutorPanel";
+import { SlyPageHelpProvider } from "@/components/sly/SlyPageHelp";
 import { getPfqTier } from "@/lib/pfq/entitlement";
+import { pfqLessonHref } from "@/lib/pfq/lesson-href";
+import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
+import { getSlyEntitlement } from "@/lib/pmq/queries";
+import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
+import { showSlyPageHelp } from "@/lib/sly/page-help";
+import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 import { redactPfqInsights } from "@/lib/pfq/redact-insights";
 import { getPfqPracticeInventory } from "@/lib/pfq/practice-actions";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
@@ -128,11 +136,19 @@ export default async function PfqLearnObjectivePage({
     reachedUnits * PFQ_PROGRESS_UNIT_PERCENT,
   );
 
-  const [tier, inventory, flags] = await Promise.all([
+  const [tier, inventory, flags, slyEntitlement] = await Promise.all([
     getPfqTier(supabase, user.id),
     getPfqPracticeInventory({ objective }),
     resolveV4Flags(),
+    getSlyEntitlement(supabase, user.id),
   ]);
+  const slyPageHelp = showSlyPageHelp({
+    v4Sly: flags.v4Sly,
+    tier,
+    slyEntitled: canAccessSlyFromFeature(slyEntitlement?.feature),
+    trial: false,
+    inTimedMock: false,
+  });
 
   // Strip paid insights server-side. Passing the full lesson and hiding it in
   // the component would ship the paid course in the RSC payload.
@@ -142,20 +158,36 @@ export default async function PfqLearnObjectivePage({
   );
 
   return (
-    <div className="min-w-0">
-      <PfqObjectiveLessonView
-        lesson={viewLesson}
-        insightsLocked={insightsLocked}
-        checklistState={checklistState}
-        completed={completed}
-        dbReachedStageIds={dbReachedStageIds}
-        completionPercent={completionPercent}
-        userTier={tier}
-        practiceTotalSets={inventory.ok ? inventory.totalSets : 0}
-        isSignedIn={Boolean(user)}
-        v4App={flags.v4App}
-        openStageId={openStageId}
-      />
-    </div>
+    <SlyPageHelpProvider
+      enabled={slyPageHelp}
+      courseKey="pfq"
+      courseId={PMQ_COURSE_ID}
+      loNumber={objective}
+    >
+      <div className="min-w-0">
+        <PfqObjectiveLessonView
+          lesson={viewLesson}
+          insightsLocked={insightsLocked}
+          checklistState={checklistState}
+          completed={completed}
+          dbReachedStageIds={dbReachedStageIds}
+          completionPercent={completionPercent}
+          userTier={tier}
+          practiceTotalSets={inventory.ok ? inventory.totalSets : 0}
+          isSignedIn={Boolean(user)}
+          v4App={flags.v4App}
+          openStageId={openStageId}
+        />
+      </div>
+      {slyPageHelp ? (
+        <AiTutorPanel
+          isUnlocked
+          priceCents={SLY_SOLO_PRICE_CENTS}
+          courseId={PMQ_COURSE_ID}
+          loNumber={objective}
+          returnPath={pfqLessonHref(objective)}
+        />
+      ) : null}
+    </SlyPageHelpProvider>
   );
 }

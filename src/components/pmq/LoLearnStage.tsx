@@ -131,6 +131,7 @@ export function LoLearnStage({
             insightsLocked={insightsLocked}
             shortTitles={loNumber === 3 ? LO3_SHORT_TITLE : undefined}
             badgeVariant={badgeVariant}
+            objectiveNumber={loNumber}
             focusOutcomeCode={focusOutcomeCode}
             onFocusOutcomeConsumed={onFocusOutcomeConsumed}
           />

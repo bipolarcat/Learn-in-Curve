@@ -2,7 +2,11 @@
 
 import { useCallback, useState } from "react";
 import { DemoBanner } from "@/components/pmq/DemoBanner";
+import { AiTutorPanel } from "@/components/pmq/AiTutorPanel";
 import { MockExamRunner } from "@/components/pmq/MockExamRunner";
+import { SlyPageHelpProvider } from "@/components/sly/SlyPageHelp";
+import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
+import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 import styles from "@/components/pmq/MockExamRunner.module.css";
 import { PmqCourseHeader } from "@/components/pmq/PmqCourseHeader";
 import { formatExamClock } from "@/lib/pmq/mock-domain";
@@ -28,6 +32,8 @@ type MockExamSessionProps = {
   isDemo: boolean;
   v4App?: boolean;
   v4Mock?: boolean;
+  /** AI Pro or trial, with v4_sly. Buttons stay off while the clock runs. */
+  slyPageHelp?: boolean;
 };
 
 /**
@@ -46,10 +52,12 @@ export function MockExamSession({
   isDemo,
   v4App = false,
   v4Mock = false,
+  slyPageHelp = false,
 }: MockExamSessionProps) {
   const [overallSeconds, setOverallSeconds] = useState<number | null>(null);
   const [examPart, setExamPart] = useState<1 | 2 | null>(null);
   const [timerActive, setTimerActive] = useState(false);
+  const [examPhase, setExamPhase] = useState("start");
 
   const onTimerMeta = useCallback(
     (meta: {
@@ -58,6 +66,7 @@ export function MockExamSession({
       currentPart: 1 | 2;
     }) => {
       const live = meta.phase === "exam";
+      setExamPhase(meta.phase);
       setTimerActive(live);
       setOverallSeconds(live ? meta.overallRemaining : null);
       setExamPart(live ? meta.currentPart : null);
@@ -103,6 +112,12 @@ export function MockExamSession({
       />
       <main className="flex justify-center px-3 pb-24 pt-1.5 sm:px-5 sm:pt-2">
         <div className="w-full max-w-wrap">
+          <SlyPageHelpProvider
+            enabled={slyPageHelp && examPhase === "results"}
+            courseKey="pmq"
+            courseId={PMQ_COURSE_ID}
+            loNumber={1}
+          >
           <MockExamRunner
             tier={tier}
             examSet={examSet}
@@ -116,6 +131,16 @@ export function MockExamSession({
             v4Mock={v4Mock}
             onTimerMeta={onTimerMeta}
           />
+          {slyPageHelp && examPhase === "results" ? (
+            <AiTutorPanel
+              isUnlocked
+              priceCents={SLY_SOLO_PRICE_CENTS}
+              courseId={PMQ_COURSE_ID}
+              loNumber={1}
+              returnPath="/courses/pmq-in-5-days"
+            />
+          ) : null}
+          </SlyPageHelpProvider>
         </div>
       </main>
     </>

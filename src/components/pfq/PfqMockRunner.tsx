@@ -19,6 +19,10 @@ import { PFQ_MOCK_HREF } from "@/lib/pfq/constants";
 import type { PfqMockSet } from "@/lib/pfq/generator";
 import type { PfqPublicQuestion } from "@/lib/pfq/types";
 import { PfqResults } from "@/components/pfq/PfqResults";
+import { AiTutorPanel } from "@/components/pmq/AiTutorPanel";
+import { SlyPageHelpProvider } from "@/components/sly/SlyPageHelp";
+import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
+import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 import { McqResponseFields } from "@/components/pmq/QuestionResponseFields";
 import { Spinner } from "@/components/ui/spinner";
 import styles from "@/components/pmq/MockExamRunner.module.css";
@@ -32,6 +36,8 @@ type Props = {
   mockSet?: PfqMockSet;
   v4App?: boolean;
   v4Mock?: boolean;
+  /** On only after the paper is submitted. The timed sitting stays clear. */
+  slyPageHelp?: boolean;
   onTimerMeta?: (meta: {
     phase: Phase;
     remaining: number;
@@ -48,6 +54,7 @@ export function PfqMockRunner({
   mockSet: mockSetProp,
   v4App = false,
   v4Mock = false,
+  slyPageHelp = false,
   onTimerMeta,
 }: Props) {
   const skinClass = v4Mock ? styles.v4Root : undefined;
@@ -235,12 +242,28 @@ export function PfqMockRunner({
 
   if (phase === "results" && results?.ok) {
     return (
-      <PfqResults
-        results={results.results}
-        mockSet={mockSet}
-        v4App={v4App}
-        v4Mock={v4Mock}
-      />
+      <SlyPageHelpProvider
+        enabled={slyPageHelp}
+        courseKey="pfq"
+        courseId={PMQ_COURSE_ID}
+        loNumber={1}
+      >
+        <PfqResults
+          results={results.results}
+          mockSet={mockSet}
+          v4App={v4App}
+          v4Mock={v4Mock}
+        />
+        {slyPageHelp ? (
+          <AiTutorPanel
+            isUnlocked
+            priceCents={SLY_SOLO_PRICE_CENTS}
+            courseId={PMQ_COURSE_ID}
+            loNumber={1}
+            returnPath="/courses/pfq-in-2-days"
+          />
+        ) : null}
+      </SlyPageHelpProvider>
     );
   }
 

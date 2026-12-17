@@ -678,7 +678,7 @@ export async function getFinalizedMockReview(
       supabase
         .from("questions")
         .select(
-          "id, prompt, question_type, options, part, position, marks, correct_answer, model_answer, marking_guide",
+          "id, prompt, question_type, options, part, position, marks, correct_answer, model_answer, marking_guide, learning_objective",
         )
         .eq("course_id", PMQ_COURSE_ID)
         .eq("context", "mock_exam")
@@ -722,6 +722,10 @@ export async function getFinalizedMockReview(
       return {
         questionId: question.id,
         prompt: question.prompt ?? "",
+        learningObjective:
+          typeof question.learning_objective === "string"
+            ? question.learning_objective
+            : null,
         questionType:
           (question.question_type as PmqQuestion["question_type"]) ??
           "multiple_choice",

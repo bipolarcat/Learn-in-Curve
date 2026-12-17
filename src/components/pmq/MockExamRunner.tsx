@@ -46,6 +46,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { Flag } from "lucide-react";
 import styles from "@/components/pmq/MockExamRunner.module.css";
 import { V4PmqMockExtras } from "@/components/v4/mock/V4PmqMockExtras";
+import { SlyPageHelpButton } from "@/components/sly/SlyPageHelp";
+import { formatLearnerAnswer } from "@/lib/sly/page-help";
+import { loNumberFromLabel } from "@/lib/pmq/lo-number";
 import type { MockScoreBreakdown } from "@/lib/pmq/mock-scoring";
 import type {
   ExamSession,
@@ -1446,6 +1449,20 @@ function Results({
                 <h3 className={styles.reviewNoteTitle}>Marker feedback</h3>
                 <p className={styles.reviewNoteBody}>{current.feedback}</p>
               </div>
+            ) : null}
+            {current.score < current.marks ? (
+              <SlyPageHelpButton
+                task="why_wrong"
+                stage="mock_review"
+                stageLabel="Mock review"
+                loNumber={
+                  loNumberFromLabel(current.learningObjective) ?? undefined
+                }
+                questionId={current.questionId}
+                questionType={current.questionType}
+                learnerAnswer={formatLearnerAnswer(current.submittedAnswer)}
+                detailLabel={`Question ${reviewIndex + 1}`}
+              />
             ) : null}
           </article>
         </section>

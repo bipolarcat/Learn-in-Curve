@@ -6,6 +6,7 @@ import {
 import type { ReactNode } from "react";
 import type { MemoryAid, Misconception } from "@/types/pmq";
 import { MisconceptionsList } from "@/components/pmq/MisconceptionsList";
+import { SlyPageHelpButton } from "@/components/sly/SlyPageHelp";
 import { MemoryAidsList } from "@/components/pmq/MemoryAidsList";
 import { productSurfaceOpaque } from "@/components/ui/semantic";
 import motion from "@/components/pmq/PmqMotion.module.css";
@@ -100,6 +101,11 @@ export function LoApplyStage({
           </SectionTitle>
           <div className="mt-2.5 w-full min-w-0">
             <MisconceptionsList items={misconceptions} />
+            <SlyPageHelpButton
+              task="test_traps"
+              stage="apply"
+              stageLabel="Polish"
+            />
           </div>
         </section>
       ) : null}
