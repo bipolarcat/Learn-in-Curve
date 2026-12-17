@@ -43,6 +43,19 @@ export function pmqAttemptToAnswer(row: {
 }
 
 /** One completed recall activity is one item. Correct when there were no wrong turns. */
+export function slyAnswerToMastery(row: {
+  course_id?: string | null;
+  lo_number?: number | null;
+  correct?: boolean | null;
+}): MasteryAnswer | null {
+  if (row.correct !== true && row.correct !== false) return null;
+  const courseId = row.course_id ?? "";
+  if (!courseId) return null;
+  const loNumber = row.lo_number;
+  if (typeof loNumber !== "number" || loNumber < 1 || loNumber > 24) return null;
+  return { courseId, loNumber, correct: row.correct, source: "sly" };
+}
+
 export function recallAttemptToAnswer(row: {
   course_id?: string | null;
   lo_number?: number | null;
@@ -104,6 +117,23 @@ async function loadRecallAnswers(
   const answers: MasteryAnswer[] = [];
   for (const row of data ?? []) {
     const mapped = recallAttemptToAnswer(row);
+    if (mapped) answers.push(mapped);
+  }
+  return { answers, error: null };
+}
+
+async function loadSlyAnswers(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<LoadResult> {
+  const { data, error } = await supabase
+    .from("sly_session_answers")
+    .select("course_id, lo_number, correct")
+    .eq("user_id", userId);
+  if (error) return { answers: [], error: error.message };
+  const answers: MasteryAnswer[] = [];
+  for (const row of data ?? []) {
+    const mapped = slyAnswerToMastery(row);
     if (mapped) answers.push(mapped);
   }
   return { answers, error: null };
@@ -227,6 +257,11 @@ export async function runMasteryJob(input: {
     console.error("sly mastery recall:", recall.error);
     return { ran: false, written: 0 };
   }
+  const sly = await loadSlyAnswers(input.supabase, input.userId);
+  if (sly.error) {
+    console.error("sly mastery session:", sly.error);
+    return { ran: false, written: 0 };
+  }
 
   let pfq: MasteryAnswer[] = [];
   if (input.admin) {
@@ -238,7 +273,12 @@ export async function runMasteryJob(input: {
     pfq = loaded.answers;
   }
 
-  const rows = aggregateMastery([...pmq.answers, ...recall.answers, ...pfq]);
+  const rows = aggregateMastery([
+    ...pmq.answers,
+    ...recall.answers,
+    ...sly.answers,
+    ...pfq,
+  ]);
   try {
     const written = await writeLearnerMastery(
       input.supabase as unknown as MasteryWriteClient,

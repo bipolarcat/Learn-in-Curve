@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AI_TUTOR_LAUNCHED } from "@/lib/pmq/constants";
 import { LockedFeature } from "@/components/LockedFeature";
 import { SendFeedbackButton } from "@/components/SendFeedbackButton";
@@ -118,7 +119,7 @@ export function AiTutorPanel({
   v4SlyTab = false,
   onV4MobileClose,
 }: AiTutorPanelProps) {
-  const { v4App } = useV4Flags();
+  const { v4App, v4Sly } = useV4Flags();
   const pageHelp = useSlyPageHelp();
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState("");
@@ -998,6 +999,12 @@ export function AiTutorPanel({
         detail: pageHelp.active.detailLabel,
       })
     : "";
+  const showWeakestSession = v4SlyTab && v4Sly && isUnlocked;
+  const weakestSessionLink = showWeakestSession ? (
+    <Link href="/dashboard/sly/session" className="underline">
+      Start with Sly
+    </Link>
+  ) : null;
   const panelZ = [
     v4App
       ? "z-[61] max-md:!bottom-[env(safe-area-inset-bottom)] max-md:!h-[calc(100dvh-env(safe-area-inset-bottom))] max-md:!max-h-none"
@@ -1064,11 +1071,21 @@ export function AiTutorPanel({
                   {!AI_TUTOR_LAUNCHED ? "Sly · coming soon" : "Sly"}
                 </h2>
                 <p className="truncate text-[10px] font-medium leading-tight text-paper/70">
-                  {pageChip
-                    ? pageChip
-                    : !AI_TUTOR_LAUNCHED
-                      ? "On the way"
-                      : "Your AI tutor"}
+                  {pageChip && weakestSessionLink ? (
+                    <>
+                      {pageChip}
+                      {" · "}
+                      {weakestSessionLink}
+                    </>
+                  ) : pageChip ? (
+                    pageChip
+                  ) : weakestSessionLink ? (
+                    weakestSessionLink
+                  ) : !AI_TUTOR_LAUNCHED ? (
+                    "On the way"
+                  ) : (
+                    "Your AI tutor"
+                  )}
                 </p>
               </div>
               {AI_TUTOR_LAUNCHED && hasEntitlement && fairUsage ? (

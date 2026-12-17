@@ -30,7 +30,12 @@ export function masteryComputedAtIsFresh(
 
 export type MasteryBand = "not_started" | "weak" | "shaky" | "strong";
 
-export type MasterySource = "quiz" | "mock" | "recall";
+/**
+ * `sly` is a Fix my weakest LO answer (LIC-246). It is counted in
+ * `quiz_count` so the stored check (quiz + mock + recall = item_count)
+ * still holds. The answer rows live in `sly_session_answers`.
+ */
+export type MasterySource = "quiz" | "mock" | "recall" | "sly";
 
 export type MasteryAnswer = {
   courseId: string;
@@ -108,7 +113,7 @@ export function aggregateMastery(answers: MasteryAnswer[]): MasteryRow[] {
     };
     entry.itemCount += 1;
     if (answer.correct) entry.correctCount += 1;
-    if (answer.source === "quiz") entry.quizCount += 1;
+    if (answer.source === "quiz" || answer.source === "sly") entry.quizCount += 1;
     else if (answer.source === "mock") entry.mockCount += 1;
     else entry.recallCount += 1;
     byKey.set(key, entry);
