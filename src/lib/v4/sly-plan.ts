@@ -3,6 +3,8 @@
  *
  * Recomputed on each visit from progress, quiz scores, exam date and tier.
  * Rule 1 (retries due) is on once the Mistakes deck ships (LIC-222).
+ * Exam week (LIC-242): last 7 days switch the plan to mocks, retries and
+ * command words. No new LO suggestions. No model call.
  */
 
 import { daysUntilExamDate } from "@/lib/v4/flags";
@@ -96,6 +98,54 @@ export function loNeedsWork(score: LoQuizScore): boolean {
   return score.correct / score.total < V4_NEEDS_WORK_MAX_RATIO;
 }
 
+/** Last 7 days including exam day. 8 days or more is off. No date is off. */
+export function isExamWeekDays(daysUntilExam: number | null): boolean {
+  return (
+    daysUntilExam != null &&
+    daysUntilExam >= 0 &&
+    daysUntilExam <= V4_EXAM_WEEK_DAYS
+  );
+}
+
+/**
+ * Dashboard sentence for the switch (LIC-242). The learner can still open
+ * every LO from Course; the plan just stops suggesting new ones.
+ */
+export function examWeekDashboardCopy(course: SlyPlanCourse): string {
+  const unit = course === "pfq" ? "objective" : "LO";
+  return `Exam week. Your plan is mocks, retries and command words. You can still open any ${unit} from Course.`;
+}
+
+export function examWeekPlanNote(course: SlyPlanCourse): string {
+  const unit = course === "pfq" ? "objectives" : "LOs";
+  return `Mocks, retries and command words. No new ${unit}.`;
+}
+
+/**
+ * During exam week, Continue only resumes an LO already started.
+ * An unstarted LO is a new-LO suggestion, so it stays off the dashboard.
+ */
+export function continueLoDuringExamWeek(
+  planOrder: number[],
+  sealedLoNumbers: number[],
+  stageReachedByLo: Record<number, number>,
+): number | null {
+  const sealed = new Set(sealedLoNumbers);
+  for (const n of planOrder) {
+    if (sealed.has(n)) continue;
+    if ((stageReachedByLo[n] ?? 0) > 0) return n;
+  }
+  return null;
+}
+
+/**
+ * PMQ paper 1 is included for Starter. PFQ mocks are not.
+ * This only chooses the plan link. It does not change who can start a paper.
+ */
+function starterMockIsLocked(course: SlyPlanCourse): boolean {
+  return course === "pfq";
+}
+
 function weakestLo(
   scores: LoQuizScore[],
   excludeSealed?: Set<number>,
@@ -148,10 +198,7 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
   const daysUntilExam = daysUntilExamDate(input.examDate, input.today);
   const needWorkCount = input.quizScores.filter(loNeedsWork).length;
   const examPassed = daysUntilExam != null && daysUntilExam < 0;
-  const examWeek =
-    daysUntilExam != null &&
-    daysUntilExam >= 0 &&
-    daysUntilExam <= V4_EXAM_WEEK_DAYS;
+  const examWeek = isExamWeekDays(daysUntilExam);
   const allSealed = sealedCount >= input.totalLos && input.totalLos > 0;
   const newLearner = !hasStartedAnything(input);
   const paceDays =
@@ -163,8 +210,8 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
 
   let state: SlyPlanState;
   if (examPassed) state = "exam_passed";
-  else if (newLearner) state = "new_learner";
   else if (examWeek) state = "exam_week";
+  else if (newLearner) state = "new_learner";
   else if (allSealed) state = "all_sealed";
   else if (daysUntilExam == null) state = "no_exam_date";
   else if (behind) state = "behind_pace";
@@ -265,7 +312,41 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
     loNumber: null,
   };
 
+  const unlockItem: SlyPlanItem = {
+    rule: "unlock",
+    title: "Unlock your full plan",
+    minutes: 0,
+    href: input.pricingHref,
+    loNumber: null,
+  };
+
   if (input.tier === "starter") {
+    if (examWeek) {
+      const items: SlyPlanItem[] = [];
+      if (retriesItem) items.push(retriesItem);
+      if (starterMockIsLocked(input.course)) {
+        items.push({
+          ...mockItem,
+          href: input.pricingHref,
+          blurred: true,
+        });
+      } else {
+        items.push(mockItem);
+      }
+      items.push(commandItem, unlockItem);
+      return {
+        state,
+        daysUntilExam,
+        paceDays,
+        sealedCount,
+        needWorkCount,
+        losBehind,
+        items,
+        showExamDatePrompt,
+        examPassedPrompt,
+      };
+    }
+
     const real =
       weakestItem ??
       (newLearner ? startItem : paceItem);
@@ -287,13 +368,7 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
         loNumber: null,
         blurred: true,
       },
-      {
-        rule: "unlock",
-        title: "Unlock your full plan",
-        minutes: 0,
-        href: input.pricingHref,
-        loNumber: null,
-      },
+      unlockItem,
     ];
     return {
       state,
@@ -310,11 +385,11 @@ export function buildSlyPlan(input: SlyPlanInput): SlyPlanResult {
 
   const candidates: SlyPlanItem[] = [];
 
-  if (newLearner) {
-    candidates.push(startItem);
-  } else if (examWeek) {
+  if (examWeek) {
     if (retriesItem) candidates.push(retriesItem);
     candidates.push(mockItem, commandItem);
+  } else if (newLearner) {
+    candidates.push(startItem);
   } else if (allSealed) {
     if (retriesItem) candidates.push(retriesItem);
     if (weakestItem) candidates.push(weakestItem);

@@ -86,9 +86,15 @@ export function V4DashboardSlowView({
             items={model.plan.items}
             course={model.course}
             daysUntilExam={model.plan.daysUntilExam}
+            examWeek={model.plan.state === "exam_week"}
           />
         ) : (
-          <PlanCard items={model.plan.items} tier={model.tier} />
+          <PlanCard
+            items={model.plan.items}
+            tier={model.tier}
+            course={model.course}
+            examWeek={model.plan.state === "exam_week"}
+          />
         )}
         <div className="grid gap-4">
           <ContinueCard continueStudy={model.continueStudy} />
@@ -141,9 +147,15 @@ export function V4DashboardView({
                 items={model.plan.items}
                 course={model.course}
                 daysUntilExam={model.plan.daysUntilExam}
+                examWeek={model.plan.state === "exam_week"}
               />
             ) : (
-              <PlanCard items={model.plan.items} tier={model.tier} />
+              <PlanCard
+                items={model.plan.items}
+                tier={model.tier}
+                course={model.course}
+                examWeek={model.plan.state === "exam_week"}
+              />
             )
           ) : null}
         </div>

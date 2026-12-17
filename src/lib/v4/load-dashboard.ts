@@ -18,6 +18,8 @@ import type { OwnedCourseOption } from "@/lib/v4/active-course";
 import { loadV4ShellData } from "@/lib/v4/shell-data";
 import {
   buildSlyPlan,
+  continueLoDuringExamWeek,
+  nextStageIndex,
   SLY_PLAN_RETRIES_ENABLED,
   type SlyPlanCourse,
   type SlyPlanResult,
@@ -80,6 +82,33 @@ export type V4DashboardModel = V4DashboardFastModel &
 
 function courseKind(slug: string | null): SlyPlanCourse {
   return slug === PFQ_SLUG ? "pfq" : "pmq";
+}
+
+/**
+ * Exam week keeps Continue only for an LO already started (LIC-242).
+ * Outside exam week the existing next-LO fallback is unchanged.
+ */
+function continueForPlan(
+  course: SlyPlanCourse,
+  plan: SlyPlanResult,
+  planOrder: number[],
+  sealedLoNumbers: number[],
+  stageReachedByLo: Record<number, number>,
+  fallback: V4ContinueState,
+): V4ContinueState {
+  if (plan.state !== "exam_week") return fallback;
+  const lo = continueLoDuringExamWeek(
+    planOrder,
+    sealedLoNumbers,
+    stageReachedByLo,
+  );
+  if (lo == null) return null;
+  const stage = nextStageIndex(stageReachedByLo[lo] ?? 0);
+  return {
+    loNumber: lo,
+    href: v4LoHref(course, lo, stage),
+    label: v4ContinueLabel(course, lo, stage),
+  };
 }
 
 export async function loadV4DashboardFast(
@@ -195,7 +224,7 @@ export async function loadV4DashboardSlow(
       });
 
       const next = card.nextObjective;
-      const continueStudy: V4ContinueState =
+      const continueFallback: V4ContinueState =
         next != null
           ? {
               loNumber: next,
@@ -221,6 +250,14 @@ export async function loadV4DashboardSlow(
               href: v4MockHref("pfq"),
               label: "Open a mock exam",
             };
+      const continueStudy = continueForPlan(
+        "pfq",
+        plan,
+        planOrder,
+        card.completedObjectives,
+        stageReachedByLo,
+        continueFallback,
+      );
 
       return {
         course,
@@ -291,7 +328,7 @@ export async function loadV4DashboardSlow(
       .sort((a, b) => a.order_index - b.order_index)
       .find((s) => !completedIds.includes(s.id));
 
-    const continueStudy: V4ContinueState = nextSection
+    const continueFallback: V4ContinueState = nextSection
       ? {
           loNumber: nextSection.order_index,
           href: v4LoHref(
@@ -310,6 +347,14 @@ export async function loadV4DashboardSlow(
           href: v4MockHref("pmq"),
           label: "Open a mock exam",
         };
+    const continueStudy = continueForPlan(
+      "pmq",
+      plan,
+      [...planOrder],
+      sealedLoNumbers,
+      stageReachedByLo,
+      continueFallback,
+    );
 
     return {
       course,

@@ -73,9 +73,26 @@ test("composer chips use short plan labels", () => {
   );
   assert.deepEqual(
     chips.map((chip) => chip.label),
-    ["Retry 3 misses", "Fix LO 22", "Mock in 5 days"],
+    ["Retry 3 misses", "Fix LO 22", "Sit a mock"],
   );
   assert.equal(chips.length <= 4, true);
+
+  const later = slyComposerChips(
+    [
+      {
+        rule: "mock",
+        title: "Sit a mock exam",
+        minutes: 20,
+        href: "/mock",
+        loNumber: null,
+      },
+    ],
+    { course: "pmq", daysUntilExam: 8 },
+  );
+  assert.deepEqual(
+    later.map((chip) => chip.label),
+    ["Mock in 8 days"],
+  );
 });
 
 test("command palette can jump to any LO, a tab, or Ask Sly", () => {
