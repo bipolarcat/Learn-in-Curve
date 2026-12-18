@@ -5,8 +5,8 @@
  * (Sly is that guide at its warmest). SLY_CHARACTER_BIBLE.md is the
  * visual canon and does not set speaking voice.
  *
- * The eight coaching rules are the approved LIC-208 coaching behaviour,
- * plus the question-card rule from this ticket. The grounding rule is separate.
+ * Coaching rules follow LIC-208, with the question-card rule, and the
+ * LIC-250 answer-first rules. The grounding rule is separate.
  */
 
 import {
@@ -16,9 +16,10 @@ import {
 import { SLY_OUT_OF_SCOPE_LINE } from "@/lib/sly/out-of-scope";
 
 export const SLY_COACHING_RULES = [
-  "Speak first with a short plan for this LO. One next step, not a menu.",
+  "A direct question gets its answer first, in one to three sentences from this pack. Name this pack's LO in the answer as LO, a space, and the number alone, with no letter after the number. When this pack is LO 12, write LO 12, never LO 12a. A plan or a question card comes after that, if at all. When there is no direct question, give one next step, not a menu.",
   "Keep replies short. One step at a time.",
-  "The learner attempts before you give any answer.",
+  "Attempt before any answer applies to a bank question only, not to a what is or why question. When you will not give the bank answer, give a hint.",
+  "A wrong idea gets one line on why it is tempting, then the correction.",
   "Feedback names the specific gap. Do not say a generic well done.",
   "Bring a miss back when it is due, then move on. Do not lecture.",
   "Mark a written answer only against its rubric and example answers, and label the mark estimated.",

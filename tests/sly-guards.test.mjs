@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import {
   countRecentUserMessages,
@@ -16,6 +18,7 @@ import {
   splitOutOfScope,
   SLY_OUT_OF_SCOPE_MARK,
 } from "../src/lib/sly/out-of-scope.ts";
+import { stripEmphasisMarkers } from "../src/lib/tutor/callTutorModel.ts";
 
 const NOW = Date.parse("2026-12-18T12:00:00.000Z");
 
@@ -91,11 +94,47 @@ test("out of scope mark is stripped and not flashed", () => {
   assert.equal(splitOutOfScope("Look at LO 4.").outOfScope, false);
 
   const stripper = createOutOfScopeStripper();
-  assert.equal(stripper.push("SLY_OUT"), "");
-  assert.equal(stripper.push("_OF_SCOPE\nLook at LO 4."), "Look at LO 4.");
+  assert.equal(stripper.push("[[OF"), "");
+  assert.equal(stripper.push("F]]\nLook at LO 4."), "Look at LO 4.");
   assert.equal(stripper.outOfScope, true);
+  assert.equal(SLY_OUT_OF_SCOPE_MARK.includes("_"), false);
+  assert.equal(SLY_OUT_OF_SCOPE_MARK.includes("*"), false);
 
   const plain = createOutOfScopeStripper();
   assert.equal(plain.push("Look at LO 4."), "Look at LO 4.");
   assert.equal(plain.outOfScope, false);
+});
+
+test("emphasis stripping leaves question_id when another underscore is in the reply", () => {
+  const raw = `${SLY_OUT_OF_SCOPE_MARK} A _hint_ here. {"card": "question", "question_id": "lo_5"}`;
+  const stripped = stripEmphasisMarkers(raw);
+  assert.equal(
+    stripped,
+    `${SLY_OUT_OF_SCOPE_MARK} A hint here. {"card": "question", "question_id": "lo_5"}`,
+  );
+  const fenced =
+    'A _hint_.\n```json\n{"card": "question", "question_id": "lo_5"}\n```';
+  assert.equal(
+    stripEmphasisMarkers(fenced),
+    'A hint.\n```json\n{"card": "question", "question_id": "lo_5"}\n```',
+  );
+  const split = splitOutOfScope(stripped);
+  assert.equal(split.outOfScope, true);
+  assert.equal(
+    split.text,
+    'A hint here. {"card": "question", "question_id": "lo_5"}',
+  );
+});
+
+test("the coach route strips the off-scope mark before delivery", () => {
+  const route = readFileSync(
+    join(process.cwd(), "src/app/api/tutor/chat/route.ts"),
+    "utf8",
+  );
+  const splitAt = route.indexOf("splitOutOfScope(modelText)");
+  const deliveryAt = route.indexOf("coachReplyDelivery(");
+  assert.ok(splitAt > 0 && deliveryAt > splitAt);
+  assert.match(route, /modelText: unmarked\.text/);
+  const after = route.indexOf("splitOutOfScope(fullContent)");
+  assert.equal(after, -1);
 });

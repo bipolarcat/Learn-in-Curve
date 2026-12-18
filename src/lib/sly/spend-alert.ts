@@ -134,3 +134,24 @@ export function slySpendAlertBody(input: {
 }
 
 export const SLY_SPEND_TIME_ZONE = REMINDER_TIME_ZONE;
+
+/** Supabase returns at most 1000 rows. Page until a short page. */
+export const SLY_SPEND_PAGE_SIZE = 1000;
+
+/**
+ * Read every cost row for the day. `fetchPage` is given an inclusive
+ * range and must use a stable order, or a later page can skip a learner.
+ */
+export async function collectSpendPages(
+  fetchPage: (from: number, to: number) => Promise<readonly SpendRow[]>,
+  pageSize = SLY_SPEND_PAGE_SIZE,
+): Promise<SpendRow[]> {
+  const rows: SpendRow[] = [];
+  let from = 0;
+  for (;;) {
+    const page = await fetchPage(from, from + pageSize - 1);
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+    from += pageSize;
+  }
+}

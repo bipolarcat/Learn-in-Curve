@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import {
+  collectSpendPages,
   formatSpendGbp,
   londonDayRange,
   londonMidnight,
   planSlySpendAlert,
   sessionCount,
+  SLY_SPEND_PAGE_SIZE,
   slySpendAlertBody,
 } from "../src/lib/sly/spend-alert.ts";
 import { londonClock } from "../src/lib/v4/study-reminders.ts";
@@ -74,6 +78,39 @@ test("over 50p sends, 50p exactly does not, and a sent day stays quiet", () => {
   assert.equal(again.send, false);
   assert.equal(again.reason, "already_sent");
   assert.equal(again.learners.length, 1);
+});
+
+test("a day with more than 1000 cost rows still counts the last learner", async () => {
+  const all = Array.from({ length: 1001 }, (_, index) => ({
+    userId: index === 1000 ? "last" : "early",
+    sessionId: null,
+    costGbp: index === 1000 ? 0.6 : 0.0001,
+  }));
+  const calls = [];
+  const rows = await collectSpendPages(async (from, to) => {
+    calls.push([from, to]);
+    return all.slice(from, to + 1);
+  });
+  assert.equal(SLY_SPEND_PAGE_SIZE, 1000);
+  assert.equal(rows.length, 1001);
+  assert.deepEqual(calls, [
+    [0, 999],
+    [1000, 1999],
+  ]);
+  const plan = planSlySpendAlert({ rows, alreadySent: false });
+  assert.equal(plan.send, true);
+  assert.deepEqual(
+    plan.learners.map((learner) => learner.userId),
+    ["last"],
+  );
+
+  const source = readFileSync(
+    join(process.cwd(), "src/lib/sly/run-spend-alert.ts"),
+    "utf8",
+  );
+  assert.match(source, /\.order\("created_at", \{ ascending: true \}\)/);
+  assert.match(source, /\.order\("id", \{ ascending: true \}\)/);
+  assert.match(source, /\.range\(from, to\)/);
 });
 
 test("chat calls with no session id count as one session", () => {

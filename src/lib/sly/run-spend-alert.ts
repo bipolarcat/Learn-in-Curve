@@ -7,8 +7,10 @@
 import { createServiceClient } from "@/lib/supabase/admin";
 import { sendSlySpendAlertEmail } from "@/lib/notify/send-sly-spend-alert";
 import {
+  collectSpendPages,
   londonDayRange,
   planSlySpendAlert,
+  SLY_SPEND_PAGE_SIZE,
   type SpendRow,
 } from "@/lib/sly/spend-alert";
 
@@ -24,6 +26,28 @@ export type SlySpendRun = {
 
 function alertEmail(): string {
   return (process.env.SLY_SPEND_ALERT_EMAIL ?? "").trim();
+}
+
+async function loadDaySpendRows(
+  admin: ReturnType<typeof createServiceClient>,
+  range: { start: Date; end: Date },
+): Promise<SpendRow[]> {
+  return collectSpendPages(async (from, to) => {
+    const { data, error } = await admin
+      .from("sly_call_costs")
+      .select("id, user_id, session_id, cost_gbp")
+      .gte("created_at", range.start.toISOString())
+      .lt("created_at", range.end.toISOString())
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to);
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((row) => ({
+      userId: String(row.user_id ?? ""),
+      sessionId: row.session_id ? String(row.session_id) : null,
+      costGbp: Number(row.cost_gbp),
+    }));
+  }, SLY_SPEND_PAGE_SIZE);
 }
 
 export async function runSlySpendAlert(input: {
@@ -47,20 +71,7 @@ export async function runSlySpendAlert(input: {
   }
 
   const admin = createServiceClient();
-  const { data, error } = await admin
-    .from("sly_call_costs")
-    .select("user_id, session_id, cost_gbp")
-    .gte("created_at", range.start.toISOString())
-    .lt("created_at", range.end.toISOString());
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  const rows: SpendRow[] = (data ?? []).map((row) => ({
-    userId: String(row.user_id ?? ""),
-    sessionId: row.session_id ? String(row.session_id) : null,
-    costGbp: Number(row.cost_gbp),
-  }));
+  const rows = await loadDaySpendRows(admin, range);
 
   const { data: claimed } = await admin
     .from("sly_spend_alert_days")

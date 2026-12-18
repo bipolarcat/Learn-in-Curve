@@ -21,6 +21,11 @@ import {
   recallAttemptToAnswer,
 } from "../src/lib/sly/mastery-job.ts";
 import {
+  createOutOfScopeStripper,
+  splitOutOfScope,
+  SLY_OUT_OF_SCOPE_MARK,
+} from "../src/lib/sly/out-of-scope.ts";
+import {
   coachReplyDelivery,
   createCoachReplyBuffer,
   loadBankQuestionForCard,
@@ -272,8 +277,8 @@ test("context pack carries only LIC content for the LO in hand", () => {
   assert.equal(pack.loNumber, 1);
 });
 
-test("coach prompt has 8 coaching rules and a separate grounding rule", () => {
-  assert.equal(SLY_COACHING_RULES.length, 8);
+test("coach prompt answers a direct question before a plan", () => {
+  assert.equal(SLY_COACHING_RULES.length, 9);
   const pack = buildContextPack({
     lo: {
       loNumber: 1,
@@ -294,6 +299,20 @@ test("coach prompt has 8 coaching rules and a separate grounding rule", () => {
   }
   assert.match(prompt, /Grounding rule:/);
   assert.ok(prompt.includes(SLY_GROUNDING_RULE));
+  assert.match(prompt, /one to three sentences/);
+  assert.match(prompt, /no letter after the number/);
+  assert.match(prompt, /When this pack is LO 12, write LO 12/);
+  assert.equal(prompt.includes("for example LO 5"), false);
+  assert.match(prompt, /bank question only/);
+  assert.match(prompt, /why it is tempting/);
+  assert.match(prompt, /give a hint/);
+  assert.match(prompt, /\[\[OFF\]\]/);
+  assert.match(prompt, /No plan and no card/);
+  assert.equal(prompt.includes("Speak first with a short plan"), false);
+  assert.equal(
+    prompt.includes("The learner attempts before you give any answer."),
+    false,
+  );
   assert.match(prompt, /Life cycles/);
   assert.doesNotMatch(prompt, /ZXQ-LO2-ONLY/);
 });
@@ -613,6 +632,31 @@ test("a question card at the start, middle, end, or in a json fence is rendered,
   assert.doesNotMatch(inFence.live, /question_id/);
   assert.doesNotMatch(inFence.live, /```/);
   assert.equal(parseQuestionCards(fenced.join("")).length, 1);
+});
+
+test("a decline mark is removed before a following card is delivered", async () => {
+  const modelText = `${SLY_OUT_OF_SCOPE_MARK} Look at LO 4. ${CARD_JSON}`;
+  const unmarked = splitOutOfScope(modelText);
+  assert.equal(unmarked.outOfScope, true);
+  assert.equal(unmarked.text.includes(SLY_OUT_OF_SCOPE_MARK), false);
+
+  const stripper = createOutOfScopeStripper();
+  const buffer = createCoachReplyBuffer();
+  const visible = visibleCoachChunk(true, buffer, stripper.push(modelText));
+  const streamed = visible ?? "";
+  const delivery = await coachReplyDelivery({
+    modelText: unmarked.text,
+    streamedProse: streamed,
+    courseId: COURSE,
+    loNumber: 1,
+    loadQuestion: async () => CARD_BANK,
+  });
+  const live = streamed + delivery.events.map((event) => event.text).join("");
+  assert.equal(live, delivery.saved);
+  assert.match(delivery.saved, /Look at LO 4/);
+  assert.equal(delivery.saved.includes(SLY_OUT_OF_SCOPE_MARK), false);
+  assert.equal(delivery.saved.includes("question_id"), false);
+  assert.ok(delivery.events.some((event) => event.type === "card"));
 });
 
 test("an unknown question id drops the card and keeps the prose", async () => {

@@ -4,9 +4,10 @@
  * and use it to fire sly_out_of_scope. It is not shown in the chat.
  */
 
-export const SLY_OUT_OF_SCOPE_MARK = "SLY_OUT_OF_SCOPE";
+/** No underscore or asterisk, so emphasis stripping cannot eat the mark. */
+export const SLY_OUT_OF_SCOPE_MARK = "[[OFF]]";
 
-export const SLY_OUT_OF_SCOPE_LINE = `If the question is outside this LO, start the reply with ${SLY_OUT_OF_SCOPE_MARK} and then one short sentence that names this LO. Do not answer the off-syllabus question.`;
+export const SLY_OUT_OF_SCOPE_LINE = `If the question is outside this LO, start the reply with ${SLY_OUT_OF_SCOPE_MARK} and then one sentence that names only this pack's LO, written as LO, a space, and the number alone, with no letter after the number. Do not name a sub-part and do not name a different LO. No plan and no card. Do not answer the off-syllabus question.`;
 
 export function splitOutOfScope(text: string): {
   outOfScope: boolean;
