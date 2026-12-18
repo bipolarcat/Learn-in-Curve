@@ -6,8 +6,8 @@ import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
 import type { DeckQuestion } from "@/lib/v4/deck-retry";
 import { submitDeckRetry } from "@/lib/v4/mistakes-deck-actions";
 import type { V4AnswerTone } from "@/lib/v4/answer-feedback";
-import { pocketOptionEntries } from "@/lib/v4/pocket-practice";
-import { v4BtnPrimary, v4Card, v4Choice } from "@/lib/v4/ui";
+import { pocketCorrectValue, pocketOptionEntries } from "@/lib/v4/pocket-practice";
+import { v4BtnPrimary, v4Card, v4Choice, v4ChoiceMark } from "@/lib/v4/ui";
 
 export type { DeckQuestion };
 
@@ -31,6 +31,7 @@ export function DeckRetryCard({
     explanation: string;
     cleared: boolean;
     gaps: Record<string, boolean> | null;
+    correctAnswer: string;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const lock = useRef(false);
@@ -82,6 +83,7 @@ export function DeckRetryCard({
       explanation: result.explanation,
       cleared: result.cleared,
       gaps: result.gaps,
+      correctAnswer: result.correctAnswer,
     });
   }
 
@@ -110,16 +112,19 @@ export function DeckRetryCard({
           <ul className="mt-3 grid gap-2">
             {choiceEntries.map((option) => {
               const selected = choice === option.value;
-              const state =
-                feedback && selected
-                  ? feedback.tone === "wrong"
-                    ? "wrong"
-                    : feedback.tone === "correct"
-                      ? "correct"
-                      : "selected"
+              const correctValue =
+                feedback && question.questionType === "multiple_choice"
+                  ? pocketCorrectValue(feedback.correctAnswer, question.options)
+                  : null;
+              const state = feedback
+                ? correctValue === option.value
+                  ? "correct"
                   : selected
-                    ? "selected"
-                    : "idle";
+                    ? "wrong"
+                    : "muted"
+                : selected
+                  ? "selected"
+                  : "idle";
               return (
                 <li key={option.value}>
                   <button
@@ -130,6 +135,7 @@ export function DeckRetryCard({
                     onClick={() => setChoice(option.value)}
                   >
                     {option.label}
+                    {v4ChoiceMark(state)}
                   </button>
                 </li>
               );

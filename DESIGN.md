@@ -119,7 +119,7 @@ and a sticky free-mock card. Blockquotes already in a guide render as the
 ink-border tip card. Flag off leaves `/library` on the cream Shelf. Titles,
 meta, schema and canonical stay as they are.
 
-Public pages (LIC-267), only when `v4_site` is on: `.site-shell:has([data-v4-site])` drops the cream dot grid and sits on `#FAFAF7`, so the pill nav and the page share one ground. Homepage (LIC-257) answer states add `--v4-site-copy` `#4A3F37`, `--v4-site-wrong` `#B3261E`, `--v4-site-right-wash` `#DDEEE2`, `--v4-site-wrong-wash` `#FBE4DF`. The topic ribbon slides along its curve and stops under reduced motion. The question card and the activity text do not move. On phones, the courses and plans peach circle shrinks into the right corner so the headline stays off it.
+Public pages (LIC-267), only when `v4_site` is on: `.site-shell:has([data-v4-site])` drops the cream dot grid and sits on `#FAFAF7`, so the pill nav and the page share one ground. Homepage (LIC-257) answer states add `--v4-site-copy` `#4A3F37`, `--v4-site-wrong` `#B3261E`, `--v4-site-right-wash` `#DDEEE2`, `--v4-site-wrong-wash` `#FBE4DF`. After a check (LIC-277), the correct option uses fill `#CDEBD6`, border `#1F7A46` and a tick. A wrong pick uses fill `#F6D0CB`, border `#B3261E` and a cross. Other options fade. Selected, not checked, uses an ink border, not the correct fill. The topic ribbon slides along its curve and stops under reduced motion. The question card and the activity text do not move. On phones, the courses and plans peach circle shrinks into the right corner so the headline stays off it.
 
 Sly, About, sign-in, sign-up, Terms, Privacy, Cookies and Contact (LIC-260)
 use the same frame when `v4_site` is on. Flag off leaves those pages on the

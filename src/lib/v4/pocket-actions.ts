@@ -25,6 +25,7 @@ export type PocketAnswerResult =
       cleared: boolean;
       saved: boolean;
       explanation: string;
+      correctAnswer: string;
     }
   | { ok: false; error: string };
 
@@ -59,7 +60,7 @@ export async function submitPocketAnswer(input: {
   ]);
 
   let marked:
-    | { ok: true; correct: boolean; explanation: string }
+    | { ok: true; correct: boolean; explanation: string; correctAnswer: string }
     | { ok: false; error: string };
   try {
     marked =
@@ -88,6 +89,7 @@ export async function submitPocketAnswer(input: {
     cleared: written.cleared,
     saved: written.saved,
     explanation: marked.explanation,
+    correctAnswer: marked.correctAnswer,
   };
 }
 
@@ -125,7 +127,13 @@ async function markPmq(
   submitted: string,
   inDeck: boolean,
 ): Promise<
-  { ok: true; correct: boolean; explanation: string } | { ok: false; error: string }
+  | {
+      ok: true;
+      correct: boolean;
+      explanation: string;
+      correctAnswer: string;
+    }
+  | { ok: false; error: string }
 > {
   const { data, error } = await supabase
     .from("questions")
@@ -151,6 +159,7 @@ async function markPmq(
       options,
     }),
     explanation: explanationText(data.explanation),
+    correctAnswer: data.correct_answer,
   };
 }
 
@@ -160,7 +169,13 @@ async function markPfq(
   submitted: string,
   inDeck: boolean,
 ): Promise<
-  { ok: true; correct: boolean; explanation: string } | { ok: false; error: string }
+  | {
+      ok: true;
+      correct: boolean;
+      explanation: string;
+      correctAnswer: string;
+    }
+  | { ok: false; error: string }
 > {
   const supabase = createServiceClient();
   const { data, error } = await supabase
@@ -200,6 +215,7 @@ async function markPfq(
       options,
     }),
     explanation: explanationText(data.explanation),
+    correctAnswer: data.answer,
   };
 }
 

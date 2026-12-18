@@ -104,7 +104,11 @@ export function V4LibraryArticle({ page }: { page: LibraryPage }) {
             <MarkdownBlock content={page.body} className="pmq-markdown--library-core v4-library-prose" />
 
             {page.practice?.length ? (
-              <LibraryPracticeQuiz slug={page.slug} questions={page.practice} />
+              <LibraryPracticeQuiz
+                slug={page.slug}
+                questions={page.practice}
+                look="v4"
+              />
             ) : null}
 
             {page.sources?.length ? (

@@ -33,16 +33,26 @@ export const v4BtnSecondary =
   `inline-flex min-h-11 items-center justify-center rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-4 text-sm font-semibold text-[color:var(--v4-ink)] ${v4Interactive} disabled:pointer-events-none disabled:opacity-60`;
 
 /** Quiz-style option. Selected, correct and wrong colours snap. Press is instant. */
-export function v4Choice(state: "idle" | "selected" | "correct" | "wrong"): string {
+export function v4Choice(
+  state: "idle" | "selected" | "correct" | "wrong" | "muted",
+): string {
   const tone =
     state === "correct"
-      ? "border-[color:var(--v4-green)] bg-[color:var(--v4-sage)]"
+      ? "border-2 border-[#1F7A46] bg-[#CDEBD6] text-[color:var(--v4-ink)]"
       : state === "wrong"
-        ? "border-[color:var(--v4-orange)] bg-[color:var(--v4-ground)]"
+        ? "border-2 border-[#B3261E] bg-[#F6D0CB] text-[color:var(--v4-ink)]"
         : state === "selected"
-          ? "border-[color:var(--v4-green)] bg-[color:var(--v4-sage)]"
-          : "border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)]";
-  return `min-h-11 w-full break-words rounded-[var(--v4-radius-button)] border px-3 py-2 text-left text-sm ${v4Press} ${v4Focus} disabled:pointer-events-none ${tone}`;
+          ? "border-2 border-[color:var(--v4-ink)] bg-[color:var(--v4-sage)]"
+          : state === "muted"
+            ? "border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] opacity-45"
+            : "border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)]";
+  return `min-h-11 w-full break-words rounded-[var(--v4-radius-button)] px-3 py-2 text-left text-sm ${v4Press} ${v4Focus} disabled:pointer-events-none ${tone}`;
+}
+
+export function v4ChoiceMark(state: "idle" | "selected" | "correct" | "wrong" | "muted"): string {
+  if (state === "correct") return " ✓";
+  if (state === "wrong") return " ✗";
+  return "";
 }
 
 export const v4Row =

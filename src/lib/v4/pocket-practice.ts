@@ -108,6 +108,18 @@ export function gradePocketChoice(input: {
   return text.length > 0 && text === expected;
 }
 
+/** Option value that matches the stored answer, for marking after a check. */
+export function pocketCorrectValue(
+  expected: string | null | undefined,
+  options: string[] | Record<string, string>,
+): string | null {
+  const entries = pocketOptionEntries(options);
+  const match = entries.find((entry) =>
+    gradePocketChoice({ expected, submitted: entry.value, options }),
+  );
+  return match?.value ?? null;
+}
+
 export function pmqPocketContextAllowed(
   context: string,
   tier: CourseTier,

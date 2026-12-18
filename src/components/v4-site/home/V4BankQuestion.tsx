@@ -56,20 +56,25 @@ export function V4BankQuestion({
           let border = "1.5px solid var(--v4-sage-line)";
           let background = "var(--v4-ground)";
           let weight = 400;
+          let opacity = 1;
+          let mark = "";
           if (isPicked && !checked) {
             border = "2px solid var(--v4-ink)";
             background = "var(--v4-sage)";
             weight = 600;
           }
           if (checked && isCorrect) {
-            border = "2px solid var(--v4-green)";
-            background = "var(--v4-site-right-wash)";
+            border = "2px solid #1F7A46";
+            background = "#CDEBD6";
             weight = 600;
-          }
-          if (checked && isPicked && !isCorrect) {
-            border = "2px solid var(--v4-site-wrong)";
-            background = "var(--v4-site-wrong-wash)";
+            mark = " ✓";
+          } else if (checked && isPicked && !isCorrect) {
+            border = "2px solid #B3261E";
+            background = "#F6D0CB";
             weight = 600;
+            mark = " ✗";
+          } else if (checked) {
+            opacity = 0.45;
           }
           return (
             <button
@@ -77,30 +82,34 @@ export function V4BankQuestion({
               type="button"
               role="radio"
               aria-checked={isPicked}
+              disabled={checked}
               className="v4-site-tap min-h-11 rounded-xl px-3.5 py-3 text-left text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v4-orange)]"
-              style={{ border, background, fontWeight: weight }}
+              style={{ border, background, fontWeight: weight, opacity }}
               onClick={() => {
+                if (checked) return;
                 setPicked(letter);
-                setChecked(false);
               }}
             >
               {letter}) {option}
+              {mark}
             </button>
           );
         })}
       </div>
-      <button
-        type="button"
-        className="v4-site-tap mt-3.5 min-h-11 w-full rounded-xl bg-[color:var(--v4-ink)] px-3.5 py-3.5 text-[15px] font-semibold text-[color:var(--v4-ground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v4-orange)] disabled:opacity-70"
-        disabled={picked === null}
-        onClick={() => {
-          if (picked === null) return;
-          setChecked(true);
-          onChecked?.(picked === question.correct);
-        }}
-      >
-        {picked === null ? "Pick an answer" : "Check answer"}
-      </button>
+      {checked ? null : (
+        <button
+          type="button"
+          className="v4-site-tap mt-3.5 min-h-11 w-full rounded-xl bg-[color:var(--v4-ink)] px-3.5 py-3.5 text-[15px] font-semibold text-[color:var(--v4-ground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v4-orange)] disabled:opacity-70"
+          disabled={picked === null}
+          onClick={() => {
+            if (picked === null) return;
+            setChecked(true);
+            onChecked?.(picked === question.correct);
+          }}
+        >
+          {picked === null ? "Pick an answer" : "Check answer"}
+        </button>
+      )}
       {checked ? (
         <p
           role="status"

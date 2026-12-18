@@ -30,6 +30,7 @@ import {
   v4BtnSecondary,
   v4Card,
   v4Choice,
+  v4ChoiceMark,
   v4H1,
   v4Muted,
   v4Page,
@@ -154,7 +155,7 @@ export function WeakestSession({
                 ? "correct"
                 : selected
                   ? "wrong"
-                  : "idle"
+                  : "muted"
               : selected
                 ? "selected"
                 : "idle";
@@ -167,6 +168,7 @@ export function WeakestSession({
                 onClick={() => setChoice(option.value)}
               >
                 {option.label}
+                {v4ChoiceMark(state)}
               </button>
             );
           })}

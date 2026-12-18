@@ -9,6 +9,7 @@ import type { LibraryPracticeQuestion } from "@/content/library/types";
 type LibraryPracticeQuizProps = {
   slug: string;
   questions: LibraryPracticeQuestion[];
+  look?: "v4";
 };
 
 type AnswerState = {
@@ -23,7 +24,9 @@ type AnswerState = {
 export function LibraryPracticeQuiz({
   slug,
   questions,
+  look,
 }: LibraryPracticeQuizProps) {
+  const v4 = look === "v4";
   const [answers, setAnswers] = useState<Record<number, AnswerState>>({});
 
   function pick(index: number, key: string, correctKey: string) {
@@ -72,7 +75,25 @@ export function LibraryPracticeQuiz({
                   const isCorrectOption = opt.key === q.correctKey;
                   let optionClass =
                     "min-h-11 w-full rounded-xl border border-ink/15 bg-paper px-3.5 py-2.5 text-left font-body text-[14.5px] leading-snug text-ink transition-colors";
-                  if (!showResult) {
+                  let mark = "";
+                  if (v4) {
+                    if (!showResult) {
+                      optionClass = selected
+                        ? "min-h-11 w-full rounded-xl border-2 border-[color:var(--v4-ink)] bg-[color:var(--v4-sage)] px-3.5 py-2.5 text-left text-[14.5px] leading-snug text-[color:var(--v4-ink)]"
+                        : "min-h-11 w-full rounded-xl border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-3.5 py-2.5 text-left text-[14.5px] leading-snug text-[color:var(--v4-ink)]";
+                    } else if (isCorrectOption) {
+                      optionClass =
+                        "min-h-11 w-full rounded-xl border-2 border-[#1F7A46] bg-[#CDEBD6] px-3.5 py-2.5 text-left text-[14.5px] leading-snug text-[color:var(--v4-ink)]";
+                      mark = " ✓";
+                    } else if (selected) {
+                      optionClass =
+                        "min-h-11 w-full rounded-xl border-2 border-[#B3261E] bg-[#F6D0CB] px-3.5 py-2.5 text-left text-[14.5px] leading-snug text-[color:var(--v4-ink)]";
+                      mark = " ✗";
+                    } else {
+                      optionClass =
+                        "min-h-11 w-full rounded-xl border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-3.5 py-2.5 text-left text-[14.5px] leading-snug text-[color:var(--v4-ink)] opacity-45";
+                    }
+                  } else if (!showResult) {
                     optionClass +=
                       " hover:border-orange/45 hover:bg-orange/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/55";
                   } else if (isCorrectOption) {
@@ -94,10 +115,11 @@ export function LibraryPracticeQuiz({
                       onClick={() => pick(index, opt.key, q.correctKey)}
                       className={optionClass}
                     >
-                      <span className="font-semibold text-ink/55">
+                      <span className={v4 ? "font-semibold" : "font-semibold text-ink/55"}>
                         {opt.key})
                       </span>{" "}
                       {opt.label}
+                      {mark}
                     </button>
                   );
                 })}

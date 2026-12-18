@@ -7,6 +7,7 @@ import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
 import { submitPocketAnswer } from "@/lib/v4/pocket-actions";
 import {
   formatPocketClock,
+  pocketCorrectValue,
   pocketOptionEntries,
   POCKET_SECONDS,
   type PocketQuestion,
@@ -16,6 +17,7 @@ import {
   v4BtnSecondary,
   v4Card,
   v4Choice,
+  v4ChoiceMark,
   v4H1,
   v4Muted,
   v4Page,
@@ -66,6 +68,7 @@ function PocketRun({
   const [checked, setChecked] = useState(false);
   const [mark, setMark] = useState<boolean | null>(null);
   const [explanation, setExplanation] = useState("");
+  const [correctAnswer, setCorrectAnswer] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const lock = useRef(false);
   const [answers, setAnswers] = useState<SavedAnswer[]>([]);
@@ -117,6 +120,7 @@ function PocketRun({
     ]);
     setMark(result.correct);
     setExplanation(result.explanation);
+    setCorrectAnswer(result.correctAnswer);
     setNote(
       result.correct
         ? result.cleared
@@ -138,6 +142,7 @@ function PocketRun({
     setChecked(false);
     setMark(null);
     setExplanation("");
+    setCorrectAnswer("");
     setNote(null);
   }
 
@@ -188,14 +193,18 @@ function PocketRun({
         <ul className="mt-3 grid gap-2">
           {options.map((option) => {
             const selected = choice === option.value;
-            const state =
-              checked && selected
-                ? mark
-                  ? "correct"
-                  : "wrong"
+            const correctValue = checked
+              ? pocketCorrectValue(correctAnswer, question.options)
+              : null;
+            const state = checked
+              ? correctValue === option.value
+                ? "correct"
                 : selected
-                  ? "selected"
-                  : "idle";
+                  ? "wrong"
+                  : "muted"
+              : selected
+                ? "selected"
+                : "idle";
             return (
               <li key={option.value}>
                 <button
@@ -206,6 +215,7 @@ function PocketRun({
                   onClick={() => setChoice(option.value)}
                 >
                   {option.label}
+                  {v4ChoiceMark(state)}
                 </button>
               </li>
             );

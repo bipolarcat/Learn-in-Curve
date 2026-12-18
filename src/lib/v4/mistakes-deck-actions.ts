@@ -43,6 +43,7 @@ export async function submitDeckRetry(input: {
       cleared: boolean;
       explanation: string;
       gaps: Record<string, boolean> | null;
+      correctAnswer: string;
     }
   | { ok: false; error: string }
 > {
@@ -62,12 +63,20 @@ export async function submitDeckRetry(input: {
 
   if (error || !row) return { ok: false, error: "Not in the deck" };
   if (row.cleared_at) {
-    return { ok: true, correct: true, cleared: true, explanation: "", gaps: null };
+    return {
+      ok: true,
+      correct: true,
+      cleared: true,
+      explanation: "",
+      gaps: null,
+      correctAnswer: "",
+    };
   }
 
   let correct = false;
   let explanation = "";
   let gaps: Record<string, boolean> | null = null;
+  let correctAnswer = "";
   if (input.course === "pmq") {
     const { data: question } = await supabase
       .from("questions")
@@ -101,6 +110,8 @@ export async function submitDeckRetry(input: {
     correct = graded.correct;
     gaps = graded.gaps;
     explanation = explanationText(question?.explanation);
+    correctAnswer =
+      typeof question?.correct_answer === "string" ? question.correct_answer : "";
   } else {
     const { data: question } = await supabase
       .from("pfq_questions")
@@ -125,6 +136,7 @@ export async function submitDeckRetry(input: {
         expected === input.submittedAnswer.trim().toLowerCase();
     }
     explanation = explanationText(question?.explanation);
+    correctAnswer = typeof question?.answer === "string" ? question.answer : "";
   }
 
   const now = new Date();
@@ -164,6 +176,7 @@ export async function submitDeckRetry(input: {
     cleared: Boolean(next.clearedAt),
     explanation,
     gaps,
+    correctAnswer,
   };
 }
 
