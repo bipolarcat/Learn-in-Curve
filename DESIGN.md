@@ -112,6 +112,8 @@ and a sticky free-mock card. Blockquotes already in a guide render as the
 ink-border tip card. Flag off leaves `/library` on the cream Shelf. Titles,
 meta, schema and canonical stay as they are.
 
+Homepage (LIC-257), only when `v4_site` is on: `.site-shell:has([data-v4-home])` drops the cream dot grid and sits on `#FAFAF7`. Answer states add `--v4-site-copy` `#4A3F37`, `--v4-site-wrong` `#B3261E`, `--v4-site-right-wash` `#DDEEE2`, `--v4-site-wrong-wash` `#FBE4DF`. The topic ribbon slides along its curve and stops under reduced motion. The question card and the activity text do not move.
+
 ## 1. The look in one paragraph
 
 Calm, warm, editorial. A cream page with a faint dot grid, dark ink text, Fraunces

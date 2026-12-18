@@ -4,6 +4,8 @@
  * v4-tokens.css and stop under prefers-reduced-motion.
  */
 
+import { cn } from "@/lib/utils";
+
 type ShapeProps = {
   className?: string;
 };
@@ -12,7 +14,10 @@ export function V4PeachCircle({ className = "" }: ShapeProps) {
   return (
     <div
       aria-hidden
-      className={`v4-site-bob rounded-full bg-[color:var(--v4-peach)] ${className}`}
+      className={cn(
+        "v4-site-bob rounded-full bg-[color:var(--v4-peach)]",
+        className,
+      )}
     />
   );
 }
@@ -25,7 +30,11 @@ export function V4ForestSquare({
   return (
     <div
       aria-hidden
-      className={`v4-site-jiggle ${radiusClass} bg-[color:var(--v4-green)] ${className}`}
+      className={cn(
+        "v4-site-jiggle bg-[color:var(--v4-green)]",
+        radiusClass,
+        className,
+      )}
     />
   );
 }
@@ -34,7 +43,10 @@ export function V4SageTile({ className = "" }: ShapeProps) {
   return (
     <div
       aria-hidden
-      className={`v4-site-jiggle rounded-[26px] border-2 border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)] ${className}`}
+      className={cn(
+        "v4-site-jiggle rounded-[26px] border-2 border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)]",
+        className,
+      )}
     />
   );
 }
@@ -52,7 +64,7 @@ export function V4InkStar({
       aria-hidden
       viewBox="0 0 60 60"
       fill="none"
-      className={`${motion ? "v4-site-spin" : ""} ${color} ${className}`}
+      className={cn(motion && "v4-site-spin", color, className)}
     >
       <path
         d="M30 6 L34 24 L52 28 L34 33 L30 52 L26 33 L8 28 L26 24 Z"
