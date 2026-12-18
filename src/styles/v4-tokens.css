@@ -501,7 +501,7 @@ html.dark .v4-toast {
   color: var(--v4-ink);
 }
 
-[data-v4-site] .v4-library-article [aria-labelledby="library-practice-heading"] button {
+[data-v4-site] .v4-library-article [aria-labelledby="library-practice-heading"] button:not(:disabled) {
   background: #fff;
   border-color: var(--v4-sage-line);
   color: var(--v4-ink);
