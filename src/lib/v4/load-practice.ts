@@ -7,12 +7,11 @@ import type { SlyPlanCourse } from "@/lib/v4/sly-plan";
 import { buildV4PracticeModel } from "@/lib/v4/practice-model";
 import {
   countDeckRows,
-  countDueRetries,
   listDueDeckRows,
   syncMistakesDeck,
 } from "@/lib/v4/mistakes-deck-sync";
 import { backfillMistakesDeckIfEmpty } from "@/lib/v4/practice-deck-guard";
-import type { DeckQuestion } from "@/components/v4/practice/DeckRetryCard";
+import { toDeckQuestion, type DeckQuestion } from "@/lib/v4/deck-retry";
 
 /**
  * Read the Mistakes deck and the mock list.
@@ -26,11 +25,10 @@ export async function loadV4Practice(
   course: SlyPlanCourse,
 ) {
   const courseId = course === "pfq" ? PFQ_COURSE_ID : PMQ_COURSE_ID;
-  const [tier, dueCount, dueRows, deckRows] = await Promise.all([
+  const [tier, dueRows, deckRows] = await Promise.all([
     course === "pfq"
       ? getPfqTier(supabase, user.id)
       : getPmqTier(supabase, user.id),
-    countDueRetries(supabase, user.id, course),
     listDueDeckRows(supabase, user.id, course),
     countDeckRows(supabase, user.id, course),
   ]);
@@ -48,32 +46,30 @@ export async function loadV4Practice(
   });
 
   if (!backfilled) {
+    const questions = await loadDeckQuestions(
+      supabase,
+      course,
+      dueRows.map((r) => String(r.question_id)),
+    );
     return buildV4PracticeModel({
       course,
       tier,
-      dueCount,
-      questions: await loadDeckQuestions(
-        supabase,
-        course,
-        dueRows.map((r) => String(r.question_id)),
-      ),
+      dueCount: questions.length,
+      questions,
     });
   }
 
-  const [freshDue, freshRows] = await Promise.all([
-    countDueRetries(supabase, user.id, course),
-    listDueDeckRows(supabase, user.id, course),
-  ]);
-
+  const freshRows = await listDueDeckRows(supabase, user.id, course);
+  const questions = await loadDeckQuestions(
+    supabase,
+    course,
+    freshRows.map((r) => String(r.question_id)),
+  );
   return buildV4PracticeModel({
     course,
     tier,
-    dueCount: freshDue,
-    questions: await loadDeckQuestions(
-      supabase,
-      course,
-      freshRows.map((r) => String(r.question_id)),
-    ),
+    dueCount: questions.length,
+    questions,
   });
 }
 
@@ -86,7 +82,7 @@ async function loadDeckQuestions(
   if (course === "pmq") {
     const { data, error } = await supabase
       .from("questions")
-      .select("id, prompt, options")
+      .select("id, prompt, options, question_type")
       .in("id", ids);
     if (error) {
       console.error("deck pmq questions failed:", error.message);
@@ -96,14 +92,14 @@ async function loadDeckQuestions(
     return ids.flatMap((id) => {
       const q = byId.get(id);
       if (!q) return [];
-      return [
-        {
-          id,
-          prompt: String(q.prompt ?? ""),
-          options: (q.options as string[] | Record<string, string> | null) ?? null,
-          kind: "pmq" as const,
-        },
-      ];
+      const question = toDeckQuestion({
+        id,
+        prompt: String(q.prompt ?? ""),
+        kind: "pmq",
+        questionType: typeof q.question_type === "string" ? q.question_type : null,
+        options: q.options,
+      });
+      return question ? [question] : [];
     });
   }
 
@@ -119,13 +115,13 @@ async function loadDeckQuestions(
   return ids.flatMap((id) => {
     const q = byId.get(id);
     if (!q) return [];
-    return [
-      {
-        id,
-        prompt: String(q.stem ?? ""),
-        options: (q.options as Record<string, string> | null) ?? null,
-        kind: "pfq" as const,
-      },
-    ];
+    const question = toDeckQuestion({
+      id,
+      prompt: String(q.stem ?? ""),
+      kind: "pfq",
+      questionType: null,
+      options: q.options,
+    });
+    return question ? [question] : [];
   });
 }

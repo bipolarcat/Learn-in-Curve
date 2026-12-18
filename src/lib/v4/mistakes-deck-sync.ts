@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isPracticeQuizContext } from "@/lib/pmq/quiz-sets";
+import { filterDeckQuestionIds } from "@/lib/v4/deck-retry";
 import {
   mergeIncomingMiss,
   starterLastQuizMisses,
@@ -7,6 +8,51 @@ import {
   type DeckMiss,
   type DeckRow,
 } from "@/lib/v4/mistakes-deck";
+
+const WRITTEN_LOOKUP_PAGE = 80;
+
+/**
+ * Written PMQ questions stay in the table. A retry cannot mark them, so
+ * new syncs skip them and reads leave them out of the due list.
+ */
+async function writtenTypeById(
+  supabase: SupabaseClient,
+  ids: string[],
+): Promise<Record<string, string>> {
+  const typeById: Record<string, string> = {};
+  const unique = [...new Set(ids.filter(Boolean))];
+  for (let i = 0; i < unique.length; i += WRITTEN_LOOKUP_PAGE) {
+    const slice = unique.slice(i, i + WRITTEN_LOOKUP_PAGE);
+    const { data, error } = await supabase
+      .from("questions")
+      .select("id, question_type")
+      .in("id", slice)
+      .in("question_type", ["short_answer", "long_answer"]);
+    if (error) {
+      console.error("deck written types failed:", error.message);
+      continue;
+    }
+    for (const row of data ?? []) {
+      const id = String(row.id ?? "");
+      const questionType = String(row.question_type ?? "");
+      if (id && questionType) typeById[id] = questionType;
+    }
+  }
+  return typeById;
+}
+
+async function withoutWrittenIds<T>(
+  supabase: SupabaseClient,
+  course: DeckCourse,
+  rows: T[],
+  idOf: (row: T) => string,
+): Promise<T[]> {
+  if (course !== "pmq" || rows.length === 0) return rows;
+  const ids = rows.map(idOf);
+  const typeById = await writtenTypeById(supabase, ids);
+  const kept = new Set(filterDeckQuestionIds(ids, typeById));
+  return rows.filter((row) => kept.has(idOf(row)));
+}
 
 type Tier = "starter" | "pro" | "ai_pro";
 
@@ -270,7 +316,7 @@ export async function syncMistakesDeck(input: {
     input.userId,
     input.course,
   );
-  const misses =
+  const collected =
     input.course === "pmq"
       ? await collectPmqMisses(
           input.supabase,
@@ -279,6 +325,12 @@ export async function syncMistakesDeck(input: {
           input.tier,
         )
       : await collectPfqMisses(input.supabase, input.userId, input.tier);
+  const misses = await withoutWrittenIds(
+    input.supabase,
+    input.course,
+    collected,
+    (miss) => miss.questionId,
+  );
   const wrote = await persistMisses(
     input.supabase,
     input.userId,
@@ -312,18 +364,8 @@ export async function countDueRetries(
   course: DeckCourse,
   now: Date = new Date(),
 ): Promise<number> {
-  const { count, error } = await supabase
-    .from("mistakes_deck")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .eq("course", course)
-    .is("cleared_at", null)
-    .lte("next_due_at", now.toISOString());
-  if (error) {
-    console.error("mistakes_deck due count failed:", error.message);
-    return 0;
-  }
-  return count ?? 0;
+  const rows = await listDueDeckRows(supabase, userId, course, now);
+  return rows.length;
 }
 
 export async function listDueDeckRows(
@@ -346,5 +388,10 @@ export async function listDueDeckRows(
     console.error("mistakes_deck list failed:", error.message);
     return [];
   }
-  return data ?? [];
+  return withoutWrittenIds(
+    supabase,
+    course,
+    data ?? [],
+    (row) => String(row.question_id),
+  );
 }

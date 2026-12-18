@@ -5,8 +5,10 @@ import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
 import { PFQ_COURSE_ID } from "@/lib/pfq/constants";
 import { getPmqTier } from "@/lib/pmq/queries";
 import { getPfqTier } from "@/lib/pfq/entitlement";
+import { gradeDeckAnswer, isWrittenDeckQuestion } from "@/lib/v4/deck-retry";
 import { scheduleAfterCorrect, scheduleAfterMiss } from "@/lib/v4/mistakes-deck";
 import { syncMistakesDeck } from "@/lib/v4/mistakes-deck-sync";
+import { normalizePocketOptions } from "@/lib/v4/pocket-practice";
 import { revalidateV4PracticeSurfaces } from "@/lib/v4/refresh-practice-deck";
 
 export async function syncMyMistakesDeck(
@@ -30,33 +32,18 @@ export async function syncMyMistakesDeck(
   return { ok: true };
 }
 
-function answersMatch(
-  expected: string | Record<string, string> | null,
-  submitted: string | Record<string, string>,
-): boolean {
-  if (expected == null) return false;
-  if (typeof expected === "string") {
-    return (
-      typeof submitted === "string" &&
-      expected.trim().toLowerCase() === submitted.trim().toLowerCase()
-    );
-  }
-  if (typeof submitted !== "object" || submitted == null) return false;
-  const keys = Object.keys(expected);
-  if (keys.length === 0) return false;
-  return keys.every(
-    (key) =>
-      String(expected[key] ?? "").trim().toLowerCase() ===
-      String(submitted[key] ?? "").trim().toLowerCase(),
-  );
-}
-
 export async function submitDeckRetry(input: {
   course: "pmq" | "pfq";
   questionId: string;
   submittedAnswer: string | Record<string, string>;
 }): Promise<
-  | { ok: true; correct: boolean; cleared: boolean; explanation: string }
+  | {
+      ok: true;
+      correct: boolean;
+      cleared: boolean;
+      explanation: string;
+      gaps: Record<string, boolean> | null;
+    }
   | { ok: false; error: string }
 > {
   const user = await getCurrentUser();
@@ -75,33 +62,68 @@ export async function submitDeckRetry(input: {
 
   if (error || !row) return { ok: false, error: "Not in the deck" };
   if (row.cleared_at) {
-    return { ok: true, correct: true, cleared: true, explanation: "" };
+    return { ok: true, correct: true, cleared: true, explanation: "", gaps: null };
   }
 
   let correct = false;
   let explanation = "";
+  let gaps: Record<string, boolean> | null = null;
   if (input.course === "pmq") {
     const { data: question } = await supabase
       .from("questions")
-      .select("correct_answer, explanation")
+      .select("question_type, correct_answer, options, explanation")
       .eq("id", input.questionId)
       .maybeSingle();
-    correct = answersMatch(
-      (question?.correct_answer as string | Record<string, string> | null) ??
-        null,
-      input.submittedAnswer,
-    );
+    const questionType = String(question?.question_type ?? "");
+    if (isWrittenDeckQuestion(questionType)) {
+      return { ok: false, error: "That question is not on the deck" };
+    }
+    if (
+      questionType === "select_from_list" &&
+      (typeof input.submittedAnswer !== "object" ||
+        input.submittedAnswer == null ||
+        Array.isArray(input.submittedAnswer))
+    ) {
+      return { ok: false, error: "Pick each gap" };
+    }
+    if (
+      questionType !== "select_from_list" &&
+      typeof input.submittedAnswer !== "string"
+    ) {
+      return { ok: false, error: "Pick an answer" };
+    }
+    const graded = gradeDeckAnswer({
+      questionType: questionType === "select_from_list" ? questionType : "multiple_choice",
+      expected: question?.correct_answer,
+      submitted: input.submittedAnswer,
+      options: question?.options,
+    });
+    correct = graded.correct;
+    gaps = graded.gaps;
     explanation = explanationText(question?.explanation);
   } else {
     const { data: question } = await supabase
       .from("pfq_questions")
-      .select("answer, explanation")
+      .select("answer, options, explanation")
       .eq("id", input.questionId)
       .maybeSingle();
-    const expected = String(question?.answer ?? "");
-    correct =
-      typeof input.submittedAnswer === "string" &&
-      expected.toLowerCase() === input.submittedAnswer.toLowerCase();
+    if (typeof input.submittedAnswer !== "string") {
+      return { ok: false, error: "Pick an answer" };
+    }
+    const options = normalizePocketOptions(question?.options);
+    if (options) {
+      correct = gradeDeckAnswer({
+        questionType: "multiple_choice",
+        expected: question?.answer,
+        submitted: input.submittedAnswer,
+        options,
+      }).correct;
+    } else {
+      const expected = String(question?.answer ?? "").trim().toLowerCase();
+      correct =
+        expected.length > 0 &&
+        expected === input.submittedAnswer.trim().toLowerCase();
+    }
     explanation = explanationText(question?.explanation);
   }
 
@@ -141,6 +163,7 @@ export async function submitDeckRetry(input: {
     correct,
     cleared: Boolean(next.clearedAt),
     explanation,
+    gaps,
   };
 }
 
