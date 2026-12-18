@@ -35,7 +35,6 @@ import {
   HOME_METHOD,
   HOME_MOCK_BAND,
   HOME_PILLARS,
-  HOME_PLACES,
   HOME_SLY,
   HOME_TODAY,
 } from "@/lib/v4-site/home-copy";
@@ -69,20 +68,6 @@ function Tick({ children }: { children: string }) {
   );
 }
 
-function StepArrow() {
-  return (
-    <svg aria-hidden viewBox="0 0 40 20" className="h-5 w-[34px] self-center" fill="none">
-      <path
-        d="M2 10 H 34 M 26 3 L 36 10 L 26 17"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 export function V4HomePage({
   isSignedIn,
   hasSlyAccess = false,
@@ -106,17 +91,12 @@ export function V4HomePage({
             <span className={`${display} block text-[clamp(44px,5.2vw,72px)] tracking-[-0.045em]`}>
               {HOME_HERO.lineOne}
             </span>
-            <span className={`relative mt-1.5 inline-block font-v4-wordmark text-[clamp(52px,6.2vw,88px)] font-semibold italic leading-[0.98] tracking-[-0.03em] text-[color:var(--v4-orange)]`}>
+            <span className={`relative mt-1.5 inline-block pb-5 font-v4-wordmark text-[clamp(52px,6.2vw,88px)] font-semibold italic leading-[1.05] tracking-[-0.03em] text-[color:var(--v4-orange)]`}>
               {HOME_HERO.lineTwo}
-              <V4SquiggleUnderline className="absolute -bottom-4 left-0 h-6 w-full" />
+              <V4SquiggleUnderline className="absolute bottom-0 left-0 h-4 w-full" />
             </span>
           </h1>
           <p className={`${copy} max-w-[500px] text-[19px]`}>{HOME_HERO.sub}</p>
-          {isSignedIn ? (
-            <p className="m-0 text-[14px] font-bold text-[color:var(--v4-green)]">
-              {HOME_HERO.signedIn}
-            </p>
-          ) : null}
           <div className="flex flex-wrap items-center gap-3.5">
             <FreeMockExamLink
               className={primaryBtn}
@@ -137,7 +117,7 @@ export function V4HomePage({
             )}
           </div>
           <ExploreCoursesLink
-            className={`self-start border-b-2 border-[color:var(--v4-ink)] pb-0.5 text-[16px] font-semibold text-[color:var(--v4-ink)] no-underline ${focus}`}
+            className={`inline-flex min-h-11 items-center self-start border-b-2 border-[color:var(--v4-ink)] pb-0.5 text-[16px] font-semibold text-[color:var(--v4-ink)] no-underline ${focus}`}
             label={HOME_HERO.explore}
             showArrow={false}
           />
@@ -211,71 +191,6 @@ export function V4HomePage({
               </div>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section className={`${pad} py-[110px]`}>
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-          <h2 className={`${display} max-w-[640px] text-[clamp(36px,4vw,54px)] leading-[1.04]`}>
-            {HOME_PLACES.titleBefore}{" "}
-            <span className={accent}>{HOME_PLACES.titleAccent}</span>
-          </h2>
-          <p className={`${copy} max-w-[440px]`}>{HOME_PLACES.sub}</p>
-        </div>
-        <div className="flex flex-wrap gap-6">
-          <article className="min-w-[min(100%,380px)] flex-1 rounded-[32px] bg-[color:var(--v4-peach)] p-10">
-            <p className="m-0 text-[14px] font-bold tracking-[0.04em]">{HOME_PLACES.courseKicker}</p>
-            <h3 className="mb-3 mt-2.5 font-v4-display text-[34px] font-extrabold tracking-[-0.03em]">
-              {HOME_PLACES.courseTitle}
-            </h3>
-            <p className="mb-7 mt-0 max-w-[420px] text-[17px] leading-[1.6]">{HOME_PLACES.courseBody}</p>
-            <div className="flex flex-wrap items-center gap-2.5">
-              {HOME_PLACES.courseSteps.map((step, index) => (
-                <span key={step} className="contents">
-                  {index > 0 ? <StepArrow /> : null}
-                  <span
-                    className={
-                      step === "Quiz"
-                        ? "rounded-full bg-[color:var(--v4-ink)] px-[19px] py-[11px] font-semibold text-white"
-                        : "rounded-full border-[1.5px] border-[color:var(--v4-ink)] bg-white px-[18px] py-2.5 font-semibold"
-                    }
-                  >
-                    {step}
-                  </span>
-                </span>
-              ))}
-            </div>
-          </article>
-          <article className="relative min-w-[min(100%,380px)] flex-1 overflow-hidden rounded-[32px] bg-[color:var(--v4-green)] p-10 text-[color:var(--v4-ground)]">
-            <p className="m-0 text-[14px] font-bold tracking-[0.04em] text-[color:var(--v4-peach)]">
-              {HOME_PLACES.practiceKicker}
-            </p>
-            <h3 className="mb-3 mt-2.5 font-v4-display text-[34px] font-extrabold tracking-[-0.03em]">
-              {HOME_PLACES.practiceTitle}
-            </h3>
-            <p className="mb-7 mt-0 max-w-[420px] text-[17px] leading-[1.6] text-[color:var(--v4-site-link)]">
-              {HOME_PLACES.practiceBody}
-            </p>
-            <div className="flex flex-wrap gap-2.5">
-              {HOME_PLACES.practiceSteps.map((step) => (
-                <span
-                  key={step}
-                  className="rounded-xl bg-[color:var(--v4-ground)] px-4 py-2.5 font-semibold text-[color:var(--v4-ink)]"
-                >
-                  {step}
-                </span>
-              ))}
-            </div>
-            <svg aria-hidden viewBox="0 0 70 60" className="absolute right-9 top-[34px] w-[60px]" fill="none">
-              <path
-                d="M8 32 L26 50 L62 10"
-                stroke="var(--v4-peach)"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </article>
         </div>
       </section>
 
@@ -419,7 +334,7 @@ export function V4HomePage({
                         showArrow={false}
                         analyticsLocation="home_v4_exam"
                         analyticsVariant={HOME_EXAMS.start}
-                        className={startClass}
+                        className={`inline-flex min-h-11 items-center ${startClass}`}
                       >
                         {HOME_EXAMS.start} →
                       </PmqStartLink>
@@ -430,12 +345,12 @@ export function V4HomePage({
                         showArrow={false}
                         analyticsLocation="home_v4_exam"
                         analyticsVariant={HOME_EXAMS.start}
-                        className={startClass}
+                        className={`inline-flex min-h-11 items-center ${startClass}`}
                       >
                         {HOME_EXAMS.start} →
                       </PfqStartLink>
                     )}
-                    <Link href={plans} className={`text-[color:var(--v4-site-copy)] underline ${focus}`}>
+                    <Link href={plans} className={`inline-flex min-h-11 items-center text-[color:var(--v4-site-copy)] underline ${focus}`}>
                       {HOME_EXAMS.plans}
                     </Link>
                   </p>
@@ -472,14 +387,14 @@ export function V4HomePage({
           {isSignedIn ? (
             <Link
               href={hasSlyAccess ? SLY_DASHBOARD_HREF : PMQ_PRICING_HREF}
-              className={`self-start border-b-2 border-[color:var(--v4-ink)] pb-0.5 text-[17px] font-semibold text-[color:var(--v4-ink)] no-underline ${focus}`}
+              className={`inline-flex min-h-11 items-center self-start border-b-2 border-[color:var(--v4-ink)] pb-0.5 text-[17px] font-semibold text-[color:var(--v4-ink)] no-underline ${focus}`}
             >
               {hasSlyAccess ? "Open Sly" : "See plans"}
             </Link>
           ) : (
             <Link
               href={v4SiteLinks.sly}
-              className={`self-start border-b-2 border-[color:var(--v4-ink)] pb-0.5 text-[17px] font-semibold text-[color:var(--v4-ink)] no-underline ${focus}`}
+              className={`inline-flex min-h-11 items-center self-start border-b-2 border-[color:var(--v4-ink)] pb-0.5 text-[17px] font-semibold text-[color:var(--v4-ink)] no-underline ${focus}`}
             >
               {HOME_SLY.link}
             </Link>

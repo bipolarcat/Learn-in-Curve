@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { HOME_RIBBON_TOPICS } from "@/lib/v4-site/home-copy";
+import "@/components/v4-site/home/v4-recall-look.css";
 
 const GAP = "\u2003\u2003\u2726\u2003\u2003";
 const RIBBON_TEXT = `${HOME_RIBBON_TOPICS.join(GAP)}${GAP}`.repeat(4);
@@ -47,10 +48,19 @@ export function V4TopicRibbon() {
   }, []);
 
   return (
-    <div aria-hidden className="relative -mt-10 h-[200px] overflow-hidden">
+    <>
+      <div
+        aria-hidden
+        className="overflow-hidden bg-[color:var(--v4-ink)] py-3 md:hidden"
+      >
+        <p className="v4-ribbon-phone m-0 whitespace-nowrap px-4 text-[15px] font-extrabold leading-6 text-[color:var(--v4-ground)]">
+          {`${HOME_RIBBON_TOPICS.join("  ·  ")}  ·  `.repeat(2)}
+        </p>
+      </div>
+    <div aria-hidden className="relative -mt-10 hidden h-[200px] overflow-hidden md:block">
       <svg
         viewBox="0 0 1440 200"
-        preserveAspectRatio="none"
+        preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 h-full w-full"
         fill="none"
       >
@@ -77,5 +87,6 @@ export function V4TopicRibbon() {
         </text>
       </svg>
     </div>
+    </>
   );
 }

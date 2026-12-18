@@ -8,6 +8,7 @@ import { Pairup } from "@/components/pmq/activities/Pairup";
 import { PmqStartLink } from "@/components/PmqStartLink";
 import { V4BankQuestion } from "@/components/v4-site/home/V4BankQuestion";
 import { HOME_ACTIVITIES } from "@/lib/v4-site/home-copy";
+import "@/components/v4-site/home/v4-recall-look.css";
 
 const focus =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v4-peach)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--v4-forest)]";
@@ -27,7 +28,7 @@ export function V4ActivitySection({ isSignedIn }: { isSignedIn: boolean }) {
           aria-hidden
           className="v4-site-bob absolute -left-[90px] top-[120px] h-[260px] w-[260px] rounded-full bg-[color:var(--v4-green)]"
         />
-        <div aria-hidden className="absolute -bottom-[60px] -right-[60px] h-[220px] w-[220px] rotate-[14deg]">
+        <div aria-hidden className="pointer-events-none absolute -bottom-[60px] -right-[60px] hidden h-[220px] w-[220px] rotate-[14deg] md:block">
           <div className="v4-site-bob h-full w-full rounded-[44px] bg-[color:var(--v4-orange)]" />
         </div>
         <div className="relative mx-auto box-border w-full max-w-[1280px] px-[clamp(20px,5vw,80px)] py-[110px]">
@@ -63,18 +64,18 @@ export function V4ActivitySection({ isSignedIn }: { isSignedIn: boolean }) {
                     type="button"
                     role="tab"
                     aria-selected={on}
-                    className={`v4-site-tap border-y-0 border-r-0 bg-transparent py-3.5 pl-[18px] text-left font-v4-display text-[22px] font-extrabold ${focus}`}
-                    style={{
-                      borderLeft: `4px solid ${on ? "var(--v4-peach)" : "var(--v4-site-rule)"}`,
-                      color: on ? "var(--v4-ground)" : "var(--v4-site-quiet)",
-                    }}
+                    className={`v4-site-tap min-h-11 rounded-[14px] border-0 px-3.5 py-3 text-left font-v4-display text-[22px] font-extrabold ${focus} ${
+                      on
+                        ? "bg-[color:var(--v4-peach)] text-[color:var(--v4-ink)]"
+                        : "bg-transparent text-[color:var(--v4-site-quiet)]"
+                    }`}
                     onClick={() => setTab(item.id)}
                   >
                     {item.label}
                     <span
                       className="mt-1 block font-v4-body text-[14px] font-medium"
                       style={{
-                        color: on ? "var(--v4-site-link)" : "var(--v4-site-quiet)",
+                        color: on ? "var(--v4-ink)" : "var(--v4-site-quiet)",
                       }}
                     >
                       {item.desc}
@@ -84,7 +85,7 @@ export function V4ActivitySection({ isSignedIn }: { isSignedIn: boolean }) {
               })}
             </div>
 
-            <div className="flex min-h-[420px] min-w-0 flex-1 basis-[560px] flex-col gap-5 rounded-[32px] bg-[color:var(--v4-ground)] p-[clamp(24px,4vw,44px)] text-[color:var(--v4-ink)] shadow-[0_30px_60px_rgb(0_0_0_/_0.25)]">
+            <div className="v4-recall-look flex min-h-[420px] min-w-0 flex-1 basis-[560px] flex-col gap-5 rounded-[32px] bg-[color:var(--v4-ground)] p-[clamp(24px,4vw,44px)] text-[color:var(--v4-ink)] shadow-[0_30px_60px_rgb(0_0_0_/_0.25)]">
               {tab === "quiz" ? (
                 <V4BankQuestion
                   questionId="Q13"
@@ -129,7 +130,7 @@ export function V4ActivitySection({ isSignedIn }: { isSignedIn: boolean }) {
             </div>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-4">
+          <div className="relative z-10 mt-7 flex flex-wrap items-center gap-4 pb-2 md:pr-[180px]">
             <PmqStartLink
               isSignedIn={isSignedIn}
               from="home"
@@ -140,7 +141,7 @@ export function V4ActivitySection({ isSignedIn }: { isSignedIn: boolean }) {
             >
               {HOME_ACTIVITIES.start}
             </PmqStartLink>
-            <span className="text-[15px] text-[color:var(--v4-site-link)]">
+            <span className="inline-flex min-h-11 max-w-full items-center text-[15px] text-[color:var(--v4-site-link)]">
               {HOME_ACTIVITIES.noCard}
             </span>
           </div>

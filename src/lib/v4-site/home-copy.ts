@@ -13,7 +13,6 @@ export const HOME_HERO = {
   sub: "Start revising with 1,000+ practice questions and full mock exams for the APM PFQ and PMQ. PFQ or PMQ, wherever you are on the curve.",
   mock: "Try the free PMQ mock",
   startFree: "Start free",
-  signedIn: "You're signed in",
   openCourse: "Open your course",
   explore: "Explore courses",
   trust: "Trusted by 200+ learners",
