@@ -1323,7 +1323,7 @@ export function AiTutorPanel({
                 ) : null}
               </div>
               {AI_TUTOR_LAUNCHED && hasEntitlement && fairUsage ? (
-                <SlyUsageMeter variant="header" usage={fairUsage} />
+                <SlyUsageMeter variant="header" light={v4Chat} usage={fairUsage} />
               ) : AI_TUTOR_LAUNCHED && hasEntitlement ? (
                 <div className="min-w-[5.75rem]" aria-hidden />
               ) : null}

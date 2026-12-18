@@ -147,8 +147,8 @@ type LoCandidate = WhyWrongCandidate & { prompt?: string | null };
  * The PMQ read is filtered in the query. A full-table read stops at 1,000
  * rows and drops most of LOs 1 to 9 and 18 to 24. `loNumberFromLabel` is
  * the final check, so LO 1 cannot keep LO 10.
- * A why-wrong turn offers multiple choice only. The normal coach list
- * still includes every question type.
+ * A PMQ chat offers multiple choice only, because the card has no
+ * dropdowns or answer box (LIC-276).
  */
 async function listLoCandidates(
   supabase: SupabaseClient,
@@ -342,8 +342,8 @@ export async function slyCoachSystemPrompt(input: {
         questionLo,
         whyWrong?.courseKey === "pfq" ? "pfq" : "pmq",
         {
-          multipleChoiceOnly:
-            whyWrong != null && whyWrong.courseKey !== "pfq",
+          // Dropdown and written questions cannot be answered in a chat.
+          multipleChoiceOnly: whyWrong?.courseKey !== "pfq",
         },
       ),
     ]);

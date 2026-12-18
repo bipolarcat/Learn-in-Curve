@@ -21,6 +21,7 @@ test("formatTutorReplyForDisplay puts A-D options on their own lines", () => {
 test("formatTutorReplyForDisplay leaves already-split options alone", () => {
   const raw = "Stem?\n\nA. One\n\nB. Two";
   assert.equal(formatTutorReplyForDisplay(raw), raw);
+  assert.equal(formatTutorReplyForDisplay("Stem?\n\nA. One\nB. Two"), raw);
 });
 
 test("isTutorGeneralScope", () => {

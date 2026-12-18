@@ -10,5 +10,8 @@
 export function formatTutorReplyForDisplay(text: string): string {
   if (!text) return text;
   // New paragraph before A-D option markers that follow other text on the same line.
-  return text.replace(/([^\n])[ \t]+([A-D])\.\s+/g, "$1\n\n$2. ");
+  return text
+    .replace(/([^\n])[ \t]+([A-D])\.\s+/g, "$1\n\n$2. ")
+    // Older saved cards used one line break, which Markdown joins up.
+    .replace(/\n+(?=[A-D]\.\s)/g, "\n\n");
 }

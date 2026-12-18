@@ -14,6 +14,8 @@ type SlyUsageMeterProps = {
    * `card` = compact interactive strip for the dashboard course card.
    */
   variant?: "default" | "header" | "card";
+  /** Header variant on the light v4 chat header (LIC-276). */
+  light?: boolean;
   className?: string;
 };
 
@@ -25,6 +27,7 @@ export function SlyUsageMeter({
   onTopUp,
   topUpSuccess = false,
   variant = "default",
+  light = false,
   className = "",
 }: SlyUsageMeterProps) {
   // Header/card metres stay painted - no entrance animation (avoids flicker).
@@ -131,7 +134,9 @@ export function SlyUsageMeter({
       ? "text-rust"
       : usage.remainingPercent <= 20
         ? "text-orange"
-        : "text-paper/90";
+        : light
+          ? "text-ink/70"
+          : "text-paper/90";
 
     const headerFillClass = usage.exceeded ? "bg-rust" : "bg-orange";
 
@@ -148,7 +153,9 @@ export function SlyUsageMeter({
           {usage.exceeded ? "0% left" : `${pct}% left`}
         </span>
         <div
-          className="h-1.5 w-full overflow-hidden rounded-full bg-paper/30 ring-1 ring-paper/20"
+          className={`h-1.5 w-full overflow-hidden rounded-full ring-1 ${
+            light ? "bg-ink/10 ring-ink/5" : "bg-paper/30 ring-paper/20"
+          }`}
           aria-hidden
         >
           <div
