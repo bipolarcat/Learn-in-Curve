@@ -117,6 +117,10 @@ type AuthFormProps = {
   /** Soft SaaS chrome for auth pages; default keeps stamp/ticket look elsewhere. */
   variant?: "default" | "saas";
   /**
+   * Public-site skin (LIC-260). Same handlers as saas. Email code stays first.
+   */
+  appearance?: "v4";
+  /**
    * Copy for a failure that happened BEFORE this form rendered - a dead
    * confirmation link or a failed OAuth exchange, arriving as `?error=`.
    * Seeded into the same message slot as inline validation so there is exactly
@@ -204,6 +208,7 @@ export function AuthForm({
   mode,
   nextPath,
   variant = "default",
+  appearance,
   initialError = null,
   className = "",
 }: AuthFormProps) {
@@ -238,6 +243,7 @@ export function AuthForm({
     string | null
   >(null);
   const saas = variant === "saas";
+  const v4Auth = saas && appearance === "v4";
   const safeNextPath = getSafeNextPath(nextPath);
   const callbackPath = authHrefWithNext("/auth/callback", safeNextPath);
   /*
@@ -690,7 +696,11 @@ export function AuthForm({
 
   if (saas) {
     return (
-      <div className={`${styles.root} w-full ${className}`.trim()}>
+      <div className={`${styles.root} w-full ${v4Auth ? "flex flex-col" : ""} ${className}`.trim()}>
+        <div className={v4Auth ? "order-2 mt-6" : undefined}>
+        {v4Auth ? (
+          <p className="mb-3 mt-0 text-center text-[13px] text-ink/55">or</p>
+        ) : null}
         <div className="relative mb-3">
           <button
             type="button"
@@ -714,14 +724,19 @@ export function AuthForm({
           </button>
         )}
 
-        <div className="my-3 flex items-center gap-3" role="separator" aria-label="or email">
-          <div className="h-px min-w-0 flex-1 bg-ink/[0.08]" aria-hidden />
-          <span className="shrink-0 text-[11px] text-ink/45">or email</span>
-          <div className="h-px min-w-0 flex-1 bg-ink/[0.08]" aria-hidden />
+        {v4Auth ? null : (
+          <div className="my-3 flex items-center gap-3" role="separator" aria-label="or email">
+            <div className="h-px min-w-0 flex-1 bg-ink/[0.08]" aria-hidden />
+            <span className="shrink-0 text-[11px] text-ink/45">or email</span>
+            <div className="h-px min-w-0 flex-1 bg-ink/[0.08]" aria-hidden />
+          </div>
+        )}
         </div>
 
+        <div className={v4Auth ? "order-1" : undefined}>
         <AuthEmailMethods
           mode={mode}
+          appearance={appearance}
           emailAuthMode={emailAuthMode}
           onEmailAuthModeChange={changeEmailAuthMode}
           email={email}
@@ -747,9 +762,10 @@ export function AuthForm({
           lastUsedEmail={lastUsedEmail}
           LastUsedPill={LastUsedPill}
         />
+        </div>
 
         {mode === "sign-up" && (
-          <div className="mt-3.5">
+          <div className={`mt-3.5 ${v4Auth ? "order-3" : ""}`}>
             <label className="flex items-start gap-2 text-[12.5px] leading-snug text-ink/55">
               <input
                 ref={termsCheckboxRef}
@@ -786,7 +802,7 @@ export function AuthForm({
         )}
 
         <p
-          className="mt-3.5 text-center text-[12.5px] text-ink/45"
+          className={`mt-3.5 text-center text-[12.5px] text-ink/45 ${v4Auth ? "order-4" : ""}`}
         >
           {mode === "sign-in" ? (
             <>

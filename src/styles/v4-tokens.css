@@ -423,6 +423,29 @@ html.dark .v4-toast {
   color: var(--v4-ink);
 }
 
+/* LIC-260: sign-in fields and the legal reading column. */
+[data-v4-auth] input.auth-saas-input {
+  border: 1.5px solid var(--v4-ink);
+  border-radius: 14px;
+  background: #fff;
+  min-height: 54px;
+  padding: 16px;
+  font-size: 17px;
+}
+
+[data-v4-auth] button.auth-saas-btn--primary {
+  background: var(--v4-action);
+  border-radius: 14px;
+  min-height: 54px;
+  font-size: 17px;
+}
+
+[data-v4-site] .v4-legal-prose.pmq-markdown {
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--v4-ink);
+}
+
 [data-v4-site] .v4-library-prose p {
   margin: 0 0 20px;
 }
@@ -488,4 +511,26 @@ html.dark .v4-toast {
 .site-shell:has([data-v4-home]) {
   background-color: #fafaf7;
   background-image: none;
+}
+
+[data-v4-site] .v4-legal-prose.pmq-markdown h2,
+[data-v4-site] .v4-legal-prose.pmq-markdown h3 {
+  font-family: var(--font-inter-tight), "Inter Tight", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--v4-ink);
+}
+
+[data-v4-site] .v4-legal-prose.pmq-markdown h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+}
+
+[data-v4-site] .v4-legal-prose.pmq-markdown h3 {
+  margin: 1.25rem 0 8px;
+  font-size: 20px;
+}
+
+[data-v4-site] .v4-legal-prose.pmq-markdown p {
+  margin: 0 0 28px;
 }

@@ -16,6 +16,8 @@ type ContactFormProps = {
   phone: string;
   email: string;
   web: { label: string; url: string };
+  /** Public-site skin. The same submit handler posts to /api/contact. */
+  appearance?: "v4";
 };
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -33,6 +35,7 @@ export function ContactForm({
   phone,
   email,
   web,
+  appearance,
 }: ContactFormProps) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -119,6 +122,134 @@ export function ContactForm({
       </p>
     </aside>
   );
+
+  if (appearance === "v4") {
+    const v4Field =
+      "w-full rounded-[12px] border-[1.5px] border-[color:var(--v4-sage-line)] bg-white px-3.5 py-3.5 font-v4-body text-[16px] font-normal text-[color:var(--v4-ink)]";
+    return (
+      <div className="flex flex-col gap-6">
+        <p className="m-0 text-[18px] leading-[1.6] text-[color:var(--v4-ink)]">
+          {description}
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <div className="min-w-[min(100%,200px)] flex-1 basis-[200px] rounded-[18px] bg-[color:var(--v4-peach)] p-[18px] text-[color:var(--v4-ink)]">
+            <div className="text-[13px] font-bold">Email</div>
+            <a href={`mailto:${email}`} className="font-semibold text-[color:var(--v4-ink)]">
+              {email}
+            </a>
+          </div>
+          <div className="min-w-[min(100%,200px)] flex-1 basis-[200px] rounded-[18px] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-sage)] p-[18px]">
+            <div className="text-[13px] font-bold">Phone</div>
+            <a
+              href={`tel:${phone.replace(/\s+/g, "")}`}
+              className="font-semibold text-[color:var(--v4-ink)]"
+            >
+              {phone}
+            </a>
+          </div>
+          <div className="min-w-[min(100%,200px)] flex-1 basis-[200px] rounded-[18px] bg-[color:var(--v4-green)] p-[18px] text-[color:var(--v4-ground)]">
+            <div className="text-[13px] font-bold text-[color:var(--v4-peach)]">Web</div>
+            <a
+              href={web.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[color:var(--v4-ground)]"
+            >
+              {web.label}
+            </a>
+          </div>
+        </div>
+        <div className="rounded-3xl border-[1.5px] border-[color:var(--v4-ink)] bg-white p-7">
+          {status === "success" ? (
+            <p className="m-0 text-[16px] font-semibold" role="status">
+              Thanks - message received. We&apos;ll get back to you soon.
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-wrap gap-4" noValidate>
+              <label className="flex min-w-[min(100%,220px)] flex-1 basis-[220px] flex-col gap-2 text-[14px] font-semibold">
+                First name
+                <input
+                  id="firstname"
+                  type="text"
+                  autoComplete="given-name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className={v4Field}
+                />
+              </label>
+              <label className="flex min-w-[min(100%,220px)] flex-1 basis-[220px] flex-col gap-2 text-[14px] font-semibold">
+                Last name
+                <input
+                  id="lastname"
+                  type="text"
+                  autoComplete="family-name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className={v4Field}
+                />
+              </label>
+              <label className="flex min-w-[min(100%,220px)] flex-1 basis-[220px] flex-col gap-2 text-[14px] font-semibold">
+                Email
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={formEmail}
+                  onChange={(e) => setFormEmail(e.target.value)}
+                  className={v4Field}
+                />
+              </label>
+              <label className="flex min-w-[min(100%,220px)] flex-1 basis-[220px] flex-col gap-2 text-[14px] font-semibold">
+                Subject
+                <input
+                  id="subject"
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className={v4Field}
+                />
+              </label>
+              <label className="flex min-w-full flex-1 basis-full flex-col gap-2 text-[14px] font-semibold">
+                Message
+                <textarea
+                  id="message"
+                  required
+                  rows={5}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className={`${v4Field} resize-y`}
+                />
+              </label>
+              {errorMsg ? (
+                <p className={`${fieldErrorHint} basis-full`} role="alert">
+                  {errorMsg}
+                </p>
+              ) : null}
+              <button
+                type="submit"
+                disabled={submitting}
+                aria-busy={submitting}
+                aria-label={submitting ? "Sending message" : "Send message"}
+                className="v4-site-tap inline-flex min-h-11 items-center rounded-xl bg-[color:var(--v4-action)] px-6 py-3.5 text-[16px] font-semibold text-white disabled:opacity-80"
+              >
+                {submitting ? (
+                  <Spinner
+                    variant="ellipsis"
+                    size={14}
+                    className="text-current"
+                    aria-hidden
+                  />
+                ) : (
+                  "Send message"
+                )}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section className={styles.page}>

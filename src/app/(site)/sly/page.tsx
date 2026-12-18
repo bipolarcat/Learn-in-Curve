@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { V4Sly } from "@/components/v4-site/V4Sly";
 import { createClient } from "@/lib/supabase/server";
 import { buildTitle } from "@/lib/seo/title";
 import { ogImages, twitterImages } from "@/lib/seo/og";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
@@ -65,6 +67,11 @@ export default async function SlyPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const flags = await resolveV4Flags();
+  if (flags.v4Site) {
+    return <V4Sly />;
+  }
+
   const params = await searchParams;
   const supabase = await createClient();
   const {

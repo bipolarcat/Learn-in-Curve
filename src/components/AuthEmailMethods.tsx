@@ -1,15 +1,100 @@
 "use client";
 
 import Link from "next/link";
-import type { FormEvent, ReactNode, RefObject } from "react";
+import { useRef, type FormEvent, type ReactNode, type RefObject } from "react";
 import { formActionPrimary } from "@/components/ui/semantic";
 import { Spinner } from "@/components/ui/spinner";
 import styles from "@/components/AuthForm.module.css";
+
+function formatCooldown(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return `${minutes}:${rest.toString().padStart(2, "0")}`;
+}
+
+function V4OtpDigits({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  disabled: boolean;
+}) {
+  const refs = useRef<Array<HTMLInputElement | null>>([]);
+  const chars = Array.from({ length: 6 }, (_, index) => value[index] ?? "");
+
+  function commit(next: string[]) {
+    onChange(next.join("").replace(/\D/g, "").slice(0, 6));
+  }
+
+  function onDigit(index: number, raw: string) {
+    const cleaned = raw.replace(/\D/g, "");
+    if (cleaned.length > 1) {
+      const next = Array.from({ length: 6 }, (_, i) => cleaned[i] ?? "");
+      commit(next);
+      refs.current[Math.min(cleaned.length, 5)]?.focus();
+      return;
+    }
+    const next = chars.slice();
+    next[index] = cleaned;
+    commit(next);
+    if (cleaned && index < 5) refs.current[index + 1]?.focus();
+  }
+
+  return (
+    <div className="flex gap-2">
+      {chars.map((char, index) => (
+        <label key={index} className="min-w-0 flex-1">
+          <span className="sr-only">Digit {index + 1}</span>
+          <input
+            ref={(node) => {
+              refs.current[index] = node;
+            }}
+            inputMode="numeric"
+            autoComplete={index === 0 ? "one-time-code" : "off"}
+            maxLength={index === 0 ? 6 : 1}
+            value={char}
+            disabled={disabled}
+            onChange={(event) => onDigit(index, event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Backspace" && !chars[index] && index > 0) {
+                refs.current[index - 1]?.focus();
+              }
+            }}
+            className="box-border w-full rounded-[14px] border-[1.5px] border-[color:var(--v4-ink)] bg-white py-3.5 text-center font-v4-display text-[28px] font-extrabold text-[color:var(--v4-ink)]"
+          />
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function V4AuthHeading({
+  title,
+  lead,
+}: {
+  title: string;
+  lead: string;
+}) {
+  return (
+    <div className="mb-2 flex flex-col gap-5">
+      <h1 className="m-0 font-v4-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.035em] text-[color:var(--v4-ink)]">
+        {title}
+      </h1>
+      <p className="m-0 text-[17px] leading-[1.6] text-[color:var(--v4-ink-secondary)]">
+        {lead}
+      </p>
+    </div>
+  );
+}
 
 export type EmailAuthMode = "otp" | "password";
 
 type AuthEmailMethodsProps = {
   mode: "sign-in" | "sign-up";
+  /** Public-site skin. Handlers stay the same. */
+  appearance?: "v4";
   emailAuthMode: EmailAuthMode;
   onEmailAuthModeChange: (next: EmailAuthMode) => void;
   email: string;
@@ -43,6 +128,7 @@ type AuthEmailMethodsProps = {
  */
 export function AuthEmailMethods({
   mode,
+  appearance,
   emailAuthMode,
   onEmailAuthModeChange,
   email,
@@ -74,6 +160,12 @@ export function AuthEmailMethods({
   if (emailAuthMode === "password") {
     return (
       <div className="space-y-2.5">
+        {appearance === "v4" ? (
+          <V4AuthHeading
+            title="Start free or sign in"
+            lead="Or use the password on this account."
+          />
+        ) : null}
         <form onSubmit={onPasswordAuth} className="space-y-2.5">
           <div>
             <label
@@ -191,34 +283,49 @@ export function AuthEmailMethods({
   if (otpSent) {
     return (
       <div className="space-y-2.5">
-        <p className="m-0 text-[13px] leading-snug text-ink/70">
-          We sent a 6-digit code to{" "}
-          <span className="font-semibold text-ink">{email.trim()}</span>.
-        </p>
+        {appearance === "v4" ? (
+          <V4AuthHeading
+            title="Check your email"
+            lead="Type the 6-digit code we just sent. It works on any device."
+          />
+        ) : (
+          <p className="m-0 text-[13px] leading-snug text-ink/70">
+            We sent a 6-digit code to{" "}
+            <span className="font-semibold text-ink">{email.trim()}</span>.
+          </p>
+        )}
         <form onSubmit={onVerifyOtp} className="space-y-2.5">
-          <div>
-            <label
-              htmlFor="otp-code"
-              className="mb-1 block text-[12px] font-medium text-ink/65"
-            >
-              Code
-            </label>
-            <input
-              id="otp-code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]*"
-              maxLength={8}
-              required
+          {appearance === "v4" ? (
+            <V4OtpDigits
               value={otpCode}
-              onChange={(e) =>
-                onOtpCodeChange(e.target.value.replace(/\s+/g, ""))
-              }
-              className={`${inputClass} tracking-[0.2em]`}
-              placeholder="123456"
-              autoFocus
+              onChange={onOtpCodeChange}
+              disabled={loading}
             />
-          </div>
+          ) : (
+            <div>
+              <label
+                htmlFor="otp-code"
+                className="mb-1 block text-[12px] font-medium text-ink/65"
+              >
+                Code
+              </label>
+              <input
+                id="otp-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={8}
+                required
+                value={otpCode}
+                onChange={(e) =>
+                  onOtpCodeChange(e.target.value.replace(/\s+/g, ""))
+                }
+                className={`${inputClass} tracking-[0.2em]`}
+                placeholder="123456"
+                autoFocus
+              />
+            </div>
+          )}
 
           {message && (
             <p
@@ -243,6 +350,8 @@ export function AuthEmailMethods({
                 className="text-current"
                 aria-hidden
               />
+            ) : appearance === "v4" ? (
+              "Continue"
             ) : (
               "Verify code"
             )}
@@ -257,7 +366,9 @@ export function AuthEmailMethods({
             className="font-medium text-orange hover:text-orange-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             {resendCoolingDown
-              ? `Send a new code in ${otpCooldownSeconds}s`
+              ? appearance === "v4"
+                ? `Send a new code in ${formatCooldown(otpCooldownSeconds)}`
+                : `Send a new code in ${otpCooldownSeconds}s`
               : "Send a new code"}
           </button>
           <button
@@ -272,7 +383,7 @@ export function AuthEmailMethods({
             onClick={onResetOtp}
             className="font-medium text-ink/45 underline decoration-ink/15 underline-offset-2 hover:text-ink/65"
           >
-            Use a different email
+            {appearance === "v4" ? "Use another email" : "Use a different email"}
           </button>
         </div>
       </div>
@@ -281,6 +392,12 @@ export function AuthEmailMethods({
 
   return (
     <div className="space-y-2.5">
+      {appearance === "v4" ? (
+        <V4AuthHeading
+          title="Start free or sign in"
+          lead="We email you a 6-digit code. No password needed."
+        />
+      ) : null}
       <form onSubmit={onSendOtp} className="space-y-2.5">
         <div>
           <label
