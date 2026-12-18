@@ -68,6 +68,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-18** - LIC-269: each Mistakes deck card remounts on its own question, so Next starts unanswered and focus moves with it. An empty queue no longer says cards are due. `src/components/v4/practice/V4PracticeView.tsx`, `src/components/v4/practice/DeckRetryCard.tsx`, `src/lib/v4/deck-session.ts`, `tests/v4-practice.test.mjs`. No migration.
 - **2026-12-18** - LIC-257: rebased onto master. `DESIGN.md` keeps the library note and the homepage note. `v4-tokens.css` keeps the library card styles and the homepage ground. `src/styles/v4-tokens.css`, `DESIGN.md`. No migration.
 - **2026-12-18** - LIC-263: signed-in v4 public nav and footer show Dashboard and Continue learning, from the server session. `src/lib/v4/site-account.ts`, `src/components/v4-site/V4SiteNav.tsx`, `src/components/v4-site/V4SiteFooter.tsx`, site and courses layouts, `DESIGN.md`. No migration.
 - **2026-12-17** - LIC-259: v4 Library index and articles behind `v4_site`. Flag off stays the cream Shelf. `src/components/v4-site/V4Library.tsx`, `V4LibraryArticle.tsx`, `src/lib/v4/library-site.ts`, `DESIGN.md`. No migration.

@@ -5,6 +5,12 @@ import {
   backfillMistakesDeckIfEmpty,
   settleMistakesDeckWork,
 } from "../src/lib/v4/practice-deck-guard.ts";
+import {
+  advanceDeckQueue,
+  deckCardKey,
+  deckDueLine,
+  moreInThisSession,
+} from "../src/lib/v4/deck-session.ts";
 import { buildV4PracticeModel } from "../src/lib/v4/practice-model.ts";
 
 function assertNoPerLoRows(model) {
@@ -195,4 +201,89 @@ test("practice screen lists Mistakes then Mocks, not quiz or recall by LO", () =
   const mistakes = view.indexOf("Mistakes deck");
   const mocks = view.indexOf("Mocks");
   assert.ok(mistakes > -1 && mocks > mistakes);
+});
+
+test("moving to the next mistakes card starts unanswered and the due line stays in step", () => {
+  const view = readFileSync(
+    new URL("../src/components/v4/practice/V4PracticeView.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(view, /key=\{deckCardKey\(current\)\}/);
+  assert.match(view, /takeFocus=\{moveFocus\}/);
+  assert.match(view, /advanceDeckQueue/);
+  assert.match(view, /deckDueLine\(/);
+  assert.match(view, /statusRef\.current\?\.focus\(\)/);
+
+  const card = readFileSync(
+    new URL("../src/components/v4/practice/DeckRetryCard.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(card, /questionRef\.current\?\.focus\(\)/);
+  assert.match(card, /tabIndex=\{-1\}/);
+
+  const pocket = readFileSync(
+    new URL("../src/components/v4/pocket/PocketSession.tsx", import.meta.url),
+    "utf8",
+  );
+  const nextAt = pocket.indexOf("function next()");
+  const nextFn = pocket.slice(
+    nextAt,
+    pocket.indexOf('if (phase === "results"', nextAt),
+  );
+  assert.match(nextFn, /setChoice\(""\)/);
+  assert.match(nextFn, /setChecked\(false\)/);
+  assert.match(nextFn, /setMark\(null\)/);
+  assert.equal(pocket.includes("DeckRetryCard"), false);
+
+  const first = {
+    kind: "pmq",
+    id: "mc-1",
+    questionType: "multiple_choice",
+    prompt: "First",
+    options: ["A", "B"],
+  };
+  const second = {
+    kind: "pmq",
+    id: "mc-2",
+    questionType: "multiple_choice",
+    prompt: "Second",
+    options: ["A", "B"],
+  };
+  const third = {
+    kind: "pmq",
+    id: "gap-3",
+    questionType: "select_from_list",
+    prompt: "Pick __(a)__",
+    options: { a: ["one", "two"] },
+  };
+
+  let queue = [first, second, third];
+  assert.equal(deckCardKey(queue[0]), "pmq:mc-1");
+  assert.equal(moreInThisSession(queue.length), 2);
+  assert.equal(deckDueLine({ queueLength: queue.length, dueCount: 3 }), "3 due now.");
+
+  queue = advanceDeckQueue(queue);
+  assert.equal(queue[0].id, "mc-2");
+  assert.notEqual(deckCardKey(first), deckCardKey(queue[0]));
+  assert.equal(moreInThisSession(queue.length), 1);
+  assert.equal(deckDueLine({ queueLength: queue.length, dueCount: 2 }), "2 due now.");
+
+  queue = advanceDeckQueue(queue);
+  assert.equal(queue[0].questionType, "select_from_list");
+  assert.equal(deckCardKey(queue[0]), "pmq:gap-3");
+  assert.equal(moreInThisSession(queue.length), null);
+  assert.equal(deckDueLine({ queueLength: queue.length, dueCount: 1 }), "1 due now.");
+
+  queue = advanceDeckQueue(queue);
+  assert.equal(queue.length, 0);
+  const stale = deckDueLine({ queueLength: 0, dueCount: 1 });
+  assert.equal(stale.includes("1 due now"), false);
+  assert.equal(
+    stale,
+    "0 due now. Cards missed in this session come back on their next due date.",
+  );
+  assert.equal(
+    deckDueLine({ queueLength: 0, dueCount: 0 }),
+    "Nothing due. Missed quiz and mock questions land here.",
+  );
 });
