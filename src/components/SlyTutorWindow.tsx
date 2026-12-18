@@ -15,6 +15,7 @@ import { stampCtaPrimary, stampCtaPrimaryCompact, CtaArrow } from "@/components/
 import { Spinner } from "@/components/ui/spinner";
 import { PMQ_SLUG } from "@/lib/pmq/constants";
 import { getPmqPlan, PMQ_PREVIEW_HREF } from "@/lib/pmq/plans";
+import type { SlyTutorSignedInCopy } from "@/lib/v4/sly-page-cta";
 import { GUEST_TIER_MESSAGE_CAP } from "@/lib/tutor/constants";
 import { useGuestSlyChat } from "@/lib/tutor/use-guest-sly-chat";
 import {
@@ -38,7 +39,14 @@ const SUGGESTIONS = [
  * Keeps guest-chat logic, chips settle gate, and signed-in / trial-locked
  * states. Visual chrome only: no Mac traffic lights, no wallpaper.
  */
-export function SlyTutorWindow({ isSignedIn }: { isSignedIn: boolean }) {
+export function SlyTutorWindow({
+  isSignedIn,
+  signedInCopy,
+}: {
+  isSignedIn: boolean;
+  /** v4 /sly only. The old homepage passes none and keeps today's copy. */
+  signedInCopy?: SlyTutorSignedInCopy;
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const [inView, setInView] = useState(false);
@@ -96,6 +104,11 @@ export function SlyTutorWindow({ isSignedIn }: { isSignedIn: boolean }) {
   }, [inView, isSignedIn]);
 
   const composerLocked = locked || unavailable;
+  const signedInTitle = signedInCopy?.title ?? "Launching soon!";
+  const signedInBody =
+    signedInCopy?.body ?? "Open your course to keep studying.";
+  const signedInHref = signedInCopy?.href ?? `/courses/${PMQ_SLUG}`;
+  const signedInButton = signedInCopy?.button ?? "Open your course";
   const freeQuestionLabel = (n: number) =>
     `${n} free question${n === 1 ? "" : "s"}`;
   const statusLabel = isSignedIn
@@ -153,14 +166,14 @@ export function SlyTutorWindow({ isSignedIn }: { isSignedIn: boolean }) {
                     {isSignedIn || unavailable ? (
                       <p className="m-0 font-body text-[15px] font-semibold tracking-[-0.02em] text-ink">
                         {isSignedIn
-                          ? "Launching soon!"
+                          ? signedInTitle
                           : "Sly’s free trial is taking a short break"}
                       </p>
                     ) : null}
                     {isSignedIn || unavailable ? (
                       <p className="m-0 mt-1.5 text-[13px] leading-relaxed text-ink/65 text-pretty">
                         {isSignedIn
-                          ? "Open your course to keep studying."
+                          ? signedInBody
                           : "Create a free account to keep learning in the meantime."}
                       </p>
                     ) : (
@@ -268,18 +281,30 @@ export function SlyTutorWindow({ isSignedIn }: { isSignedIn: boolean }) {
 
         <div className="relative z-10 shrink-0 px-3 pb-3 pt-1 sm:px-4 sm:pb-4">
           {isSignedIn ? (
-            <div className={`${showcase.composerCard} flex items-center justify-between gap-3 p-3.5`}>
-              <p className="m-0 shrink-0 text-[14px] font-medium leading-snug text-ink">
-                You&apos;re signed in
-              </p>
-              <Link
-                href={`/courses/${PMQ_SLUG}`}
-                className={`${stampCtaPrimaryCompact} shrink-0`}
-              >
-                Open your course
-                <CtaArrow />
-              </Link>
-            </div>
+            signedInCopy ? (
+              <div className={`${showcase.composerCard} flex items-center justify-end gap-3 p-3.5`}>
+                <Link
+                  href={signedInCopy.href}
+                  className={`${stampCtaPrimaryCompact} shrink-0`}
+                >
+                  {signedInCopy.button}
+                  <CtaArrow />
+                </Link>
+              </div>
+            ) : (
+              <div className={`${showcase.composerCard} flex items-center justify-between gap-3 p-3.5`}>
+                <p className="m-0 shrink-0 text-[14px] font-medium leading-snug text-ink">
+                  You&apos;re signed in
+                </p>
+                <Link
+                  href={signedInHref}
+                  className={`${stampCtaPrimaryCompact} shrink-0`}
+                >
+                  {signedInButton}
+                  <CtaArrow />
+                </Link>
+              </div>
+            )
           ) : composerLocked ? (
             unavailable ? (
               <div className={`${showcase.composerCard} p-4`}>

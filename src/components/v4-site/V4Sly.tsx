@@ -3,6 +3,10 @@ import { SlyTutorWindow } from "@/components/SlyTutorWindow";
 import { V4SiteFrame } from "@/components/v4-site/V4SiteFrame";
 import { v4SiteLinks } from "@/components/v4-site/links";
 import { slyDemoCard, type SlyDemoCard } from "@/lib/v4/sly-demo-card";
+import {
+  slyPagePrimaryButton,
+  V4_SLY_SIGNED_IN_WINDOW,
+} from "@/lib/v4/sly-page-cta";
 
 const pad = "px-[clamp(20px,5vw,80px)]";
 
@@ -52,6 +56,7 @@ function DemoQuestion({ card }: { card: SlyDemoCard }) {
 
 export function V4Sly({ isSignedIn }: { isSignedIn: boolean }) {
   const card = slyDemoCard();
+  const primary = slyPagePrimaryButton(isSignedIn);
 
   return (
     <V4SiteFrame>
@@ -73,10 +78,10 @@ export function V4Sly({ isSignedIn }: { isSignedIn: boolean }) {
           </p>
           <div className="flex flex-wrap gap-3.5">
             <Link
-              href="#chat"
+              href={primary.href}
               className={`v4-site-tap inline-flex min-h-11 items-center rounded-[14px] bg-[color:var(--v4-action)] px-7 py-[18px] text-[17px] font-semibold text-white no-underline ${focusRing}`}
             >
-              Ask 3 questions free
+              {primary.label}
             </Link>
             <Link
               href={v4SiteLinks.pricing}
@@ -98,7 +103,10 @@ export function V4Sly({ isSignedIn }: { isSignedIn: boolean }) {
           />
           <SlyFox className="pointer-events-none absolute right-4 top-0 z-20 w-[88px] sm:right-[30px] sm:top-[-10px] sm:w-[110px]" />
           <div className="relative z-10 mx-auto mt-[72px] flex max-w-[440px] flex-col gap-4 sm:ml-[30px]">
-            <SlyTutorWindow isSignedIn={isSignedIn} />
+            <SlyTutorWindow
+              isSignedIn={isSignedIn}
+              signedInCopy={isSignedIn ? V4_SLY_SIGNED_IN_WINDOW : undefined}
+            />
             {card ? <DemoQuestion card={card} /> : null}
           </div>
         </div>
