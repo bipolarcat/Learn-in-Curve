@@ -386,7 +386,7 @@ export function FreeMockExamClient({
             this check.
           </p>
 
-          <div className="mt-6 overflow-x-auto">
+          <div className="mt-6 max-w-full overflow-x-auto">
             <table className="w-full min-w-[20rem] border-collapse font-body text-[13.5px]">
               <thead>
                 <tr className="border-b border-ink/10 text-left text-ink/55">

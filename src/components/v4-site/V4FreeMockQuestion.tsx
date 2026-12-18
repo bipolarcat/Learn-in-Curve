@@ -64,7 +64,7 @@ export function V4FreeMockQuestion({
       <V4InkStar
         filled
         motion={false}
-        className="absolute -right-[22px] -top-[26px] w-[52px]"
+        className="pointer-events-none absolute right-2 top-2 w-11 min-[480px]:-right-[22px] min-[480px]:-top-[26px] min-[480px]:w-[52px]"
       />
       <div className="mb-[18px] flex flex-wrap items-center justify-between gap-3">
         <span className="text-[14px] font-semibold text-[color:var(--v4-green)]">

@@ -25,8 +25,8 @@ export function V4Courses({ courses, isSignedIn }: V4CoursesProps) {
   return (
     <V4SiteFrame>
       <section className={`relative mx-auto max-w-[1280px] pb-10 pt-12 ${pad}`}>
-        <V4PeachCircle className="absolute right-[clamp(20px,5vw,80px)] top-2.5 size-[200px]" />
-        <div className="relative flex max-w-[720px] flex-col gap-4">
+        <V4PeachCircle className="pointer-events-none absolute right-0 top-6 size-20 lg:right-[clamp(20px,5vw,80px)] lg:top-2.5 lg:size-[200px]" />
+        <div className="relative z-10 flex max-w-[720px] flex-col gap-4 pr-28 lg:pr-0">
           <span className="text-[13px] font-bold tracking-[0.14em] text-[color:var(--v4-green)]">
             COURSES
           </span>

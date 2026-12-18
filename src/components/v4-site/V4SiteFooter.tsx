@@ -24,6 +24,7 @@ const columns: {
   {
     label: "Courses",
     links: [
+      { href: v4SiteLinks.courses, label: "All Courses" },
       { href: v4SiteLinks.pmq, label: "PMQ in 5 Days" },
       { href: v4SiteLinks.pfq, label: "PFQ in 2 Days" },
       { href: v4SiteLinks.pricing, label: "Plans" },
@@ -32,9 +33,20 @@ const columns: {
   {
     label: "Free",
     links: [
+      { href: v4SiteLinks.mockMe, label: "Mock Me" },
       { href: v4SiteLinks.pmqMock, label: "PMQ mock" },
       { href: v4SiteLinks.pfqMock, label: "PFQ mock" },
-      { href: v4SiteLinks.library, label: "Library" },
+      { href: v4SiteLinks.pmpMock, label: "Free PMP readiness check" },
+    ],
+  },
+  {
+    label: "Library",
+    links: [
+      { href: v4SiteLinks.library, label: "The Library" },
+      { href: v4SiteLinks.libraryHowHard, label: "How hard is the APM PMQ?" },
+      { href: v4SiteLinks.libraryPassMark, label: "APM PMQ pass mark" },
+      { href: v4SiteLinks.libraryExamFormat, label: "APM PMQ exam format" },
+      { href: v4SiteLinks.libraryVsPfq, label: "APM PMQ vs PFQ" },
     ],
   },
   {

@@ -69,12 +69,12 @@ export function V4FreeMockPage({
       </section>
 
       <section className={`relative mx-auto max-w-[1280px] pb-20 ${pad}`}>
-        <V4PeachCircle className="absolute left-[clamp(0px,2vw,40px)] top-[60px] size-[260px]" />
+        <V4PeachCircle className="pointer-events-none absolute left-3 top-[60px] size-[200px] sm:left-[clamp(0px,2vw,40px)] sm:size-[260px]" />
         <V4ForestSquare
           radiusClass="rounded-[44px]"
-          className="absolute bottom-10 right-[clamp(0px,2vw,40px)] size-[220px]"
+          className="pointer-events-none absolute bottom-10 right-6 size-[160px] sm:right-[clamp(16px,2vw,40px)] sm:size-[220px]"
         />
-        <div className="relative z-10 mx-auto max-w-[860px]">{children}</div>
+        <div className="relative z-10 mx-auto min-w-0 max-w-[860px] max-[479px]:overflow-x-clip">{children}</div>
       </section>
 
       <section className={`mx-auto flex max-w-[1280px] flex-wrap gap-5 pb-24 ${pad}`}>

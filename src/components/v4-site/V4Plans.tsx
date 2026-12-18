@@ -383,9 +383,9 @@ export function V4Plans(props: V4PlansProps) {
   return (
     <V4SiteFrame>
       <section className={`relative mx-auto max-w-[1280px] pb-10 pt-12 ${pad}`}>
-        <V4PeachCircle className="absolute right-[clamp(20px,5vw,80px)] top-5 size-[200px]" />
-        <V4InkStar motion={false} className="absolute right-[230px] top-[30px] hidden w-[46px] lg:block" />
-        <div className="relative flex max-w-[720px] flex-col gap-[18px]">
+        <V4PeachCircle className="pointer-events-none absolute right-0 top-8 size-20 lg:right-[clamp(20px,5vw,80px)] lg:top-5 lg:size-[200px]" />
+        <V4InkStar motion={false} className="pointer-events-none absolute right-[230px] top-[30px] hidden w-[46px] lg:block" />
+        <div className="relative z-10 flex max-w-[720px] flex-col gap-[18px] pr-28 lg:pr-0">
           <div className="flex flex-wrap gap-2">
             <ExamChip
               href={v4SiteLinks.pmq}
