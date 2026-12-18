@@ -21,6 +21,7 @@ import {
 } from "@/lib/v4/active-course";
 import type { V4ShellLearner } from "@/lib/v4/shell-data";
 import { writeSidebarCollapsed } from "@/lib/v4/sidebar-pref";
+import { v4PrefetchHrefOnTabChange } from "@/lib/v4/tab-prefetch";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -52,11 +53,24 @@ function ShellBody({
     setCollapsed(sidebarCollapsed);
   }, [sidebarCollapsed]);
 
+  const pathnameRef = useRef<string | null>(null);
+
   useEffect(() => {
     for (const item of V4_NAV_ITEMS) {
       router.prefetch(item.href);
     }
   }, [router]);
+
+  // The tab you hard-load is already on screen, so that prefetch does not
+  // fetch it. Prefetch the tab just left once the path changes. Same rule
+  // for every tab. One href per change, and nothing while the tab stays put.
+  useEffect(() => {
+    const previous = pathnameRef.current;
+    const next = pathname ?? null;
+    pathnameRef.current = next;
+    const href = v4PrefetchHrefOnTabChange(previous, next);
+    if (href) router.prefetch(href);
+  }, [pathname, router]);
 
   const toggleSidebar = useCallback(() => {
     const next = !collapsedRef.current;

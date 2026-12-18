@@ -12,6 +12,7 @@ import {
   sidebarCookieValue,
 } from "../src/lib/v4/sidebar-pref.ts";
 import { PFQ_SLUG } from "../src/lib/pfq/constants.ts";
+import { v4PrefetchHrefOnTabChange } from "../src/lib/v4/tab-prefetch.ts";
 
 test("sidebar cookie remembers collapsed", () => {
   assert.equal(parseSidebarCollapsed(undefined), false);
@@ -92,6 +93,51 @@ test("composer chips use short plan labels", () => {
   assert.deepEqual(
     later.map((chip) => chip.label),
     ["Mock in 8 days"],
+  );
+});
+
+test("leaving a v4 tab prefetches that tab once", () => {
+  assert.equal(
+    v4PrefetchHrefOnTabChange(null, "/dashboard/practice"),
+    null,
+  );
+  assert.equal(
+    v4PrefetchHrefOnTabChange("/dashboard/practice", "/dashboard/course"),
+    "/dashboard/practice",
+  );
+  assert.equal(
+    v4PrefetchHrefOnTabChange("/dashboard/you", "/dashboard/practice"),
+    "/dashboard/you",
+  );
+  assert.equal(
+    v4PrefetchHrefOnTabChange("/dashboard/sly", "/dashboard"),
+    "/dashboard/sly",
+  );
+  assert.equal(
+    v4PrefetchHrefOnTabChange(
+      "/courses/pmq-in-5-days/lo/3",
+      "/dashboard/practice",
+    ),
+    "/dashboard/course",
+  );
+  assert.equal(
+    v4PrefetchHrefOnTabChange(
+      "/dashboard/course",
+      "/courses/pfq-in-2-days/learn/1",
+    ),
+    null,
+  );
+  assert.equal(
+    v4PrefetchHrefOnTabChange("/dashboard/pocket", "/dashboard"),
+    null,
+  );
+  assert.equal(
+    v4PrefetchHrefOnTabChange("/dashboard/you/edit", "/dashboard/you"),
+    null,
+  );
+  assert.equal(
+    v4PrefetchHrefOnTabChange("/dashboard/practice", "/pricing"),
+    null,
   );
 });
 
