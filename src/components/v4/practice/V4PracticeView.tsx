@@ -1,8 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { DeckRetryCard, type DeckQuestion } from "@/components/v4/practice/DeckRetryCard";
+import {
+  advanceDeckQueue,
+  deckCardKey,
+  deckDueLine,
+  moreInThisSession,
+} from "@/lib/v4/deck-session";
 import type { PracticeMockRow } from "@/lib/v4/practice-model";
 import {
   v4BtnSecondary,
@@ -29,7 +35,15 @@ export function V4PracticeView({
   mocks: PracticeMockRow[];
 }) {
   const [queue, setQueue] = useState(questions);
+  const [moveFocus, setMoveFocus] = useState(false);
+  const statusRef = useRef<HTMLParagraphElement>(null);
   const current = queue[0] ?? null;
+  const more = moreInThisSession(queue.length);
+
+  useEffect(() => {
+    if (!moveFocus || current) return;
+    statusRef.current?.focus();
+  }, [moveFocus, current]);
 
   return (
     <div className={v4Page}>
@@ -42,10 +56,8 @@ export function V4PracticeView({
         <h2 className="font-[family-name:var(--v4-font-display)] text-lg font-extrabold">
           Mistakes deck
         </h2>
-        <p className={`${v4Muted} mt-1`}>
-          {dueCount === 0
-            ? "Nothing due. Missed quiz and mock questions land here."
-            : `${dueCount} due now.`}
+        <p ref={statusRef} tabIndex={-1} className={`${v4Muted} mt-1 outline-none`}>
+          {deckDueLine({ queueLength: queue.length, dueCount })}
         </p>
         {starterCapped && starterLockHref ? (
           <p className={`${v4Muted} mt-2`}>
@@ -59,9 +71,12 @@ export function V4PracticeView({
         {current ? (
           <div className="mt-4">
             <DeckRetryCard
+              key={deckCardKey(current)}
               question={current}
+              takeFocus={moveFocus}
               onDone={() => {
-                setQueue((q) => q.slice(1));
+                setMoveFocus(true);
+                setQueue((q) => advanceDeckQueue(q));
               }}
             />
           </div>
@@ -91,8 +106,8 @@ export function V4PracticeView({
         </ul>
       </section>
 
-      {queue.length > 1 ? (
-        <p className={`${v4Muted} mt-3`}>{queue.length - 1} more in this session</p>
+      {more != null ? (
+        <p className={`${v4Muted} mt-3`}>{more} more in this session</p>
       ) : null}
 
       <Link href="/dashboard" className={`${v4BtnSecondary} mt-6`}>

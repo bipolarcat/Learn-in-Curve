@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InlineDropdownResponseFields } from "@/components/pmq/QuestionResponseFields";
 import { V4AnswerFeedback } from "@/components/v4/V4AnswerFeedback";
 import type { DeckQuestion } from "@/lib/v4/deck-retry";
@@ -14,10 +14,14 @@ export type { DeckQuestion };
 export function DeckRetryCard({
   question,
   onDone,
+  takeFocus = false,
 }: {
   question: DeckQuestion;
   onDone: (cleared: boolean) => void;
+  /** After Next, move focus onto this question so it is not left on a removed button. */
+  takeFocus?: boolean;
 }) {
+  const questionRef = useRef<HTMLDivElement>(null);
   const [choice, setChoice] = useState("");
   const [gapValues, setGapValues] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
@@ -30,6 +34,11 @@ export function DeckRetryCard({
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const lock = useRef(false);
+
+  useEffect(() => {
+    if (!takeFocus) return;
+    questionRef.current?.focus();
+  }, [takeFocus]);
 
   const selectQuestion =
     question.questionType === "select_from_list" ? question : null;
@@ -77,7 +86,7 @@ export function DeckRetryCard({
   }
 
   return (
-    <div className={v4Card}>
+    <div ref={questionRef} tabIndex={-1} className={`${v4Card} outline-none`}>
       {selectQuestion ? (
         <InlineDropdownResponseFields
           prompt={selectQuestion.prompt}
