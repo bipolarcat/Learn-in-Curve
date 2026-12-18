@@ -21,6 +21,11 @@ import {
   recallAttemptToAnswer,
 } from "../src/lib/sly/mastery-job.ts";
 import {
+  createOutOfScopeStripper,
+  splitOutOfScope,
+  SLY_OUT_OF_SCOPE_MARK,
+} from "../src/lib/sly/out-of-scope.ts";
+import {
   coachReplyDelivery,
   createCoachReplyBuffer,
   loadBankQuestionForCard,
@@ -272,8 +277,8 @@ test("context pack carries only LIC content for the LO in hand", () => {
   assert.equal(pack.loNumber, 1);
 });
 
-test("coach prompt has 8 coaching rules and a separate grounding rule", () => {
-  assert.equal(SLY_COACHING_RULES.length, 8);
+test("coach prompt answers a direct question before a plan", () => {
+  assert.equal(SLY_COACHING_RULES.length, 10);
   const pack = buildContextPack({
     lo: {
       loNumber: 1,
@@ -294,6 +299,64 @@ test("coach prompt has 8 coaching rules and a separate grounding rule", () => {
   }
   assert.match(prompt, /Grounding rule:/);
   assert.ok(prompt.includes(SLY_GROUNDING_RULE));
+  assert.match(prompt, /one to three sentences/);
+  assert.match(prompt, /no letter after the number/);
+  assert.match(prompt, /When the LO is 12, write LO 12/);
+  assert.equal(prompt.includes("for example LO 5"), false);
+  assert.match(prompt, /bank question only/);
+  assert.match(prompt, /It is easy to think that because/);
+  assert.match(prompt, /right\?, isn't it\?, don't they\?/);
+  assert.match(prompt, /plain statement/);
+  assert.match(prompt, /what is true instead/);
+  assert.match(prompt, /include a hint/);
+  assert.match(prompt, /question in hand and the learner asks for its answer/);
+  assert.match(prompt, /answer-first rule does not apply/);
+  assert.match(prompt, /never states, lists or paraphrases/);
+  assert.match(
+    prompt,
+    /Never say what one of the options says or describes/,
+  );
+  assert.match(prompt, /Do not repeat a definition from this LO/);
+  assert.match(prompt, /Give it a try is not a hint/);
+  assert.match(prompt, /If the question has no letters, name one wrong choice by its words/);
+  assert.match(prompt, /A picnic might be rained off/);
+  assert.match(
+    prompt,
+    /A fails because leaving the weather unchecked does nothing about the rain/,
+  );
+  assert.match(prompt, /That sentence is the whole hint/);
+  assert.match(prompt, /do not confirm or deny that letter/);
+  assert.match(prompt, /Never say pack, context or instructions/);
+  assert.match(prompt, /this LO does not cover it/);
+  assert.match(
+    prompt,
+    /Learn in Curve is independent and not endorsed by APM only when the learner asks about support, endorsement or approval/,
+  );
+  assert.match(
+    prompt,
+    /can't quote the APM Body of Knowledge or give page numbers/,
+  );
+  assert.match(prompt, /Give no definition/);
+  assert.match(prompt, /offers a question/);
+  assert.doesNotMatch(prompt, /Follow that with the idea/);
+  assert.match(
+    prompt,
+    /Legal, financial and career advice is off-syllabus even when the topic sounds close to this LO/,
+  );
+  assert.match(prompt, /Do not add the independence sentence/);
+  assert.match(prompt, /Do not use that sentence for a quote or a page number/);
+  assert.doesNotMatch(prompt, /point at the LO/);
+  assert.match(
+    prompt,
+    /I can't help with that one, but I can help you with LO 1, Life cycles/,
+  );
+  assert.match(prompt, /\[\[OFF\]\]/);
+  assert.match(prompt, /No plan and no card/);
+  assert.equal(prompt.includes("Speak first with a short plan"), false);
+  assert.equal(
+    prompt.includes("The learner attempts before you give any answer."),
+    false,
+  );
   assert.match(prompt, /Life cycles/);
   assert.doesNotMatch(prompt, /ZXQ-LO2-ONLY/);
 });
@@ -613,6 +676,31 @@ test("a question card at the start, middle, end, or in a json fence is rendered,
   assert.doesNotMatch(inFence.live, /question_id/);
   assert.doesNotMatch(inFence.live, /```/);
   assert.equal(parseQuestionCards(fenced.join("")).length, 1);
+});
+
+test("a decline mark is removed before a following card is delivered", async () => {
+  const modelText = `${SLY_OUT_OF_SCOPE_MARK} Look at LO 4. ${CARD_JSON}`;
+  const unmarked = splitOutOfScope(modelText);
+  assert.equal(unmarked.outOfScope, true);
+  assert.equal(unmarked.text.includes(SLY_OUT_OF_SCOPE_MARK), false);
+
+  const stripper = createOutOfScopeStripper();
+  const buffer = createCoachReplyBuffer();
+  const visible = visibleCoachChunk(true, buffer, stripper.push(modelText));
+  const streamed = visible ?? "";
+  const delivery = await coachReplyDelivery({
+    modelText: unmarked.text,
+    streamedProse: streamed,
+    courseId: COURSE,
+    loNumber: 1,
+    loadQuestion: async () => CARD_BANK,
+  });
+  const live = streamed + delivery.events.map((event) => event.text).join("");
+  assert.equal(live, delivery.saved);
+  assert.match(delivery.saved, /Look at LO 4/);
+  assert.equal(delivery.saved.includes(SLY_OUT_OF_SCOPE_MARK), false);
+  assert.equal(delivery.saved.includes("question_id"), false);
+  assert.ok(delivery.events.some((event) => event.type === "card"));
 });
 
 test("an unknown question id drops the card and keeps the prose", async () => {

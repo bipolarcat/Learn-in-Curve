@@ -1,7 +1,7 @@
-# Reference codebase — has its own separate git repo, don't track it here
+# Reference codebase - has its own separate git repo, don't track it here
 PMQ in 5 days/
 
-# Discard pile — never part of the real project
+# Discard pile - never part of the real project
 JUNK/
 
 # Node / build
@@ -11,7 +11,7 @@ out/
 dist/
 build/
 
-# Env / secrets — never commit these
+# Env / secrets - never commit these
 .env
 .env.local
 .env*.local
@@ -20,7 +20,7 @@ build/
 .DS_Store
 Thumbs.db
 
-# Debug/build artifacts — not meaningful to keep in history
+# Debug/build artifacts - not meaningful to keep in history
 .cursor/debug-*.log
 .cursor/checkpoint.log
 tsconfig.tsbuildinfo
@@ -30,7 +30,7 @@ playwright-report/
 # Caption extraction/transcription scratch files (drafts and QA stay tracked)
 scripts/captions/.tmp/
 
-# Per-developer local overrides (per .cursor/skills/impeccable's own docs —
+# Per-developer local overrides (per .cursor/skills/impeccable's own docs:
 # this file is meant to be gitignored, .gitignore just never caught up)
 .impeccable/config.local.json
 *.mp4
@@ -40,7 +40,7 @@ node_modules/
 
 .vercel
 
-# Wispr Flow dictation DB — temporary local copy for voice-guide analysis only.
+# Wispr Flow dictation DB - temporary local copy for voice-guide analysis only.
 # ~2GB, contains personal dictation history. Never commit. Delete after use.
 _wispr/
 *.sqlite
@@ -59,6 +59,9 @@ scripts/pfq/trap-backfill-report.json
 
 # Claude/Cowork session scratch (previews, one-off checks). Never deploy-blocking.
 Claude outputs/
+
+# LIC-250: npm run test:sly writes replies here. Never commit.
+sly-accuracy-replies.json
 
 # IndexNow ping state + background log (LIC-202). Local only.
 .indexnow-state.json

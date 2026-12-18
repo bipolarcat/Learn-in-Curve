@@ -10,6 +10,7 @@
     "indexnow": "node scripts/indexnow-ping.mjs",
     "lint": "next lint",
     "test:unit": "node --experimental-strip-types --import ./tests/register-alias.mjs --test tests/*.test.mjs",
+    "test:sly": "node --experimental-strip-types --import ./tests/register-alias.mjs scripts/test-sly.mjs",
     "test:a11y": "playwright test tests/a11y-regressions.spec.ts",
     "prepare": "node scripts/install-git-hooks.mjs",
     "version:bump": "node scripts/bump-version.mjs",

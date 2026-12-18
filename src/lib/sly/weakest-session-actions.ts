@@ -18,6 +18,7 @@ import {
   bandLabel,
   buildSessionPlan,
   comebackLine,
+  freshCheckCounts,
   orderWeakLos,
   priorMissCount,
   sessionFeedback,
@@ -646,6 +647,15 @@ function courseFromId(courseId: string): CourseKind {
   return courseId === PFQ_COURSE_ID ? "pfq" : "pmq";
 }
 
+function sessionFacts(session: SessionRow) {
+  return {
+    course: courseFromId(session.course_id),
+    loNumber: session.lo_number,
+    bandKey: asBand(session.band_before),
+    startedAt: session.started_at,
+  };
+}
+
 async function summaryView(
   opened: Extract<Gate, { ok: true }>,
   session: SessionRow,
@@ -667,6 +677,7 @@ async function summaryView(
   const bandBefore = bandLabel(asBand(session.band_before));
   const scoreAfter = data ? asScore(data.score) : scoreBefore;
   const bandAfter = data ? asBand(data.band) : asBand(session.band_before);
+  const fresh = freshCheckCounts(answers);
   const { error } = await opened.supabase
     .from("sly_sessions")
     .update({
@@ -691,6 +702,10 @@ async function summaryView(
     loHref: v4LoHref(course, loNumber, 0),
     status,
     timedOut,
+    checkCorrect: fresh.correct,
+    checkTotal: fresh.total,
+    creditsUsed: 0,
+    ...sessionFacts(session),
   };
 }
 
@@ -701,6 +716,7 @@ async function present(
   if (session.status === "completed" || session.status === "left_early") {
     const course = courseFromId(session.course_id);
     const answers = await loadAnswers(opened.supabase, session.id);
+    const fresh = freshCheckCounts(answers);
     return {
       ok: true,
       sessionId: session.id,
@@ -717,6 +733,10 @@ async function present(
       loHref: v4LoHref(course, session.lo_number, 0),
       status: session.status,
       timedOut: false,
+      checkCorrect: fresh.correct,
+      checkTotal: fresh.total,
+      creditsUsed: 0,
+      ...sessionFacts(session),
     };
   }
 
@@ -745,6 +765,7 @@ async function present(
       bandLabel: bandLabel(asBand(session.band_before)),
       outline: sessionOutline(plan),
       endsAt: endsAt(session.started_at),
+      ...sessionFacts(session),
     };
   }
 
@@ -808,6 +829,7 @@ async function present(
     hint: step === "retry" && !feedback ? sessionHint(card.explanation) : null,
     endsAt: endsAt(session.started_at),
     feedback,
+    ...sessionFacts(session),
   };
 }
 

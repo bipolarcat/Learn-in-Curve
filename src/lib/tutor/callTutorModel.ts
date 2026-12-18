@@ -1,4 +1,4 @@
-import { DEFAULT_TUTOR_MODEL } from "./constants";
+import { DEFAULT_TUTOR_MODEL } from "@/lib/tutor/constants";
 import type { TutorChatMessage, TutorModelResult } from "./types";
 
 type GeminiPart = { text?: string; thought?: boolean };
@@ -76,13 +76,93 @@ function buildRequestBody(
  * same boundary real markdown emphasis requires), so "3 * 4" or a stray
  * multiplication sign is left untouched. Doubles stripped before singles so
  * "**bold**" doesn't get mangled into leftover single asterisks.
+ * Question-card JSON, including a json fence, is left as written. A key
+ * such as question_id must survive when another underscore sits in the reply.
  */
-function stripEmphasisMarkers(text: string): string {
+export function stripEmphasisMarkers(text: string): string {
+  const spans = cardSpans(text);
+  if (spans.length === 0) return stripEmphasis(text);
+  let out = "";
+  let cursor = 0;
+  for (const span of spans) {
+    out += stripEmphasis(text.slice(cursor, span.start));
+    out += text.slice(span.start, span.end);
+    cursor = span.end;
+  }
+  out += stripEmphasis(text.slice(cursor));
+  return out;
+}
+
+function stripEmphasis(text: string): string {
   return text
     .replace(/\*\*(\S(?:[\s\S]*?\S)?)\*\*/g, "$1")
     .replace(/__(\S(?:[\s\S]*?\S)?)__/g, "$1")
     .replace(/(?<!\*)\*(\S(?:[\s\S]*?\S)?)\*(?!\*)/g, "$1")
     .replace(/(?<!_)_(\S(?:[\s\S]*?\S)?)_(?!_)/g, "$1");
+}
+
+function cardSpans(text: string): { start: number; end: number }[] {
+  const spans: { start: number; end: number }[] = [];
+  let i = 0;
+  while (i < text.length) {
+    if (text.startsWith("```", i)) {
+      const close = text.indexOf("```", i + 3);
+      const end = close === -1 ? text.length : close + 3;
+      const body = text.slice(i, end);
+      if (body.includes('"question_id"') || body.includes('"card"')) {
+        spans.push({ start: i, end });
+        i = end;
+        continue;
+      }
+      i += 3;
+      continue;
+    }
+    if (text[i] === "{") {
+      const end = jsonObjectEnd(text, i);
+      if (end != null) {
+        const body = text.slice(i, end);
+        if (body.includes('"question_id"') || /"card"\s*:/.test(body)) {
+          spans.push({ start: i, end });
+          i = end;
+          continue;
+        }
+      }
+    }
+    i += 1;
+  }
+  return spans;
+}
+
+function jsonObjectEnd(text: string, start: number): number | null {
+  if (text[start] !== "{") return null;
+  let depth = 0;
+  let escape = false;
+  let inString = false;
+  for (let i = start; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inString) {
+      if (escape) {
+        escape = false;
+        continue;
+      }
+      if (ch === "\\") {
+        escape = true;
+        continue;
+      }
+      if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      continue;
+    }
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) return i + 1;
+    }
+  }
+  return null;
 }
 
 /** Visible reply text only - skip Gemini "thought" parts when present. */
@@ -139,9 +219,14 @@ function consumeSseEvents(
  * Single vendor-specific implementation - all Gemini code lives here (§3, §8).
  * Blocking helper kept for course-completion summary and stream fallback.
  */
+export type TutorModelCallOptions = {
+  maxOutputTokens?: number;
+};
+
 export async function callTutorModel(
   systemPrompt: string,
   messages: TutorChatMessage[],
+  options?: TutorModelCallOptions,
 ): Promise<TutorModelResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -154,7 +239,11 @@ export async function callTutorModel(
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(buildRequestBody(systemPrompt, messages)),
+    body: JSON.stringify(
+      buildRequestBody(systemPrompt, messages, {
+        maxOutputTokens: options?.maxOutputTokens,
+      }),
+    ),
   });
 
   const data = (await response.json()) as GeminiResponse;
@@ -238,6 +327,7 @@ export async function callTutorModelJson(
 export async function* streamTutorModel(
   systemPrompt: string,
   messages: TutorChatMessage[],
+  options?: TutorModelCallOptions,
 ): AsyncGenerator<TutorStreamEvent> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -276,7 +366,11 @@ export async function* streamTutorModel(
         "Content-Type": "application/json",
         Accept: "text/event-stream",
       },
-      body: JSON.stringify(buildRequestBody(systemPrompt, messages)),
+      body: JSON.stringify(
+        buildRequestBody(systemPrompt, messages, {
+          maxOutputTokens: options?.maxOutputTokens,
+        }),
+      ),
     });
 
     if (!response.ok) {
@@ -335,7 +429,7 @@ export async function* streamTutorModel(
       );
     }
 
-    const result = await callTutorModel(systemPrompt, messages);
+    const result = await callTutorModel(systemPrompt, messages, options);
     yield { type: "chunk", text: result.content };
     yield { type: "done", result };
     return;

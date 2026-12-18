@@ -24,9 +24,20 @@ import { streamTutorModel } from "@/lib/tutor/callTutorModel";
 import { buildSystemPrompt } from "@/lib/tutor/buildSystemPrompt";
 import {
   COURSE_COMPLETION_LO,
+  DEFAULT_TUTOR_MODEL,
   FREE_TIER_MESSAGE_CAP,
   TUTOR_CONTEXT_MESSAGE_LIMIT,
 } from "@/lib/tutor/constants";
+import {
+  countRecentUserMessages,
+  slyTurnGuard,
+} from "@/lib/sly/call-guards";
+import { SLY_MAX_OUTPUT_TOKENS } from "@/lib/sly/cost-config";
+import {
+  createOutOfScopeStripper,
+  splitOutOfScope,
+} from "@/lib/sly/out-of-scope";
+import { recordSlyCallCost } from "@/lib/sly/record-call-cost";
 import { loadLoContent } from "@/lib/tutor/loadLoContent";
 import { summarizeFairUsage } from "@/lib/tutor/fair-usage";
 import {
@@ -348,33 +359,57 @@ export async function POST(request: Request) {
           let fullContent = "";
           let streamedProse = "";
           let rawModel = "";
+          let outOfScope = false;
+          let skippedModel = false;
           const coachBuffer = coachActive ? createCoachReplyBuffer() : null;
+          const guard = coachActive
+            ? slyTurnGuard({
+                recentUserMessages: countRecentUserMessages(history, Date.now()),
+                systemPrompt,
+                messages: conversationHistory,
+              })
+            : { ok: true as const, messages: conversationHistory };
 
-          for await (const event of streamTutorModel(
-            systemPrompt,
-            conversationHistory,
-          )) {
-            if (event.type === "chunk") {
-              rawModel += event.text;
-              const text = visibleCoachChunk(
-                coachActive,
-                coachBuffer,
-                event.text,
-              );
-              if (text) {
-                streamedProse += text;
-                send({ type: "chunk", text });
+          if (!guard.ok) {
+            skippedModel = true;
+            fullContent = guard.reply;
+            streamedProse = guard.reply;
+            send({ type: "chunk", text: guard.reply });
+          } else {
+            const mark = coachActive ? createOutOfScopeStripper() : null;
+            for await (const event of streamTutorModel(
+              systemPrompt,
+              guard.messages,
+              coachActive
+                ? { maxOutputTokens: SLY_MAX_OUTPUT_TOKENS }
+                : undefined,
+            )) {
+              if (event.type === "chunk") {
+                rawModel += event.text;
+                const unmarked = mark ? mark.push(event.text) : event.text;
+                const text = visibleCoachChunk(
+                  coachActive,
+                  coachBuffer,
+                  unmarked,
+                );
+                if (text) {
+                  streamedProse += text;
+                  send({ type: "chunk", text });
+                }
+              } else {
+                fullContent = event.result.content;
+                inputTokens = event.result.inputTokens;
+                outputTokens = event.result.outputTokens;
               }
-            } else {
-              fullContent = event.result.content;
-              inputTokens = event.result.inputTokens;
-              outputTokens = event.result.outputTokens;
             }
+            if (mark?.outOfScope) outOfScope = true;
           }
 
           // Cut a question card out wherever it sits, then stream and save
           // the prose plus the rendered question. Never the raw JSON.
-          if (coachActive) {
+          // Why-wrong guard runs on the raw reply, then the off-scope mark
+          // is stripped before the card is delivered.
+          if (coachActive && !skippedModel) {
             const rawReply = fullContent.trim() ? fullContent : rawModel;
             const modelText = guardWhyWrongModelText(
               rawReply,
@@ -386,6 +421,8 @@ export async function POST(request: Request) {
                   }
                 : null,
             );
+            const unmarked = splitOutOfScope(modelText);
+            if (unmarked.outOfScope) outOfScope = true;
             const cardLo =
               pageHelp?.task === "why_wrong"
                 ? pageHelp.loNumber
@@ -396,7 +433,7 @@ export async function POST(request: Request) {
                 : courseId;
             try {
               const delivery = await coachReplyDelivery({
-                modelText,
+                modelText: unmarked.text,
                 streamedProse,
                 courseId,
                 loNumber: cardLo,
@@ -416,6 +453,14 @@ export async function POST(request: Request) {
               console.error("sly question card:", err);
               fullContent = QUESTION_CARD_FALLBACK;
               send({ type: "chunk", text: fullContent });
+            }
+            if (inputTokens > 0 || outputTokens > 0) {
+              await recordSlyCallCost({
+                userId: user.id,
+                model: process.env.GEMINI_MODEL ?? DEFAULT_TUTOR_MODEL,
+                inputTokens,
+                outputTokens,
+              });
             }
           }
 
@@ -473,6 +518,8 @@ export async function POST(request: Request) {
             capReason: newCap.capReason,
             fairUsage: hasEntitlement ? updatedFairUsage : null,
             locked: newCap.locked,
+            outOfScope: coachActive && outOfScope,
+            loNumber: coachActive ? coachLoNumber : loNumber,
           });
         } catch (err) {
           const message =
