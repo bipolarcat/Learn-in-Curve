@@ -5,7 +5,7 @@ import { v4SiteLinks } from "@/components/v4-site/links";
 import { slyDemoCard, type SlyDemoCard } from "@/lib/v4/sly-demo-card";
 import {
   slyPagePrimaryButton,
-  V4_SLY_SIGNED_IN_WINDOW,
+  slySignedInWindowCopy,
 } from "@/lib/v4/sly-page-cta";
 
 const pad = "px-[clamp(20px,5vw,80px)]";
@@ -54,9 +54,18 @@ function DemoQuestion({ card }: { card: SlyDemoCard }) {
   );
 }
 
-export function V4Sly({ isSignedIn }: { isSignedIn: boolean }) {
+export function V4Sly({
+  isSignedIn,
+  hasSlyAccess = false,
+}: {
+  isSignedIn: boolean;
+  hasSlyAccess?: boolean;
+}) {
   const card = slyDemoCard();
   const primary = slyPagePrimaryButton(isSignedIn);
+  const signedInCopy = isSignedIn
+    ? slySignedInWindowCopy(hasSlyAccess)
+    : undefined;
 
   return (
     <V4SiteFrame>
@@ -105,9 +114,10 @@ export function V4Sly({ isSignedIn }: { isSignedIn: boolean }) {
           <div className="relative z-10 mx-auto mt-[72px] flex max-w-[440px] flex-col gap-4 sm:ml-[30px]">
             <SlyTutorWindow
               isSignedIn={isSignedIn}
-              signedInCopy={isSignedIn ? V4_SLY_SIGNED_IN_WINDOW : undefined}
+              signedInCopy={signedInCopy}
+              v4Look
             />
-            {card ? <DemoQuestion card={card} /> : null}
+            {!isSignedIn && card ? <DemoQuestion card={card} /> : null}
           </div>
         </div>
       </section>

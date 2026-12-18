@@ -50,6 +50,10 @@ import {
   getWeakAreasForLo,
   sumTutorCreditGbpCents,
 } from "@/lib/tutor/tutor-db";
+import {
+  isTutorGeneralScope,
+  questionStemsInHistory,
+} from "@/lib/tutor/general-chat";
 
 export const runtime = "nodejs";
 
@@ -156,6 +160,7 @@ export async function POST(request: Request) {
     loNumber?: number;
     message?: string;
     pageHelp?: unknown;
+    scope?: unknown;
   };
   try {
     body = await request.json();
@@ -163,14 +168,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { courseId, loNumber, message } = body;
+  const { courseId, message } = body;
   const pageHelp = parsePageHelp(body.pageHelp);
-  if (!courseId || !loNumber || !message?.trim()) {
+  const generalChat =
+    isTutorGeneralScope(body.scope) && pageHelp == null;
+  if (
+    !courseId ||
+    !message?.trim() ||
+    (!generalChat && typeof body.loNumber !== "number")
+  ) {
     return NextResponse.json(
-      { error: "courseId, loNumber, and message are required" },
+      {
+        error: generalChat
+          ? "courseId and message are required"
+          : "courseId, loNumber, and message are required",
+      },
       { status: 400 },
     );
   }
+  const loNumber: number = generalChat ? 1 : body.loNumber!;
 
   const trimmed = message.trim();
   if (trimmed.length > 4000) {
@@ -244,21 +260,35 @@ export async function POST(request: Request) {
       );
     }
 
-    const loObjective = loadLoContent(loNumber)?.lo_code ?? `LO${loNumber}`;
-    let systemPrompt = buildSystemPrompt({
-      loNumber,
-      weakAreas,
-      recentMistakes,
-      spacedReview,
-      examPace,
-    });
+    const loObjective = generalChat
+      ? "GENERAL"
+      : (loadLoContent(loNumber)?.lo_code ?? `LO${loNumber}`);
+    const historyForStems = history
+      .filter((m) => m.learning_objective !== COURSE_COMPLETION_LO)
+      .map((m) => ({ role: m.role, content: m.content }));
+    const askedStems = questionStemsInHistory(historyForStems);
+
+    let systemPrompt = generalChat
+      ? buildSystemPrompt({
+          loNumber: 1,
+          weakAreas: [],
+          mode: "general",
+        })
+      : buildSystemPrompt({
+          loNumber,
+          weakAreas,
+          recentMistakes,
+          spacedReview,
+          examPace,
+        });
     let coachActive = false;
     let coachLoNumber = loNumber;
     let whyWrongFollowUp: string | null = null;
 
     // LIC-245: coach prompt and mastery job only when v4_sly can be on.
     // Default off does no profile read and leaves this prompt unchanged.
-    if (v4SlyPossiblyOn(user.id)) {
+    // LIC-276: general Sly-tab chat stays unscoped (no LO 1 pin).
+    if (!generalChat && v4SlyPossiblyOn(user.id)) {
       const cookieStore = await cookies();
       const profile = await getUserProfile(supabase, user);
       if (isV4Sly(user, profile, cookieStore)) {
@@ -300,6 +330,13 @@ export async function POST(request: Request) {
           }
         }
       }
+    }
+
+    if (askedStems.length > 0) {
+      systemPrompt = `${systemPrompt}\n\n## Already asked in this chat\nDo not ask any of these again. If none is left, ask nothing:\n${askedStems
+        .slice(0, 12)
+        .map((s) => `- ${s}`)
+        .join("\n")}`;
     }
 
     const prior = history

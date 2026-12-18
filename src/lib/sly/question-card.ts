@@ -446,8 +446,10 @@ export function renderQuestionCard(
 export function renderQuestionCardText(card: RenderedQuestionCard): string {
   const lines = [card.prompt];
   if (card.options.length) {
-    lines.push("");
+    // Blank line between options so Markdown renders one letter per paragraph
+    // (LIC-276: options must not run together as one line).
     for (const option of card.options) {
+      lines.push("");
       lines.push(`${option.key}. ${option.text}`);
     }
   }

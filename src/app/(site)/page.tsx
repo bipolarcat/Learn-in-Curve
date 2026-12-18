@@ -25,7 +25,23 @@ export default async function HomePage() {
 
   if (flags.v4Site) {
     const { V4HomePage } = await import("@/components/v4-site/home/V4HomePage");
-    return <V4HomePage isSignedIn={isSignedIn} />;
+    let hasSlyAccess = false;
+    if (isSignedIn && flags.userId) {
+      const { createClient } = await import("@/lib/supabase/server");
+      const { getSlyEntitlement } = await import("@/lib/pmq/queries");
+      const { canAccessSlyFromFeature } = await import("@/lib/pmq/tiers");
+      const { PMQ_COURSE_ID } = await import("@/lib/pmq/constants");
+      const supabase = await createClient();
+      const entitlement = await getSlyEntitlement(
+        supabase,
+        flags.userId,
+        PMQ_COURSE_ID,
+      );
+      hasSlyAccess = canAccessSlyFromFeature(entitlement?.feature);
+    }
+    return (
+      <V4HomePage isSignedIn={isSignedIn} hasSlyAccess={hasSlyAccess} />
+    );
   }
 
   const { CurrentHomePage } = await import("@/components/home/CurrentHomePage");

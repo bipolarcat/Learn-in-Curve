@@ -24,6 +24,11 @@ instant, release 140ms, panels 240ms, `--v4-ease-out` cubic-bezier 0.22, 1, 0.36
 v4 cards are a hairline sage border with no drop shadow. The desktop sidebar is 260px
 of sage, collapsing to a 68px icon rail (button and Cmd/Ctrl+B). The choice is the
 `v4_sidebar` cookie, per browser. Course and lesson reading columns cap at 720px.
+**Sly chat (`v4_app` / `v4_site`, LIC-276):** Claude-style shell on ground `#FAFAF7`,
+no wallpaper or Mac dots. Assistant replies are plain text (no bubble). The learner
+message is one soft sage bubble (`#E6EFE9`). Reading column caps at 720px. Slim light
+header: Sly, usage meter, close. Thumbs are small line icons. Flag off keeps today's
+cream wallpaper panel.
 Overlays (course sheet, popover, toasts, command palette) mount in `#v4-portal-root`
 inside `[data-v4]`. Menus are `z-[80]` / `z-[81]`, the palette is `z-[90]`, above the
 tab bar (`z-50`).

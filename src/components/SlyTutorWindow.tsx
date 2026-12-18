@@ -22,6 +22,7 @@ import {
   trackTutorOpened,
   trackTutorStarterPromptClicked,
 } from "@/lib/analytics/events";
+import { formatTutorReplyForDisplay } from "@/lib/tutor/format-reply-display";
 
 /** Chat row face size - large enough to read ears / animal detail. */
 const FACE_PX = 26;
@@ -42,10 +43,13 @@ const SUGGESTIONS = [
 export function SlyTutorWindow({
   isSignedIn,
   signedInCopy,
+  v4Look = false,
 }: {
   isSignedIn: boolean;
-  /** v4 /sly only. The old homepage passes none and keeps today's copy. */
+  /** v4 /sly and v4 homepage. The classic homepage passes none. */
   signedInCopy?: SlyTutorSignedInCopy;
+  /** LIC-276 Claude-style shell: no Mac dots, ground #FAFAF7, sage user bubble. */
+  v4Look?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -123,7 +127,10 @@ export function SlyTutorWindow({
     <section
       ref={rootRef}
       aria-label="Try Sly, the AI tutor"
-      className={`${showcase.console} ${showcase.chatShell} relative mx-auto flex h-[420px] w-full max-w-[680px] flex-col overflow-hidden sm:h-[460px] lg:mx-0 lg:max-w-none`}
+      data-v4-chat={v4Look ? "" : undefined}
+      className={`${showcase.console} ${showcase.chatShell} relative mx-auto flex h-[420px] w-full max-w-[680px] flex-col overflow-hidden sm:h-[460px] lg:mx-0 lg:max-w-none ${
+        v4Look ? "border-[color:var(--v4-sage-line,#CFDDD3)] bg-[#FAFAF7] shadow-none" : ""
+      }`}
     >
       <div
         ref={liveRegionRef}
@@ -132,14 +139,21 @@ export function SlyTutorWindow({
         aria-atomic="true"
       />
 
-      {/* Minimal chat header */}
       <header className="relative z-10 flex shrink-0 items-center gap-2.5 px-4 py-3 sm:px-5">
-        <div className="flex shrink-0 items-center gap-[7px]" aria-hidden>
-          <span className="h-[11px] w-[11px] rounded-full bg-[#FF5F57] shadow-[inset_0_-0.5px_0.5px_rgb(0_0_0_/_0.18)]" />
-          <span className="h-[11px] w-[11px] rounded-full bg-[#FEBC2E] shadow-[inset_0_-0.5px_0.5px_rgb(0_0_0_/_0.18)]" />
-          <span className="h-[11px] w-[11px] rounded-full bg-[#28C840] shadow-[inset_0_-0.5px_0.5px_rgb(0_0_0_/_0.18)]" />
-        </div>
-        <div className="min-w-0 flex-1" aria-hidden />
+        {v4Look ? (
+          <p className="m-0 min-w-0 flex-1 text-[14px] font-semibold tracking-tight text-[color:var(--v4-ink,#1E1713)]">
+            Sly
+          </p>
+        ) : (
+          <>
+            <div className="flex shrink-0 items-center gap-[7px]" aria-hidden>
+              <span className="h-[11px] w-[11px] rounded-full bg-[#FF5F57] shadow-[inset_0_-0.5px_0.5px_rgb(0_0_0_/_0.18)]" />
+              <span className="h-[11px] w-[11px] rounded-full bg-[#FEBC2E] shadow-[inset_0_-0.5px_0.5px_rgb(0_0_0_/_0.18)]" />
+              <span className="h-[11px] w-[11px] rounded-full bg-[#28C840] shadow-[inset_0_-0.5px_0.5px_rgb(0_0_0_/_0.18)]" />
+            </div>
+            <div className="min-w-0 flex-1" aria-hidden />
+          </>
+        )}
         {statusLabel ? (
           <p
             className="shrink-0 rounded-full bg-ink/[0.05] px-2.5 py-1 font-body text-[11px] font-semibold tabular-nums tracking-tight text-ink/55"
@@ -150,7 +164,11 @@ export function SlyTutorWindow({
         ) : null}
       </header>
 
-      <div className="relative flex min-h-0 flex-1 flex-col bg-paper">
+      <div
+        className={`relative flex min-h-0 flex-1 flex-col ${
+          v4Look ? "bg-[#FAFAF7]" : "bg-paper"
+        }`}
+      >
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
@@ -228,7 +246,7 @@ export function SlyTutorWindow({
                       msg.role === "user" ? "items-end" : "items-start"
                     }`}
                   >
-                    {showFace && msg.role === "assistant" ? (
+                    {!v4Look && showFace && msg.role === "assistant" ? (
                       <span className="inline-flex items-center gap-1.5">
                         <SlyFace size={FACE_PX} />
                         <span className="text-[12px] font-semibold tracking-tight text-ink/55">
@@ -236,7 +254,7 @@ export function SlyTutorWindow({
                         </span>
                       </span>
                     ) : null}
-                    {showFace && msg.role === "user" ? (
+                    {!v4Look && showFace && msg.role === "user" ? (
                       <span className="inline-flex items-center gap-1.5">
                         <span className="text-[12px] font-semibold tracking-tight text-ink/55">
                           You
@@ -245,7 +263,13 @@ export function SlyTutorWindow({
                       </span>
                     ) : null}
                     {msg.role === "user" ? (
-                      <div className={`${showcase.userMsg} max-w-[88%] break-words text-pretty`}>
+                      <div
+                        className={`${
+                          v4Look
+                            ? "rounded-2xl bg-[color:var(--v4-sage,#E6EFE9)] px-3.5 py-2.5 text-[14px] text-[color:var(--v4-ink,#1E1713)]"
+                            : showcase.userMsg
+                        } max-w-[88%] break-words text-pretty`}
+                      >
                         <p className="m-0 whitespace-pre-wrap">{msg.content}</p>
                       </div>
                     ) : (
@@ -265,7 +289,7 @@ export function SlyTutorWindow({
                           </span>
                         ) : (
                           <MarkdownBlock
-                            content={msg.content}
+                            content={formatTutorReplyForDisplay(msg.content)}
                             className={slyChromeStyles.markdown}
                           />
                         )}

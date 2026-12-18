@@ -64,11 +64,14 @@ test("new v4 pages have no price, no Sly Solo, and no em dash", () => {
   assert.match(sly, /\{primary\.label\}/);
   assert.match(sly, /SlyTutorWindow/);
   assert.match(sly, /isSignedIn/);
-  assert.match(sly, /signedInCopy=\{isSignedIn \? V4_SLY_SIGNED_IN_WINDOW : undefined\}/);
+  assert.match(sly, /signedInCopy=\{signedInCopy\}/);
+  assert.match(sly, /slySignedInWindowCopy/);
+  assert.match(sly, /hasSlyAccess/);
   assert.doesNotMatch(sly, /\/#sly/);
   assert.match(sly, /slyDemoCard/);
   const page = read("src/app/(site)/sly/page.tsx");
   assert.match(page, /isSignedIn=\{Boolean\(user\)\}/);
+  assert.match(page, /hasSlyAccess=\{hasSlyAccess\}/);
   const auth = read("src/components/AuthEmailMethods.tsx");
   assert.match(auth, /autoFocus=\{index === 0\}/);
   assert.match(auth, /placeholder="123456"\s+autoFocus/);

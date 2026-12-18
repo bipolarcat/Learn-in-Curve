@@ -4,6 +4,7 @@ import { ExploreCoursesLink } from "@/components/ExploreCoursesLink";
 import { FreeMockExamLink } from "@/components/FreeMockExamLink";
 import { PfqStartLink } from "@/components/pfq/PfqStartLink";
 import { PmqStartLink } from "@/components/PmqStartLink";
+import { SlyTutorWindow } from "@/components/SlyTutorWindow";
 import {
   V4ForestSquare,
   V4HandDrawnArrow,
@@ -23,6 +24,10 @@ import { PFQ_PRICING_HREF } from "@/lib/pfq/constants";
 import { formatGbp, PMQ_SLUG } from "@/lib/pmq/constants";
 import { PMQ_PRICING_HREF } from "@/lib/pmq/pro-intent";
 import { v4SiteLinks } from "@/components/v4-site/links";
+import {
+  SLY_DASHBOARD_HREF,
+  slySignedInWindowCopy,
+} from "@/lib/v4/sly-page-cta";
 import {
   HOME_EXAMS,
   HOME_HERO,
@@ -77,8 +82,17 @@ function StepArrow() {
   );
 }
 
-export function V4HomePage({ isSignedIn }: { isSignedIn: boolean }) {
+export function V4HomePage({
+  isSignedIn,
+  hasSlyAccess = false,
+}: {
+  isSignedIn: boolean;
+  hasSlyAccess?: boolean;
+}) {
   const courseHref = `/courses/${PMQ_SLUG}`;
+  const signedInSly = isSignedIn
+    ? slySignedInWindowCopy(hasSlyAccess)
+    : null;
 
   return (
     <div data-v4-home data-v4-site className="overflow-x-clip bg-[color:var(--v4-ground)] font-v4-body text-[color:var(--v4-ink)]">
@@ -431,17 +445,35 @@ export function V4HomePage({ isSignedIn }: { isSignedIn: boolean }) {
         </div>
       </section>
 
-      <section className={`${pad} flex flex-wrap items-center gap-14 py-[110px]`}>
+      <section
+        id="sly-chat"
+        className={`${pad} flex flex-wrap items-center gap-14 py-[110px]`}
+      >
         <div className="relative min-h-[340px] min-w-[min(100%,400px)] flex-1">
           <div aria-hidden className="absolute left-5 top-2.5 h-[300px] w-[300px] rounded-full bg-[color:var(--v4-green)]" />
           <V4InkStar className="absolute right-[30px] top-0 w-11" />
-          <div className="relative ml-8 mt-10 flex max-w-[400px] flex-col gap-3 sm:ml-[60px]">
-            <p className="m-0 max-w-[280px] self-end rounded-[18px] rounded-br-[4px] bg-[color:var(--v4-ink)] px-[18px] py-3.5 text-[15px] text-white">
-              {HOME_SLY.user}
-            </p>
-            <p className="m-0 rounded-[18px] rounded-bl-[4px] border-[1.5px] border-[color:var(--v4-ink)] bg-white px-[18px] py-4 text-[15px] leading-[1.5] shadow-[0_18px_36px_rgb(30_23_19_/_0.12)]">
-              <b>Sly:</b> {HOME_SLY.reply}
-            </p>
+          <div className="relative z-10 ml-0 mt-8 max-w-[440px] sm:ml-[40px]">
+            {isSignedIn && signedInSly ? (
+              <div className="flex flex-col gap-4 rounded-[28px] border-[1.5px] border-[color:var(--v4-sage-line)] bg-[#FAFAF7] p-6 shadow-[0_18px_36px_rgb(30_23_19_/_0.1)]">
+                <p className="m-0 text-[14px] font-semibold text-[color:var(--v4-ink)]">
+                  Sly
+                </p>
+                <p className="m-0 text-[18px] font-semibold tracking-[-0.02em] text-[color:var(--v4-ink)]">
+                  {signedInSly.title}
+                </p>
+                <p className="m-0 text-[15px] leading-relaxed text-[color:var(--v4-site-copy)]">
+                  {signedInSly.body}
+                </p>
+                <Link
+                  href={signedInSly.href}
+                  className={`${primaryBtn} self-start !px-5 !py-3 !text-[15px]`}
+                >
+                  {signedInSly.button}
+                </Link>
+              </div>
+            ) : (
+              <SlyTutorWindow isSignedIn={false} v4Look />
+            )}
           </div>
         </div>
         <div className="flex min-w-[min(100%,400px)] flex-1 flex-col gap-[18px]">
@@ -452,12 +484,21 @@ export function V4HomePage({ isSignedIn }: { isSignedIn: boolean }) {
             {HOME_SLY.titleBefore} <span className={accent}>{HOME_SLY.titleAccent}</span>
           </h2>
           <p className={copy}>{HOME_SLY.body}</p>
-          <Link
-            href={v4SiteLinks.sly}
-            className={`self-start border-b-2 border-[color:var(--v4-ink)] pb-0.5 text-[17px] font-semibold text-[color:var(--v4-ink)] no-underline ${focus}`}
-          >
-            {HOME_SLY.link}
-          </Link>
+          {isSignedIn ? (
+            <Link
+              href={hasSlyAccess ? SLY_DASHBOARD_HREF : PMQ_PRICING_HREF}
+              className={`self-start border-b-2 border-[color:var(--v4-ink)] pb-0.5 text-[17px] font-semibold text-[color:var(--v4-ink)] no-underline ${focus}`}
+            >
+              {hasSlyAccess ? "Open Sly" : "See plans"}
+            </Link>
+          ) : (
+            <Link
+              href={v4SiteLinks.sly}
+              className={`self-start border-b-2 border-[color:var(--v4-ink)] pb-0.5 text-[17px] font-semibold text-[color:var(--v4-ink)] no-underline ${focus}`}
+            >
+              {HOME_SLY.link}
+            </Link>
+          )}
         </div>
       </section>
 

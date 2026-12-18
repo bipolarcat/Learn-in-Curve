@@ -15,14 +15,12 @@ import { PMQ_COURSE_ID, PMQ_SLUG } from "@/lib/pmq/constants";
 import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 import { getUserCourses } from "@/lib/courses";
 import { AiTutorUpgradeCta } from "@/components/pmq/AiTutorUpgradeCta";
-import { V4Placeholder } from "@/components/v4/V4Placeholder";
 import { V4SlyTabTutor } from "@/components/v4/V4SlyTabTutor";
 import { weakestSessionHref } from "@/lib/sly/session-analytics";
 import { v4BtnPrimary } from "@/lib/v4/ui";
 
 /**
- * v4 Sly tab (LIC-218). Until Phase 4: today's tutor panel for AI Pro / Sly
- * Solo, and today's unlock CTA for everyone else. No new Sly UI.
+ * v4 Sly tab. Full chat when unlocked (LIC-276). Unlock CTA when locked.
  */
 export default async function V4SlyPage() {
   const flags = await resolveV4Flags();
@@ -54,43 +52,44 @@ export default async function V4SlyPage() {
 
   if (unlocked) {
     return (
-      <div className="relative min-h-[70vh] md:px-4 md:py-8">
-        <div className="hidden md:block md:px-2">
-          {flags.v4Sly ? (
+      <div className="relative flex min-h-[calc(100dvh-8rem)] flex-col md:px-2 md:py-4">
+        {flags.v4Sly ? (
+          <div className="mb-3 hidden md:block md:px-2">
             <Link
               href={weakestSessionHref("sly")}
-              className={`${v4BtnPrimary} mb-4`}
+              className={v4BtnPrimary}
               data-sly-start=""
             >
               Start with Sly
             </Link>
-          ) : null}
-          <V4Placeholder
-            title="Sly"
-            body="Same tutor as today, plus a 10 minute session on your weakest topic when Sly coaching is on."
+          </div>
+        ) : null}
+        <div className="relative min-h-0 flex-1">
+          <V4SlyTabTutor
+            priceCents={SLY_SOLO_PRICE_CENTS}
+            courseId={PMQ_COURSE_ID}
+            returnPath={returnPath}
+            courseComplete={courseComplete}
+            userFirstName={getDisplayFirstName({
+              profileFirstName: profile.first_name,
+              user,
+            })}
+            userAvatarId={profile.avatar_id}
           />
         </div>
-        <V4SlyTabTutor
-          priceCents={SLY_SOLO_PRICE_CENTS}
-          courseId={PMQ_COURSE_ID}
-          returnPath={returnPath}
-          courseComplete={courseComplete}
-          userFirstName={getDisplayFirstName({
-            profileFirstName: profile.first_name,
-            user,
-          })}
-          userAvatarId={profile.avatar_id}
-        />
       </div>
     );
   }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-      <V4Placeholder
-        title="Sly"
-        body="Unlock Sly to get exam coaching inside your course. Pricing is on the live checkout; nothing is hard-coded here."
-      />
+      <h1 className="m-0 font-v4-display text-[28px] font-extrabold tracking-[-0.03em] text-[color:var(--v4-ink)]">
+        Sly
+      </h1>
+      <p className="mt-3 text-[16px] leading-relaxed text-[color:var(--v4-ink-secondary)]">
+        Sly is your PMQ exam coach: it explains the syllabus, quizzes you, and
+        works through the topics you find hard.
+      </p>
       <div className="mt-6">
         <AiTutorUpgradeCta
           priceCents={aiProPriceCents}

@@ -299,3 +299,84 @@
     transform: none;
   }
 }
+
+/* LIC-276: Claude-style v4 chat (gated by data-v4-chat on the shell). */
+.v4Panel {
+  background: #fafaf7 !important;
+  border-color: rgb(207 221 211 / 0.9) !important;
+  box-shadow: none !important;
+}
+
+.v4PageShell {
+  position: relative !important;
+  inset: auto !important;
+  height: min(100%, calc(100dvh - 6rem)) !important;
+  max-height: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  animation: none !important;
+}
+
+.v4Header {
+  background: #fafaf7 !important;
+  border-bottom: 1px solid #cfddd3 !important;
+  box-shadow: none !important;
+  color: #1e1713 !important;
+}
+
+.v4UserBubble {
+  background: #e6efe9 !important;
+  border: 1px solid #cfddd3 !important;
+  box-shadow: none !important;
+  color: #1e1713 !important;
+}
+
+.v4AssistantBubble {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  max-width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.v4Composer {
+  background: #fafaf7 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-top: 1px solid #cfddd3 !important;
+  box-shadow: none !important;
+}
+
+.v4ComposerWell {
+  border-radius: 1.5rem !important;
+  border: 1.5px solid #cfddd3 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.v4SendButton {
+  border-radius: 9999px !important;
+  background: #d5501f !important;
+}
+
+.v4ThumbButton {
+  min-height: 2rem;
+  min-width: 2rem;
+  color: #1e1713;
+  opacity: 0.45;
+}
+
+.v4ThumbButton:hover,
+.v4ThumbOn {
+  opacity: 1;
+  color: #2f5d4a;
+}
+
+.v4Column {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}

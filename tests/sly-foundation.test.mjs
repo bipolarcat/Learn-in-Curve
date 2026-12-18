@@ -278,7 +278,7 @@ test("context pack carries only LIC content for the LO in hand", () => {
 });
 
 test("coach prompt answers a direct question before a plan", () => {
-  assert.equal(SLY_COACHING_RULES.length, 10);
+  assert.equal(SLY_COACHING_RULES.length, 11);
   const pack = buildContextPack({
     lo: {
       loNumber: 1,

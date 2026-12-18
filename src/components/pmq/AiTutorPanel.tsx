@@ -54,6 +54,9 @@ import {
   pageHelpCanSend,
   type TutorHistoryStatus,
 } from "@/lib/sly/tutor-history";
+import { formatTutorReplyForDisplay } from "@/lib/tutor/format-reply-display";
+import { TUTOR_GENERAL_SCOPE } from "@/lib/tutor/general-chat";
+import { writeV4SlyLessonLo } from "@/lib/v4/sly-lesson-lo";
 
 type AiTutorPanelProps = {
   isUnlocked: boolean;
@@ -69,9 +72,14 @@ type AiTutorPanelProps = {
   userFirstName?: string;
   /** Animal avatar for user face pill. */
   userAvatarId?: AvatarId;
-  /** v4 Sly tab: auto-open on phone; close returns via `onV4MobileClose`. */
+  /** v4 Sly tab: auto-open; close returns via `onV4MobileClose` on phone. */
   v4SlyTab?: boolean;
   onV4MobileClose?: () => void;
+  /**
+   * Sly tab with no lesson context (LIC-276). Does not pin LO 1.
+   * Lesson / page-help turns still send a real loNumber.
+   */
+  generalChat?: boolean;
 };
 
 type ChatMessage = {
@@ -98,7 +106,15 @@ const slyLauncherMotion =
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function slySuggestions(loNumber: number): string[] {
+function slySuggestions(loNumber: number | null, general: boolean): string[] {
+  if (general || loNumber == null) {
+    return [
+      "What's the difference between a risk and an issue?",
+      "Quiz me on one topic",
+      "What does the PMQ exam cover?",
+      "Give me a short exam-technique tip",
+    ];
+  }
   return [
     `Explain learning objective ${loNumber} in plain English`,
     "Why might I get this topic wrong in the exam?",
@@ -134,10 +150,14 @@ export function AiTutorPanel({
   userAvatarId = DEFAULT_AVATAR_ID,
   v4SlyTab = false,
   onV4MobileClose,
+  generalChat = false,
 }: AiTutorPanelProps) {
   const { v4App, v4Sly } = useV4Flags();
   const pageHelp = useSlyPageHelp();
+  const v4Chat = v4App;
   const [expanded, setExpanded] = useState(false);
+  const stickToBottomRef = useRef(true);
+  const abortRef = useRef<AbortController | null>(null);
   const [error, setError] = useState("");
   const [failedSend, setFailedSend] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -201,11 +221,19 @@ export function AiTutorPanel({
 
   useEffect(() => {
     if (!v4SlyTab || !isUnlocked) return;
-    if (!isV4PhoneViewport()) return;
     restoreFocusRef.current = null;
     setExpanded(true);
-    trackTutorOpened({ surface: "course", lo_number: loNumber ?? 1 });
-  }, [isUnlocked, loNumber, v4SlyTab]);
+    trackTutorOpened({
+      surface: "course",
+      ...(generalChat ? {} : { lo_number: loNumber ?? 1 }),
+    });
+  }, [generalChat, isUnlocked, loNumber, v4SlyTab]);
+
+  // Phone centre Sly tab: remember this lesson LO so the tab can reopen it.
+  useEffect(() => {
+    if (!v4App || v4SlyTab || generalChat) return;
+    if (typeof loNumber === "number") writeV4SlyLessonLo(loNumber);
+  }, [generalChat, loNumber, v4App, v4SlyTab]);
 
   useEffect(() => {
     if (!v4Sly) return;
@@ -217,6 +245,7 @@ export function AiTutorPanel({
   }, [fairUsage, v4Sly]);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "auto") => {
+    if (!stickToBottomRef.current) return;
     const el = scrollContainerRef.current;
     if (el) {
       if (behavior === "smooth") {
@@ -227,6 +256,13 @@ export function AiTutorPanel({
       return;
     }
     messagesEndRef.current?.scrollIntoView({ behavior, block: "end" });
+  }, []);
+
+  const handleMessagesScroll = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
+    stickToBottomRef.current = gap < 72;
   }, []);
 
   const scrollToBottomAfterPaint = useCallback(() => {
@@ -419,6 +455,12 @@ export function AiTutorPanel({
     scrollToBottomAfterPaint();
   }, [expanded, loadHistory, scrollToBottomAfterPaint]);
 
+  function stopSending() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setSending(false);
+  }
+
   async function handleSend(messageOverride?: string) {
     const trimmed = (messageOverride ?? input).trim();
     if (!trimmed || sending || chatLocked) return;
@@ -427,6 +469,7 @@ export function AiTutorPanel({
       trimmed === slyPageHelpKickoff(pageHelpSendRef.current.task)
         ? pageHelpSendRef.current
         : null;
+    const useGeneral = generalChat && !attached;
 
     trackTutorMessageSent({
       surface: "course",
@@ -437,10 +480,13 @@ export function AiTutorPanel({
     setError("");
     setFailedSend(null);
     setInput("");
+    stickToBottomRef.current = true;
 
     const optimisticUserId = `pending-user-${Date.now()}`;
     const optimisticAssistantId = `pending-assistant-${Date.now()}`;
     const now = new Date().toISOString();
+    const abort = new AbortController();
+    abortRef.current = abort;
 
     setMessages((prev) => [
       ...prev,
@@ -476,10 +522,13 @@ export function AiTutorPanel({
       const res = await fetch("/api/tutor/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: abort.signal,
         body: JSON.stringify({
           courseId,
-          loNumber: attached?.loNumber ?? loNumber,
           message: trimmed,
+          ...(useGeneral
+            ? { scope: TUTOR_GENERAL_SCOPE }
+            : { loNumber: attached?.loNumber ?? loNumber }),
           ...(attached ? { pageHelp: attached } : {}),
         }),
       });
@@ -635,9 +684,20 @@ export function AiTutorPanel({
       if (!streamFailed) {
         // If stream ended without done/error, leave whatever we rendered
       }
-    } catch {
-      failSend("Couldn’t send your message.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === optimisticAssistantId && !m.content
+              ? { ...m, content: "(Stopped.)" }
+              : m,
+          ),
+        );
+      } else {
+        failSend("Couldn’t send your message.");
+      }
     } finally {
+      if (abortRef.current === abort) abortRef.current = null;
       setSending(false);
     }
   }
@@ -674,6 +734,7 @@ export function AiTutorPanel({
   }
 
   function renderWallpaper() {
+    if (v4Chat) return null;
     return (
       <div
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -705,24 +766,49 @@ export function AiTutorPanel({
   }
 
   function renderEmptyState() {
+    const greeting = generalChat
+      ? "Hi. I'm Sly. Ask me anything about the APM PMQ, or tap a starter below."
+      : "Ask about this learning objective, quiz mistakes, or exam technique.";
     return (
-      <div className="flex h-full min-h-[14rem] flex-col items-center justify-center gap-4 px-1 py-8 text-center">
-        <div className="rounded-2xl bg-cream/92 px-4 py-3 shadow-sm ring-1 ring-ink/10">
-          <p className="max-w-[18rem] text-[14px] font-medium leading-relaxed text-ink text-pretty">
-            Ask about this learning objective, quiz mistakes, or exam technique.
+      <div
+        className={`flex h-full min-h-[14rem] flex-col items-center justify-center gap-4 px-1 py-8 text-center ${
+          v4Chat ? slyChromeStyles.v4Column : ""
+        }`}
+      >
+        <div
+          className={
+            v4Chat
+              ? "max-w-[22rem] px-1"
+              : "rounded-2xl bg-cream/92 px-4 py-3 shadow-sm ring-1 ring-ink/10"
+          }
+        >
+          <p
+            className={`max-w-[18rem] text-[14px] font-medium leading-relaxed text-pretty ${
+              v4Chat
+                ? "mx-auto text-[color:var(--v4-ink,#1E1713)]"
+                : "text-ink"
+            }`}
+          >
+            {greeting}
           </p>
         </div>
         <div className="flex w-full max-w-[22rem] flex-col gap-2">
-          {slySuggestions(loNumber).map((suggestion) => (
-            <button
-              key={suggestion}
-              type="button"
-              onClick={() => fillSuggestion(suggestion)}
-              className="rounded-xl border border-ink/15 bg-cream/95 px-3.5 py-2.5 text-left text-[13px] leading-snug text-ink shadow-sm transition-[background-color,border-color] duration-150 ease-[var(--ease-out-quint)] hover:border-teal/40 hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-            >
-              {suggestion}
-            </button>
-          ))}
+          {slySuggestions(generalChat ? null : loNumber, generalChat).map(
+            (suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                onClick={() => fillSuggestion(suggestion)}
+                className={
+                  v4Chat
+                    ? "rounded-xl border border-[color:var(--v4-sage-line,#CFDDD3)] bg-white px-3.5 py-2.5 text-left text-[13px] leading-snug text-[color:var(--v4-ink,#1E1713)] transition-[background-color,border-color] duration-150 hover:bg-[color:var(--v4-sage,#E6EFE9)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--v4-orange,#D5501F)]"
+                    : "rounded-xl border border-ink/15 bg-cream/95 px-3.5 py-2.5 text-left text-[13px] leading-snug text-ink shadow-sm transition-[background-color,border-color] duration-150 ease-[var(--ease-out-quint)] hover:border-teal/40 hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                }
+              >
+                {suggestion}
+              </button>
+            ),
+          )}
         </div>
       </div>
     );
@@ -738,7 +824,9 @@ export function AiTutorPanel({
     }
 
     return (
-      <ul className="flex list-none flex-col gap-2.5">
+      <ul
+        className={`flex list-none flex-col ${v4Chat ? `gap-4 ${slyChromeStyles.v4Column}` : "gap-2.5"}`}
+      >
         {messages.map((msg, index) => {
           const isPendingAssistant =
             msg.role === "assistant" &&
@@ -746,10 +834,17 @@ export function AiTutorPanel({
           const isThinking = isPendingAssistant && !msg.content;
           const prev = messages[index - 1];
           const showAssistantFace =
+            !v4Chat &&
             msg.role === "assistant" &&
             (!prev || prev.role !== "assistant");
           const showUserFace =
-            msg.role === "user" && (!prev || prev.role !== "user");
+            !v4Chat &&
+            msg.role === "user" &&
+            (!prev || prev.role !== "user");
+          const displayContent =
+            msg.role === "assistant"
+              ? formatTutorReplyForDisplay(msg.content)
+              : msg.content;
 
           return (
             <li
@@ -777,10 +872,14 @@ export function AiTutorPanel({
               ) : null}
 
               <div
-                className={`min-w-0 max-w-[85%] overflow-hidden rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed ${
+                className={`min-w-0 overflow-hidden text-[14px] leading-relaxed ${
                   msg.role === "user"
-                    ? `${slyChromeStyles.userBubble} break-words text-paper`
-                    : `${slyChromeStyles.assistantBubble} text-ink`
+                    ? v4Chat
+                      ? `${slyChromeStyles.v4UserBubble} max-w-[85%] break-words rounded-2xl px-3.5 py-2.5`
+                      : `${slyChromeStyles.userBubble} max-w-[85%] break-words rounded-2xl px-3.5 py-2.5 text-paper`
+                    : v4Chat
+                      ? `${slyChromeStyles.v4AssistantBubble} w-full max-w-full py-0.5 text-[color:var(--v4-ink,#1E1713)]`
+                      : `${slyChromeStyles.assistantBubble} max-w-[85%] rounded-2xl px-3.5 py-2.5 text-ink`
                 }`}
               >
                 {isThinking ? (
@@ -797,7 +896,7 @@ export function AiTutorPanel({
                   </span>
                 ) : msg.role === "assistant" ? (
                   <MarkdownBlock
-                    content={msg.content}
+                    content={displayContent}
                     className={slyChromeStyles.markdown}
                   />
                 ) : (
@@ -809,28 +908,48 @@ export function AiTutorPanel({
                 {msg.role === "assistant" &&
                 !msg.id.startsWith("pending-") &&
                 msg.content ? (
-                  <div className={`${slyChromeStyles.thumbRow} mt-2.5 flex items-center border-t border-ink/10 pt-1.5`}>
+                  <div
+                    className={`${slyChromeStyles.thumbRow} mt-2 flex items-center ${
+                      v4Chat ? "gap-1 border-0 pt-0" : "border-t border-ink/10 pt-1.5"
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => handleRating(msg.id, 1)}
-                      className={`${slyChromeStyles.thumbButton} ${
-                        msg.rating === 1 ? slyChromeStyles.thumbOn : ""
-                      }`}
+                      className={
+                        v4Chat
+                          ? `${slyChromeStyles.v4ThumbButton} ${
+                              msg.rating === 1 ? slyChromeStyles.v4ThumbOn : ""
+                            }`
+                          : `${slyChromeStyles.thumbButton} ${
+                              msg.rating === 1 ? slyChromeStyles.thumbOn : ""
+                            }`
+                      }
                       aria-label="Mark helpful"
                       aria-pressed={msg.rating === 1}
                     >
-                      <ThumbIcon side="up" />
+                      {v4Chat ? <LineThumb side="up" /> : <ThumbIcon side="up" />}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRating(msg.id, -1)}
-                      className={`${slyChromeStyles.thumbButton} ${slyChromeStyles.thumbDown} ${
-                        msg.rating === -1 ? slyChromeStyles.thumbOn : ""
-                      }`}
+                      className={
+                        v4Chat
+                          ? `${slyChromeStyles.v4ThumbButton} ${
+                              msg.rating === -1 ? slyChromeStyles.v4ThumbOn : ""
+                            }`
+                          : `${slyChromeStyles.thumbButton} ${slyChromeStyles.thumbDown} ${
+                              msg.rating === -1 ? slyChromeStyles.thumbOn : ""
+                            }`
+                      }
                       aria-label="Mark not helpful"
                       aria-pressed={msg.rating === -1}
                     >
-                      <ThumbIcon side="down" />
+                      {v4Chat ? (
+                        <LineThumb side="down" />
+                      ) : (
+                        <ThumbIcon side="down" />
+                      )}
                     </button>
                   </div>
                 ) : null}
@@ -846,7 +965,11 @@ export function AiTutorPanel({
     if (chatLocked || !AI_TUTOR_LAUNCHED) return null;
 
     return (
-      <div className={`${slyChromeStyles.composer} relative z-10 shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-4`}>
+      <div
+        className={`${slyChromeStyles.composer} ${
+          v4Chat ? slyChromeStyles.v4Composer : ""
+        } relative z-10 shrink-0 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-4`}
+      >
         {error ? (
           <div
             className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-ink/10 bg-paper/90 px-3 py-1.5 font-body text-[12px] font-medium text-ink/55"
@@ -865,7 +988,11 @@ export function AiTutorPanel({
           </div>
         ) : null}
 
-        <div className={`${slyChromeStyles.composerWell} flex items-end gap-2 rounded-xl border border-ink/10 bg-paper/55 p-1 transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out-quint)] focus-within:border-teal/50 focus-within:bg-paper/75 focus-within:shadow-[0_0_0_3px_rgb(var(--teal-rgb)_/_0.14)]`}>
+        <div
+          className={`${slyChromeStyles.composerWell} ${
+            v4Chat ? slyChromeStyles.v4ComposerWell : ""
+          } flex items-end gap-2 rounded-xl border border-ink/10 bg-paper/55 p-1 transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out-quint)] focus-within:border-teal/50 focus-within:bg-paper/75 focus-within:shadow-[0_0_0_3px_rgb(var(--teal-rgb)_/_0.14)]`}
+        >
           <textarea
             ref={textareaRef}
             value={input}
@@ -878,29 +1005,44 @@ export function AiTutorPanel({
             }}
             rows={1}
             placeholder="Ask Sly…"
-            disabled={sending}
+            disabled={sending && !v4Chat}
             aria-label="Message to Sly"
-            className="max-h-28 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-snug text-ink placeholder:text-ink/45 focus:outline-none disabled:opacity-60"
+            className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-snug text-ink placeholder:text-ink/45 focus:outline-none disabled:opacity-60"
           />
-          <button
-            type="button"
-            onClick={() => void handleSend()}
-            disabled={sending || !input.trim()}
-            aria-label={sending ? "Sending" : "Send message"}
-            aria-busy={sending}
-            className={`${slyChromeStyles.sendButton} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange text-paper transition-[transform,filter,opacity] duration-150 ease-[var(--ease-out-quint)] enabled:hover:brightness-95 enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40`}
-          >
-            {sending ? (
-              <Spinner
-                variant="ellipsis"
-                size={18}
-                className="text-paper"
-                aria-hidden
-              />
-            ) : (
-              <SendIcon />
-            )}
-          </button>
+          {sending && v4Chat ? (
+            <button
+              type="button"
+              onClick={stopSending}
+              aria-label="Stop"
+              className={`${slyChromeStyles.sendButton} ${slyChromeStyles.v4SendButton} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange text-paper transition-[transform,filter,opacity] duration-150 enabled:active:scale-[0.96]`}
+            >
+              <StopIcon />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handleSend()}
+              disabled={sending || !input.trim()}
+              aria-label={sending ? "Sending" : "Send message"}
+              aria-busy={sending}
+              className={`${slyChromeStyles.sendButton} ${
+                v4Chat ? slyChromeStyles.v4SendButton : ""
+              } inline-flex h-11 w-11 shrink-0 items-center justify-center ${
+                v4Chat ? "rounded-full" : "rounded-xl"
+              } bg-orange text-paper transition-[transform,filter,opacity] duration-150 ease-[var(--ease-out-quint)] enabled:hover:brightness-95 enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40`}
+            >
+              {sending ? (
+                <Spinner
+                  variant="ellipsis"
+                  size={18}
+                  className="text-paper"
+                  aria-hidden
+                />
+              ) : (
+                <SendIcon />
+              )}
+            </button>
+          )}
         </div>
 
         <p className="mt-2 text-center text-[11px] leading-snug text-ink/45 text-pretty">
@@ -1061,10 +1203,13 @@ export function AiTutorPanel({
     ? "bottom-[calc(var(--v4-tab-bar-clearance,4.5rem)+env(safe-area-inset-bottom))]"
     : "bottom-[max(1rem,env(safe-area-inset-bottom))]";
   const mobileLauncherZ = v4ShellMobile ? "z-[55]" : "z-40";
-  const showMobileLauncher = !expanded && !v4SlyTab;
-  const showDesktopLauncher = !expanded;
+  // LIC-276: v4 phones use the centre Sly tab only (no floating fox).
+  // The Sly tab page has no edge launcher on desktop either.
+  const showMobileLauncher = !expanded && !v4SlyTab && !v4App;
+  const showDesktopLauncher = !expanded && !v4SlyTab;
   const overlayZ = v4App ? "z-[60]" : "z-40";
   const pageDocked = pageHelp.active != null;
+  const pageMode = v4SlyTab && v4Chat;
   const pageChip = pageHelp.active
     ? slyContextChip({
         loNumber: pageHelp.active.loNumber,
@@ -1124,42 +1269,56 @@ export function AiTutorPanel({
 
       {expanded && (
         <>
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Close Sly, your AI tutor"
-            className={`fixed inset-0 bg-ink/40 ${overlayZ} ${pageDocked ? "md:hidden" : ""}`}
-            onClick={closePanel}
-          />
+          {!pageMode ? (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-label="Close Sly, your AI tutor"
+              className={`fixed inset-0 bg-ink/40 ${overlayZ} ${pageDocked ? "md:hidden" : ""}`}
+              onClick={closePanel}
+            />
+          ) : null}
           <SlyPanelShell
             ref={panelRef}
             label="Sly, your AI tutor"
             className={panelZ}
+            v4Chat={v4Chat}
+            v4Page={pageMode}
             data-sly-dock={pageDocked ? String(SLY_DOCK_WIDTH_PX) : undefined}
           >
-            <SlyPanelHeader>
-              <SlyFace size={28} />
+            <SlyPanelHeader v4Chat={v4Chat}>
+              {v4Chat ? null : <SlyFace size={28} />}
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-sm font-semibold leading-tight text-paper">
+                <h2
+                  className={`truncate text-sm font-semibold leading-tight ${
+                    v4Chat ? "text-[color:var(--v4-ink,#1E1713)]" : "text-paper"
+                  }`}
+                >
                   {!AI_TUTOR_LAUNCHED ? "Sly · coming soon" : "Sly"}
                 </h2>
-                <p className="truncate text-[10px] font-medium leading-tight text-paper/70">
-                  {pageChip && weakestSessionLink ? (
-                    <>
-                      {pageChip}
-                      {" · "}
-                      {weakestSessionLink}
-                    </>
-                  ) : pageChip ? (
-                    pageChip
-                  ) : weakestSessionLink ? (
-                    weakestSessionLink
-                  ) : !AI_TUTOR_LAUNCHED ? (
-                    "On the way"
-                  ) : (
-                    "Your AI tutor"
-                  )}
-                </p>
+                {!v4Chat ? (
+                  <p className="truncate text-[10px] font-medium leading-tight text-paper/70">
+                    {pageChip && weakestSessionLink ? (
+                      <>
+                        {pageChip}
+                        {" · "}
+                        {weakestSessionLink}
+                      </>
+                    ) : pageChip ? (
+                      pageChip
+                    ) : weakestSessionLink ? (
+                      weakestSessionLink
+                    ) : !AI_TUTOR_LAUNCHED ? (
+                      "On the way"
+                    ) : (
+                      "Your AI tutor"
+                    )}
+                  </p>
+                ) : weakestSessionLink ? (
+                  <p className="truncate text-[11px] font-medium text-[color:var(--v4-ink-secondary,#5C534C)]">
+                    {weakestSessionLink}
+                  </p>
+                ) : null}
               </div>
               {AI_TUTOR_LAUNCHED && hasEntitlement && fairUsage ? (
                 <SlyUsageMeter variant="header" usage={fairUsage} />
@@ -1169,7 +1328,13 @@ export function AiTutorPanel({
               <button
                 type="button"
                 onClick={closePanel}
-                className={`${iconAction} !min-h-8 !min-w-8 shrink-0 text-paper/85 hover:bg-paper/10 hover:text-paper focus-visible:ring-paper`}
+                className={`${iconAction} !min-h-8 !min-w-8 shrink-0 ${
+                  pageMode ? "md:hidden" : ""
+                } ${
+                  v4Chat
+                    ? "text-[color:var(--v4-ink,#1E1713)] hover:bg-[color:var(--v4-sage,#E6EFE9)]"
+                    : "text-paper/85 hover:bg-paper/10 hover:text-paper focus-visible:ring-paper"
+                }`}
                 aria-label="Close"
               >
                 <CloseIcon />
@@ -1207,7 +1372,10 @@ export function AiTutorPanel({
                 ) : null}
                 <div
                   ref={scrollContainerRef}
-                  className={`${slyChromeStyles.scroll} relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4`}
+                  onScroll={handleMessagesScroll}
+                  className={`${slyChromeStyles.scroll} relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4 ${
+                    v4Chat ? "bg-[#FAFAF7]" : ""
+                  }`}
                 >
                   {renderMessageList()}
                   <div ref={messagesEndRef} />
@@ -1293,6 +1461,32 @@ function CloseIcon() {
         d="M6 6l12 12M18 6 6 18"
         stroke="currentColor"
         strokeWidth="2.25"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function StopIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <rect x="6" y="6" width="12" height="12" rx="2" />
+    </svg>
+  );
+}
+
+function LineThumb({ side }: { side: "up" | "down" }) {
+  const path =
+    side === "up"
+      ? "M7 11v8a1 1 0 0 0 1 1h7.2a2 2 0 0 0 1.9-1.4l1.6-5.2A1.5 1.5 0 0 0 17.3 11H13V6.5A1.5 1.5 0 0 0 11.5 5h-.2L7 11Z M4 11v9"
+      : "M7 13V5a1 1 0 0 1 1-1h7.2a2 2 0 0 1 1.9 1.4l1.6 5.2A1.5 1.5 0 0 1 17.3 13H13v4.5A1.5 1.5 0 0 1 11.5 19h-.2L7 13Z M4 13V4";
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d={path}
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
         strokeLinecap="round"
       />
     </svg>

@@ -73,7 +73,21 @@ export default async function SlyPage({
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    return <V4Sly isSignedIn={Boolean(user)} />;
+    let hasSlyAccess = false;
+    if (user) {
+      const { getSlyEntitlement } = await import("@/lib/pmq/queries");
+      const { canAccessSlyFromFeature } = await import("@/lib/pmq/tiers");
+      const { PMQ_COURSE_ID } = await import("@/lib/pmq/constants");
+      const entitlement = await getSlyEntitlement(
+        supabase,
+        user.id,
+        PMQ_COURSE_ID,
+      );
+      hasSlyAccess = canAccessSlyFromFeature(entitlement?.feature);
+    }
+    return (
+      <V4Sly isSignedIn={Boolean(user)} hasSlyAccess={hasSlyAccess} />
+    );
   }
 
   const params = await searchParams;
