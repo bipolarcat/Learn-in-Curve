@@ -6,7 +6,10 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
-import { loNumberFromLabel } from "@/lib/pmq/lo-number";
+import {
+  loNumberFromLabel,
+  pmqLoLabelQueryPattern,
+} from "@/lib/pmq/lo-number";
 import { PFQ_COURSE_ID } from "@/lib/pfq/constants";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { loadLoContent } from "@/lib/tutor/loadLoContent";
@@ -31,6 +34,11 @@ import {
   type MasteryBand,
 } from "@/lib/sly/mastery";
 import { runMasteryJob } from "@/lib/sly/mastery-job";
+import {
+  pickWhyWrongFollowUp,
+  singleSubOutcome,
+  type WhyWrongCandidate,
+} from "@/lib/sly/page-help";
 
 const QUESTION_ID_LIMIT = 12;
 
@@ -85,32 +93,98 @@ async function readLoMastery(
   };
 }
 
-async function listQuestionIds(
+/**
+ * Questions in one LO.
+ * The PMQ read is filtered in the query. A full-table read stops at 1,000
+ * rows and drops most of LOs 1 to 9 and 18 to 24. `loNumberFromLabel` is
+ * the final check, so LO 1 cannot keep LO 10.
+ * A why-wrong turn offers multiple choice only. The normal coach list
+ * still includes every question type.
+ */
+async function listLoCandidates(
   supabase: SupabaseClient,
   courseId: string,
   loNumber: number,
-): Promise<string[]> {
-  const { data, error } = await supabase
+  courseKey: "pmq" | "pfq",
+  options?: { multipleChoiceOnly?: boolean },
+): Promise<WhyWrongCandidate[]> {
+  if (courseKey === "pfq") {
+    const { data, error } = await supabase
+      .from("pfq_questions")
+      .select("id, learning_outcome")
+      .eq("objective", loNumber)
+      .eq("active", true)
+      .order("id", { ascending: true });
+    if (error) {
+      console.error("sly question ids:", error.message);
+      return [];
+    }
+    const rows: WhyWrongCandidate[] = [];
+    for (const row of data ?? []) {
+      const outcome =
+        typeof row.learning_outcome === "string"
+          ? row.learning_outcome.trim()
+          : "";
+      rows.push({
+        id: String(row.id),
+        subOutcome: outcome || null,
+      });
+    }
+    return rows;
+  }
+
+  const pattern = pmqLoLabelQueryPattern(loNumber);
+  if (!pattern) return [];
+  const multipleChoiceOnly = options?.multipleChoiceOnly === true;
+  let query = supabase
     .from("questions")
-    .select("id, learning_objective")
-    .eq("course_id", courseId);
+    .select("id, learning_objective, question_type")
+    .eq("course_id", courseId)
+    .filter("learning_objective", "imatch", pattern)
+    .order("id", { ascending: true });
+  if (multipleChoiceOnly) {
+    query = query.eq("question_type", "multiple_choice");
+  }
+  const { data, error } = await query;
   if (error) {
     console.error("sly question ids:", error.message);
     return [];
   }
-  const ids: string[] = [];
+  const rows: WhyWrongCandidate[] = [];
   for (const row of data ?? []) {
-    if (loNumberFromLabel(row.learning_objective) !== loNumber) continue;
-    ids.push(String(row.id));
-    if (ids.length >= QUESTION_ID_LIMIT) break;
+    const label =
+      typeof row.learning_objective === "string"
+        ? row.learning_objective
+        : null;
+    if (loNumberFromLabel(label) !== loNumber) continue;
+    const questionType =
+      typeof row.question_type === "string" ? row.question_type.trim() : "";
+    if (multipleChoiceOnly && questionType !== "multiple_choice") continue;
+    rows.push({
+      id: String(row.id),
+      subOutcome: singleSubOutcome(label),
+      questionType: questionType || null,
+    });
   }
-  return ids;
+  return rows;
 }
 
 export type SlyCoachPrompt = {
   prompt: string;
   /** LO the pack names. 1 to 24. A fresh learner is always 1. */
   loNumber: number;
+  /**
+   * Set on a why-wrong turn. A bank id, or null when the follow-up is words.
+   * Omitted on every other turn.
+   */
+  followUpQuestionId?: string | null;
+};
+
+export type WhyWrongPick = {
+  courseKey: "pmq" | "pfq";
+  loNumber: number;
+  missedId: string;
+  answeredIds: string[];
 };
 
 export async function slyCoachSystemPrompt(input: {
@@ -124,6 +198,8 @@ export async function slyCoachSystemPrompt(input: {
    * fresh learner to LO 1 for that turn.
    */
   pinRequestedLo?: boolean;
+  /** Why-wrong turn: the pack may name only the chosen follow-up. */
+  whyWrong?: WhyWrongPick | null;
 }): Promise<SlyCoachPrompt | null> {
   try {
     let admin: SupabaseClient | null = null;
@@ -178,7 +254,11 @@ export async function slyCoachSystemPrompt(input: {
     }
     const resolvedLo =
       lo && courseLoNumber(lo.loNumber) ? lo.loNumber : loNumber;
-    const [mastery, questionIds] = await Promise.all([
+    const whyWrong = input.whyWrong ?? null;
+    const questionLo = whyWrong
+      ? (courseLoNumber(whyWrong.loNumber) ?? resolvedLo)
+      : resolvedLo;
+    const [mastery, candidates] = await Promise.all([
       hasMasteryRows
         ? readLoMastery(
             input.supabase,
@@ -187,8 +267,29 @@ export async function slyCoachSystemPrompt(input: {
             resolvedLo,
           )
         : Promise.resolve(null),
-      listQuestionIds(input.supabase, input.courseId, resolvedLo),
+      listLoCandidates(
+        input.supabase,
+        input.courseId,
+        questionLo,
+        whyWrong?.courseKey === "pfq" ? "pfq" : "pmq",
+        {
+          multipleChoiceOnly:
+            whyWrong != null && whyWrong.courseKey !== "pfq",
+        },
+      ),
     ]);
+    const followUpQuestionId = whyWrong
+      ? pickWhyWrongFollowUp({
+          missedId: whyWrong.missedId,
+          answeredIds: whyWrong.answeredIds,
+          candidates,
+        })
+      : undefined;
+    const questionIds = whyWrong
+      ? followUpQuestionId
+        ? [followUpQuestionId]
+        : []
+      : candidates.slice(0, QUESTION_ID_LIMIT).map((row) => row.id);
     const pack = buildContextPack({
       lo,
       mastery,
@@ -203,6 +304,7 @@ export async function slyCoachSystemPrompt(input: {
     return {
       prompt: buildSlyCoachPrompt(pack, retrySection),
       loNumber: pack.loNumber,
+      ...(whyWrong ? { followUpQuestionId } : {}),
     };
   } catch (err) {
     console.error("sly coach prompt:", err);

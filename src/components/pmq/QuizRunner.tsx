@@ -285,6 +285,7 @@ function McqQuestion({
   priorAttempt,
   questionNumber,
   questionTotal,
+  answeredIds = [],
 }: {
   question: PmqQuestion;
   loNumber: number;
@@ -296,6 +297,7 @@ function McqQuestion({
   priorAttempt?: QuizPriorAttempt;
   questionNumber: number;
   questionTotal: number;
+  answeredIds?: string[];
 }) {
   const lockedIn = Boolean(priorAttempt);
   const priorLetter =
@@ -392,6 +394,7 @@ function McqQuestion({
               learnerAnswer: selected ?? "",
               loNumber,
               questionNumber,
+              answeredIds,
             }
           : null
       }
@@ -499,6 +502,7 @@ function DropdownQuestion({
   priorAttempt,
   questionNumber,
   questionTotal,
+  answeredIds = [],
 }: {
   question: PmqQuestion;
   loNumber: number;
@@ -510,6 +514,7 @@ function DropdownQuestion({
   priorAttempt?: QuizPriorAttempt;
   questionNumber: number;
   questionTotal: number;
+  answeredIds?: string[];
 }) {
   const dropdowns = (question.options as Record<string, string[]>) ?? {};
   const keys = Object.keys(dropdowns).sort();
@@ -613,6 +618,7 @@ function DropdownQuestion({
               learnerAnswer: formatLearnerAnswer(values),
               loNumber,
               questionNumber,
+              answeredIds,
             }
           : null
       }
@@ -727,6 +733,7 @@ function RevealAnswerQuestion({
   priorAttempt,
   questionNumber,
   questionTotal,
+  answeredIds = [],
 }: {
   question: PmqQuestion;
   loNumber: number;
@@ -738,6 +745,7 @@ function RevealAnswerQuestion({
   priorAttempt?: QuizPriorAttempt;
   questionNumber: number;
   questionTotal: number;
+  answeredIds?: string[];
 }) {
   const lockedIn = Boolean(priorAttempt);
   const [revealed, setRevealed] = useState(lockedIn);
@@ -802,6 +810,7 @@ function RevealAnswerQuestion({
               learnerAnswer: "",
               loNumber,
               questionNumber,
+              answeredIds,
             }
           : null
       }
@@ -850,6 +859,7 @@ function QuestionBody({
     learnerAnswer: string;
     loNumber: number;
     questionNumber: number;
+    answeredIds?: string[];
   } | null;
 }) {
   const { v4App } = useV4Flags();
@@ -889,6 +899,7 @@ function QuestionBody({
           questionType={whyWrong.questionType}
           learnerAnswer={whyWrong.learnerAnswer}
           detailLabel={`Question ${whyWrong.questionNumber}`}
+          answeredIds={whyWrong.answeredIds}
         />
       ) : null}
     </div>
@@ -1010,6 +1021,9 @@ export function QuizRunner({
     priorAttempt,
     questionNumber: qi + 1,
     questionTotal: questions.length,
+    answeredIds: questions
+      .filter((item) => Boolean(attempts[item.id]))
+      .map((item) => item.id),
   };
 
   const renderQuestionTab = (q: PmqQuestion, idx: number) => {

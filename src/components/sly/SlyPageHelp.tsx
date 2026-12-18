@@ -27,6 +27,7 @@ export type SlyPageHelpActive = {
   questionType?: string;
   learnerAnswer?: string;
   detailLabel?: string;
+  answeredIds?: string[];
 };
 
 type OpenRequest = {
@@ -39,6 +40,7 @@ type OpenRequest = {
   questionType?: string;
   learnerAnswer?: string;
   detailLabel?: string;
+  answeredIds?: string[];
 };
 
 type SlyPageHelpContextValue = {
@@ -98,6 +100,7 @@ export function SlyPageHelpProvider({
         questionType: request.questionType,
         learnerAnswer: request.learnerAnswer,
         detailLabel: request.detailLabel,
+        answeredIds: request.answeredIds,
       });
     },
     [enabled, loNumber],
@@ -141,6 +144,7 @@ export function SlyPageHelpButton({
   questionType,
   learnerAnswer,
   detailLabel,
+  answeredIds,
   className = "",
 }: OpenRequest & { className?: string }) {
   const help = useSlyPageHelp();
@@ -162,6 +166,7 @@ export function SlyPageHelpButton({
           questionType,
           learnerAnswer,
           detailLabel,
+          answeredIds,
         })
       }
     >

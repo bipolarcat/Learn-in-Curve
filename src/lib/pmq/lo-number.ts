@@ -34,3 +34,23 @@ function clampLo(n: number): number | null {
   if (!Number.isInteger(n) || n < 1 || n > 24) return null;
   return n;
 }
+
+/**
+ * PostgREST `imatch` pattern for one LO label.
+ * Matches `LO7`, `7a` and `7a, 7b`. LO 1 does not match `LO10` or `10a`.
+ * `loNumberFromLabel` stays the final check after the read.
+ */
+export function pmqLoLabelQueryPattern(loNumber: number): string | null {
+  if (!Number.isInteger(loNumber) || loNumber < 1 || loNumber > 24) {
+    return null;
+  }
+  return `^[[:space:]]*(LO[[:space:]]*)?${loNumber}([^0-9]|$)`;
+}
+
+/** True when the LO query pattern would return this label. */
+export function pmqLoQueryIncludes(loNumber: number, label: string): boolean {
+  const pattern = pmqLoLabelQueryPattern(loNumber);
+  if (!pattern || typeof label !== "string") return false;
+  const js = pattern.replaceAll("[[:space:]]", "\\s");
+  return new RegExp(js, "i").test(label);
+}
