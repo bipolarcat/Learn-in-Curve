@@ -21,7 +21,7 @@ function read(path) {
 const plans = read("src/components/v4-site/V4Plans.tsx");
 const courses = read("src/components/v4-site/V4Courses.tsx");
 const mockMe = read("src/components/v4-site/V4MockMe.tsx");
-const freeMock = read("src/components/v4-site/V4FreeMockPage.tsx");
+const freeMock = read("src/components/v4-site/V4FreeMockChrome.tsx");
 const question = read("src/components/v4-site/V4FreeMockQuestion.tsx");
 const client = read("src/components/free-mock/FreeMockExamClient.tsx");
 const links = read("src/components/v4-site/links.ts");
