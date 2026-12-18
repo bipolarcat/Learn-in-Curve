@@ -4,6 +4,8 @@ import {
   LibraryArticle,
   LIBRARY_OG_IMAGE,
 } from "@/components/library/LibraryArticle";
+import { V4LibraryArticle } from "@/components/v4-site/V4LibraryArticle";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 import {
   getAllLibrarySlugs,
   getLibraryPage,
@@ -66,5 +68,7 @@ export default async function LibrarySlugPage({
   const { slug } = await params;
   const page = getLibraryPage(slug);
   if (!page) notFound();
+  const flags = await resolveV4Flags();
+  if (flags.v4Site) return <V4LibraryArticle page={page} />;
   return <LibraryArticle page={page} />;
 }
