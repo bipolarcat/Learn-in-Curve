@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { HOME_RIBBON_TOPICS } from "@/lib/v4-site/home-copy";
 import "@/components/v4-site/home/v4-recall-look.css";
 
@@ -12,8 +12,7 @@ const RIBBON_TEXT = `${HOME_RIBBON_TOPICS.join(GAP)}${GAP}`.repeat(4);
  * the visitor has not asked for reduced motion.
  */
 export function V4TopicRibbon() {
-  const rawId = useId();
-  const pathId = `v4-ribbon-${rawId.replace(/:/g, "")}`;
+  const pathId = "v4-ribbon-path";
   const textRef = useRef<SVGTextPathElement>(null);
 
   useEffect(() => {

@@ -68,6 +68,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-18** - LIC-277: v4 final fixes on `v4/final-fixes`. Sly explains when asked and quizzes only on request, practice has no timer or plan screen, checked answers are green or red, phone nav and footer are compact, homepage underline and ribbon fixes, mock list shows real status, library TL;DR and answer blocks. Files include `coach-prompt.ts`, `WeakestSession.tsx`, `v4/ui.ts`, `V4SiteNav.tsx`, `V4HomePage.tsx`, `MockExamRunner.tsx`, `V4LibraryArticle.tsx`.
 - **2026-12-18** - LIC-276: one Claude-style Sly chat on v4 (no wallpaper), live
   homepage guest chat, full `/dashboard/sly` tab, no phone floating fox, general
   chat not pinned to LO 1, options one per line. Claude's fixes on the same branch:

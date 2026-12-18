@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { JoinWaitlistButton } from "@/components/pmq/JoinWaitlistButton";
@@ -105,6 +105,9 @@ function ExamChip({
     <Link
       href={href}
       scroll={false}
+      onClick={() => {
+        sessionStorage.setItem("v4-pricing-scroll", String(window.scrollY));
+      }}
       aria-current={on ? "page" : undefined}
       className={`inline-flex min-h-11 items-center rounded-full border-[1.5px] px-4 py-2 text-[14px] font-semibold no-underline ${focusRing} ${
         on
@@ -380,6 +383,22 @@ export function V4Plans(props: V4PlansProps) {
   const plans = (props.course === "pmq" ? PMQ_PLANS : PFQ_PLANS).map(toModel);
   const mockHref = props.course === "pmq" ? v4SiteLinks.pmqMock : v4SiteLinks.pfqMock;
   const mockName = props.course === "pmq" ? "PMQ" : "PFQ";
+
+  useEffect(() => {
+    const raw = sessionStorage.getItem("v4-pricing-scroll");
+    if (raw == null) return;
+    sessionStorage.removeItem("v4-pricing-scroll");
+    const y = Number(raw);
+    if (!Number.isFinite(y)) return;
+    const restore = () => window.scrollTo(0, y);
+    restore();
+    const frame = window.requestAnimationFrame(restore);
+    const timers = [80, 200, 450, 900, 1400].map((ms) => window.setTimeout(restore, ms));
+    return () => {
+      window.cancelAnimationFrame(frame);
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [props.course]);
 
   return (
     <V4SiteFrame>
