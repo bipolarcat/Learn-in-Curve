@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AI_TUTOR_LAUNCHED } from "@/lib/pmq/constants";
@@ -38,6 +44,11 @@ import {
   slyPhoneCloseScroll,
   type SlyPageHelpPayload,
 } from "@/lib/sly/page-help";
+import {
+  mergeTutorHistory,
+  pageHelpCanSend,
+  type TutorHistoryStatus,
+} from "@/lib/sly/tutor-history";
 
 type AiTutorPanelProps = {
   isUnlocked: boolean;
@@ -128,6 +139,8 @@ export function AiTutorPanel({
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyStatus, setHistoryStatus] =
+    useState<TutorHistoryStatus>("idle");
   const [messagesRemaining, setMessagesRemaining] = useState<number | null>(
     null,
   );
@@ -145,6 +158,8 @@ export function AiTutorPanel({
   messagesRef.current = messages;
   const pageHelpSendRef = useRef<SlyPageHelpPayload | null>(null);
   const sentPageNonce = useRef<number | null>(null);
+  const historyRequestRef = useRef(0);
+  const historyGateRef = useRef<TutorHistoryStatus>("idle");
 
   const chatLocked = !!capReason;
   const showLockedSummary = courseComplete && !hasEntitlement;
@@ -333,28 +348,43 @@ export function AiTutorPanel({
     };
   }, [expanded, chatLocked, closePanel, pageHelp.active]);
 
-  const loadHistory = useCallback(async () => {
+  const loadHistory = useCallback(async (requestId: number) => {
     const soft = messagesRef.current.length > 0;
     if (!soft) setLoadingHistory(true);
     setError("");
+    const stillCurrent = () => requestId === historyRequestRef.current;
+    const markHistory = (status: "settled" | "failed") => {
+      if (!stillCurrent()) return;
+      historyGateRef.current = status;
+      setHistoryStatus(status);
+    };
     try {
       const res = await fetch(
         `/api/tutor/chat?courseId=${encodeURIComponent(courseId)}`,
       );
       const data = await res.json();
+      if (!stillCurrent()) return;
       if (!res.ok) {
         setError(data.error ?? "Couldn’t load chat history.");
+        markHistory("failed");
         return;
       }
-      setMessages(data.messages ?? []);
+      const history: ChatMessage[] = Array.isArray(data.messages)
+        ? data.messages
+        : [];
+      setMessages((prev) => mergeTutorHistory(history, prev));
       setMessagesRemaining(data.messagesRemaining ?? null);
       setCapReason(data.capReason ?? null);
       setHasEntitlement(!!data.hasEntitlement);
       setFairUsage((prev) => data.fairUsage ?? prev);
+      markHistory("settled");
       scrollToBottomAfterPaint();
     } catch {
+      if (!stillCurrent()) return;
       setError("Couldn’t load chat history.");
+      markHistory("failed");
     } finally {
+      if (!stillCurrent()) return;
       setLoadingHistory(false);
     }
   }, [courseId, scrollToBottomAfterPaint]);
@@ -363,11 +393,15 @@ export function AiTutorPanel({
     setHasEntitlement(isUnlocked);
   }, [isUnlocked]);
 
-  useEffect(() => {
-    if (expanded && AI_TUTOR_LAUNCHED) {
-      void loadHistory();
-      scrollToBottomAfterPaint();
-    }
+  // Runs before the page-help effect. The ref is loading before that effect
+  // can send, including the soft reload that never sets loadingHistory.
+  useLayoutEffect(() => {
+    if (!expanded || !AI_TUTOR_LAUNCHED) return;
+    const requestId = ++historyRequestRef.current;
+    historyGateRef.current = "loading";
+    setHistoryStatus("loading");
+    void loadHistory(requestId);
+    scrollToBottomAfterPaint();
   }, [expanded, loadHistory, scrollToBottomAfterPaint]);
 
   async function handleSend(messageOverride?: string) {
@@ -946,9 +980,18 @@ export function AiTutorPanel({
 
   useEffect(() => {
     const active = pageHelp.active;
-    if (!active || !expanded || loadingHistory || chatLocked) return;
-    if (!AI_TUTOR_LAUNCHED) return;
-    if (sentPageNonce.current === active.nonce) return;
+    const canSend = pageHelpCanSend({
+      active: active != null,
+      expanded,
+      chatLocked,
+      launched: AI_TUTOR_LAUNCHED,
+      nonce: active?.nonce ?? 0,
+      alreadySentNonce: sentPageNonce.current,
+      historyStatus: historyGateRef.current,
+    });
+    if (!canSend || !active) return;
+    // A normal send already in flight must not swallow this tap.
+    if (sending) return;
     const payload = parsePageHelp({
       task: active.task,
       courseKey: pageHelp.courseKey,
@@ -969,9 +1012,10 @@ export function AiTutorPanel({
   }, [
     chatLocked,
     expanded,
-    loadingHistory,
+    historyStatus,
     pageHelp.active,
     pageHelp.courseKey,
+    sending,
   ]);
 
   const launcherPulse =
