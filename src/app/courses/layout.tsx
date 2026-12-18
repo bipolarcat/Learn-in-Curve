@@ -37,8 +37,8 @@ export default async function CoursesLayout({
         {user ? <AnalyticsIdentify userId={user.id} /> : null}
         <V4AnalyticsPerson />
         <ConditionalSiteChrome
-          header={flags.v4Site ? <V4SiteNav /> : <SiteHeaderWithAuth />}
-          footer={flags.v4Site ? <V4SiteFooter /> : <CoursesSiteFooter />}
+          header={flags.v4Site ? <V4SiteNav signedIn={Boolean(user)} /> : <SiteHeaderWithAuth />}
+          footer={flags.v4Site ? <V4SiteFooter signedIn={Boolean(user)} /> : <CoursesSiteFooter />}
         >
           <main id="main-content" className="min-w-0 flex-1">
             {children}

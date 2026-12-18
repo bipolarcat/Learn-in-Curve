@@ -79,7 +79,10 @@ Scoped to `[data-v4-site]` in `src/styles/v4-tokens.css`. Colours reuse the v4
 set. Forest `#0F3A27` is the footer slab. The pill nav is `#FFFDF8` with a
 `#E5DED3` hairline. Type: Inter Tight 800 for display, Inter for body, Fraunces
 italic for the one accent phrase. Loaded with `next/font` on the root layout.
-Components live in `src/components/v4-site/`.
+Components live in `src/components/v4-site/`. Signed in, the pill shows
+Dashboard and Continue learning (both to `/dashboard`) and the footer button
+says Continue learning. Signed out stays Sign in and Start free. The session
+is the one the server layout already loaded.
 
 Motion is `transform` and opacity only. Cards, questions and text do not move.
 `prefers-reduced-motion` turns every animation off. A drawn stroke stays drawn.

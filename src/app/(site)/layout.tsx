@@ -42,8 +42,8 @@ export default async function SiteLayout({
           <OAuthSignedInBeacon />
         </Suspense>
         <ConditionalSiteChrome
-          header={flags.v4Site ? <V4SiteNav /> : <SiteHeaderWithAuth />}
-          footer={flags.v4Site ? <V4SiteFooter /> : <ConditionalSiteFooter />}
+          header={flags.v4Site ? <V4SiteNav signedIn={Boolean(user)} /> : <SiteHeaderWithAuth />}
+          footer={flags.v4Site ? <V4SiteFooter signedIn={Boolean(user)} /> : <ConditionalSiteFooter />}
         >
           <main id="main-content" className="flex-1">
             {children}

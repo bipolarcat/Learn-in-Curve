@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { v4SiteLinks } from "@/components/v4-site/links";
+import { v4SiteAccountLinks } from "@/lib/v4/site-account";
 
 const linkClass =
   "v4-site-link inline-flex min-h-11 items-center text-[15px] font-medium text-[color:var(--v4-ink)] no-underline hover:text-[color:var(--v4-action)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v4-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--v4-site-nav)]";
@@ -9,14 +10,15 @@ const items = [
   { href: v4SiteLinks.library, label: "Library" },
   { href: v4SiteLinks.sly, label: "Sly" },
   { href: v4SiteLinks.pricing, label: "Pricing" },
-  { href: v4SiteLinks.signIn, label: "Sign in" },
 ] as const;
 
 /**
- * Floating pill nav for the public site (LIC-256). In document flow, wraps
- * on a phone. No course switch.
+ * Floating pill nav for the public site (LIC-256, LIC-263). In document flow,
+ * wraps on a phone. No course switch. `signedIn` comes from the server layout
+ * so the first paint is Sign in / Start free, or Dashboard / Continue learning.
  */
-export function V4SiteNav() {
+export function V4SiteNav({ signedIn }: { signedIn: boolean }) {
+  const account = v4SiteAccountLinks(signedIn);
   return (
     <div data-v4-site className="relative z-30 px-3 pt-4 font-v4-body text-[color:var(--v4-ink)] sm:px-6">
       <nav
@@ -35,11 +37,14 @@ export function V4SiteNav() {
               {item.label}
             </Link>
           ))}
+          <Link className={linkClass} href={account.text.href}>
+            {account.text.label}
+          </Link>
           <Link
-            href={v4SiteLinks.startFree}
+            href={account.button.href}
             className="v4-site-tap inline-flex min-h-11 items-center rounded-xl bg-[color:var(--v4-ink)] px-[18px] py-3 text-[15px] font-semibold text-[color:var(--v4-ground)] no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v4-orange)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--v4-site-nav)]"
           >
-            Start free
+            {account.button.label}
           </Link>
         </div>
       </nav>
