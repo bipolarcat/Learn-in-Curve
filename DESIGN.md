@@ -113,6 +113,9 @@ Plans, courses, Mock Me and the free mocks (LIC-258) use this frame when
 `v4_site` is on. Flag off leaves those pages on the cream system. Prices,
 feature lines, buy buttons, quiz scoring and the email gate stay the existing
 ones. The free-mock FAQ keeps today's questions and answers, in three cards.
+Under 480px the question card hides its ink star so it does not cover the
+"Not timed" pill (LIC-273). From 480px up the star hangs off the top-right
+corner.
 
 Library index and articles (LIC-259) use this frame when `v4_site` is on.
 The index is a search box, category pills and a card grid (peach, forest,
