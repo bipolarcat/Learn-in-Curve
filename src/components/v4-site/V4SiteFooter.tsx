@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { v4SiteLinks } from "@/components/v4-site/links";
+import { v4SiteAccountLinks } from "@/lib/v4/site-account";
 import { V4ForestSquare, V4InkStar, V4PeachCircle } from "@/components/v4-site/shapes";
 import { APM_DISCLAIMER } from "@/lib/legal-copy";
 import { PFQ_LEARN_HREF } from "@/lib/pfq/constants";
@@ -81,12 +82,14 @@ function showApmDisclaimer(pathname: string | null): boolean {
 }
 
 /**
- * Green slab footer (LIC-256). Hidden on auth so sign-in still fits.
+ * Green slab footer (LIC-256, LIC-263). Hidden on auth so sign-in still fits.
  * Shapes move. Text does not. The APM line stays on the same course pages
- * as the current footer.
+ * as the current footer. `signedIn` comes from the server layout: Start free,
+ * or Continue learning to the dashboard.
  */
-export function V4SiteFooter() {
+export function V4SiteFooter({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
+  const account = v4SiteAccountLinks(signedIn);
   if (pathname?.startsWith("/auth")) return null;
 
   const year = new Date().getFullYear();
@@ -111,10 +114,10 @@ export function V4SiteFooter() {
             </span>
           </h2>
           <Link
-            href={v4SiteLinks.startFree}
+            href={account.button.href}
             className="v4-site-tap inline-flex min-h-11 shrink-0 items-center rounded-[14px] bg-[color:var(--v4-ground)] px-7 py-[18px] text-[17px] font-semibold text-[color:var(--v4-ink)] no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v4-peach)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--v4-forest)]"
           >
-            Start free
+            {account.button.label}
           </Link>
         </div>
 

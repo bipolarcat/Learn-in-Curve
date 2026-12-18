@@ -68,6 +68,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-18** - LIC-263: signed-in v4 public nav and footer show Dashboard and Continue learning, from the server session. `src/lib/v4/site-account.ts`, `src/components/v4-site/V4SiteNav.tsx`, `src/components/v4-site/V4SiteFooter.tsx`, site and courses layouts, `DESIGN.md`. No migration.
 - **2026-12-17** - LIC-262: hourly study reminder cron. `scripts/cron-study-reminders.mjs` POSTs to `/api/cron/study-reminders`. `railway.cron.json` is a separate service (`0 * * * *`), not the web app. Dry run via `STUDY_REMINDERS_DRY_RUN=1` or `?dry=1`. After merge Claude sets `STUDY_REMINDERS_SEND=test` and `STUDY_REMINDERS_CRON_SECRET` on Railway. No migration.
 - **2026-12-17** - LIC-258: v4 public plans, courses, Mock Me and free mocks behind `v4_site`. Prices, buy buttons, scoring and email capture stay as they are. `src/components/v4-site/`, `src/lib/v4/site-copy.ts`, `DESIGN.md`. No migration.
 - **2026-12-17** - LIC-246: rebased onto master. The dashboard composer keeps the due-miss offer and the Start with Sly session button. `src/components/v4/dashboard/SlyComposer.tsx`.
