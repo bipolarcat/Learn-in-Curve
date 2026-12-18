@@ -1,5 +1,6 @@
 /**
- * LIC-267: public ground, footer links, free-mock star, phone headlines.
+ * LIC-267: public ground, footer links, phone headlines.
+ * LIC-273: free-mock star hides under 480px so it does not cover "Not timed".
  */
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -45,11 +46,20 @@ test("v4 footer keeps every internal link from the current footer", () => {
   assert.doesNotMatch(footer, /£\d/);
 });
 
-test("free-mock star stays inside the card below 480px", () => {
+test("free-mock star hides on phones and still hangs off the card from 480px", () => {
   const question = read("src/components/v4-site/V4FreeMockQuestion.tsx");
-  assert.match(question, /right-2 top-2 w-11/);
-  assert.match(question, /min-\[480px\]:-right-\[22px\]/);
+  const page = read("src/components/v4-site/V4FreeMockPage.tsx");
+  assert.match(question, /max-\[479px\]:hidden/);
+  assert.match(
+    question,
+    /min-\[480px\]:-right-\[22px\] min-\[480px\]:-top-\[26px\] min-\[480px\]:w-\[52px\]/,
+  );
+  assert.match(question, /Not timed/);
+  assert.doesNotMatch(question, /right-2 top-2/);
   assert.doesNotMatch(question, /overflow-x-hidden|overflow-x-clip/);
+  assert.match(page, /max-\[479px\]:overflow-x-clip/);
+  assert.equal(question.includes("\u2014"), false);
+  assert.equal(question.includes("\u2013"), false);
 });
 
 test("courses and plans headlines clear the peach circle on phones", () => {
