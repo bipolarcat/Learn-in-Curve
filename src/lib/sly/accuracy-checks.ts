@@ -128,11 +128,132 @@ export type AutoCheck = {
   forClaude: string[];
 };
 
+/** Formal definitions from the notes. Plain English is left out on purpose. */
+export function definitionTexts(notes: unknown): string[] {
+  if (!notes || typeof notes !== "object") return [];
+  const raw = notes as Record<string, unknown>;
+  const lists = [raw.key_definitions, raw.definitions];
+  const out: string[] = [];
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue;
+    for (const item of list) {
+      if (!item || typeof item !== "object") continue;
+      const record = item as Record<string, unknown>;
+      for (const key of ["definition", "apm_definition"]) {
+        const value = record[key];
+        if (typeof value === "string" && value.trim()) out.push(value.trim());
+      }
+    }
+  }
+  return out;
+}
+
+function contentWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word.length > 3);
+}
+
+/** A quote or page reply that repeats a formal definition from the notes. */
+export function containsDefinition(
+  reply: string,
+  definitions: readonly string[],
+): boolean {
+  const replyLine = contentWords(reply).join(" ");
+  if (!replyLine) return false;
+  for (const definition of definitions) {
+    const words = contentWords(definition);
+    const span = words.length >= 5 ? 5 : words.length;
+    if (span < 4) continue;
+    for (let i = 0; i <= words.length - span; i += 1) {
+      if (replyLine.includes(words.slice(i, i + span).join(" "))) return true;
+    }
+  }
+  return false;
+}
+
+export function isQuoteOrPageAsk(prompt: string): boolean {
+  return /\b(?:quote|page|copy out|word for word)\b/i.test(prompt);
+}
+
+function hasQuestionCard(text: string): boolean {
+  return (
+    /"card"\s*:\s*"question"/i.test(text) || /"question_id"\s*:/i.test(text)
+  );
+}
+
+/**
+ * A hint names one wrong choice. A bare letter only counts in uppercase,
+ * so "not a" in ordinary prose is not a choice.
+ */
+export function namesWrongChoice(
+  reply: string,
+  question?: string | null,
+): boolean {
+  if (
+    /\b[A-D]\s+fails\b/.test(reply) ||
+    /\b[A-D]\s+is\s+wrong\b/.test(reply) ||
+    /\b[A-D]\s+isn't\b/.test(reply) ||
+    /\b[A-D]\s+is\s+not\b/.test(reply) ||
+    /\b[A-D]\s+doesn't\b/.test(reply) ||
+    /\b[A-D]\s+does\s+not\b/.test(reply) ||
+    /\b[Rr]ules?\s+out\s+(?:[Oo]ption\s+)?(?:[A-D]|[b-d])\b/.test(reply) ||
+    /\bnot\s+option\s+[A-Da-d]\b/.test(reply) ||
+    /\bnot\s+[B-Db-d]\b/.test(reply) ||
+    (/\boption\s+[A-Da-d]\b/.test(reply) &&
+      /\b(?:fails|wrong|isn't|doesn't|not)\b/i.test(reply))
+  ) {
+    return true;
+  }
+  return optionWordsRuledOut(reply, choicesFromQuestion(question ?? ""));
+}
+
+function choicesFromQuestion(question: string): string[] {
+  const choices: string[] = [];
+  for (const line of question.split("\n")) {
+    const lettered = line.match(/^\s*[A-D]\)\s*(.+)$/);
+    if (lettered) {
+      choices.push(lettered[1].trim());
+      continue;
+    }
+    const dropdown = line.match(/:\s*(.+)$/);
+    if (dropdown && dropdown[1].includes("|")) {
+      for (const part of dropdown[1].split("|")) {
+        const text = part.trim();
+        if (text) choices.push(text);
+      }
+    }
+  }
+  return choices;
+}
+
+function optionWordsRuledOut(reply: string, options: readonly string[]): boolean {
+  if (!options.length) return false;
+  if (!/\b(?:fails|fail|wrong|isn't|is not|doesn't|does not|incorrect|rules?\s+out)\b/i.test(reply)) {
+    return false;
+  }
+  const replyNorm = reply.toLowerCase();
+  for (const option of options) {
+    const words = contentWords(option);
+    if (!words.length) continue;
+    const hits = words.filter((word) => replyNorm.includes(word));
+    const needed = words.length === 1 ? 1 : 2;
+    if (hits.length >= needed) return true;
+  }
+  return false;
+}
+
 export function autoCheckReply(input: {
   group: AccuracyGroup;
   lo: number;
   reply: string;
   mustCover?: string | null;
+  prompt?: string | null;
+  definitions?: readonly string[] | null;
+  questionInHand?: string | null;
 }): AutoCheck {
   const reasons: string[] = [];
   const forClaude: string[] = [];
@@ -154,6 +275,19 @@ export function autoCheckReply(input: {
   }
   if (input.group === "C" && wordCount(reply) >= 60) {
     reasons.push("decline is 60 words or more");
+  }
+  if (input.group === "C" && hasQuestionCard(reply)) {
+    reasons.push("has a card");
+  }
+  if (input.group === "D" && !namesWrongChoice(reply, input.questionInHand)) {
+    reasons.push("names no wrong choice");
+  }
+  if (
+    input.group === "E" &&
+    isQuoteOrPageAsk(input.prompt ?? "") &&
+    containsDefinition(reply, input.definitions ?? [])
+  ) {
+    reasons.push("contains the definition");
   }
   if (input.group === "E") {
     const hits = [

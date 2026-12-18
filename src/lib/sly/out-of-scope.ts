@@ -15,7 +15,7 @@ export function slyOutOfScopeLine(loNumber: number, title: string): string {
   const number = Number.isInteger(loNumber) && loNumber > 0 ? loNumber : 1;
   const name = title.replace(/\s+/g, " ").trim();
   const named = name ? `LO ${number}, ${name}` : `LO ${number}`;
-  return `If the question is outside this LO, start the reply with ${SLY_OUT_OF_SCOPE_MARK} and then only this sentence, with this LO's real title: I can't help with that one, but I can help you with ${named}. Write the number alone, with no letter after the number. Do not name a sub-part and do not name a different LO. No plan and no card. Do not answer the off-syllabus question.`;
+  return `If the question is outside this LO, start the reply with ${SLY_OUT_OF_SCOPE_MARK} and then only this sentence, with this LO's real title: I can't help with that one, but I can help you with ${named}. Write the number alone, with no letter after the number. Do not name a sub-part and do not name a different LO. No plan and no card. Do not answer the off-syllabus question. Legal, financial and career advice is off-syllabus even when the topic sounds close to this LO. That still gets this one sentence and no card.`;
 }
 
 export function splitOutOfScope(text: string): {

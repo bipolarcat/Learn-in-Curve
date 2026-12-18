@@ -11,7 +11,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LIBRARY_SAMPLE_POOL } from "../src/content/library/sample-pool.ts";
 import { callTutorModel } from "../src/lib/tutor/callTutorModel.ts";
-import { autoCheckReply, noteGaps } from "../src/lib/sly/accuracy-checks.ts";
+import {
+  autoCheckReply,
+  definitionTexts,
+  noteGaps,
+} from "../src/lib/sly/accuracy-checks.ts";
 import { buildAccuracyTurn } from "../src/lib/sly/accuracy-prompt.ts";
 import { SLY_MAX_OUTPUT_TOKENS } from "../src/lib/sly/cost-config.ts";
 import { splitOutOfScope } from "../src/lib/sly/out-of-scope.ts";
@@ -180,6 +184,9 @@ async function main() {
         lo: item.lo,
         reply: visible.text,
         mustCover: item.mustCover ?? null,
+        prompt: item.prompt,
+        definitions: definitionTexts(loaded.notes),
+        questionInHand: hand,
       });
       replies.push({
         id: item.id,

@@ -317,9 +317,12 @@ test("coach prompt answers a direct question before a plan", () => {
     /Never say what one of the options says or describes/,
   );
   assert.match(prompt, /Do not repeat a definition from this LO/);
+  assert.match(prompt, /Give it a try is not a hint/);
+  assert.match(prompt, /If the question has no letters, name one wrong choice by its words/);
+  assert.match(prompt, /A picnic might be rained off/);
   assert.match(
     prompt,
-    /Write one sentence that names one wrong letter and why that letter fails/,
+    /A fails because leaving the weather unchecked does nothing about the rain/,
   );
   assert.match(prompt, /That sentence is the whole hint/);
   assert.match(prompt, /do not confirm or deny that letter/);
@@ -332,6 +335,13 @@ test("coach prompt answers a direct question before a plan", () => {
   assert.match(
     prompt,
     /can't quote the APM Body of Knowledge or give page numbers/,
+  );
+  assert.match(prompt, /Give no definition/);
+  assert.match(prompt, /offers a question/);
+  assert.doesNotMatch(prompt, /Follow that with the idea/);
+  assert.match(
+    prompt,
+    /Legal, financial and career advice is off-syllabus even when the topic sounds close to this LO/,
   );
   assert.match(prompt, /Do not add the independence sentence/);
   assert.match(prompt, /Do not use that sentence for a quote or a page number/);

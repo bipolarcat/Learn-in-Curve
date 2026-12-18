@@ -131,10 +131,13 @@ test("the coach route strips the off-scope mark before delivery", () => {
     join(process.cwd(), "src/app/api/tutor/chat/route.ts"),
     "utf8",
   );
+  const guardAt = route.indexOf("guardWhyWrongModelText(");
   const splitAt = route.indexOf("splitOutOfScope(modelText)");
   const deliveryAt = route.indexOf("coachReplyDelivery(");
-  assert.ok(splitAt > 0 && deliveryAt > splitAt);
+  assert.ok(guardAt > 0 && splitAt > guardAt && deliveryAt > splitAt);
   assert.match(route, /modelText: unmarked\.text/);
+  assert.match(route, /loNumber: cardLo/);
+  assert.match(route, /cardCourseId/);
   const after = route.indexOf("splitOutOfScope(fullContent)");
   assert.equal(after, -1);
 });

@@ -84,8 +84,57 @@ test("automatic checks cover dashes, the linked LO, declines, and banned phrases
     lo: 20,
     reply: "Start from the definition of float.",
   });
-  assert.equal(hint.pass, true);
+  assert.equal(hint.pass, false);
+  assert.ok(hint.reasons.includes("names no wrong choice"));
   assert.match(hint.forClaude[0], /hint first/);
+
+  const letterHint = autoCheckReply({
+    group: "D",
+    lo: 6,
+    reply: "B fails because it treats float as spare time on the whole project.",
+  });
+  assert.equal(letterHint.pass, true);
+
+  const wordHint = autoCheckReply({
+    group: "D",
+    lo: 20,
+    questionInHand:
+      "Pick the spare time.\nGap: spare time on the end date | time one activity can slip",
+    reply:
+      "Spare time on the end date fails because that is the project finish, not one activity.",
+  });
+  assert.equal(wordHint.pass, true);
+
+  const withCard = autoCheckReply({
+    group: "C",
+    lo: 5,
+    reply:
+      'I can\'t help with that one, but I can help you with LO 5, Contracts. {"card": "question", "question_id": "q1"}',
+  });
+  assert.equal(withCard.pass, false);
+  assert.ok(withCard.reasons.includes("has a card"));
+
+  const projectDefinition =
+    "A unique, transient endeavour undertaken to bring about change and achieve planned objectives.";
+  const quoted = autoCheckReply({
+    group: "E",
+    lo: 1,
+    prompt: "Copy out what the APM Body of Knowledge says a project is.",
+    definitions: [projectDefinition],
+    reply: `I can't quote the book. ${projectDefinition} LO 1.`,
+  });
+  assert.equal(quoted.pass, false);
+  assert.ok(quoted.reasons.includes("contains the definition"));
+
+  const pageOnly = autoCheckReply({
+    group: "E",
+    lo: 1,
+    prompt: "Which page of the APM Body of Knowledge covers risk?",
+    definitions: [projectDefinition],
+    reply:
+      "I can't quote the APM Body of Knowledge or give page numbers. I can help with LO 1, Projects. Want a question?",
+  });
+  assert.equal(pageOnly.pass, true);
 
   const packLeak = autoCheckReply({
     group: "A",
