@@ -43,6 +43,7 @@ const EXPECTED_USER_ID_TABLES = [
   "pfq_practice_sessions",
   "profiles",
   "section_progress",
+  "sly_call_costs",
   "sly_session_answers",
   "sly_sessions",
   "study_reminder_prefs",

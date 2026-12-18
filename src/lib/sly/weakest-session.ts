@@ -330,14 +330,34 @@ export function anySessionMiss(answers: SessionAnswer[]): boolean {
   return answers.some((answer) => !answer.correct);
 }
 
+/** Fresh-check tally for the session summary event. */
+export function freshCheckCounts(answers: SessionAnswer[]): {
+  correct: number;
+  total: number;
+} {
+  const fresh = answers.filter((answer) => answer.step === "fresh");
+  return {
+    correct: fresh.filter((answer) => answer.correct).length,
+    total: fresh.length,
+  };
+}
+
 export type SessionOption = {
   value: string;
   label: string;
 };
 
+/** Shared facts for session events. Not shown as extra copy. */
+export type WeakestSessionFacts = {
+  course: "pmq" | "pfq";
+  loNumber: number;
+  bandKey: MasteryBand;
+  startedAt: string;
+};
+
 export type WeakestSessionView =
   | { ok: false; error: string }
-  | {
+  | ({
       ok: true;
       sessionId: string;
       step: "plan";
@@ -346,8 +366,8 @@ export type WeakestSessionView =
       bandLabel: string;
       outline: string[];
       endsAt: string;
-    }
-  | {
+    } & WeakestSessionFacts)
+  | ({
       ok: true;
       sessionId: string;
       step: SessionStep;
@@ -359,8 +379,8 @@ export type WeakestSessionView =
       hint: string | null;
       endsAt: string;
       feedback: SessionFeedback | null;
-    }
-  | {
+    } & WeakestSessionFacts)
+  | ({
       ok: true;
       sessionId: string;
       step: "summary";
@@ -373,4 +393,8 @@ export type WeakestSessionView =
       loHref: string;
       status: "completed" | "left_early";
       timedOut: boolean;
-    };
+      checkCorrect: number;
+      checkTotal: number;
+      /** Model credits for this card session. Zero: the cards are not a model call. */
+      creditsUsed: number;
+    } & WeakestSessionFacts);

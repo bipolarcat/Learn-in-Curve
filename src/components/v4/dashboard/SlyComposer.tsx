@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { slyComposerChips } from "@/lib/v4/composer-chips";
-import { WEAKEST_SESSION_HREF } from "@/lib/sly/weakest-session";
+import { weakestSessionHref } from "@/lib/sly/session-analytics";
 import {
   examWeekPlanNote,
   type SlyPlanCourse,
@@ -50,7 +50,7 @@ export function SlyComposer({
     >
       {v4Sly ? (
         <Link
-          href={WEAKEST_SESSION_HREF}
+          href={weakestSessionHref("dashboard")}
           className={`${v4BtnPrimary} mb-3 w-full`}
           data-sly-start=""
         >

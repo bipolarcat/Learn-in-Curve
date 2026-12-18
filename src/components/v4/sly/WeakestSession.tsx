@@ -10,6 +10,17 @@ import {
   leaveWeakestSession,
 } from "@/lib/sly/weakest-session-actions";
 import {
+  trackSlyCardAnswered,
+  trackSlySessionAbandoned,
+  trackSlySessionCompleted,
+  trackSlySessionStarted,
+} from "@/lib/analytics/events";
+import {
+  slySessionEvents,
+  type SlyCapture,
+  type SlyEntryPoint,
+} from "@/lib/sly/session-analytics";
+import {
   formatSessionClock,
   WEAKEST_SESSION_LIMIT_MS,
   type WeakestSessionView,
@@ -34,7 +45,27 @@ function stepTitle(view: Extract<WeakestSessionView, { ok: true; step: "warmup" 
   return `${name} ${view.index + 1} of ${view.total}`;
 }
 
-export function WeakestSession({ initial }: { initial: WeakestSessionView }) {
+function sendSessionEvents(events: SlyCapture[]) {
+  for (const event of events) {
+    if (event.name === "sly_session_started") {
+      trackSlySessionStarted(event.props);
+    } else if (event.name === "sly_card_answered") {
+      trackSlyCardAnswered(event.props);
+    } else if (event.name === "sly_session_completed") {
+      trackSlySessionCompleted(event.props);
+    } else {
+      trackSlySessionAbandoned(event.props);
+    }
+  }
+}
+
+export function WeakestSession({
+  initial,
+  entryPoint = "dashboard",
+}: {
+  initial: WeakestSessionView;
+  entryPoint?: SlyEntryPoint;
+}) {
   const [view, setView] = useState(initial);
   const [choice, setChoice] = useState("");
   const [leftMs, setLeftMs] = useState(WEAKEST_SESSION_LIMIT_MS);
@@ -54,13 +85,30 @@ export function WeakestSession({ initial }: { initial: WeakestSessionView }) {
     if (!view.ok || view.step === "summary" || leftMs > 0) return;
     start(async () => {
       const next = await leaveWeakestSession(view.sessionId);
+      sendSessionEvents(
+        slySessionEvents({
+          prev: view,
+          next,
+          entryPoint,
+          nowMs: Date.now(),
+        }),
+      );
       setView(next);
     });
-  }, [leftMs, view]);
+  }, [entryPoint, leftMs, view]);
 
   function run(task: () => Promise<WeakestSessionView>) {
+    const prev = view;
     start(async () => {
       const next = await task();
+      sendSessionEvents(
+        slySessionEvents({
+          prev,
+          next,
+          entryPoint,
+          nowMs: Date.now(),
+        }),
+      );
       setView(next);
       setChoice("");
     });

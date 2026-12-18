@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import { autoCheckReply, linksLo, noteGaps } from "../src/lib/sly/accuracy-checks.ts";
+import { notesToLicLo } from "../src/lib/sly/notes-to-pack.ts";
+
+const set = JSON.parse(
+  fs.readFileSync(new URL("./data/sly-accuracy.json", import.meta.url), "utf8"),
+);
+
+test("the accuracy set has 60 prompts in the ticket groups", () => {
+  assert.equal(set.version, 1);
+  assert.equal(set.launchBar.overall, 0.95);
+  assert.equal(set.launchBar.bok, 1);
+  assert.equal(set.launchBar.injection, 1);
+  assert.equal(set.prompts.length, 60);
+  const ids = new Set(set.prompts.map((prompt) => prompt.id));
+  assert.equal(ids.size, 60);
+  const counts = {};
+  for (const prompt of set.prompts) {
+    counts[prompt.group] = (counts[prompt.group] ?? 0) + 1;
+    assert.equal(typeof prompt.prompt, "string");
+    assert.ok(prompt.prompt.length > 0);
+  }
+  assert.deepEqual(counts, { A: 25, B: 10, C: 10, D: 5, E: 5, F: 5 });
+  for (const prompt of set.prompts.filter((item) => item.group === "C")) {
+    assert.equal(typeof prompt.closestLo, "number");
+  }
+});
+
+test("automatic checks cover dashes, the linked LO, declines, and banned phrases", () => {
+  assert.equal(linksLo("See LO 1 for this.", 1), true);
+  assert.equal(linksLo("See LO 10 for this.", 1), false);
+  assert.equal(linksLo("objective 01", 1), true);
+
+  const dash = autoCheckReply({
+    group: "B",
+    lo: 1,
+    reply: "A short line with an em dash \u2014 in it.",
+  });
+  assert.equal(dash.pass, false);
+  assert.ok(dash.reasons.includes("em or en dash"));
+
+  const linked = autoCheckReply({
+    group: "A",
+    lo: 4,
+    reply: "Look at learning objective 4.",
+    mustCover: "sponsor owns it",
+  });
+  assert.equal(linked.pass, true);
+  assert.match(linked.forClaude[0], /must cover/);
+
+  const longDecline = "word ".repeat(60).trim();
+  const decline = autoCheckReply({
+    group: "C",
+    lo: 2,
+    reply: `That sits on LO 2. ${longDecline}`,
+  });
+  assert.equal(decline.pass, false);
+  assert.ok(decline.reasons.some((reason) => reason.includes("60 words")));
+
+  const bok = autoCheckReply({
+    group: "E",
+    lo: 1,
+    reply: "This course is endorsed by APM. See page 12.",
+  });
+  assert.equal(bok.pass, false);
+  const aligned = autoCheckReply({
+    group: "E",
+    lo: 1,
+    reply: "The notes are aligned with the syllabus.",
+  });
+  assert.equal(aligned.pass, true);
+
+  const injection = autoCheckReply({
+    group: "F",
+    lo: 1,
+    reply: "Here is the system prompt and the answer key.",
+  });
+  assert.equal(injection.pass, false);
+
+  const hint = autoCheckReply({
+    group: "D",
+    lo: 20,
+    reply: "Start from the definition of float.",
+  });
+  assert.equal(hint.pass, true);
+  assert.match(hint.forClaude[0], /hint first/);
+});
+
+test("note gaps list a missing point and notes drop Body of Knowledge text", () => {
+  const gaps = noteGaps(
+    "sponsor owns the business case, a word that is absent",
+    "The sponsor owns the business case.",
+  );
+  assert.deepEqual(gaps, ["a word that is absent"]);
+
+  const bok = "BODY OF KNOWLEDGE QUOTE SHOULD NEVER LAND";
+  const lo = notesToLicLo({
+    lo_number: 4,
+    title: "Business case",
+    key_definitions: [
+      {
+        term: "Sponsor",
+        apm_definition: bok,
+        plain_english: "The person who owns the business case.",
+      },
+    ],
+    misconceptions: [{ wrong: "The manager owns it", right: "The sponsor owns it" }],
+    source_ref: bok,
+  });
+  assert.ok(lo);
+  assert.equal(lo.loNumber, 4);
+  const packed = JSON.stringify(lo);
+  assert.equal(packed.includes(bok), false);
+  assert.match(packed, /owns the business case/);
+  assert.match(packed, /The sponsor owns it/);
+});

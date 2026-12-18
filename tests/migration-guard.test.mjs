@@ -229,3 +229,9 @@ test("20261216221000_sly_foundation.sql passes", () => {
   assert.equal(result.ok, true, result.reasons.join("\n"));
   assert.equal(result.statements.length, 26);
 });
+
+test("20261218120000_sly_call_costs.sql passes", () => {
+  const result = review(loadMigration("20261218120000_sly_call_costs.sql"));
+  assert.equal(result.ok, true, result.reasons.join("\n"));
+  assert.equal(result.statements.length, 9);
+});

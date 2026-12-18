@@ -13,6 +13,7 @@ import {
   serializeContextPack,
   type ContextPack,
 } from "@/lib/sly/context-pack";
+import { SLY_OUT_OF_SCOPE_LINE } from "@/lib/sly/out-of-scope";
 
 export const SLY_COACHING_RULES = [
   "Speak first with a short plan for this LO. One next step, not a menu.",
@@ -56,6 +57,7 @@ export function buildSlyCoachPrompt(
     "",
     "Grounding rule:",
     SLY_GROUNDING_RULE,
+    SLY_OUT_OF_SCOPE_LINE,
     "",
     "Context pack:",
     serializeContextPack(pack),

@@ -3,7 +3,9 @@ import {
   setPersonProperties,
 } from "@/components/PostHogProvider";
 import { getAttribution } from "@/lib/analytics/attribution";
+import { readConsent } from "@/lib/analytics/consent";
 import { isLiveAnalyticsBrowser } from "@/lib/analytics/live-host";
+import { slyEventsAllowed } from "@/lib/sly/analytics-consent";
 
 /**
  * Every custom PostHog event the app fires. Centralised on purpose: a typo in a
@@ -316,6 +318,70 @@ export function trackTutorLimitHit(props: {
   limit_type: string;
 }): void {
   capture("tutor_limit_hit", props);
+}
+
+/**
+ * Sly coach events (LIC-250). No message text. Nothing is sent unless
+ * analytics consent is granted. The purchase event is unchanged.
+ */
+function captureSly(
+  event: string,
+  properties: Record<string, string | number | boolean>,
+): void {
+  if (!slyEventsAllowed(readConsent())) return;
+  capture(event, properties);
+}
+
+export function trackSlySessionStarted(props: {
+  type: string;
+  course: string;
+  lo_id: number;
+  entry_point: string;
+  band_before: string;
+}): void {
+  captureSly("sly_session_started", props);
+}
+
+export function trackSlyCardAnswered(props: {
+  question_id: string;
+  correct: boolean;
+  attempt: 1 | 2;
+  hint_shown: boolean;
+}): void {
+  captureSly("sly_card_answered", props);
+}
+
+export function trackSlySessionCompleted(props: {
+  duration_s: number;
+  check_correct: number;
+  check_total: number;
+  score_before: number;
+  score_after: number;
+  credits_used: number;
+}): void {
+  captureSly("sly_session_completed", props);
+}
+
+export function trackSlySessionAbandoned(props: {
+  step_reached: string;
+  duration_s: number;
+}): void {
+  captureSly("sly_session_abandoned", props);
+}
+
+export function trackSlyAnswerRated(props: {
+  helpful: "up" | "down";
+  lo_id: number;
+}): void {
+  captureSly("sly_answer_rated", props);
+}
+
+export function trackSlyOutOfScope(props: { lo_id: number }): void {
+  captureSly("sly_out_of_scope", props);
+}
+
+export function trackSlyAllowanceLow(props: { share_left: number }): void {
+  captureSly("sly_allowance_low", props);
 }
 
 export function trackAiTutorUnlockClicked(props: {

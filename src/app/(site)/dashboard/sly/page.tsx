@@ -17,7 +17,7 @@ import { getUserCourses } from "@/lib/courses";
 import { AiTutorUpgradeCta } from "@/components/pmq/AiTutorUpgradeCta";
 import { V4Placeholder } from "@/components/v4/V4Placeholder";
 import { V4SlyTabTutor } from "@/components/v4/V4SlyTabTutor";
-import { WEAKEST_SESSION_HREF } from "@/lib/sly/weakest-session";
+import { weakestSessionHref } from "@/lib/sly/session-analytics";
 import { v4BtnPrimary } from "@/lib/v4/ui";
 
 /**
@@ -58,7 +58,7 @@ export default async function V4SlyPage() {
         <div className="hidden md:block md:px-2">
           {flags.v4Sly ? (
             <Link
-              href={WEAKEST_SESSION_HREF}
+              href={weakestSessionHref("sly")}
               className={`${v4BtnPrimary} mb-4`}
               data-sly-start=""
             >

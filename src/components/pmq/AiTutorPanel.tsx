@@ -30,10 +30,15 @@ import {
 } from "@/lib/avatars";
 import { AvatarImage } from "@/components/AvatarImage";
 import {
+  trackSlyAllowanceLow,
+  trackSlyAnswerRated,
+  trackSlyOutOfScope,
   trackTutorLimitHit,
   trackTutorMessageSent,
   trackTutorOpened,
 } from "@/lib/analytics/events";
+import { allowanceLowShare } from "@/lib/sly/cost-config";
+import { weakestSessionHref } from "@/lib/sly/session-analytics";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { useSlyPageHelp } from "@/components/sly/SlyPageHelp";
 import {
@@ -147,6 +152,7 @@ export function AiTutorPanel({
   const [capReason, setCapReason] = useState<CapReason>(null);
   const [hasEntitlement, setHasEntitlement] = useState(isUnlocked);
   const [fairUsage, setFairUsage] = useState<FairUsageSummary | null>(null);
+  const allowanceWas = useRef<number | null>(null);
   const [topUpOpen, setTopUpOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -200,6 +206,15 @@ export function AiTutorPanel({
     setExpanded(true);
     trackTutorOpened({ surface: "course", lo_number: loNumber ?? 1 });
   }, [isUnlocked, loNumber, v4SlyTab]);
+
+  useEffect(() => {
+    if (!v4Sly) return;
+    const next = fairUsage?.remainingPercent ?? null;
+    const share = allowanceLowShare(allowanceWas.current, next);
+    allowanceWas.current = next;
+    if (share == null) return;
+    trackSlyAllowanceLow({ share_left: share });
+  }, [fairUsage, v4Sly]);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "auto") => {
     const el = scrollContainerRef.current;
@@ -557,6 +572,8 @@ export function AiTutorPanel({
               messagesRemaining?: number | null;
               capReason?: CapReason;
               fairUsage?: FairUsageSummary | null;
+              outOfScope?: boolean;
+              loNumber?: number;
               error?: string;
             };
             try {
@@ -598,6 +615,11 @@ export function AiTutorPanel({
                 });
               }
               setFairUsage((prev) => event.fairUsage ?? prev);
+              if (v4Sly && event.outOfScope) {
+                trackSlyOutOfScope({
+                  lo_id: event.loNumber ?? loNumber,
+                });
+              }
               if (liveRegionRef.current) {
                 liveRegionRef.current.textContent = "Sly replied";
               }
@@ -636,6 +658,12 @@ export function AiTutorPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messageId, rating: nextRating }),
       });
+      if (v4Sly && (nextRating === 1 || nextRating === -1)) {
+        trackSlyAnswerRated({
+          helpful: nextRating === 1 ? "up" : "down",
+          lo_id: pageHelp.active?.loNumber ?? loNumber,
+        });
+      }
     } catch {
       setMessages((prev) =>
         prev.map((m) =>
@@ -1046,7 +1074,7 @@ export function AiTutorPanel({
     : "";
   const showWeakestSession = v4SlyTab && v4Sly && isUnlocked;
   const weakestSessionLink = showWeakestSession ? (
-    <Link href="/dashboard/sly/session" className="underline">
+    <Link href={weakestSessionHref("tutor")} className="underline">
       Start with Sly
     </Link>
   ) : null;

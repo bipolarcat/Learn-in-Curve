@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
 import { offerWeakestSession } from "@/lib/sly/weakest-session-actions";
-import { WEAKEST_SESSION_HREF } from "@/lib/sly/weakest-session";
+import { weakestSessionHref } from "@/lib/sly/session-analytics";
 import { v4BtnPrimary } from "@/lib/v4/ui";
 
 /** Shown only when v4_sly is on and the learner already has Sly. */
@@ -26,7 +26,7 @@ export function StartWithSlyLink({ className }: { className?: string }) {
   if (!show) return null;
   return (
     <Link
-      href={WEAKEST_SESSION_HREF}
+      href={weakestSessionHref("dashboard")}
       className={className ?? `${v4BtnPrimary} w-full`}
       data-sly-start=""
     >

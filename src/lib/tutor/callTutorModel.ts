@@ -139,9 +139,14 @@ function consumeSseEvents(
  * Single vendor-specific implementation - all Gemini code lives here (§3, §8).
  * Blocking helper kept for course-completion summary and stream fallback.
  */
+export type TutorModelCallOptions = {
+  maxOutputTokens?: number;
+};
+
 export async function callTutorModel(
   systemPrompt: string,
   messages: TutorChatMessage[],
+  options?: TutorModelCallOptions,
 ): Promise<TutorModelResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -154,7 +159,11 @@ export async function callTutorModel(
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(buildRequestBody(systemPrompt, messages)),
+    body: JSON.stringify(
+      buildRequestBody(systemPrompt, messages, {
+        maxOutputTokens: options?.maxOutputTokens,
+      }),
+    ),
   });
 
   const data = (await response.json()) as GeminiResponse;
@@ -238,6 +247,7 @@ export async function callTutorModelJson(
 export async function* streamTutorModel(
   systemPrompt: string,
   messages: TutorChatMessage[],
+  options?: TutorModelCallOptions,
 ): AsyncGenerator<TutorStreamEvent> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -276,7 +286,11 @@ export async function* streamTutorModel(
         "Content-Type": "application/json",
         Accept: "text/event-stream",
       },
-      body: JSON.stringify(buildRequestBody(systemPrompt, messages)),
+      body: JSON.stringify(
+        buildRequestBody(systemPrompt, messages, {
+          maxOutputTokens: options?.maxOutputTokens,
+        }),
+      ),
     });
 
     if (!response.ok) {
@@ -335,7 +349,7 @@ export async function* streamTutorModel(
       );
     }
 
-    const result = await callTutorModel(systemPrompt, messages);
+    const result = await callTutorModel(systemPrompt, messages, options);
     yield { type: "chunk", text: result.content };
     yield { type: "done", result };
     return;
