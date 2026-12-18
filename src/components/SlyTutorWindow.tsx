@@ -129,7 +129,7 @@ export function SlyTutorWindow({
       aria-label="Try Sly, the AI tutor"
       data-v4-chat={v4Look ? "" : undefined}
       className={`${showcase.console} ${showcase.chatShell} relative mx-auto flex h-[420px] w-full max-w-[680px] flex-col overflow-hidden sm:h-[460px] lg:mx-0 lg:max-w-none ${
-        v4Look ? "border-[color:var(--v4-sage-line,#CFDDD3)] bg-[#FAFAF7] shadow-none" : ""
+        v4Look ? showcase.v4Shell : ""
       }`}
     >
       <div
@@ -195,7 +195,13 @@ export function SlyTutorWindow({
                           : "Create a free account to keep learning in the meantime."}
                       </p>
                     ) : (
-                      <div className="mt-2 max-w-[90%] rounded-2xl rounded-tl-md bg-sand px-3.5 py-2.5 text-[14px] leading-snug text-ink">
+                      <div
+                        className={
+                          v4Look
+                            ? "mt-2 text-[15px] font-medium leading-relaxed text-[color:var(--v4-ink,#1E1713)]"
+                            : "mt-2 max-w-[90%] rounded-2xl rounded-tl-md bg-sand px-3.5 py-2.5 text-[14px] leading-snug text-ink"
+                        }
+                      >
                         {GREETING}
                       </div>
                     )}
@@ -289,7 +295,11 @@ export function SlyTutorWindow({
                           </span>
                         ) : (
                           <MarkdownBlock
-                            content={formatTutorReplyForDisplay(msg.content)}
+                            content={
+                              v4Look
+                                ? formatTutorReplyForDisplay(msg.content)
+                                : msg.content
+                            }
                             className={slyChromeStyles.markdown}
                           />
                         )}
@@ -393,7 +403,7 @@ export function SlyTutorWindow({
                     placeholder="Write a message..."
                     disabled={sending}
                     aria-label="Write a message"
-                    className="max-h-28 min-h-10 flex-1 resize-none bg-transparent py-2 font-body text-[14px] leading-snug tracking-[-0.01em] text-ink placeholder:text-ink/35 focus:outline-none disabled:opacity-60"
+                    className={`max-h-28 min-h-10 flex-1 resize-none bg-transparent py-2 font-body ${v4Look ? "text-[16px] md:text-[14px]" : "text-[14px]"} leading-snug tracking-[-0.01em] text-ink placeholder:text-ink/35 focus:outline-none disabled:opacity-60`}
                   />
                   <button
                     type="button"

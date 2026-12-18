@@ -1,7 +1,7 @@
 "use server";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadLoContent } from "@/lib/tutor/loadLoContent";
+import { loadLicLo } from "@/lib/sly/load-lic-lo";
 import { getPfqLesson } from "@/lib/pfq/content";
 import { PFQ_COURSE_ID, PFQ_SLUG } from "@/lib/pfq/constants";
 import { getPfqTier } from "@/lib/pfq/entitlement";
@@ -109,7 +109,7 @@ function topicLabel(course: CourseKind, loNumber: number): string {
     const title = getPfqLesson(loNumber)?.title?.trim() ?? "";
     return title ? `Objective ${loNumber}: ${title}` : `Objective ${loNumber}`;
   }
-  const title = loadLoContent(loNumber)?.title?.trim() ?? "";
+  const title = loadLicLo(loNumber)?.title?.trim() ?? "";
   return title ? `LO ${loNumber}: ${title}` : `LO ${loNumber}`;
 }
 
@@ -124,7 +124,7 @@ function misconceptionFor(
     if (!myth || !reality) return null;
     return { myth, reality };
   }
-  const item = loadLoContent(loNumber)?.misconceptions[0];
+  const item = loadLicLo(loNumber)?.misconceptions[0];
   const myth = item?.myth?.trim() ?? "";
   const reality = item?.reality?.trim() ?? "";
   if (!myth || !reality) return null;

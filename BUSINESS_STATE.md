@@ -70,7 +70,13 @@ Pricing may change again when Sly becomes a coaching layer.
 
 - **2026-12-18** - LIC-276: one Claude-style Sly chat on v4 (no wallpaper), live
   homepage guest chat, full `/dashboard/sly` tab, no phone floating fox, general
-  chat not pinned to LO 1, options one per line. Branch `v4/LIC-276-sly` only.
+  chat not pinned to LO 1, options one per line. Claude's fixes on the same branch:
+  the Sly tab keeps the coach and picks the LO from the question
+  (`src/lib/sly/route-lo.ts`), the message box stays on screen, Escape no longer
+  empties the desktop page, only a PMQ lesson sets the lesson context, and a
+  question already in the chat is not offered again. The coach now reads
+  `content/v2` (`src/lib/sly/load-lic-lo.ts`): its old folder is gitignored, so it
+  had no lesson content on live. No migration.
 - **2026-12-18** - LIC-271: "Why was I wrong?" waits until chat history for that open has finished or failed, and a late history load keeps pending and streaming messages. `src/lib/sly/tutor-history.ts`, `src/components/pmq/AiTutorPanel.tsx`, `tests/sly-tutor-history.test.mjs`. No migration.
 - **2026-12-18** - LIC-250 round 4: rebased onto master so a why-wrong reply is filtered before the off-scope mark, a quote or page ask names the LO and gives no definition, a bank hint rules out one wrong choice without stating the answer, and legal, financial or career advice declines in one sentence with no card. `src/app/api/tutor/chat/route.ts`, `src/lib/sly/coach-prompt.ts`, `src/lib/sly/out-of-scope.ts`, `src/lib/sly/accuracy-checks.ts`, tests. No migration.
 - **2026-12-18** - LIC-270: signed-in v4 `/sly` says Open Sly and links to `/dashboard/sly`. The window says the learner is signed in and Sly is waiting in the dashboard. Signed out keeps the 3-free-questions chat. `src/components/v4-site/V4Sly.tsx`, `src/components/SlyTutorWindow.tsx`, `src/lib/v4/sly-page-cta.ts`, `DESIGN.md`. No migration.

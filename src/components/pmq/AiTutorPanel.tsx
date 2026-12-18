@@ -56,7 +56,6 @@ import {
 } from "@/lib/sly/tutor-history";
 import { formatTutorReplyForDisplay } from "@/lib/tutor/format-reply-display";
 import { TUTOR_GENERAL_SCOPE } from "@/lib/tutor/general-chat";
-import { writeV4SlyLessonLo } from "@/lib/v4/sly-lesson-lo";
 
 type AiTutorPanelProps = {
   isUnlocked: boolean;
@@ -229,12 +228,6 @@ export function AiTutorPanel({
     });
   }, [generalChat, isUnlocked, loNumber, v4SlyTab]);
 
-  // Phone centre Sly tab: remember this lesson LO so the tab can reopen it.
-  useEffect(() => {
-    if (!v4App || v4SlyTab || generalChat) return;
-    if (typeof loNumber === "number") writeV4SlyLessonLo(loNumber);
-  }, [generalChat, loNumber, v4App, v4SlyTab]);
-
   useEffect(() => {
     if (!v4Sly) return;
     const next = fairUsage?.remainingPercent ?? null;
@@ -301,8 +294,9 @@ export function AiTutorPanel({
 
   useEffect(() => {
     if (!expanded) return;
+    // On desktop the Sly tab is the page itself, so nothing is locked.
     const docked =
-      pageHelp.active != null && !isV4PhoneViewport();
+      (pageHelp.active != null || v4SlyTab) && !isV4PhoneViewport();
     if (docked) return;
 
     const scrollY =
@@ -339,11 +333,13 @@ export function AiTutorPanel({
       body.style.paddingRight = prev.bodyPaddingRight;
       window.scrollTo(0, scrollY);
     };
-  }, [expanded, pageHelp.active]);
+  }, [expanded, pageHelp.active, v4SlyTab]);
 
   useEffect(() => {
     if (!expanded) return;
-    const docked = pageHelp.active != null && !isV4PhoneViewport();
+    const inPage = v4SlyTab && !isV4PhoneViewport();
+    const docked =
+      inPage || (pageHelp.active != null && !isV4PhoneViewport());
 
     const panel = panelRef.current;
     const previouslyFocused = restoreFocusRef.current;
@@ -362,6 +358,8 @@ export function AiTutorPanel({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // The desktop Sly tab has nothing behind it to go back to.
+        if (inPage) return;
         e.preventDefault();
         closePanel();
         return;
@@ -397,7 +395,7 @@ export function AiTutorPanel({
       window.clearTimeout(focusTimer);
       previouslyFocused?.focus?.();
     };
-  }, [expanded, chatLocked, closePanel, pageHelp.active]);
+  }, [expanded, chatLocked, closePanel, pageHelp.active, v4SlyTab]);
 
   const loadHistory = useCallback(async (requestId: number) => {
     const soft = messagesRef.current.length > 0;
@@ -842,7 +840,7 @@ export function AiTutorPanel({
             msg.role === "user" &&
             (!prev || prev.role !== "user");
           const displayContent =
-            msg.role === "assistant"
+            v4Chat && msg.role === "assistant"
               ? formatTutorReplyForDisplay(msg.content)
               : msg.content;
 
@@ -990,7 +988,9 @@ export function AiTutorPanel({
 
         <div
           className={`${slyChromeStyles.composerWell} ${
-            v4Chat ? slyChromeStyles.v4ComposerWell : ""
+            v4Chat
+              ? `${slyChromeStyles.v4ComposerWell} ${slyChromeStyles.v4Column}`
+              : ""
           } flex items-end gap-2 rounded-xl border border-ink/10 bg-paper/55 p-1 transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out-quint)] focus-within:border-teal/50 focus-within:bg-paper/75 focus-within:shadow-[0_0_0_3px_rgb(var(--teal-rgb)_/_0.14)]`}
         >
           <textarea
@@ -1007,7 +1007,9 @@ export function AiTutorPanel({
             placeholder="Ask Sly…"
             disabled={sending && !v4Chat}
             aria-label="Message to Sly"
-            className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-[14px] leading-snug text-ink placeholder:text-ink/45 focus:outline-none disabled:opacity-60"
+            className={`min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 leading-snug text-ink placeholder:text-ink/45 focus:outline-none disabled:opacity-60 ${
+              v4Chat ? "max-h-36 text-[16px] md:text-[14px]" : "max-h-28 text-[14px]"
+            }`}
           />
           {sending && v4Chat ? (
             <button
@@ -1224,10 +1226,10 @@ export function AiTutorPanel({
     </Link>
   ) : null;
   const panelZ = [
-    v4App
+    v4App && !pageMode
       ? "z-[61] max-md:!bottom-[env(safe-area-inset-bottom)] max-md:!h-[calc(100dvh-env(safe-area-inset-bottom))] max-md:!max-h-none"
       : "",
-    pageDocked
+    pageDocked && !pageMode
       ? "max-md:!inset-0 max-md:!h-dvh max-md:!max-h-none max-md:!rounded-none md:!w-[380px] md:!max-w-[380px]"
       : "",
   ]
@@ -1315,7 +1317,7 @@ export function AiTutorPanel({
                     )}
                   </p>
                 ) : weakestSessionLink ? (
-                  <p className="truncate text-[11px] font-medium text-[color:var(--v4-ink-secondary,#5C534C)]">
+                  <p className="truncate text-[11px] font-medium text-[color:var(--v4-ink-secondary,#5C534C)] md:hidden">
                     {weakestSessionLink}
                   </p>
                 ) : null}

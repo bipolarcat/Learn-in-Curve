@@ -12,7 +12,13 @@ import {
 } from "@/lib/pmq/lo-number";
 import { PFQ_COURSE_ID } from "@/lib/pfq/constants";
 import { createServiceClient } from "@/lib/supabase/admin";
-import { loadLoContent } from "@/lib/tutor/loadLoContent";
+import { filterQuestionIdsAlreadyAsked } from "@/lib/tutor/general-chat";
+import { loadLicLo } from "@/lib/sly/load-lic-lo";
+import {
+  generalCoachSection,
+  routeLoFromMessage,
+  type LoTopic,
+} from "@/lib/sly/route-lo";
 import { buildSlyCoachPrompt } from "@/lib/sly/coach-prompt";
 import {
   deckRetryOffer,
@@ -25,7 +31,6 @@ import { readRetrySignals } from "@/lib/sly/retry-loop";
 import {
   buildContextPack,
   courseLoNumber,
-  licLoFromUnknown,
   resolveCoachLoNumber,
   type ContextPackMastery,
 } from "@/lib/sly/context-pack";
@@ -93,6 +98,50 @@ async function readLoMastery(
   };
 }
 
+let loTopicsCache: LoTopic[] | null = null;
+
+/** Titles and definition terms for LO 1 to 24, from our own content files. */
+function loTopics(): LoTopic[] {
+  if (loTopicsCache) return loTopicsCache;
+  const topics: LoTopic[] = [];
+  for (let n = 1; n <= 24; n += 1) {
+    const lo = loadLicLo(n);
+    if (!lo) continue;
+    topics.push({
+      loNumber: n,
+      title: lo.title,
+      terms: lo.definitions.map((item) => item.term),
+    });
+  }
+  loTopicsCache = topics;
+  return topics;
+}
+
+/** Lowest-scoring LO the learner has answered. Null for a fresh learner. */
+async function weakestLo(
+  supabase: SupabaseClient,
+  userId: string,
+  courseId: string,
+): Promise<number | null> {
+  const { data, error } = await supabase
+    .from("learner_lo_mastery")
+    .select("lo_number")
+    .eq("user_id", userId)
+    .eq("course_id", courseId)
+    .gt("item_count", 0)
+    .order("score", { ascending: true })
+    .order("lo_number", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    console.error("sly weakest lo:", error.message);
+    return null;
+  }
+  return courseLoNumber(data?.lo_number);
+}
+
+type LoCandidate = WhyWrongCandidate & { prompt?: string | null };
+
 /**
  * Questions in one LO.
  * The PMQ read is filtered in the query. A full-table read stops at 1,000
@@ -107,7 +156,7 @@ async function listLoCandidates(
   loNumber: number,
   courseKey: "pmq" | "pfq",
   options?: { multipleChoiceOnly?: boolean },
-): Promise<WhyWrongCandidate[]> {
+): Promise<LoCandidate[]> {
   if (courseKey === "pfq") {
     const { data, error } = await supabase
       .from("pfq_questions")
@@ -138,7 +187,7 @@ async function listLoCandidates(
   const multipleChoiceOnly = options?.multipleChoiceOnly === true;
   let query = supabase
     .from("questions")
-    .select("id, learning_objective, question_type")
+    .select("id, learning_objective, question_type, prompt")
     .eq("course_id", courseId)
     .filter("learning_objective", "imatch", pattern)
     .order("id", { ascending: true });
@@ -150,7 +199,7 @@ async function listLoCandidates(
     console.error("sly question ids:", error.message);
     return [];
   }
-  const rows: WhyWrongCandidate[] = [];
+  const rows: LoCandidate[] = [];
   for (const row of data ?? []) {
     const label =
       typeof row.learning_objective === "string"
@@ -164,6 +213,7 @@ async function listLoCandidates(
       id: String(row.id),
       subOutcome: singleSubOutcome(label),
       questionType: questionType || null,
+      prompt: typeof row.prompt === "string" ? row.prompt : null,
     });
   }
   return rows;
@@ -200,6 +250,12 @@ export async function slyCoachSystemPrompt(input: {
   pinRequestedLo?: boolean;
   /** Why-wrong turn: the pack may name only the chosen follow-up. */
   whyWrong?: WhyWrongPick | null;
+  /** Sly tab with no lesson open (LIC-276). `loNumber` is ignored. */
+  general?: boolean;
+  /** This message, then earlier learner messages, newest first. */
+  learnerMessages?: readonly string[];
+  /** Question stems already in this chat. Never offered again. */
+  askedStems?: readonly string[];
 }): Promise<SlyCoachPrompt | null> {
   try {
     let admin: SupabaseClient | null = null;
@@ -237,9 +293,22 @@ export async function slyCoachSystemPrompt(input: {
       }
     }
     const hasMasteryRows = masteryKnown && newest != null;
-    const pinnedLo = input.pinRequestedLo
+    // Page help keeps its own LO. Otherwise the learner's words choose the LO,
+    // so a risk question is answered from LO 23, not from the open lesson.
+    const topics = loTopics();
+    let matchedLo: number | null = null;
+    if (!input.pinRequestedLo && input.courseId === PMQ_COURSE_ID) {
+      for (const message of input.learnerMessages ?? []) {
+        matchedLo = routeLoFromMessage(message, topics);
+        if (matchedLo != null) break;
+      }
+    }
+    let pinnedLo = input.pinRequestedLo
       ? courseLoNumber(input.loNumber)
-      : null;
+      : matchedLo;
+    if (pinnedLo == null && input.general && hasMasteryRows) {
+      pinnedLo = await weakestLo(input.supabase, input.userId, input.courseId);
+    }
     const loNumber =
       pinnedLo ??
       (masteryKnown
@@ -248,9 +317,9 @@ export async function slyCoachSystemPrompt(input: {
             hasMasteryRows,
           })
         : (courseLoNumber(input.loNumber) ?? 1));
-    let lo = licLoFromUnknown(loadLoContent(loNumber));
+    let lo = loadLicLo(loNumber);
     if (!lo && loNumber !== 1) {
-      lo = licLoFromUnknown(loadLoContent(1));
+      lo = loadLicLo(1);
     }
     const resolvedLo =
       lo && courseLoNumber(lo.loNumber) ? lo.loNumber : loNumber;
@@ -289,7 +358,9 @@ export async function slyCoachSystemPrompt(input: {
       ? followUpQuestionId
         ? [followUpQuestionId]
         : []
-      : candidates.slice(0, QUESTION_ID_LIMIT).map((row) => row.id);
+      : filterQuestionIdsAlreadyAsked(candidates, input.askedStems ?? [])
+          .slice(0, QUESTION_ID_LIMIT)
+          .map((row) => row.id);
     const pack = buildContextPack({
       lo,
       mastery,
@@ -301,8 +372,14 @@ export async function slyCoachSystemPrompt(input: {
       userId: input.userId,
       courseId: input.courseId,
     });
+    const prompt = buildSlyCoachPrompt(pack, retrySection);
     return {
-      prompt: buildSlyCoachPrompt(pack, retrySection),
+      prompt: input.general
+        ? `${prompt}\n\n${generalCoachSection({
+            topics,
+            matched: matchedLo != null && matchedLo === pack.loNumber,
+          })}`
+        : prompt,
       loNumber: pack.loNumber,
       ...(whyWrong ? { followUpQuestionId } : {}),
     };

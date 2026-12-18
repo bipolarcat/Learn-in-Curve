@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SlyTutorWindow } from "@/components/SlyTutorWindow";
 import { V4SiteFrame } from "@/components/v4-site/V4SiteFrame";
+import { V4SlySignedInCard } from "@/components/v4-site/V4SlySignedInCard";
 import { v4SiteLinks } from "@/components/v4-site/links";
 import { slyDemoCard, type SlyDemoCard } from "@/lib/v4/sly-demo-card";
 import {
@@ -112,11 +113,11 @@ export function V4Sly({
           />
           <SlyFox className="pointer-events-none absolute right-4 top-0 z-20 w-[88px] sm:right-[30px] sm:top-[-10px] sm:w-[110px]" />
           <div className="relative z-10 mx-auto mt-[72px] flex max-w-[440px] flex-col gap-4 sm:ml-[30px]">
-            <SlyTutorWindow
-              isSignedIn={isSignedIn}
-              signedInCopy={signedInCopy}
-              v4Look
-            />
+            {signedInCopy ? (
+              <V4SlySignedInCard copy={signedInCopy} />
+            ) : (
+              <SlyTutorWindow isSignedIn={false} v4Look />
+            )}
             {!isSignedIn && card ? <DemoQuestion card={card} /> : null}
           </div>
         </div>

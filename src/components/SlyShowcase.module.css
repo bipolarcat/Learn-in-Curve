@@ -238,3 +238,29 @@
     transform: none;
   }
 }
+
+/* LIC-276: the guest chat on v4 pages uses the same look as the Sly tab. */
+.v4Shell {
+  border-color: #cfddd3;
+  background: #fafaf7;
+}
+
+.v4Shell .suggestChip,
+.v4Shell .composerCard {
+  border: 1px solid #cfddd3;
+  background: #fff;
+  box-shadow: none;
+}
+
+.v4Shell .suggestChip:hover:not(:disabled) {
+  background: #e6efe9;
+}
+
+.v4Shell .composerCard {
+  border-radius: 1.5rem;
+}
+
+.v4Shell .sendBtn:enabled {
+  background: #d5501f;
+  color: #fff;
+}

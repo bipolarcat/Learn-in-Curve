@@ -5,10 +5,7 @@ import { useRouter } from "next/navigation";
 import { AiTutorPanel } from "@/components/pmq/AiTutorPanel";
 import type { AvatarId } from "@/lib/avatars";
 import { readV4LastNavHrefClient } from "@/lib/v4/last-nav";
-import {
-  clearV4SlyLessonLo,
-  readV4SlyLessonLo,
-} from "@/lib/v4/sly-lesson-lo";
+import { readV4SlyLessonLo } from "@/lib/v4/sly-lesson-lo";
 
 type V4SlyTabTutorProps = {
   priceCents: number;
@@ -30,9 +27,7 @@ export function V4SlyTabTutor(props: V4SlyTabTutorProps) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const lo = readV4SlyLessonLo();
-    setLessonLo(lo);
-    if (lo != null) clearV4SlyLessonLo();
+    setLessonLo(readV4SlyLessonLo());
     setReady(true);
   }, []);
 

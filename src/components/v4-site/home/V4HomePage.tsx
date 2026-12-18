@@ -23,6 +23,7 @@ import { PMQ_PRO_PRICE_CENTS } from "@/lib/courses/registry-data";
 import { PFQ_PRICING_HREF } from "@/lib/pfq/constants";
 import { formatGbp, PMQ_SLUG } from "@/lib/pmq/constants";
 import { PMQ_PRICING_HREF } from "@/lib/pmq/pro-intent";
+import { V4SlySignedInCard } from "@/components/v4-site/V4SlySignedInCard";
 import { v4SiteLinks } from "@/components/v4-site/links";
 import {
   SLY_DASHBOARD_HREF,
@@ -453,24 +454,8 @@ export function V4HomePage({
           <div aria-hidden className="absolute left-5 top-2.5 h-[300px] w-[300px] rounded-full bg-[color:var(--v4-green)]" />
           <V4InkStar className="absolute right-[30px] top-0 w-11" />
           <div className="relative z-10 ml-0 mt-8 max-w-[440px] sm:ml-[40px]">
-            {isSignedIn && signedInSly ? (
-              <div className="flex flex-col gap-4 rounded-[28px] border-[1.5px] border-[color:var(--v4-sage-line)] bg-[#FAFAF7] p-6 shadow-[0_18px_36px_rgb(30_23_19_/_0.1)]">
-                <p className="m-0 text-[14px] font-semibold text-[color:var(--v4-ink)]">
-                  Sly
-                </p>
-                <p className="m-0 text-[18px] font-semibold tracking-[-0.02em] text-[color:var(--v4-ink)]">
-                  {signedInSly.title}
-                </p>
-                <p className="m-0 text-[15px] leading-relaxed text-[color:var(--v4-site-copy)]">
-                  {signedInSly.body}
-                </p>
-                <Link
-                  href={signedInSly.href}
-                  className={`${primaryBtn} self-start !px-5 !py-3 !text-[15px]`}
-                >
-                  {signedInSly.button}
-                </Link>
-              </div>
+            {signedInSly ? (
+              <V4SlySignedInCard copy={signedInSly} />
             ) : (
               <SlyTutorWindow isSignedIn={false} v4Look />
             )}

@@ -23,12 +23,12 @@ export const SlyPanelShell = forwardRef<HTMLElement, SlyPanelShellProps>(
     return (
       <aside
         ref={ref}
-        role="dialog"
-        aria-modal={!v4Page}
+        role={v4Page ? "region" : "dialog"}
+        aria-modal={v4Page ? undefined : true}
         aria-label={label}
         className={`${styles.panel} ${conversationSurface} ${
           v4Page
-            ? `${styles.v4PageShell} flex min-h-[70vh] w-full flex-col`
+            ? `${styles.v4PageShell} flex flex-col overflow-hidden`
             : "fixed inset-x-0 bottom-0 z-50 flex h-[min(92vh,720px)] w-full flex-col rounded-t-2xl border-b-0 md:inset-y-0 md:right-0 md:left-auto md:h-full md:max-w-[440px] md:rounded-none md:border-b md:border-l md:border-r-0 md:border-t-0"
         } ${v4Chat ? styles.v4Panel : ""} ${className}`}
         {...props}

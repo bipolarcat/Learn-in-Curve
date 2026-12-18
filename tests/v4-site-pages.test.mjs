@@ -64,7 +64,7 @@ test("new v4 pages have no price, no Sly Solo, and no em dash", () => {
   assert.match(sly, /\{primary\.label\}/);
   assert.match(sly, /SlyTutorWindow/);
   assert.match(sly, /isSignedIn/);
-  assert.match(sly, /signedInCopy=\{signedInCopy\}/);
+  assert.match(sly, /V4SlySignedInCard copy=\{signedInCopy\}/);
   assert.match(sly, /slySignedInWindowCopy/);
   assert.match(sly, /hasSlyAccess/);
   assert.doesNotMatch(sly, /\/#sly/);

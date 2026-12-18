@@ -263,11 +263,6 @@ export async function POST(request: Request) {
     const loObjective = generalChat
       ? "GENERAL"
       : (loadLoContent(loNumber)?.lo_code ?? `LO${loNumber}`);
-    const historyForStems = history
-      .filter((m) => m.learning_objective !== COURSE_COMPLETION_LO)
-      .map((m) => ({ role: m.role, content: m.content }));
-    const askedStems = questionStemsInHistory(historyForStems);
-
     let systemPrompt = generalChat
       ? buildSystemPrompt({
           loNumber: 1,
@@ -287,8 +282,8 @@ export async function POST(request: Request) {
 
     // LIC-245: coach prompt and mastery job only when v4_sly can be on.
     // Default off does no profile read and leaves this prompt unchanged.
-    // LIC-276: general Sly-tab chat stays unscoped (no LO 1 pin).
-    if (!generalChat && v4SlyPossiblyOn(user.id)) {
+    // LIC-276: the Sly tab uses the coach too. The learner's words pick the LO.
+    if (v4SlyPossiblyOn(user.id)) {
       const cookieStore = await cookies();
       const profile = await getUserProfile(supabase, user);
       if (isV4Sly(user, profile, cookieStore)) {
@@ -302,6 +297,18 @@ export async function POST(request: Request) {
                 answeredIds: pageHelp.answeredIds ?? [],
               }
             : null;
+        const chatHistory = history.filter(
+          (m) => m.learning_objective !== COURSE_COMPLETION_LO,
+        );
+        // A short follow-up ("why?", "another one") keeps the last topic.
+        const earlier =
+          generalChat && trimmed.split(/\s+/).length <= 4
+            ? chatHistory
+                .filter((m) => m.role === "user")
+                .slice(-2)
+                .reverse()
+                .map((m) => m.content)
+            : [];
         const coachTurn = await slyCoachSystemPrompt({
           supabase,
           userId: user.id,
@@ -310,6 +317,9 @@ export async function POST(request: Request) {
           feature: entitlement?.feature ?? null,
           pinRequestedLo: pinPageLo,
           whyWrong,
+          general: generalChat,
+          learnerMessages: pageHelp ? [] : [trimmed, ...earlier],
+          askedStems: questionStemsInHistory(chatHistory),
         });
         if (coachTurn) {
           systemPrompt = coachTurn.prompt;
@@ -330,13 +340,6 @@ export async function POST(request: Request) {
           }
         }
       }
-    }
-
-    if (askedStems.length > 0) {
-      systemPrompt = `${systemPrompt}\n\n## Already asked in this chat\nDo not ask any of these again. If none is left, ask nothing:\n${askedStems
-        .slice(0, 12)
-        .map((s) => `- ${s}`)
-        .join("\n")}`;
     }
 
     const prior = history

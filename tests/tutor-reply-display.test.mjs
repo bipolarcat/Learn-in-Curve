@@ -52,3 +52,21 @@ test("questionStemsInHistory and filterQuestionIdsAlreadyAsked", () => {
     ["2"],
   );
 });
+
+test("questionStemsInHistory keeps questions only, and finds run-on options", () => {
+  const stems = questionStemsInHistory([
+    {
+      role: "assistant",
+      content:
+        "A risk is an uncertain event that might happen in the future.\n\nWhat does an extended life cycle help prevent?\n\nA. One\n\nB. Two",
+    },
+    {
+      role: "assistant",
+      content: "Which of these is a threat response? A. Avoid B. Enhance C. Share",
+    },
+  ]);
+  assert.deepEqual(stems, [
+    "What does an extended life cycle help prevent?",
+    "Which of these is a threat response?",
+  ]);
+});

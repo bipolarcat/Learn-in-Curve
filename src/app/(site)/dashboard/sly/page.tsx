@@ -52,9 +52,9 @@ export default async function V4SlyPage() {
 
   if (unlocked) {
     return (
-      <div className="relative flex min-h-[calc(100dvh-8rem)] flex-col md:px-2 md:py-4">
+      <div className="relative flex flex-col md:h-dvh md:px-2 md:py-4">
         {flags.v4Sly ? (
-          <div className="mb-3 hidden md:block md:px-2">
+          <div className="mb-3 hidden shrink-0 md:block md:px-2">
             <Link
               href={weakestSessionHref("sly")}
               className={v4BtnPrimary}

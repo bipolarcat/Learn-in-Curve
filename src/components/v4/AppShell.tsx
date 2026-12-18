@@ -21,6 +21,7 @@ import {
 } from "@/lib/v4/active-course";
 import type { V4ShellLearner } from "@/lib/v4/shell-data";
 import { writeSidebarCollapsed } from "@/lib/v4/sidebar-pref";
+import { syncV4SlyLessonLo } from "@/lib/v4/sly-lesson-lo";
 import { v4PrefetchHrefOnTabChange } from "@/lib/v4/tab-prefetch";
 
 type AppShellProps = {
@@ -71,6 +72,10 @@ function ShellBody({
     const href = v4PrefetchHrefOnTabChange(previous, next);
     if (href) router.prefetch(href);
   }, [pathname, router]);
+
+  useEffect(() => {
+    syncV4SlyLessonLo(pathname);
+  }, [pathname]);
 
   const toggleSidebar = useCallback(() => {
     const next = !collapsedRef.current;

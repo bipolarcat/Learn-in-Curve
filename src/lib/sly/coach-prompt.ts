@@ -26,7 +26,7 @@ export const SLY_COACHING_RULES = [
   "Mark a written answer only against its rubric and example answers, and label the mark estimated.",
   "Never write a question, an option, or an answer. The question bank does that.",
   'When the learner should try a question, reply with only a question card: {"card": "question", "question_id": "<one id from this LO>"}.',
-  "Never pick a question_id whose stem is already in this chat. If every pack id was already asked, ask nothing and write no card.",
+  "Never ask a question that is already in this chat. If no question ids are listed, write no card.",
 ] as const;
 
 export const SLY_GROUNDING_RULE = [

@@ -10,42 +10,58 @@ export function isTutorGeneralScope(value: unknown): boolean {
   return value === TUTOR_GENERAL_SCOPE;
 }
 
+/** Enough to stop a repeat without carrying the whole chat. */
+export const ASKED_STEM_LIMIT = 30;
+
+const OPTION_LINE = /^A[.)]\s/;
+const INLINE_OPTIONS = /\sA[.)]\s+\S[\s\S]*?\sB[.)]\s+\S/;
+
 /**
- * Question stems already shown in this chat, used so Sly does not re-ask.
- * Matches a line that looks like a bank stem or an "A." option block header.
+ * Stems of the questions Sly has already asked in this chat, oldest first.
+ * A stem is the line right before an "A." option, or the text before options
+ * that run on in the same line. Other text is ignored.
  */
 export function questionStemsInHistory(
   messages: readonly { role: string; content: string }[],
 ): string[] {
-  const stems: string[] = [];
-  const seen = new Set<string>();
+  const stems = new Map<string, string>();
+  const add = (text: string) => {
+    const stem = text.trim();
+    if (stem.length < 12) return;
+    const key = stem.toLowerCase();
+    stems.delete(key);
+    stems.set(key, stem);
+  };
   for (const message of messages) {
-    if (message.role !== "assistant" || !message.content.trim()) continue;
-    const blocks = message.content.split(/\n\n+/);
-    for (const block of blocks) {
-      const first = block.trim().split("\n")[0]?.trim() ?? "";
-      if (first.length < 24) continue;
-      if (/^[A-D]\.\s/.test(first)) continue;
-      const key = first.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      stems.push(first);
-    }
+    if (message.role !== "assistant") continue;
+    const lines = message.content
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    lines.forEach((line, index) => {
+      const previous = lines[index - 1];
+      if (OPTION_LINE.test(line)) {
+        if (previous) add(previous);
+        return;
+      }
+      const inline = line.match(INLINE_OPTIONS);
+      if (inline?.index != null) add(line.slice(0, inline.index));
+    });
   }
-  return stems;
+  return [...stems.values()].slice(-ASKED_STEM_LIMIT);
 }
 
-export function filterQuestionIdsAlreadyAsked(
-  candidates: readonly { id: string; prompt?: string | null }[],
-  stems: readonly string[],
-): { id: string; prompt?: string | null }[] {
-  if (!stems.length) return [...candidates];
-  const normalized = stems.map((s) => s.toLowerCase());
+/** Drop bank questions whose stem is already in the chat. */
+export function filterQuestionIdsAlreadyAsked<
+  T extends { id: string; prompt?: string | null },
+>(candidates: readonly T[], stems: readonly string[]): T[] {
+  const flat = (text: string) =>
+    text.replace(/\s+/g, " ").trim().toLowerCase();
+  const asked = stems.map(flat);
   return candidates.filter((row) => {
-    const prompt = (row.prompt ?? "").trim().toLowerCase();
+    const prompt = flat(row.prompt ?? "");
     if (!prompt) return true;
-    return !normalized.some(
-      (stem) => prompt === stem || prompt.startsWith(stem) || stem.startsWith(prompt),
-    );
+    // A long prompt can span lines, so its last line is the stem.
+    return !asked.some((stem) => prompt === stem || prompt.endsWith(stem));
   });
 }
