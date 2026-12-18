@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { DesktopRail } from "@/components/v4/DesktopRail";
 import { TabBar } from "@/components/v4/TabBar";
@@ -20,8 +20,20 @@ import {
   type OwnedCourseOption,
 } from "@/lib/v4/active-course";
 import type { V4ShellLearner } from "@/lib/v4/shell-data";
+import { readV4PrefetchCache } from "@/lib/v4/read-prefetch-cache";
 import { writeSidebarCollapsed } from "@/lib/v4/sidebar-pref";
-import { v4PrefetchHrefOnTabChange } from "@/lib/v4/tab-prefetch";
+import {
+  isSlyReplyStreaming,
+  subscribeSlyReplyStream,
+} from "@/lib/v4/sly-reply-stream";
+import {
+  promoteFullAutoPrefetchEntries,
+  v4NavHrefForPathname,
+  v4PrefetchHrefOnTabChange,
+  v4ShouldRefreshPrefetchCache,
+  v4TabHrefsExcept,
+  waitForPageRsc,
+} from "@/lib/v4/tab-prefetch";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -53,24 +65,84 @@ function ShellBody({
     setCollapsed(sidebarCollapsed);
   }, [sidebarCollapsed]);
 
-  const pathnameRef = useRef<string | null>(null);
+  const pathRef = useRef<string | null>(null);
+  const lastTabRef = useRef<string | null>(null);
+  const promotedRef = useRef(false);
+  const refreshStartedRef = useRef(false);
+  const refreshedRef = useRef(false);
+  const [streamEpoch, setStreamEpoch] = useState(0);
 
   useEffect(() => {
-    for (const item of V4_NAV_ITEMS) {
-      router.prefetch(item.href);
+    return subscribeSlyReplyStream(() => {
+      if (!promotedRef.current && !refreshedRef.current) {
+        setStreamEpoch((epoch) => epoch + 1);
+      }
+    });
+  }, []);
+
+  // Next 15.5.20 seeds a hard load as prefetch kind `auto` even when the
+  // payload is a full root render. `router.prefetch` then sends nothing, and
+  // every return refetches. Promote that entry to `full` once. If this bundle
+  // cannot see the cache, clear it with one refresh on the first safe tab
+  // change, then prefetch the other tabs. Never on a timed mock or while a
+  // Sly reply is streaming. Do not set experimental.staleTimes.
+  useEffect(() => {
+    if (inTimedMock || isSlyReplyStreaming()) return;
+
+    if (!promotedRef.current) {
+      const cache = readV4PrefetchCache();
+      if (cache) {
+        promotedRef.current = true;
+        void promoteFullAutoPrefetchEntries(cache.values()).finally(() => {
+          for (const item of V4_NAV_ITEMS) {
+            router.prefetch(item.href);
+          }
+        });
+        return;
+      }
+    } else {
+      return;
     }
-  }, [router]);
 
-  // The tab you hard-load is already on screen, so that prefetch does not
-  // fetch it. Prefetch the tab just left once the path changes. Same rule
-  // for every tab. One href per change, and nothing while the tab stays put.
-  useEffect(() => {
-    const previous = pathnameRef.current;
-    const next = pathname ?? null;
-    pathnameRef.current = next;
-    const href = v4PrefetchHrefOnTabChange(previous, next);
-    if (href) router.prefetch(href);
-  }, [pathname, router]);
+    const previousPath = pathRef.current;
+    const previousTab = lastTabRef.current;
+    const nextPath = pathname ?? null;
+    const nextTab = v4NavHrefForPathname(nextPath);
+    pathRef.current = nextPath;
+    if (nextTab) lastTabRef.current = nextTab;
+
+    if (
+      !refreshStartedRef.current &&
+      v4ShouldRefreshPrefetchCache({
+        previousTab,
+        nextTab,
+        inTimedMock: false,
+        slyStreaming: false,
+        alreadyRefreshed: false,
+      })
+    ) {
+      refreshStartedRef.current = true;
+      const since = performance.now();
+      const currentPath = window.location.pathname;
+      const pending = waitForPageRsc(currentPath, since);
+      startTransition(() => {
+        router.refresh();
+      });
+      void pending.then(() => {
+        refreshedRef.current = true;
+        const current = v4NavHrefForPathname(window.location.pathname);
+        for (const href of v4TabHrefsExcept(current)) {
+          router.prefetch(href);
+        }
+      });
+      return;
+    }
+
+    if (refreshedRef.current) {
+      const href = v4PrefetchHrefOnTabChange(previousPath, nextPath);
+      if (href) router.prefetch(href);
+    }
+  }, [pathname, router, inTimedMock, streamEpoch]);
 
   const toggleSidebar = useCallback(() => {
     const next = !collapsedRef.current;

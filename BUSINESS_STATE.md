@@ -68,6 +68,7 @@ Pricing may change again when Sly becomes a coaching layer.
 
 ## Recent changes (last 30 days, newest first)
 
+- **2026-12-18** - LIC-272: a hard-loaded v4 tab's prefetch entry is promoted from auto to full, so coming back does not refetch it. If the router cache cannot be read, one refresh on the first safe tab change clears it, then the other tabs are prefetched. Never during a timed mock or a Sly stream. `src/components/v4/AppShell.tsx`, `src/lib/v4/tab-prefetch.ts`, `src/lib/v4/read-prefetch-cache.ts`, `src/lib/v4/sly-reply-stream.ts`, `src/components/pmq/AiTutorPanel.tsx`, `tests/v4-shell.test.mjs`. No migration.
 - **2026-12-18** - LIC-270: signed-in v4 `/sly` says Open Sly and links to `/dashboard/sly`. The window says the learner is signed in and Sly is waiting in the dashboard. Signed out keeps the 3-free-questions chat. `src/components/v4-site/V4Sly.tsx`, `src/components/SlyTutorWindow.tsx`, `src/lib/v4/sly-page-cta.ts`, `DESIGN.md`. No migration.
 - **2026-12-18** - LIC-267: v4 public pages share the #FAFAF7 ground behind the pill nav. Free-mock star stays on screen at 375px. Courses and plans headlines sit off the peach circle on phones. Footer gains the current footer's internal links, including the two Library guides. `src/styles/v4-tokens.css`, `src/components/v4-site/`, `DESIGN.md`. No migration.
 - **2026-12-18** - LIC-266: the v4 shell prefetches the tab you just left, so a hard-loaded tab is warm when you come back. `src/components/v4/AppShell.tsx`, `src/lib/v4/tab-prefetch.ts`, `tests/v4-shell.test.mjs`. No migration.

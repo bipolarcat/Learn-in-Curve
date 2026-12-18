@@ -12,7 +12,19 @@ import {
   sidebarCookieValue,
 } from "../src/lib/v4/sidebar-pref.ts";
 import { PFQ_SLUG } from "../src/lib/pfq/constants.ts";
-import { v4PrefetchHrefOnTabChange } from "../src/lib/v4/tab-prefetch.ts";
+import {
+  endSlyReplyStream,
+  isSlyReplyStreaming,
+  beginSlyReplyStream,
+} from "../src/lib/v4/sly-reply-stream.ts";
+import {
+  prefetchPayloadIsFullRoot,
+  promoteFullAutoPrefetchEntries,
+  rscEntryMatchesPage,
+  v4PrefetchHrefOnTabChange,
+  v4ShouldRefreshPrefetchCache,
+  v4TabHrefsExcept,
+} from "../src/lib/v4/tab-prefetch.ts";
 
 test("sidebar cookie remembers collapsed", () => {
   assert.equal(parseSidebarCollapsed(undefined), false);
@@ -94,6 +106,128 @@ test("composer chips use short plan labels", () => {
     later.map((chip) => chip.label),
     ["Mock in 8 days"],
   );
+});
+
+test("a seeded full prefetch is promoted from auto to full", async () => {
+  const seeded = {
+    kind: "auto",
+    data: Promise.resolve({
+      flightData: [{ isRootRender: true, seedData: ["rsc"] }],
+    }),
+  };
+  const partial = {
+    kind: "auto",
+    data: Promise.resolve({
+      flightData: [{ isRootRender: true, seedData: null }],
+    }),
+  };
+  const alreadyFull = {
+    kind: "full",
+    data: Promise.resolve({
+      flightData: [{ isRootRender: true, seedData: ["rsc"] }],
+    }),
+  };
+  const temporary = {
+    kind: "temporary",
+    data: Promise.resolve({
+      flightData: [{ isRootRender: false, seedData: ["rsc"] }],
+    }),
+  };
+
+  assert.equal(prefetchPayloadIsFullRoot(await seeded.data), true);
+  assert.equal(prefetchPayloadIsFullRoot(await partial.data), false);
+  assert.equal(
+    await promoteFullAutoPrefetchEntries([
+      seeded,
+      partial,
+      alreadyFull,
+      temporary,
+    ]),
+    1,
+  );
+  assert.equal(seeded.kind, "full");
+  assert.equal(partial.kind, "auto");
+  assert.equal(alreadyFull.kind, "full");
+  assert.equal(temporary.kind, "temporary");
+});
+
+test("refresh fallback runs once, off a mock and off a Sly stream", () => {
+  const base = {
+    previousTab: "/dashboard",
+    nextTab: "/dashboard/practice",
+    inTimedMock: false,
+    slyStreaming: false,
+    alreadyRefreshed: false,
+  };
+  assert.equal(v4ShouldRefreshPrefetchCache(base), true);
+  assert.equal(
+    v4ShouldRefreshPrefetchCache({ ...base, previousTab: null }),
+    false,
+  );
+  assert.equal(
+    v4ShouldRefreshPrefetchCache({
+      ...base,
+      previousTab: "/dashboard",
+      nextTab: "/dashboard",
+    }),
+    false,
+  );
+  assert.equal(
+    v4ShouldRefreshPrefetchCache({ ...base, inTimedMock: true }),
+    false,
+  );
+  assert.equal(
+    v4ShouldRefreshPrefetchCache({ ...base, slyStreaming: true }),
+    false,
+  );
+  assert.equal(
+    v4ShouldRefreshPrefetchCache({ ...base, alreadyRefreshed: true }),
+    false,
+  );
+  assert.deepEqual(v4TabHrefsExcept("/dashboard/practice"), [
+    "/dashboard",
+    "/dashboard/course",
+    "/dashboard/sly",
+    "/dashboard/you",
+  ]);
+  assert.equal(
+    rscEntryMatchesPage(
+      "https://learnincurve.com/dashboard/practice?_rsc=1",
+      "/dashboard/practice",
+      120,
+      100,
+    ),
+    true,
+  );
+  assert.equal(
+    rscEntryMatchesPage(
+      "https://learnincurve.com/dashboard/practice?_rsc=1",
+      "/dashboard/practice",
+      50,
+      100,
+    ),
+    false,
+  );
+  assert.equal(
+    rscEntryMatchesPage(
+      "https://learnincurve.com/dashboard/practice",
+      "/dashboard/practice",
+      120,
+      100,
+    ),
+    false,
+  );
+});
+
+test("Sly reply stream blocks the refresh fallback only while it is open", () => {
+  assert.equal(isSlyReplyStreaming(), false);
+  beginSlyReplyStream();
+  try {
+    assert.equal(isSlyReplyStreaming(), true);
+  } finally {
+    endSlyReplyStream();
+  }
+  assert.equal(isSlyReplyStreaming(), false);
 });
 
 test("leaving a v4 tab prefetches that tab once", () => {

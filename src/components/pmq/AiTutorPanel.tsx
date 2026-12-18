@@ -29,6 +29,10 @@ import {
   trackTutorOpened,
 } from "@/lib/analytics/events";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
+import {
+  beginSlyReplyStream,
+  endSlyReplyStream,
+} from "@/lib/v4/sly-reply-stream";
 import { useSlyPageHelp } from "@/components/sly/SlyPageHelp";
 import {
   SLY_DOCK_WIDTH_PX,
@@ -362,6 +366,12 @@ export function AiTutorPanel({
   useEffect(() => {
     setHasEntitlement(isUnlocked);
   }, [isUnlocked]);
+
+  useEffect(() => {
+    if (!sending) return;
+    beginSlyReplyStream();
+    return () => endSlyReplyStream();
+  }, [sending]);
 
   useEffect(() => {
     if (expanded && AI_TUTOR_LAUNCHED) {
