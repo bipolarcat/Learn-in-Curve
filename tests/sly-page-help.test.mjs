@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { pmqLoQueryIncludes } from "../src/lib/pmq/lo-number.ts";
 import {
   SLY_DOCK_WIDTH_PX,
   SLY_PAGE_HELP_QUESTION_TYPES,
@@ -203,6 +204,41 @@ test("why-wrong follow-up id never equals the missed question id", () => {
   assert.equal(singleSubOutcome("1b"), "1b");
   assert.equal(singleSubOutcome("LO1"), null);
   assert.equal(singleSubOutcome("1a, 1b"), null);
+});
+
+test("why-wrong follow-up is never a dropdown or written row, and LO 1 excludes LO 10", () => {
+  const missed = "q-miss";
+  const picked = pickWhyWrongFollowUp({
+    missedId: missed,
+    candidates: [
+      { id: missed, subOutcome: "1b", questionType: "multiple_choice" },
+      { id: "q-drop", subOutcome: "1b", questionType: "select_from_list" },
+      { id: "q-short", subOutcome: "1b", questionType: "short_answer" },
+      { id: "q-long", subOutcome: "1b", questionType: "long_answer" },
+      { id: "q-ok", subOutcome: "1c", questionType: "multiple_choice" },
+    ],
+  });
+  assert.equal(picked, "q-ok");
+  assert.notEqual(picked, missed);
+  const onlyBlocked = pickWhyWrongFollowUp({
+    missedId: missed,
+    candidates: [
+      { id: missed, subOutcome: "1b", questionType: "multiple_choice" },
+      { id: "q-drop", subOutcome: "1b", questionType: "select_from_list" },
+      { id: "q-written", subOutcome: "1c", questionType: "short_answer" },
+    ],
+  });
+  assert.equal(onlyBlocked, null);
+
+  for (const label of ["LO10", "LO 10", "10a", "10a, 10b", "LO19", "19b"]) {
+    assert.equal(pmqLoQueryIncludes(1, label), false, label);
+  }
+  for (const label of ["LO1", "LO 1", "lo1", "1", "1a", "1a, 1b", "1b"]) {
+    assert.equal(pmqLoQueryIncludes(1, label), true, label);
+  }
+  assert.equal(pmqLoQueryIncludes(10, "LO10"), true);
+  assert.equal(pmqLoQueryIncludes(10, "10a"), true);
+  assert.equal(pmqLoQueryIncludes(10, "LO1"), false);
 });
 
 test("why-wrong prompt names a different question, or words when none is left", () => {

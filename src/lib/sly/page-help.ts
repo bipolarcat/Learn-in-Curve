@@ -48,7 +48,21 @@ export type WhyWrongCandidate = {
    * Empty when the row is only tagged at LO level.
    */
   subOutcome?: string | null;
+  /**
+   * PMQ bank type. When set, only `multiple_choice` can be the card.
+   * PFQ rows omit this.
+   */
+  questionType?: string | null;
 };
+
+/** A why-wrong card can show a multiple-choice row. PFQ rows omit the type. */
+export function whyWrongFollowUpTypeOk(
+  questionType: string | null | undefined,
+): boolean {
+  const type = questionType?.trim();
+  if (!type) return true;
+  return type === "multiple_choice";
+}
 
 const ANSWERED_ID_CAP = 80;
 const SINGLE_SUB = /^(\d{1,2})([a-z])$/i;
@@ -160,6 +174,7 @@ export function singleSubOutcome(label: string | null | undefined): string | nul
  * Follow-up for "Why was I wrong?" (LIC-264).
  * Never the missed question, and never one already answered in this set.
  * Prefer the same sub-outcome when the missed row is tagged with one.
+ * A dropdown or written PMQ row is never the card.
  * Null when nothing else is left: ask in words, do not show a card.
  */
 export function pickWhyWrongFollowUp(input: {
@@ -180,6 +195,7 @@ export function pickWhyWrongFollowUp(input: {
   for (const row of input.candidates) {
     const id = row.id.trim();
     if (!id || blocked.has(id) || seen.has(id)) continue;
+    if (!whyWrongFollowUpTypeOk(row.questionType)) continue;
     seen.add(id);
     open.push(row);
   }

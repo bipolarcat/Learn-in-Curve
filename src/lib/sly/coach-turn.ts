@@ -6,7 +6,10 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PMQ_COURSE_ID } from "@/lib/pmq/constants";
-import { loNumberFromLabel } from "@/lib/pmq/lo-number";
+import {
+  loNumberFromLabel,
+  pmqLoLabelQueryPattern,
+} from "@/lib/pmq/lo-number";
 import { PFQ_COURSE_ID } from "@/lib/pfq/constants";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { loadLoContent } from "@/lib/tutor/loadLoContent";
@@ -90,11 +93,20 @@ async function readLoMastery(
   };
 }
 
+/**
+ * Questions in one LO.
+ * The PMQ read is filtered in the query. A full-table read stops at 1,000
+ * rows and drops most of LOs 1 to 9 and 18 to 24. `loNumberFromLabel` is
+ * the final check, so LO 1 cannot keep LO 10.
+ * A why-wrong turn offers multiple choice only. The normal coach list
+ * still includes every question type.
+ */
 async function listLoCandidates(
   supabase: SupabaseClient,
   courseId: string,
   loNumber: number,
   courseKey: "pmq" | "pfq",
+  options?: { multipleChoiceOnly?: boolean },
 ): Promise<WhyWrongCandidate[]> {
   if (courseKey === "pfq") {
     const { data, error } = await supabase
@@ -121,10 +133,19 @@ async function listLoCandidates(
     return rows;
   }
 
-  const { data, error } = await supabase
+  const pattern = pmqLoLabelQueryPattern(loNumber);
+  if (!pattern) return [];
+  const multipleChoiceOnly = options?.multipleChoiceOnly === true;
+  let query = supabase
     .from("questions")
-    .select("id, learning_objective")
-    .eq("course_id", courseId);
+    .select("id, learning_objective, question_type")
+    .eq("course_id", courseId)
+    .filter("learning_objective", "imatch", pattern)
+    .order("id", { ascending: true });
+  if (multipleChoiceOnly) {
+    query = query.eq("question_type", "multiple_choice");
+  }
+  const { data, error } = await query;
   if (error) {
     console.error("sly question ids:", error.message);
     return [];
@@ -136,9 +157,13 @@ async function listLoCandidates(
         ? row.learning_objective
         : null;
     if (loNumberFromLabel(label) !== loNumber) continue;
+    const questionType =
+      typeof row.question_type === "string" ? row.question_type.trim() : "";
+    if (multipleChoiceOnly && questionType !== "multiple_choice") continue;
     rows.push({
       id: String(row.id),
       subOutcome: singleSubOutcome(label),
+      questionType: questionType || null,
     });
   }
   return rows;
@@ -247,6 +272,10 @@ export async function slyCoachSystemPrompt(input: {
         input.courseId,
         questionLo,
         whyWrong?.courseKey === "pfq" ? "pfq" : "pmq",
+        {
+          multipleChoiceOnly:
+            whyWrong != null && whyWrong.courseKey !== "pfq",
+        },
       ),
     ]);
     const followUpQuestionId = whyWrong
