@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { v4SiteLinks } from "@/components/v4-site/links";
 import { v4SiteAccountLinks } from "@/lib/v4/site-account";
 
@@ -16,9 +19,13 @@ const items = [
  * Floating pill nav for the public site (LIC-256, LIC-263). In document flow,
  * wraps on a phone. No course switch. `signedIn` comes from the server layout
  * so the first paint is Sign in / Start free, or Dashboard / Continue learning.
+ * Hidden on `/auth` so the split sign-in can fill the screen (LIC-260).
  */
 export function V4SiteNav({ signedIn }: { signedIn: boolean }) {
   const account = v4SiteAccountLinks(signedIn);
+  const pathname = usePathname();
+  if (pathname?.startsWith("/auth")) return null;
+
   return (
     <div data-v4-site className="relative z-30 px-3 pt-4 font-v4-body text-[color:var(--v4-ink)] sm:px-6">
       <nav

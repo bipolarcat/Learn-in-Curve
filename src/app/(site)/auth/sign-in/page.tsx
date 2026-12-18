@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { AuthDeskPanel } from "@/components/AuthDeskPanel";
+import { V4AuthSplit } from "@/components/v4-site/V4AuthSplit";
 import { getSafeNextPath } from "@/lib/auth-next";
 import { getAuthErrorMessage } from "@/lib/auth-errors";
 import { hasProIntent } from "@/lib/pmq/plans";
 import { buildTitle } from "@/lib/seo/title";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 
 export const metadata: Metadata = {
   title: buildTitle("Sign in"),
@@ -25,6 +27,17 @@ export default async function SignInPage({
    * back" and no explanation.
    */
   const authError = getAuthErrorMessage(params.error);
+  const flags = await resolveV4Flags();
+  if (flags.v4Site) {
+    return (
+      <V4AuthSplit
+        mode="sign-in"
+        nextPath={nextPath}
+        proIntent={hasProIntent(nextPath)}
+        initialError={authError}
+      />
+    );
+  }
 
   return (
     <section className="relative flex min-h-[calc(100dvh-4.5rem)] flex-col items-center justify-start overflow-x-clip px-5 py-6 sm:justify-center sm:px-8 sm:py-8">

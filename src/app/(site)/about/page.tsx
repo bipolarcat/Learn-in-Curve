@@ -3,8 +3,10 @@ import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { stampCtaPrimaryCompact } from "@/components/stamp-chip";
+import { V4About } from "@/components/v4-site/V4About";
 import styles from "./AboutPage.module.css";
 import { buildTitle } from "@/lib/seo/title";
+import { resolveV4Flags } from "@/lib/v4/resolve-flags";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
@@ -157,7 +159,20 @@ function AboutBlock({
  * About - one continuous cream-paper stack (hero → story → founder).
  * Copy from Notion “About section content update” (2026-08-06).
  */
-export default function AboutPage() {
+export default async function AboutPage() {
+  const flags = await resolveV4Flags();
+  if (flags.v4Site) {
+    return (
+      <>
+        <V4About />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: founderJsonLd }}
+        />
+      </>
+    );
+  }
+
   return (
     <div className={`relative text-ink ${styles.page}`}>
       <div className={`wrap ${styles.stack}`}>
