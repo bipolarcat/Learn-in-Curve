@@ -2,11 +2,13 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getUserProfile } from "@/lib/profile";
+import { PFQ_COURSE_ID } from "@/lib/pfq/constants";
 import { getSlyEntitlement } from "@/lib/pmq/queries";
 import { canAccessSlyFromFeature } from "@/lib/pmq/tiers";
 import { slyCoachSystemPrompt } from "@/lib/sly/coach-turn";
 import { loadPageHelpBankFields } from "@/lib/sly/page-help-bank";
 import {
+  guardWhyWrongModelText,
   pageHelpInstruction,
   parsePageHelp,
 } from "@/lib/sly/page-help";
@@ -241,6 +243,7 @@ export async function POST(request: Request) {
     });
     let coachActive = false;
     let coachLoNumber = loNumber;
+    let whyWrongFollowUp: string | null = null;
 
     // LIC-245: coach prompt and mastery job only when v4_sly can be on.
     // Default off does no profile read and leaves this prompt unchanged.
@@ -249,6 +252,15 @@ export async function POST(request: Request) {
       const profile = await getUserProfile(supabase, user);
       if (isV4Sly(user, profile, cookieStore)) {
         const pinPageLo = pageHelp?.courseKey === "pmq";
+        const whyWrong =
+          pageHelp?.task === "why_wrong"
+            ? {
+                courseKey: pageHelp.courseKey,
+                loNumber: pageHelp.loNumber,
+                missedId: pageHelp.questionId ?? "",
+                answeredIds: pageHelp.answeredIds ?? [],
+              }
+            : null;
         const coachTurn = await slyCoachSystemPrompt({
           supabase,
           userId: user.id,
@@ -256,17 +268,23 @@ export async function POST(request: Request) {
           loNumber: pinPageLo ? pageHelp.loNumber : loNumber,
           feature: entitlement?.feature ?? null,
           pinRequestedLo: pinPageLo,
+          whyWrong,
         });
         if (coachTurn) {
           systemPrompt = coachTurn.prompt;
           coachLoNumber = coachTurn.loNumber;
           coachActive = true;
           if (pageHelp) {
+            if (pageHelp.task === "why_wrong") {
+              whyWrongFollowUp = coachTurn.followUpQuestionId ?? null;
+            }
             const bank = await loadPageHelpBankFields(supabase, pageHelp);
             systemPrompt = `${systemPrompt}\n\n${pageHelpInstruction({
               page: pageHelp,
               questionPrompt: bank?.prompt,
               explanation: bank?.explanation,
+              followUpQuestionId:
+                pageHelp.task === "why_wrong" ? whyWrongFollowUp : undefined,
             })}`;
           }
         }
@@ -357,19 +375,37 @@ export async function POST(request: Request) {
           // Cut a question card out wherever it sits, then stream and save
           // the prose plus the rendered question. Never the raw JSON.
           if (coachActive) {
-            const modelText = fullContent.trim() ? fullContent : rawModel;
+            const rawReply = fullContent.trim() ? fullContent : rawModel;
+            const modelText = guardWhyWrongModelText(
+              rawReply,
+              pageHelp?.task === "why_wrong"
+                ? {
+                    missedId: pageHelp.questionId ?? "",
+                    followUpId: whyWrongFollowUp,
+                    blockedIds: pageHelp.answeredIds,
+                  }
+                : null,
+            );
+            const cardLo =
+              pageHelp?.task === "why_wrong"
+                ? pageHelp.loNumber
+                : coachLoNumber;
+            const cardCourseId =
+              pageHelp?.task === "why_wrong" && pageHelp.courseKey === "pfq"
+                ? PFQ_COURSE_ID
+                : courseId;
             try {
               const delivery = await coachReplyDelivery({
                 modelText,
                 streamedProse,
                 courseId,
-                loNumber: coachLoNumber,
+                loNumber: cardLo,
                 loadQuestion: (questionId) =>
                   loadBankQuestionForCard(
                     supabase,
                     questionId,
-                    courseId,
-                    coachLoNumber,
+                    cardCourseId,
+                    cardLo,
                   ),
               });
               for (const piece of delivery.events) {

@@ -1462,6 +1462,7 @@ function Results({
                 questionType={current.questionType}
                 learnerAnswer={formatLearnerAnswer(current.submittedAnswer)}
                 detailLabel={`Question ${reviewIndex + 1}`}
+                answeredIds={reviews.map((review) => review.questionId)}
               />
             ) : null}
           </article>

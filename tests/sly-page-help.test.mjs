@@ -4,8 +4,11 @@ import {
   SLY_DOCK_WIDTH_PX,
   SLY_PAGE_HELP_QUESTION_TYPES,
   formatLearnerAnswer,
+  guardWhyWrongModelText,
   pageHelpInstruction,
   parsePageHelp,
+  pickWhyWrongFollowUp,
+  singleSubOutcome,
   showSlyPageHelp,
   slyContextChip,
   slyPageHelpKickoff,
@@ -151,6 +154,110 @@ test("phone close returns the scroll captured at open", () => {
   assert.equal(slyPhoneCloseScroll(0), 0);
   assert.equal(slyPhoneCloseScroll(-20), 0);
   assert.equal(SLY_DOCK_WIDTH_PX, 380);
+});
+
+test("why-wrong follow-up id never equals the missed question id", () => {
+  const missed = "q-miss";
+  const cases = [
+    {
+      answeredIds: ["q-done"],
+      candidates: [
+        { id: missed, subOutcome: "1b" },
+        { id: "q-early", subOutcome: "1a" },
+        { id: "q-same", subOutcome: "1b" },
+      ],
+      expected: "q-same",
+    },
+    {
+      answeredIds: ["q-same"],
+      candidates: [
+        { id: missed, subOutcome: "1b" },
+        { id: "q-same", subOutcome: "1b" },
+        { id: "q-other", subOutcome: "1c" },
+      ],
+      expected: "q-other",
+    },
+    {
+      answeredIds: [],
+      candidates: [{ id: missed, subOutcome: "1b" }],
+      expected: null,
+    },
+    {
+      answeredIds: ["q-other"],
+      candidates: [
+        { id: "q-other", subOutcome: "4.10" },
+        { id: missed, subOutcome: "4.10" },
+      ],
+      expected: null,
+    },
+  ];
+  for (const item of cases) {
+    const id = pickWhyWrongFollowUp({
+      missedId: missed,
+      answeredIds: item.answeredIds,
+      candidates: item.candidates,
+    });
+    assert.equal(id, item.expected);
+    assert.notEqual(id, missed);
+  }
+  assert.equal(singleSubOutcome("1b"), "1b");
+  assert.equal(singleSubOutcome("LO1"), null);
+  assert.equal(singleSubOutcome("1a, 1b"), null);
+});
+
+test("why-wrong prompt names a different question, or words when none is left", () => {
+  const page = parsePageHelp({
+    task: "why_wrong",
+    courseKey: "pmq",
+    stage: "practice",
+    stageLabel: "Drill",
+    loNumber: 1,
+    questionId: "q-miss",
+    questionType: "multiple_choice",
+    learnerAnswer: "A",
+    answeredIds: ["q-miss", "q-done", "q-miss"],
+  });
+  assert.deepEqual(page.answeredIds, ["q-miss", "q-done"]);
+  const named = pageHelpInstruction({
+    page,
+    followUpQuestionId: "q-next",
+  });
+  assert.match(
+    named,
+    /Ask one follow-up that is a different question from the one the learner missed/,
+  );
+  assert.match(named, /whose id is q-next/);
+  assert.match(named, /Do not give the follow-up answer/);
+  assert.match(named, /do not ask this again/);
+  const words = pageHelpInstruction({
+    page,
+    followUpQuestionId: null,
+  });
+  assert.match(words, /short open check question in words/);
+  assert.match(words, /Do not write a question card/);
+});
+
+test("why-wrong card guard never keeps the missed question id", () => {
+  const raw =
+    'The gap is extended versus linear.\n{"card":"question","question_id":"q-miss"}';
+  const swapped = guardWhyWrongModelText(raw, {
+    missedId: "q-miss",
+    followUpId: "q-next",
+    blockedIds: ["q-done"],
+  });
+  assert.match(swapped, /"question_id":"q-next"/);
+  assert.equal(swapped.includes("q-miss"), false);
+  const dropped = guardWhyWrongModelText(raw, {
+    missedId: "q-miss",
+    followUpId: null,
+  });
+  assert.equal(dropped.includes("question_id"), false);
+  assert.match(dropped, /extended versus linear/);
+  const refused = guardWhyWrongModelText(raw, {
+    missedId: "q-miss",
+    followUpId: "q-miss",
+  });
+  assert.equal(refused.includes("question_id"), false);
 });
 
 test("learner answers stay short and drop the answer key shape", () => {

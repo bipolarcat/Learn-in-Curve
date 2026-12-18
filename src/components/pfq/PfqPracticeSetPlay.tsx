@@ -287,6 +287,7 @@ export function PfqPracticeSetPlay({ sessionId, questions }: Props) {
                   questionType={current.type}
                   learnerAnswer={selectedLetter}
                   detailLabel={`Question ${qi + 1}`}
+                  answeredIds={Object.keys(resultById)}
                 />
               ) : null}
               {!result.correct

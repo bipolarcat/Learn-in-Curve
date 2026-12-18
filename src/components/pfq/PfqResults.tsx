@@ -194,6 +194,7 @@ export function PfqResults({
                 questionType={current.type}
                 learnerAnswer={current.selected ?? ""}
                 detailLabel={`Question ${reviewIndex + 1}`}
+                answeredIds={results.reviews.map((review) => review.id)}
               />
             ) : null}
           </article>

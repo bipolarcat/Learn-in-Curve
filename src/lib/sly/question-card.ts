@@ -9,7 +9,9 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { PFQ_COURSE_ID } from "@/lib/pfq/constants";
 import { loNumberFromLabel } from "@/lib/pmq/lo-number";
+import { pfqLoNumber } from "@/lib/sly/mastery-job";
 
 export const QUESTION_CARD_FALLBACK =
   "I could not load that question for this topic. Ask me to try another.";
@@ -621,6 +623,32 @@ export async function loadBankQuestionForCard(
   courseId: string,
   loNumber: number,
 ): Promise<BankQuestion | null> {
+  if (courseId === PFQ_COURSE_ID) {
+    const { data, error } = await supabase
+      .from("pfq_questions")
+      .select("id, stem, items, options, objective, learning_outcome")
+      .eq("id", questionId)
+      .eq("active", true)
+      .maybeSingle();
+    if (error || !data) return null;
+    const lo = pfqLoNumber(data.objective, data.learning_outcome);
+    if (lo !== loNumber) return null;
+    const stem = typeof data.stem === "string" ? data.stem.trim() : "";
+    const items = Array.isArray(data.items)
+      ? data.items.filter(
+          (item): item is string => typeof item === "string" && item.trim().length > 0,
+        )
+      : [];
+    const prompt = [stem, ...items.map((item, index) => `${index + 1}. ${item.trim()}`)]
+      .filter(Boolean)
+      .join("\n");
+    return {
+      id: String(data.id),
+      prompt,
+      loNumber,
+      options: data.options as BankQuestion["options"],
+    };
+  }
   const { data, error } = await supabase
     .from("questions")
     .select("id, prompt, options, learning_objective, course_id")

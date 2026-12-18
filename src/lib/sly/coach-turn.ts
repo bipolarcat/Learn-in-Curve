@@ -31,6 +31,11 @@ import {
   type MasteryBand,
 } from "@/lib/sly/mastery";
 import { runMasteryJob } from "@/lib/sly/mastery-job";
+import {
+  pickWhyWrongFollowUp,
+  singleSubOutcome,
+  type WhyWrongCandidate,
+} from "@/lib/sly/page-help";
 
 const QUESTION_ID_LIMIT = 12;
 
@@ -85,11 +90,37 @@ async function readLoMastery(
   };
 }
 
-async function listQuestionIds(
+async function listLoCandidates(
   supabase: SupabaseClient,
   courseId: string,
   loNumber: number,
-): Promise<string[]> {
+  courseKey: "pmq" | "pfq",
+): Promise<WhyWrongCandidate[]> {
+  if (courseKey === "pfq") {
+    const { data, error } = await supabase
+      .from("pfq_questions")
+      .select("id, learning_outcome")
+      .eq("objective", loNumber)
+      .eq("active", true)
+      .order("id", { ascending: true });
+    if (error) {
+      console.error("sly question ids:", error.message);
+      return [];
+    }
+    const rows: WhyWrongCandidate[] = [];
+    for (const row of data ?? []) {
+      const outcome =
+        typeof row.learning_outcome === "string"
+          ? row.learning_outcome.trim()
+          : "";
+      rows.push({
+        id: String(row.id),
+        subOutcome: outcome || null,
+      });
+    }
+    return rows;
+  }
+
   const { data, error } = await supabase
     .from("questions")
     .select("id, learning_objective")
@@ -98,19 +129,37 @@ async function listQuestionIds(
     console.error("sly question ids:", error.message);
     return [];
   }
-  const ids: string[] = [];
+  const rows: WhyWrongCandidate[] = [];
   for (const row of data ?? []) {
-    if (loNumberFromLabel(row.learning_objective) !== loNumber) continue;
-    ids.push(String(row.id));
-    if (ids.length >= QUESTION_ID_LIMIT) break;
+    const label =
+      typeof row.learning_objective === "string"
+        ? row.learning_objective
+        : null;
+    if (loNumberFromLabel(label) !== loNumber) continue;
+    rows.push({
+      id: String(row.id),
+      subOutcome: singleSubOutcome(label),
+    });
   }
-  return ids;
+  return rows;
 }
 
 export type SlyCoachPrompt = {
   prompt: string;
   /** LO the pack names. 1 to 24. A fresh learner is always 1. */
   loNumber: number;
+  /**
+   * Set on a why-wrong turn. A bank id, or null when the follow-up is words.
+   * Omitted on every other turn.
+   */
+  followUpQuestionId?: string | null;
+};
+
+export type WhyWrongPick = {
+  courseKey: "pmq" | "pfq";
+  loNumber: number;
+  missedId: string;
+  answeredIds: string[];
 };
 
 export async function slyCoachSystemPrompt(input: {
@@ -124,6 +173,8 @@ export async function slyCoachSystemPrompt(input: {
    * fresh learner to LO 1 for that turn.
    */
   pinRequestedLo?: boolean;
+  /** Why-wrong turn: the pack may name only the chosen follow-up. */
+  whyWrong?: WhyWrongPick | null;
 }): Promise<SlyCoachPrompt | null> {
   try {
     let admin: SupabaseClient | null = null;
@@ -178,7 +229,11 @@ export async function slyCoachSystemPrompt(input: {
     }
     const resolvedLo =
       lo && courseLoNumber(lo.loNumber) ? lo.loNumber : loNumber;
-    const [mastery, questionIds] = await Promise.all([
+    const whyWrong = input.whyWrong ?? null;
+    const questionLo = whyWrong
+      ? (courseLoNumber(whyWrong.loNumber) ?? resolvedLo)
+      : resolvedLo;
+    const [mastery, candidates] = await Promise.all([
       hasMasteryRows
         ? readLoMastery(
             input.supabase,
@@ -187,8 +242,25 @@ export async function slyCoachSystemPrompt(input: {
             resolvedLo,
           )
         : Promise.resolve(null),
-      listQuestionIds(input.supabase, input.courseId, resolvedLo),
+      listLoCandidates(
+        input.supabase,
+        input.courseId,
+        questionLo,
+        whyWrong?.courseKey === "pfq" ? "pfq" : "pmq",
+      ),
     ]);
+    const followUpQuestionId = whyWrong
+      ? pickWhyWrongFollowUp({
+          missedId: whyWrong.missedId,
+          answeredIds: whyWrong.answeredIds,
+          candidates,
+        })
+      : undefined;
+    const questionIds = whyWrong
+      ? followUpQuestionId
+        ? [followUpQuestionId]
+        : []
+      : candidates.slice(0, QUESTION_ID_LIMIT).map((row) => row.id);
     const pack = buildContextPack({
       lo,
       mastery,
@@ -203,6 +275,7 @@ export async function slyCoachSystemPrompt(input: {
     return {
       prompt: buildSlyCoachPrompt(pack, retrySection),
       loNumber: pack.loNumber,
+      ...(whyWrong ? { followUpQuestionId } : {}),
     };
   } catch (err) {
     console.error("sly coach prompt:", err);

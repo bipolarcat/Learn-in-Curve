@@ -960,6 +960,7 @@ export function AiTutorPanel({
       questionLabel: active.detailLabel,
       questionType: active.questionType,
       learnerAnswer: active.learnerAnswer,
+      answeredIds: active.answeredIds,
     });
     if (!payload) return;
     sentPageNonce.current = active.nonce;

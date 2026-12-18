@@ -354,6 +354,9 @@ export function PfqPracticeRunner({
                 questionType={current.type}
                 learnerAnswer={selected ?? ""}
                 detailLabel={`Question ${index + 1}`}
+                answeredIds={questions
+                  .slice(0, index + 1)
+                  .map((question) => question.id)}
               />
             ) : null}
             {!feedback.correct
