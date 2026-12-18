@@ -12,7 +12,24 @@ export type PracticeMockRow = {
   href: string;
   locked: boolean;
   lockHref: string;
+  status: string;
 };
+
+export function mockListStatus(input: {
+  started: boolean;
+  inProgress: boolean;
+  timedOut: boolean;
+  score: number | null;
+  maxScore: number | null;
+}): string {
+  if (!input.started) return "Not started";
+  if (input.timedOut) return "Time ran out";
+  if (input.inProgress) return "In progress";
+  if (input.score != null && input.maxScore != null) {
+    return `Finished · ${input.score}/${input.maxScore}`;
+  }
+  return "Finished";
+}
 
 /**
  * Practice tab payload. Course-wide only: the Mistakes deck and mocks.
@@ -23,7 +40,9 @@ export function buildV4PracticeModel<TQuestion>(input: {
   tier: PracticeTier;
   dueCount: number;
   questions: TQuestion[];
+  mockStatus?: Record<number, string>;
 }) {
+  const statusFor = (n: number) => input.mockStatus?.[n] ?? "Not started";
   const mocks: PracticeMockRow[] =
     input.course === "pfq"
       ? [1, 2, 3].map((n) => ({
@@ -31,12 +50,14 @@ export function buildV4PracticeModel<TQuestion>(input: {
           href: `${PFQ_MOCK_HREF}`,
           locked: !canAccessPfqMock(input.tier),
           lockHref: PFQ_PRICING_HREF,
+          status: statusFor(n),
         }))
       : [1, 2, 3, 4].map((n) => ({
           label: `Mock exam ${n}`,
           href: pmqMockHref(n === 1 ? "lite" : "full", n as 1 | 2 | 3 | 4),
           locked: !canAccessMockExam(input.tier, n as 1 | 2 | 3 | 4),
           lockHref: PMQ_PRICING_HREF,
+          status: statusFor(n),
         }));
 
   return {

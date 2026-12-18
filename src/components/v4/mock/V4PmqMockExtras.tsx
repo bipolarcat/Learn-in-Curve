@@ -7,7 +7,7 @@ import { loadPmqQuestionMeta } from "@/lib/v4/mock-results-actions";
 import {
   loFromMeta,
   marksLostByLo,
-  whyItsRight,
+  pmqTopicName,
   type QuestionLoMeta,
 } from "@/lib/v4/mock-results";
 import { v4LoHref } from "@/lib/v4/lo-href";
@@ -18,6 +18,7 @@ type ReviewLite = {
   marks: number;
   questionType: string;
   explanation?: string | null;
+  paperNumber?: number;
 };
 
 export function V4PmqMockExtras({ reviews }: { reviews: ReviewLite[] }) {
@@ -34,7 +35,7 @@ export function V4PmqMockExtras({ reviews }: { reviews: ReviewLite[] }) {
     [meta],
   );
 
-  const items = reviews.map((r) => {
+  const items = reviews.map((r, index) => {
     const m = byId.get(r.questionId);
     return {
       questionId: r.questionId,
@@ -44,6 +45,7 @@ export function V4PmqMockExtras({ reviews }: { reviews: ReviewLite[] }) {
       explanation: m?.explanation ?? r.explanation,
       missed: r.score < r.marks,
       questionType: r.questionType,
+      paperNumber: r.paperNumber ?? index + 1,
     };
   });
 
@@ -51,16 +53,16 @@ export function V4PmqMockExtras({ reviews }: { reviews: ReviewLite[] }) {
     items,
     loHref: (n) => v4LoHref("pmq", n, 3),
     unit: "LO",
+    topicName: pmqTopicName,
   });
-  const why = whyItsRight(items);
   const estimatedMarks = items
     .filter(
       (item) =>
         item.questionType === "short_answer" ||
         item.questionType === "long_answer",
     )
-    .map((item, index) => ({
-      label: `Question ${index + 1}`,
+    .map((item) => ({
+      label: `Question ${item.paperNumber}`,
       score: item.score,
       marks: item.marks,
     }));
@@ -69,7 +71,6 @@ export function V4PmqMockExtras({ reviews }: { reviews: ReviewLite[] }) {
     <V4MockResultsExtras
       marksLost={rows}
       totalLost={totalLost}
-      why={why}
       estimatedMarks={estimatedMarks}
     />
   );

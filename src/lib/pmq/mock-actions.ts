@@ -680,7 +680,7 @@ export async function getFinalizedMockReview(
       supabase
         .from("questions")
         .select(
-          "id, prompt, question_type, options, part, position, marks, correct_answer, model_answer, marking_guide, learning_objective",
+          "id, prompt, question_type, options, part, position, marks, correct_answer, model_answer, marking_guide, learning_objective, explanation",
         )
         .eq("course_id", PMQ_COURSE_ID)
         .eq("context", "mock_exam")
@@ -749,6 +749,8 @@ export async function getFinalizedMockReview(
         markingGuide: question.marking_guide ?? null,
         score: attempt?.ai_score ?? (attempt?.is_correct ? question.marks ?? 0 : 0),
         feedback: attempt?.ai_feedback ?? null,
+        explanation:
+          typeof question.explanation === "string" ? question.explanation : null,
       };
     }),
   };

@@ -29,6 +29,7 @@ import {
 } from "@/lib/free-mock/scoring";
 import type { FreeMockExamId, FreeMockItem } from "@/lib/free-mock/types";
 import { V4FreeMockQuestion } from "@/components/v4-site/V4FreeMockQuestion";
+import { useV4FreeMockLive } from "@/components/v4-site/V4FreeMockChrome";
 import styles from "@/components/pmq/PracticeQuiz.module.css";
 
 const OPTION_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -112,6 +113,7 @@ export function FreeMockExamClient({
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<ResultsPayload | null>(null);
   const [waitlistOpen, setWaitlistOpen] = useState(false);
+  useV4FreeMockLive(appearance === "v4" && phase === "quiz", qi, total);
   const startedTracked = useRef(false);
   const v4Surface =
     "rounded-[28px] border-[1.5px] border-[color:var(--v4-ink)] bg-white px-6 py-8 font-v4-body text-[color:var(--v4-ink)] shadow-[var(--v4-site-card-shadow)] sm:px-10 sm:py-10";

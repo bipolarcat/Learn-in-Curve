@@ -11,7 +11,10 @@ import {
   deckDueLine,
   moreInThisSession,
 } from "../src/lib/v4/deck-session.ts";
-import { buildV4PracticeModel } from "../src/lib/v4/practice-model.ts";
+import {
+  buildV4PracticeModel,
+  mockListStatus,
+} from "../src/lib/v4/practice-model.ts";
 
 function assertNoPerLoRows(model) {
   assert.equal("quizLos" in model, false);
@@ -36,6 +39,17 @@ test("practice loader model returns mocks and the deck, with no per-LO rows", ()
   assertNoPerLoRows(pmq);
   assert.equal(pmq.dueCount, 2);
   assert.equal(pmq.mocks.length, 4);
+  assert.equal(pmq.mocks[0].status, "Not started");
+  assert.equal(
+    mockListStatus({
+      started: true,
+      inProgress: false,
+      timedOut: false,
+      score: 42,
+      maxScore: 88,
+    }),
+    "Finished · 42/88",
+  );
   assert.equal(pmq.starterCapped, true);
   assert.equal(pmq.starterLockHref, "/courses/pmq-in-5-days/pricing");
   assert.equal(

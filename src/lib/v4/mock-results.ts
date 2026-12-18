@@ -1,4 +1,6 @@
+import { PMQ_LO_TITLES } from "@/lib/pmq/constants";
 import { loNumberFromLabel } from "@/lib/pmq/lo-number";
+import { PFQ_OBJECTIVES } from "@/lib/pfq/outcomes";
 
 export type MarksLostRow = {
   loNumber: number;
@@ -29,6 +31,7 @@ export function marksLostByLo(input: {
   }>;
   loHref: (loNumber: number) => string;
   unit: "LO" | "Objective";
+  topicName?: (loNumber: number) => string | null;
 }): { rows: MarksLostRow[]; totalLost: number } {
   const byLo = new Map<number, number>();
   let totalLost = 0;
@@ -44,7 +47,7 @@ export function marksLostByLo(input: {
     .map(([loNumber, lost]) => ({
       loNumber,
       lost,
-      label: `${input.unit} ${loNumber}`,
+      label: input.topicName?.(loNumber) || `${input.unit} ${loNumber}`,
       href: input.loHref(loNumber),
     }))
     .sort((a, b) => b.lost - a.lost || a.loNumber - b.loNumber);
@@ -75,4 +78,18 @@ export function whyItsRight(
 
 export function loFromMeta(meta: QuestionLoMeta | undefined): number | null {
   return loNumberFromLabel(meta?.learningObjective ?? null);
+}
+
+export function pmqTopicName(loNumber: number): string | null {
+  return PMQ_LO_TITLES[loNumber] ?? null;
+}
+
+export function pfqTopicName(loNumber: number): string | null {
+  return PFQ_OBJECTIVES.find((row) => row.objective === loNumber)?.title ?? null;
+}
+
+export function paperHasNoAnswers(
+  answers: Array<string | Record<string, string> | null | undefined>,
+): boolean {
+  return answers.length > 0 && answers.every((answer) => answer == null || answer === "");
 }

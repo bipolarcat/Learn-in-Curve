@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loNumberFromLabel } from "../src/lib/pmq/lo-number.ts";
-import { marksLostByLo, whyItsRight } from "../src/lib/v4/mock-results.ts";
+import {
+  marksLostByLo,
+  paperHasNoAnswers,
+  pmqTopicName,
+  whyItsRight,
+} from "../src/lib/v4/mock-results.ts";
 
 test("both PMQ label formats map to an LO", () => {
   assert.equal(loNumberFromLabel("LO9"), 9);
@@ -42,4 +47,19 @@ test("why it's right only uses existing explanations on misses", () => {
   ]);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].questionId, "a");
+});
+
+test("marks lost can use the topic name", () => {
+  const { rows } = marksLostByLo({
+    items: [{ questionId: "a", score: 0, marks: 1, loNumber: 1 }],
+    loHref: (n) => `/lo/${n}`,
+    unit: "LO",
+    topicName: pmqTopicName,
+  });
+  assert.equal(rows[0].label, "Life cycles");
+});
+
+test("a paper with no submitted answers is empty", () => {
+  assert.equal(paperHasNoAnswers([null, null]), true);
+  assert.equal(paperHasNoAnswers([null, "A"]), false);
 });

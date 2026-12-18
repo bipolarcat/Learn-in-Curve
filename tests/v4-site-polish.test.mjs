@@ -48,7 +48,7 @@ test("v4 footer keeps every internal link from the current footer", () => {
 
 test("free-mock star hides on phones and still hangs off the card from 480px", () => {
   const question = read("src/components/v4-site/V4FreeMockQuestion.tsx");
-  const page = read("src/components/v4-site/V4FreeMockPage.tsx");
+  const page = read("src/components/v4-site/V4FreeMockChrome.tsx");
   assert.match(question, /max-\[479px\]:hidden/);
   assert.match(
     question,

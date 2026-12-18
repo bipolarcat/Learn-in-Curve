@@ -160,7 +160,7 @@ export function V4FreeMockQuestion({
           {showPrevious ? (
             <button
               type="button"
-              className={`w-fit text-[14px] font-semibold text-[color:var(--v4-ink)] underline-offset-2 hover:underline disabled:opacity-60 ${focusRing}`}
+              className={`v4-site-tap inline-flex min-h-11 w-fit items-center justify-center rounded-[14px] border-2 border-[color:var(--v4-ink)] bg-white px-5 text-[16px] font-semibold text-[color:var(--v4-ink)] disabled:opacity-60 ${focusRing}`}
               disabled={navPending}
               aria-busy={previousPending}
               aria-label={previousPending ? "Going back" : "Previous"}

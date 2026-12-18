@@ -83,13 +83,13 @@ export function V4PracticeView({
         ) : null}
       </section>
 
-      <section className={`${v4Card} mt-4`}>
+      <section className="mt-4">
         <h2 className="font-[family-name:var(--v4-font-display)] text-lg font-extrabold">
           Mocks
         </h2>
-        <ul className="mt-3">
+        <ul className="mt-3 grid gap-3">
           {mocks.map((row) => (
-            <li key={row.label}>
+            <li key={row.label} className={v4Card}>
               {row.locked ? (
                 <Link href={row.lockHref} className={v4Row}>
                   <span>{row.label}</span>
@@ -98,7 +98,7 @@ export function V4PracticeView({
               ) : (
                 <Link href={row.href} className={v4Row}>
                   <span>{row.label}</span>
-                  <span className={v4Muted}>Open</span>
+                  <span className={v4Muted}>{row.status}</span>
                 </Link>
               )}
             </li>

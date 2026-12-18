@@ -46,6 +46,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Flag } from "lucide-react";
 import styles from "@/components/pmq/MockExamRunner.module.css";
 import { V4PmqMockExtras } from "@/components/v4/mock/V4PmqMockExtras";
+import { paperHasNoAnswers } from "@/lib/v4/mock-results";
 import { SlyPageHelpButton } from "@/components/sly/SlyPageHelp";
 import { formatLearnerAnswer } from "@/lib/sly/page-help";
 import { loNumberFromLabel } from "@/lib/pmq/lo-number";
@@ -1311,6 +1312,20 @@ function Results({
     ),
   );
   const incomplete = status === "expired" || status === "abandoned";
+  const unanswered =
+    v4App &&
+    reviews != null &&
+    paperHasNoAnswers(reviews.map((review) => review.submittedAnswer));
+  const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "blank">(
+    "all",
+  );
+  const filteredReviews = (reviews ?? []).filter((review) => {
+    if (reviewFilter === "wrong") {
+      return review.submittedAnswer != null && review.score < review.marks;
+    }
+    if (reviewFilter === "blank") return review.submittedAnswer == null;
+    return true;
+  });
   const headerMeta =
     status === "expired"
       ? "Incomplete · time expired"
@@ -1325,6 +1340,16 @@ function Results({
         ].join(" · ")
       : null;
 
+  const railReviews = v4App && reviews ? filteredReviews : (reviews ?? []);
+  const railQuestions = railReviews.map((review) => ({
+    id: review.questionId,
+    part: review.part,
+  }));
+  const railIndex = Math.max(
+    0,
+    railReviews.findIndex((review) => review.questionId === current?.questionId),
+  );
+
   return (
     <div className={styles.resultWrap}>
       <section
@@ -1334,6 +1359,12 @@ function Results({
         <h1 id="mock-result-title" className={styles.resultTitle}>
           {title}
         </h1>
+        {unanswered ? (
+          <p className={styles.resultMeta}>
+            You didn&apos;t answer any questions in this paper
+          </p>
+        ) : (
+          <>
         <p className={styles.resultMeta}>{headerMeta}</p>
         <p className={styles.resultScore}>
           {score} / {config.total_marks}
@@ -1373,6 +1404,8 @@ function Results({
             mark varies by paper.
           </p>
         ) : null}
+          </>
+        )}
         <button
           type="button"
           onClick={showReview ? onCloseReview : onLoadReview}
@@ -1407,13 +1440,66 @@ function Results({
 
       {showReview && reviews && current ? (
         <section className={styles.reviewStack} aria-label="Answer review">
+          {v4App ? (
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ["all", "All"],
+                  ["wrong", "Wrong"],
+                  ["blank", "Not answered"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={reviewFilter === id}
+                  className={styles.resultBtnSecondary}
+                  onClick={() => {
+                    setReviewFilter(id);
+                    const next = reviews.filter((review) => {
+                      if (id === "wrong") {
+                        return (
+                          review.submittedAnswer != null &&
+                          review.score < review.marks
+                        );
+                      }
+                      if (id === "blank") return review.submittedAnswer == null;
+                      return true;
+                    });
+                    const still = next.some(
+                      (review) => review.questionId === current.questionId,
+                    );
+                    if (!still && next[0]) {
+                      const absolute = reviews.findIndex(
+                        (review) => review.questionId === next[0].questionId,
+                      );
+                      if (absolute >= 0) onReviewIndexChange(absolute);
+                    }
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <MockExamQuestionRail
-            questions={reviewQuestions}
-            currentIndex={reviewIndex}
+            questions={v4App ? railQuestions : reviewQuestions}
+            currentIndex={v4App ? railIndex : reviewIndex}
             currentPart={current.part === 2 ? 2 : 1}
             answers={reviewAnswers}
             flags={new Set()}
-            onSelect={onReviewIndexChange}
+            onSelect={(index) => {
+              if (!v4App) {
+                onReviewIndexChange(index);
+                return;
+              }
+              const target = railReviews[index];
+              if (!target) return;
+              const absolute = reviews.findIndex(
+                (review) => review.questionId === target.questionId,
+              );
+              if (absolute >= 0) onReviewIndexChange(absolute);
+            }}
             reviewMode
           />
           <article className={styles.reviewCard}>
@@ -1450,6 +1536,12 @@ function Results({
                 <p className={styles.reviewNoteBody}>{current.feedback}</p>
               </div>
             ) : null}
+            {v4App && current.explanation?.trim() ? (
+              <div className={styles.reviewNote}>
+                <h3 className={styles.reviewNoteTitle}>Explanation</h3>
+                <p className={styles.reviewNoteBody}>{current.explanation}</p>
+              </div>
+            ) : null}
             {current.score < current.marks ? (
               <SlyPageHelpButton
                 task="why_wrong"
@@ -1469,13 +1561,15 @@ function Results({
         </section>
       ) : null}
 
-      {v4App && reviews ? (
+      {v4App && reviews && !unanswered ? (
         <V4PmqMockExtras
-          reviews={reviews.map((review) => ({
+          reviews={reviews.map((review, index) => ({
             questionId: review.questionId,
             score: review.score,
             marks: review.marks,
             questionType: review.questionType,
+            explanation: review.explanation,
+            paperNumber: index + 1,
           }))}
         />
       ) : null}
@@ -1499,6 +1593,8 @@ function Results({
         >
           {overviewPending ? (
             <Spinner variant="ring" size={14} className="text-orange" aria-hidden />
+          ) : unanswered ? (
+            "Back"
           ) : (
             "← Back to course overview"
           )}

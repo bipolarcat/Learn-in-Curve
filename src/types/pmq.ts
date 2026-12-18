@@ -335,6 +335,7 @@ export type MockExamReview = {
   markingGuide: string | null;
   score: number;
   feedback: string | null;
+  explanation?: string | null;
 };
 
 export type MockExamQuestionFlag = {

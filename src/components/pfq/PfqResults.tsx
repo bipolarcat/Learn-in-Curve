@@ -10,7 +10,7 @@ import type { PfqMockSet } from "@/lib/pfq/generator";
 import { PFQ_PASS_MARK } from "@/lib/pfq/outcomes";
 import type { PfqResultsPayload, PfqReviewQuestion } from "@/lib/pfq/types";
 import { V4MockResultsExtras } from "@/components/v4/mock/V4MockResultsExtras";
-import { marksLostByLo, whyItsRight } from "@/lib/v4/mock-results";
+import { marksLostByLo, paperHasNoAnswers, pfqTopicName } from "@/lib/v4/mock-results";
 import { v4LoHref } from "@/lib/v4/lo-href";
 import { syncMyMistakesDeck } from "@/lib/v4/mistakes-deck-actions";
 
@@ -41,6 +41,9 @@ export function PfqResults({
   const [overviewPending, startOverview] = useTransition();
   const [showReview, setShowReview] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "blank">(
+    "all",
+  );
   const percentage = Math.round((results.score / results.maxScore) * 100);
   const current = results.reviews[reviewIndex];
   const title = mockSet ? `Mock Exam ${mockSet}` : "Mock exam";
@@ -59,19 +62,16 @@ export function PfqResults({
         })),
         loHref: (n) => v4LoHref("pfq", n, 3),
         unit: "Objective",
+        topicName: pfqTopicName,
       })
     : null;
-  const why = v4App
-    ? whyItsRight(
-        results.reviews.map((review) => ({
-          questionId: review.id,
-          loNumber: review.objective,
-          explanation: review.explanation,
-          missed: review.correct === false,
-        })),
-      )
-    : [];
-
+  const unanswered =
+    v4App && paperHasNoAnswers(results.reviews.map((review) => review.selected));
+  const filteredReviews = results.reviews.filter((review) => {
+    if (!v4App || reviewFilter === "all") return true;
+    if (reviewFilter === "wrong") return review.selected != null && review.correct === false;
+    return review.selected == null;
+  });
   return (
     <div
       className={`${styles.resultWrap} ${v4Mock ? styles.v4Root : ""}`.trim()}
@@ -84,6 +84,12 @@ export function PfqResults({
         <h1 id="pfq-mock-result-title" className={styles.resultTitle}>
           {title}
         </h1>
+        {unanswered ? (
+          <p className={styles.resultMeta}>
+            You didn&apos;t answer any questions in this paper
+          </p>
+        ) : (
+          <>
         <p className={styles.resultMeta}>Final result · attempt complete</p>
         <p className={styles.resultScore}>
           {results.score} / {results.maxScore}
@@ -106,6 +112,8 @@ export function PfqResults({
             Pass mark is {PFQ_PASS_MARK}/{results.maxScore}
           </p>
         </div>
+          </>
+        )}
         <button
           type="button"
           onClick={() => setShowReview((open) => !open)}
@@ -118,12 +126,54 @@ export function PfqResults({
 
       {showReview && current ? (
         <section className={styles.reviewStack} aria-label="Answer review">
+          {v4App ? (
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ["all", "All"],
+                  ["wrong", "Wrong"],
+                  ["blank", "Not answered"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={reviewFilter === id}
+                  className={styles.resultBtnSecondary}
+                  onClick={() => {
+                    setReviewFilter(id);
+                    const next = results.reviews.filter((review) => {
+                      if (id === "wrong") {
+                        return review.selected != null && review.correct === false;
+                      }
+                      if (id === "blank") return review.selected == null;
+                      return true;
+                    });
+                    if (
+                      next[0] &&
+                      !next.some((review) => review.id === current.id)
+                    ) {
+                      const absolute = results.reviews.findIndex(
+                        (review) => review.id === next[0].id,
+                      );
+                      if (absolute >= 0) setReviewIndex(absolute);
+                    }
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <nav
             aria-label="Review questions"
             className={`${styles.rail} ${styles.railCompact}`}
           >
             <div className={`${styles.railGrid} ${styles.railGridCompact}`}>
-              {results.reviews.map((question, index) => {
+              {(v4App ? filteredReviews : results.reviews).map((question) => {
+                const index = results.reviews.findIndex(
+                  (review) => review.id === question.id,
+                );
                 const selected = index === reviewIndex;
                 return (
                   <button
@@ -179,7 +229,7 @@ export function PfqResults({
             />
             {current.explanation.trim() ? (
               <ReviewAnswer
-                label={v4App ? "Why it's right" : "Explanation"}
+                label="Explanation"
                 body={current.explanation}
                 accent
               />
@@ -201,11 +251,10 @@ export function PfqResults({
         </section>
       ) : null}
 
-      {v4App && lost ? (
+      {v4App && lost && !unanswered ? (
         <V4MockResultsExtras
           marksLost={lost.rows}
           totalLost={lost.totalLost}
-          why={why}
           estimatedMarks={[]}
         />
       ) : null}
@@ -229,6 +278,8 @@ export function PfqResults({
         >
           {overviewPending ? (
             <Spinner variant="ring" size={14} className="text-orange" aria-hidden />
+          ) : unanswered ? (
+            "Back"
           ) : (
             "← Back to course overview"
           )}
