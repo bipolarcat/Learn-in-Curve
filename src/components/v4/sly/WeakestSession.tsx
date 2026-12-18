@@ -85,7 +85,9 @@ export function WeakestSession({
         }),
       );
       setView(next);
-      setChoice("");
+      // Keep the pick while its mark is on screen, so a wrong pick shows red.
+      const marked = next.ok && "feedback" in next && next.feedback != null;
+      if (!marked) setChoice("");
     });
   }
 
