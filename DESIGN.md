@@ -118,9 +118,10 @@ Sly, About, sign-in, sign-up, Terms, Privacy, Cookies and Contact (LIC-260)
 use the same frame when `v4_site` is on. Flag off leaves those pages on the
 cream system. Sign-in still uses the email code, the 60-second resend, and
 the existing handlers. Legal wording stays the markdown files. The Sly page
-shows one real free-mock question and links "Ask 3 questions free" to the
-existing home chat. The pill nav and green footer hide on `/auth` so the
-split sign-in can fill the screen.
+shows one real free-mock question under the existing 3-free-questions chat
+(`SlyTutorWindow` in `#chat`). "Ask 3 questions free" links to that chat.
+The pill nav and green footer hide on `/auth` so the split sign-in can fill
+the screen.
 
 ## 1. The look in one paragraph
 

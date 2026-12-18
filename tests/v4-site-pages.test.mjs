@@ -56,8 +56,16 @@ test("new v4 pages have no price, no Sly Solo, and no em dash", () => {
   }
   const sly = read("src/components/v4-site/V4Sly.tsx");
   assert.match(sly, /Ask 3 questions free/);
-  assert.match(sly, /href="\/#sly"/);
+  assert.match(sly, /href="#chat"/);
+  assert.match(sly, /SlyTutorWindow/);
+  assert.match(sly, /isSignedIn/);
+  assert.doesNotMatch(sly, /\/#sly/);
   assert.match(sly, /slyDemoCard/);
+  const page = read("src/app/(site)/sly/page.tsx");
+  assert.match(page, /isSignedIn=\{Boolean\(user\)\}/);
+  const auth = read("src/components/AuthEmailMethods.tsx");
+  assert.match(auth, /autoFocus=\{index === 0\}/);
+  assert.match(auth, /placeholder="123456"\s+autoFocus/);
 });
 
 test("flag off still renders the existing pages", () => {

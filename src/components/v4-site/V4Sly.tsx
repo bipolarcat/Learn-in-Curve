@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { SlyTutorWindow } from "@/components/SlyTutorWindow";
 import { V4SiteFrame } from "@/components/v4-site/V4SiteFrame";
 import { v4SiteLinks } from "@/components/v4-site/links";
-import { slyDemoCard } from "@/lib/v4/sly-demo-card";
+import { slyDemoCard, type SlyDemoCard } from "@/lib/v4/sly-demo-card";
 
 const pad = "px-[clamp(20px,5vw,80px)]";
 
@@ -28,7 +29,28 @@ function SlyFox({ className = "" }: { className?: string }) {
   );
 }
 
-export function V4Sly() {
+function DemoQuestion({ card }: { card: SlyDemoCard }) {
+  return (
+    <div className="rounded-2xl border-[1.5px] border-[color:var(--v4-sage-line)] bg-white px-4 py-3.5 text-[14px] leading-[1.5]">
+      <div className="mb-1.5 text-[12px] font-semibold text-[color:var(--v4-green)]">
+        QUESTION CARD · LO {card.loNumber}
+      </div>
+      <p className="m-0">{card.prompt}</p>
+      <ul className="m-0 mt-2.5 flex list-none flex-col gap-1.5 p-0">
+        {card.options.map((option) => (
+          <li key={option.key} className="flex gap-2">
+            <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border-[1.5px] border-[color:var(--v4-sage-line)] px-2 text-[13px] font-semibold">
+              {option.key}
+            </span>
+            <span>{option.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function V4Sly({ isSignedIn }: { isSignedIn: boolean }) {
   const card = slyDemoCard();
 
   return (
@@ -51,7 +73,7 @@ export function V4Sly() {
           </p>
           <div className="flex flex-wrap gap-3.5">
             <Link
-              href="/#sly"
+              href="#chat"
               className={`v4-site-tap inline-flex min-h-11 items-center rounded-[14px] bg-[color:var(--v4-action)] px-7 py-[18px] text-[17px] font-semibold text-white no-underline ${focusRing}`}
             >
               Ask 3 questions free
@@ -65,66 +87,19 @@ export function V4Sly() {
           </div>
         </div>
 
-        <div id="chat" className="relative min-h-[500px] min-w-[min(100%,440px)] flex-1 basis-[440px]">
+        <div id="chat" className="relative min-w-[min(100%,440px)] flex-1 basis-[440px] scroll-mt-6">
           <div
             aria-hidden
             className="v4-site-bob absolute right-0 top-0 size-[220px] rounded-full bg-[color:var(--v4-green)] sm:size-[360px]"
           />
           <div
             aria-hidden
-            className="v4-site-jiggle absolute bottom-0 left-0 size-[120px] rounded-[28px] bg-[color:var(--v4-peach)] sm:size-[170px] sm:rounded-[34px]"
+            className="v4-site-jiggle absolute bottom-10 left-0 size-[120px] rounded-[28px] bg-[color:var(--v4-peach)] sm:size-[170px] sm:rounded-[34px]"
           />
-          <SlyFox className="absolute right-4 top-0 w-[88px] sm:right-[30px] sm:top-[-10px] sm:w-[110px]" />
-          <div className="relative mx-auto mt-[72px] flex max-w-[440px] flex-col gap-3 rounded-[26px] border-[1.5px] border-[color:var(--v4-ink)] bg-white p-[22px] shadow-[0_24px_48px_rgb(30_23_19/0.16)] sm:ml-[30px]">
-            <div className="max-w-[300px] self-end rounded-[18px_18px_4px_18px] bg-[color:var(--v4-ink)] px-4 py-3 text-[15px] text-white">
-              Show me one from the course.
-            </div>
-            <div className="rounded-[18px_18px_18px_4px] bg-[color:var(--v4-sage)] px-4 py-3.5 text-[15px] leading-[1.5] text-[color:var(--v4-ink)]">
-              <b>Sly:</b>{" "}
-              {card
-                ? `Here is a real question from LO ${card.loNumber}.`
-                : "Here is a real question from the course."}
-            </div>
-            {card ? (
-              <div className="rounded-2xl border-[1.5px] border-[color:var(--v4-sage-line)] px-4 py-3.5 text-[14px] leading-[1.5]">
-                <div className="mb-1.5 text-[12px] font-semibold text-[color:var(--v4-green)]">
-                  QUESTION CARD · LO {card.loNumber}
-                </div>
-                <p className="m-0">{card.prompt}</p>
-                <ul className="m-0 mt-2.5 flex list-none flex-col gap-1.5 p-0">
-                  {card.options.map((option) => (
-                    <li key={option.key} className="flex gap-2">
-                      <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border-[1.5px] border-[color:var(--v4-sage-line)] px-2 text-[13px] font-semibold">
-                        {option.key}
-                      </span>
-                      <span>{option.text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            <Link
-              href="/#sly"
-              className={`flex items-center gap-2 rounded-[14px] border-[1.5px] border-[color:var(--v4-ink)] py-1.5 pl-3.5 pr-1.5 no-underline ${focusRing}`}
-            >
-              <span className="flex-1 text-[15px] text-[color:var(--v4-ink-secondary)]">
-                Ask Sly anything about the PMQ
-              </span>
-              <span
-                aria-hidden
-                className="flex size-10 items-center justify-center rounded-[10px] bg-[color:var(--v4-action)]"
-              >
-                <svg viewBox="0 0 24 24" className="w-[18px]" fill="none">
-                  <path
-                    d="M4 12 H 19 M 13 6 L 19 12 L 13 18"
-                    stroke="#fff"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-            </Link>
+          <SlyFox className="pointer-events-none absolute right-4 top-0 z-20 w-[88px] sm:right-[30px] sm:top-[-10px] sm:w-[110px]" />
+          <div className="relative z-10 mx-auto mt-[72px] flex max-w-[440px] flex-col gap-4 sm:ml-[30px]">
+            <SlyTutorWindow isSignedIn={isSignedIn} />
+            {card ? <DemoQuestion card={card} /> : null}
           </div>
         </div>
       </section>

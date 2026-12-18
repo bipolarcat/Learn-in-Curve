@@ -69,7 +69,11 @@ export default async function SlyPage({
 }) {
   const flags = await resolveV4Flags();
   if (flags.v4Site) {
-    return <V4Sly />;
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return <V4Sly isSignedIn={Boolean(user)} />;
   }
 
   const params = await searchParams;

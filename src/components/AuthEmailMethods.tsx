@@ -53,6 +53,7 @@ function V4OtpDigits({
             }}
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
+            autoFocus={index === 0}
             maxLength={index === 0 ? 6 : 1}
             value={char}
             disabled={disabled}
