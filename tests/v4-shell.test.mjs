@@ -74,7 +74,7 @@ test("composer chips use short plan labels", () => {
   );
   assert.deepEqual(
     chips.map((chip) => chip.label),
-    ["Retry 3 misses", "Fix LO 22", "Sit a mock"],
+    ["Retry 3 misses", "Practise LO 22", "Sit a mock"],
   );
   assert.equal(chips.length <= 4, true);
 

@@ -11,10 +11,13 @@ import {
   comebackLine,
   formatSessionClock,
   orderWeakLos,
+  practiceTitle,
   priorMissCount,
+  sessionDeckLine,
   sessionFeedback,
   sessionHint,
   sessionPosition,
+  sessionScoreLine,
   WEAKEST_SESSION_LIMIT_MS,
 } from "../src/lib/sly/weakest-session.ts";
 
@@ -50,7 +53,7 @@ test("session walks plan, retry, fresh check, then summary", () => {
   };
   assert.equal(
     sessionPosition({ ...base, begun: false, answers: [] }).kind,
-    "plan",
+    "question",
   );
   assert.equal(
     sessionPosition({ ...base, answers: [] }).questionId,
@@ -83,19 +86,20 @@ test("session walks plan, retry, fresh check, then summary", () => {
   assert.equal(done.timedOut, false);
 });
 
-test("10 minutes ends the session on the summary", () => {
+test("time does not end the session", () => {
   const phase = sessionPosition({
     begun: true,
     hold: false,
     warmupIds: ["a"],
     freshIds: [],
     answers: [],
-    elapsedMs: WEAKEST_SESSION_LIMIT_MS,
+    elapsedMs: WEAKEST_SESSION_LIMIT_MS * 4,
   });
-  assert.deepEqual(phase, { kind: "summary", timedOut: true });
+  assert.equal(phase.kind, "question");
+  assert.equal(phase.questionId, "a");
 });
 
-test("a second miss shows the misconception and the LO link", () => {
+test("feedback is one or two plain sentences", () => {
   const first = sessionFeedback({
     correct: false,
     step: "warmup",
@@ -107,22 +111,27 @@ test("a second miss shows the misconception and the LO link", () => {
   });
   assert.equal(first.misconception, null);
   assert.equal(first.loHref, null);
+  assert.match(first.verdict, /^Wrong\./);
+  assert.match(first.verdict, /CPI tracks cost/);
+  assert.doesNotMatch(first.verdict, /common mix-up/);
 
-  const second = sessionFeedback({
-    correct: false,
-    step: "retry",
-    priorMisses: priorMissCount(
-      [{ questionId: "a", step: "warmup", correct: false }],
-      "a",
-    ),
+  const right = sessionFeedback({
+    correct: true,
+    step: "fresh",
+    priorMisses: 0,
     explanation: "CPI tracks cost. SPI tracks schedule.",
-    misconception: { myth: "CPI is schedule.", reality: "CPI is cost." },
+    misconception: null,
     loHref: "/courses/pmq-in-5-days/lo/4",
     loLabel: "LO 4",
   });
-  assert.equal(second.loHref, "/courses/pmq-in-5-days/lo/4");
-  assert.equal(second.misconception.myth, "CPI is schedule.");
-  assert.match(second.detail, /CPI tracks cost/);
+  assert.match(right.verdict, /^Right\./);
+});
+
+test("practice titles and summary lines stay plain", () => {
+  assert.equal(practiceTitle("Life cycles"), "Life cycles: quick practice");
+  assert.equal(sessionScoreLine(4, 5), "You got 4 of 5 right");
+  assert.equal(sessionDeckLine(1), "1 question added to your Mistakes deck");
+  assert.equal(sessionDeckLine(0), null);
 });
 
 test("hint keeps the rest of the explanation back", () => {

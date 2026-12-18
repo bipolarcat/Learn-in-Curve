@@ -30,7 +30,7 @@ export function StartWithSlyLink({ className }: { className?: string }) {
       className={className ?? `${v4BtnPrimary} w-full`}
       data-sly-start=""
     >
-      Start with Sly
+      Start practice
     </Link>
   );
 }

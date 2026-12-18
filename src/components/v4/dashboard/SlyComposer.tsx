@@ -2,28 +2,30 @@
 
 import Link from "next/link";
 import { useV4Flags } from "@/components/v4/V4FlagContext";
-import { slyComposerChips } from "@/lib/v4/composer-chips";
 import { weakestSessionHref } from "@/lib/sly/session-analytics";
-import {
-  examWeekPlanNote,
-  type SlyPlanCourse,
-  type SlyPlanItem,
-} from "@/lib/v4/sly-plan";
+import { PMQ_LO_TITLES } from "@/lib/pmq/constants";
+import { PFQ_OBJECTIVES } from "@/lib/pfq/outcomes";
+import type { SlyPlanCourse, SlyPlanItem } from "@/lib/v4/sly-plan";
 import { v4BtnPrimary, v4CardQuiet, v4Focus, v4Muted, v4Press } from "@/lib/v4/ui";
 
+function topicName(course: SlyPlanCourse, loNumber: number | null): string {
+  if (loNumber == null) return "Practice";
+  if (course === "pfq") {
+    return (
+      PFQ_OBJECTIVES.find((item) => item.objective === loNumber)?.title ??
+      `Objective ${loNumber}`
+    );
+  }
+  return PMQ_LO_TITLES[loNumber] ?? `LO ${loNumber}`;
+}
+
 /**
- * AI Pro home. Start with Sly opens the weakest-LO session when v4_sly
- * is on. A due miss is the first line of the plan and opens that retry.
- * Otherwise the field opens today's Sly. Chips are the rest of the plan.
+ * Compact practice card for the AI Pro home.
+ * v4_sly on: Start practice opens the session. A due miss is one small link.
  */
 export function SlyComposer({
   items,
   course,
-  daysUntilExam,
-  examWeek = false,
-  restDay = false,
-  pacingNote = "",
-  pacingMode = "middle",
 }: {
   items: SlyPlanItem[];
   course: SlyPlanCourse;
@@ -36,64 +38,40 @@ export function SlyComposer({
   const offer = items.find(
     (item) => item.rule === "retries_due" && !item.blurred,
   );
-  const chips = slyComposerChips(
-    offer ? items.filter((item) => item !== offer) : items,
-    { course, daysUntilExam },
+  const weak = items.find(
+    (item) => item.rule === "weakest_lo" && !item.blurred,
   );
   const { v4Sly } = useV4Flags();
+  const title = topicName(course, weak?.loNumber ?? null);
 
   return (
-    <section
-      className={`${v4CardQuiet} min-h-[16rem]`}
-      aria-label="Sly"
-      data-pacing={pacingMode}
-    >
+    <section className={v4CardQuiet} aria-label="Sly" data-sly-practice="">
+      <p className="text-sm font-semibold text-[color:var(--v4-ink)]">{title}</p>
+      <p className={`${v4Muted} mt-1`}>A short set of questions on this topic.</p>
       {v4Sly ? (
         <Link
           href={weakestSessionHref("dashboard")}
-          className={`${v4BtnPrimary} mb-3 w-full`}
+          className={`${v4BtnPrimary} mt-3 w-full`}
           data-sly-start=""
         >
-          Start with Sly
+          Start practice
+        </Link>
+      ) : (
+        <Link
+          href="/dashboard/sly"
+          className={`${v4BtnPrimary} mt-3 w-full`}
+        >
+          Open Sly
+        </Link>
+      )}
+      {offer ? (
+        <Link
+          href={offer.href}
+          className={`mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-[color:var(--v4-green)] ${v4Press} ${v4Focus}`}
+        >
+          Retry a due mistake
         </Link>
       ) : null}
-      {restDay ? (
-        <p className={v4Muted}>
-          Rest day. Your plan is here on the next study day.
-        </p>
-      ) : (
-        <>
-          <Link
-            href={offer ? offer.href : "/dashboard/sly"}
-            className={`flex min-h-28 w-full items-start rounded-[var(--v4-radius-button)] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-4 py-4 text-lg text-[color:var(--v4-ink-secondary)] ${v4Press} ${v4Focus}${offer ? " v4-retry-offer" : ""}`}
-          >
-            {offer ? offer.title : "What shall we work on today?"}
-          </Link>
-          {examWeek ? (
-            <p className={`${v4Muted} mt-3 v4-pacing-note`}>
-              {examWeekPlanNote(course)}
-            </p>
-          ) : pacingNote ? (
-            <p className={`${v4Muted} mt-3 v4-pacing-note`}>{pacingNote}</p>
-          ) : null}
-          {chips.length > 0 ? (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {chips.map((chip) => (
-                <li key={`${chip.label}-${chip.href}`}>
-                  <Link
-                    href={chip.href}
-                    className={`inline-flex min-h-11 items-center rounded-full border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] px-3 text-sm font-semibold text-[color:var(--v4-ink)] ${v4Press} ${v4Focus} hover:border-[color:var(--v4-green)] hover:text-[color:var(--v4-green)]`}
-                  >
-                    {chip.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="mt-3 min-h-11" aria-hidden />
-          )}
-        </>
-      )}
     </section>
   );
 }

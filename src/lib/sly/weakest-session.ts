@@ -17,9 +17,31 @@ import type { MasteryBand } from "@/lib/sly/mastery";
 
 export const WEAKEST_SESSION_KIND = "fix_weakest";
 export const WEAKEST_SESSION_HREF = "/dashboard/sly/session";
+/** Kept so old callers still compile. Sessions no longer time out. */
 export const WEAKEST_SESSION_LIMIT_MS = 10 * 60 * 1000;
 export const WARMUP_COUNT = 3;
 export const FRESH_COUNT = 2;
+
+export function practiceTitle(topic: string): string {
+  const name = topic.trim() || "This topic";
+  return `${name}: quick practice`;
+}
+
+export function sessionScoreLine(correct: number, total: number): string {
+  return `You got ${correct} of ${total} right`;
+}
+
+export function sessionDeckLine(added: number): string | null {
+  if (added <= 0) return null;
+  return added === 1
+    ? "1 question added to your Mistakes deck"
+    : `${added} questions added to your Mistakes deck`;
+}
+
+function firstSentences(text: string, count: number): string {
+  const parts = text.trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+  return parts.slice(0, count).join(" ");
+}
 
 export type SessionStep = "warmup" | "retry" | "fresh";
 
@@ -189,11 +211,12 @@ export function sessionPosition(input: {
   elapsedMs: number;
   limitMs?: number;
 }): SessionPhase {
-  const limit = input.limitMs ?? WEAKEST_SESSION_LIMIT_MS;
-  if (input.elapsedMs >= limit) {
-    return { kind: "summary", timedOut: true };
+  void input.elapsedMs;
+  void input.limitMs;
+  if (!input.begun) {
+    // Old open sessions that never pressed Start still open on question 1.
+    input = { ...input, begun: true };
   }
-  if (!input.begun) return { kind: "plan" };
   if (input.hold && input.answers.length > 0) {
     const last = input.answers[input.answers.length - 1];
     return { kind: "hold", step: last.step, questionId: last.questionId };
@@ -269,43 +292,24 @@ export function sessionFeedback(input: {
   loLabel: string;
 }): SessionFeedback {
   if (input.correct) {
+    const why = firstSentences(input.explanation, 1);
     return {
       correct: true,
-      verdict: "That's the one.",
+      verdict: why ? `Right. ${why}` : "Right.",
       detail: "",
       misconception: null,
       loHref: null,
       loLabel: null,
     };
   }
-  const second = input.priorMisses >= 1;
-  if (!second && input.step === "warmup") {
-    return {
-      correct: false,
-      verdict: "We'll retry this in a moment.",
-      detail: "",
-      misconception: null,
-      loHref: null,
-      loLabel: null,
-    };
-  }
-  if (!second) {
-    return {
-      correct: false,
-      verdict: "Not quite.",
-      detail: sessionHint(input.explanation),
-      misconception: null,
-      loHref: null,
-      loLabel: null,
-    };
-  }
+  const why = firstSentences(input.explanation, 2);
   return {
     correct: false,
-    verdict: "Not quite.",
-    detail: input.explanation.trim(),
-    misconception: input.misconception,
-    loHref: input.loHref,
-    loLabel: input.loLabel,
+    verdict: why ? `Wrong. ${why}` : "Wrong.",
+    detail: "",
+    misconception: null,
+    loHref: null,
+    loLabel: null,
   };
 }
 
@@ -378,6 +382,8 @@ export type WeakestSessionView =
       options: SessionOption[];
       hint: string | null;
       endsAt: string;
+      practiceTitle: string;
+      correctValue: string | null;
       feedback: SessionFeedback | null;
     } & WeakestSessionFacts)
   | ({
@@ -395,6 +401,9 @@ export type WeakestSessionView =
       timedOut: boolean;
       checkCorrect: number;
       checkTotal: number;
+      rightCount: number;
+      askedCount: number;
+      deckAdded: number;
       /** Model credits for this card session. Zero: the cards are not a model call. */
       creditsUsed: number;
     } & WeakestSessionFacts);

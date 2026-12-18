@@ -51,7 +51,7 @@ function chipLabel(
   ) {
     const name = unit(opts.course, item.loNumber);
     if (item.rule === "weakest_lo") {
-      return opts.course === "pfq" ? `Fix ${name}` : `Fix LO ${item.loNumber}`;
+      return opts.course === "pfq" ? name : `Practise LO ${item.loNumber}`;
     }
     if (item.rule === "start_day_1") {
       return opts.course === "pfq"

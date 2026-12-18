@@ -13,17 +13,16 @@ import type { MasteryBand } from "@/lib/sly/mastery";
 import { runMasteryJob } from "@/lib/sly/mastery-job";
 import {
   WEAKEST_SESSION_KIND,
-  WEAKEST_SESSION_LIMIT_MS,
   anySessionMiss,
   bandLabel,
   buildSessionPlan,
   comebackLine,
   freshCheckCounts,
+  practiceTitle,
   orderWeakLos,
   priorMissCount,
+  retryQueue,
   sessionFeedback,
-  sessionHint,
-  sessionOutline,
   sessionPosition,
   type SessionAnswer,
   type SessionFeedback,
@@ -104,13 +103,43 @@ function courseIdOf(course: CourseKind): string {
   return course === "pfq" ? PFQ_COURSE_ID : PMQ_COURSE_ID;
 }
 
-function topicLabel(course: CourseKind, loNumber: number): string {
+function topicName(course: CourseKind, loNumber: number): string {
   if (course === "pfq") {
-    const title = getPfqLesson(loNumber)?.title?.trim() ?? "";
-    return title ? `Objective ${loNumber}: ${title}` : `Objective ${loNumber}`;
+    return getPfqLesson(loNumber)?.title?.trim() || `Objective ${loNumber}`;
   }
-  const title = loadLicLo(loNumber)?.title?.trim() ?? "";
-  return title ? `LO ${loNumber}: ${title}` : `LO ${loNumber}`;
+  return loadLicLo(loNumber)?.title?.trim() || `LO ${loNumber}`;
+}
+
+function topicLabel(course: CourseKind, loNumber: number): string {
+  return practiceTitle(topicName(course, loNumber));
+}
+
+function answerCounts(answers: SessionAnswer[]): {
+  rightCount: number;
+  askedCount: number;
+  deckAdded: number;
+} {
+  const missed = new Set(
+    answers.filter((answer) => !answer.correct).map((answer) => answer.questionId),
+  );
+  return {
+    rightCount: answers.filter((answer) => answer.correct).length,
+    askedCount: answers.length,
+    deckAdded: missed.size,
+  };
+}
+
+function correctOptionValue(card: PrivateCard): string | null {
+  const expected = card.expected.trim();
+  if (!expected) return null;
+  const byValue = card.options.find(
+    (option) => option.value === expected || option.label === expected,
+  );
+  if (byValue) return byValue.value;
+  const letter = expected.match(/^[A-D]$/i)?.[0]?.toUpperCase();
+  if (!letter) return null;
+  const index = letter.charCodeAt(0) - 65;
+  return card.options[index]?.value ?? null;
 }
 
 function misconceptionFor(
@@ -151,16 +180,9 @@ function parsePlan(value: unknown): StoredPlan | null {
   };
 }
 
-function elapsedMs(startedAt: string, now = Date.now()): number {
-  const then = Date.parse(startedAt);
-  if (!Number.isFinite(then)) return 0;
-  return Math.max(0, now - then);
-}
-
 function endsAt(startedAt: string): string {
   const then = Date.parse(startedAt);
-  const start = Number.isFinite(then) ? then : Date.now();
-  return new Date(start + WEAKEST_SESSION_LIMIT_MS).toISOString();
+  return Number.isFinite(then) ? new Date(then).toISOString() : new Date().toISOString();
 }
 
 function serviceDb(): Db | null {
@@ -186,7 +208,7 @@ async function gate(): Promise<Gate> {
   ]);
   const feature = pmqEnt?.feature ?? pfqEnt?.feature ?? null;
   if (!feature || !canAccessSlyFromFeature(feature)) {
-    return { ok: false, error: "Fix my weakest LO is part of AI Pro." };
+    return { ok: false, error: "Practice is part of AI Pro." };
   }
   const course = courseKindOf(shell.activeSlug);
   const tier =
@@ -678,6 +700,7 @@ async function summaryView(
   const scoreAfter = data ? asScore(data.score) : scoreBefore;
   const bandAfter = data ? asBand(data.band) : asBand(session.band_before);
   const fresh = freshCheckCounts(answers);
+  const counts = answerCounts(answers);
   const { error } = await opened.supabase
     .from("sly_sessions")
     .update({
@@ -701,9 +724,12 @@ async function summaryView(
     comeback: comebackLine(anySessionMiss(answers), bandAfter),
     loHref: v4LoHref(course, loNumber, 0),
     status,
-    timedOut,
+    timedOut: false,
     checkCorrect: fresh.correct,
     checkTotal: fresh.total,
+    rightCount: counts.rightCount,
+    askedCount: counts.askedCount,
+    deckAdded: counts.deckAdded,
     creditsUsed: 0,
     ...sessionFacts(session),
   };
@@ -717,6 +743,7 @@ async function present(
     const course = courseFromId(session.course_id);
     const answers = await loadAnswers(opened.supabase, session.id);
     const fresh = freshCheckCounts(answers);
+    const counts = answerCounts(answers);
     return {
       ok: true,
       sessionId: session.id,
@@ -735,6 +762,9 @@ async function present(
       timedOut: false,
       checkCorrect: fresh.correct,
       checkTotal: fresh.total,
+      rightCount: counts.rightCount,
+      askedCount: counts.askedCount,
+      deckAdded: counts.deckAdded,
       creditsUsed: 0,
       ...sessionFacts(session),
     };
@@ -742,31 +772,26 @@ async function present(
 
   const plan = parsePlan(session.plan);
   if (!plan) return { ok: false, error: "This session could not be opened." };
+  if (!plan.begun && session.status === "open") {
+    plan.begun = true;
+    plan.hold = false;
+    await savePlan(opened.supabase, session.id, plan);
+    session.plan = plan;
+  }
   const answers = await loadAnswers(opened.supabase, session.id);
   const phase = sessionPosition({
-    begun: plan.begun,
+    begun: true,
     hold: plan.hold,
     warmupIds: plan.warmupIds,
     freshIds: plan.freshIds,
     answers,
-    elapsedMs: elapsedMs(session.started_at),
+    elapsedMs: 0,
   });
   if (phase.kind === "summary") {
-    return summaryView(opened, session, "completed", phase.timedOut, answers);
+    return summaryView(opened, session, "completed", false, answers);
   }
   if (phase.kind === "plan") {
-    const course = courseFromId(session.course_id);
-    return {
-      ok: true,
-      sessionId: session.id,
-      step: "plan",
-      loLabel: topicLabel(course, session.lo_number),
-      scoreBefore: asScore(session.score_before),
-      bandLabel: bandLabel(asBand(session.band_before)),
-      outline: sessionOutline(plan),
-      endsAt: endsAt(session.started_at),
-      ...sessionFacts(session),
-    };
+    return { ok: false, error: "This session could not be opened." };
   }
 
   const course = courseFromId(session.course_id);
@@ -816,6 +841,11 @@ async function present(
       total = plan.freshIds.length;
     }
   }
+  const retries = retryQueue(plan.warmupIds, answers);
+  const planned = plan.warmupIds.length + retries.length + plan.freshIds.length;
+  const shown = feedback ? answers.length : answers.length + 1;
+  index = Math.max(0, shown - 1);
+  total = Math.max(planned, shown, 1);
 
   return {
     ok: true,
@@ -826,8 +856,10 @@ async function present(
     questionId,
     prompt: card.prompt,
     options: card.options,
-    hint: step === "retry" && !feedback ? sessionHint(card.explanation) : null,
+    hint: null,
     endsAt: endsAt(session.started_at),
+    practiceTitle: topicLabel(course, session.lo_number),
+    correctValue: feedback ? correctOptionValue(card) : null,
     feedback,
     ...sessionFacts(session),
   };
@@ -953,7 +985,7 @@ export async function answerWeakestSession(input: {
       warmupIds: plan.warmupIds,
       freshIds: plan.freshIds,
       answers,
-      elapsedMs: elapsedMs(session.started_at),
+      elapsedMs: 0,
     });
     if (phase.kind === "summary") return present(opened, session);
     if (phase.kind !== "question" || phase.questionId !== questionId) {
@@ -1021,13 +1053,6 @@ export async function leaveWeakestSession(
   return withOpen(sessionId, async (opened, session) => {
     if (session.status !== "open") return present(opened, session);
     const answers = await loadAnswers(opened.supabase, session.id);
-    const timedOut = elapsedMs(session.started_at) >= WEAKEST_SESSION_LIMIT_MS;
-    return summaryView(
-      opened,
-      session,
-      timedOut ? "completed" : "left_early",
-      timedOut,
-      answers,
-    );
+    return summaryView(opened, session, "left_early", false, answers);
   });
 }
