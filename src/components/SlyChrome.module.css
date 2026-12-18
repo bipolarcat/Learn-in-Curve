@@ -371,6 +371,15 @@
   box-shadow: none !important;
 }
 
+.v4ComposerWell textarea {
+  caret-color: #d5501f;
+}
+
+.v4ComposerWell:focus-within {
+  border-color: #d5501f !important;
+  box-shadow: 0 0 0 3px rgb(213 80 31 / 0.18) !important;
+}
+
 .v4SendButton {
   border-radius: 9999px !important;
   background: #d5501f !important;

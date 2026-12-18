@@ -8,6 +8,8 @@ import { SoftNavBackLink } from "@/components/SoftNavBackLink";
 import { MarkdownBlock } from "@/components/pmq/MarkdownBlock";
 import { V4InkStar } from "@/components/v4-site/shapes";
 import { V4SiteFrame } from "@/components/v4-site/V4SiteFrame";
+import { V4LibraryMarks } from "@/components/v4-site/V4LibraryMarks";
+import "@/components/v4-site/v4-library-article.css";
 import { v4SiteLinks } from "@/components/v4-site/links";
 import { buildLibraryJsonLd } from "@/components/library/LibraryArticle";
 import { LIBRARY_AUTHOR } from "@/content/library/author";
@@ -98,17 +100,23 @@ export function V4LibraryArticle({ page }: { page: LibraryPage }) {
           className={`mx-auto flex max-w-[1280px] flex-wrap items-start gap-8 py-16 sm:gap-14 ${pad}`}
         >
           <div className="v4-library-reading min-w-0 max-w-[720px] flex-[1_1_560px] text-[18px] leading-[1.75]">
-            <p className="m-0 mb-6 text-[21px] font-medium leading-[1.6] text-[color:var(--v4-ink)]">
-              {page.answerFirst}
-            </p>
+            <div className="v4-library-tldr">
+              <p className="v4-library-tldr-label">TL;DR</p>
+              <p className="m-0 text-[21px] font-medium leading-[1.6] text-[color:var(--v4-ink)]">
+                {page.answerFirst}
+              </p>
+            </div>
             <MarkdownBlock content={page.body} className="pmq-markdown--library-core v4-library-prose" />
+            <V4LibraryMarks />
 
             {page.practice?.length ? (
-              <LibraryPracticeQuiz
-                slug={page.slug}
-                questions={page.practice}
-                look="v4"
-              />
+              <div className="v4-library-test">
+                <LibraryPracticeQuiz
+                  slug={page.slug}
+                  questions={page.practice}
+                  look="v4"
+                />
+              </div>
             ) : null}
 
             {page.sources?.length ? (
@@ -224,7 +232,7 @@ export function V4LibraryArticle({ page }: { page: LibraryPage }) {
             </div>
 
             {related.length > 0 ? (
-              <div className="flex flex-col gap-3 rounded-[24px] border-[1.5px] border-[color:var(--v4-sage-line)] bg-white p-6 text-[15px]">
+              <div className="v4-library-next text-[15px]">
                 <h2 id="library-related-heading" className="m-0 text-[15px] font-semibold">
                   Read next
                 </h2>

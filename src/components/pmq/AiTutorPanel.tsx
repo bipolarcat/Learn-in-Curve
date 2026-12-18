@@ -1006,7 +1006,9 @@ export function AiTutorPanel({
             disabled={sending && !v4Chat}
             aria-label="Message to Sly"
             className={`min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 leading-snug text-ink placeholder:text-ink/45 focus:outline-none disabled:opacity-60 ${
-              v4Chat ? "max-h-36 text-[16px] md:text-[14px]" : "max-h-28 text-[14px]"
+              v4Chat
+                ? "max-h-36 text-[16px] caret-[color:var(--v4-action)] md:text-[14px]"
+                : "max-h-28 text-[14px]"
             }`}
           />
           {sending && v4Chat ? (

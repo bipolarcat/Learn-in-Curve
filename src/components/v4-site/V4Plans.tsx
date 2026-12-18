@@ -104,6 +104,7 @@ function ExamChip({
   return (
     <Link
       href={href}
+      scroll={false}
       aria-current={on ? "page" : undefined}
       className={`inline-flex min-h-11 items-center rounded-full border-[1.5px] px-4 py-2 text-[14px] font-semibold no-underline ${focusRing} ${
         on

@@ -120,7 +120,7 @@ corner.
 Library index and articles (LIC-259) use this frame when `v4_site` is on.
 The index is a search box, category pills and a card grid (peach, forest,
 sage tiles). An article is a peach header, a 720px reading column at 18px,
-and a sticky free-mock card. Blockquotes already in a guide render as the
+and a sticky free-mock card. On v4 articles the opening summary is labelled TL;DR, exam sections and weak or strong answers sit in tinted blocks, and Read next is a stack of link cards. Blockquotes already in a guide render as the
 ink-border tip card. Flag off leaves `/library` on the cream Shelf. Titles,
 meta, schema and canonical stay as they are.
 

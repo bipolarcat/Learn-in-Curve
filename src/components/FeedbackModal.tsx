@@ -36,6 +36,14 @@ export function FeedbackModal({ open, onClose, source }: FeedbackModalProps) {
   );
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [v4Look, setV4Look] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setV4Look(
+      Boolean(document.querySelector("[data-v4], [data-v4-site]")),
+    );
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -160,8 +168,9 @@ export function FeedbackModal({ open, onClose, source }: FeedbackModalProps) {
     }
   }
 
-  const fieldClass =
-    "w-full rounded-[0.65rem] border border-black/[0.08] bg-[rgb(248_247_245)] px-3 py-2.5 font-body text-[13.5px] text-ink outline-none transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out-quint)] placeholder:text-ink/35 hover:border-black/[0.14] focus:border-[rgb(var(--orange-rgb)/0.5)] focus:bg-white focus:shadow-[0_0_0_3px_rgb(var(--orange-rgb)/0.12)]";
+  const fieldClass = v4Look
+    ? "w-full rounded-[14px] border border-[color:var(--v4-sage-line)] bg-white px-3 py-2.5 text-[15px] text-[color:var(--v4-ink)] outline-none caret-[color:var(--v4-action)] focus:border-[color:var(--v4-action)] focus:shadow-[0_0_0_3px_rgb(213_80_31_/_0.18)]"
+    : "w-full rounded-[0.65rem] border border-black/[0.08] bg-[rgb(248_247_245)] px-3 py-2.5 font-body text-[13.5px] text-ink outline-none transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-out-quint)] placeholder:text-ink/35 hover:border-black/[0.14] focus:border-[rgb(var(--orange-rgb)/0.5)] focus:bg-white focus:shadow-[0_0_0_3px_rgb(var(--orange-rgb)/0.12)]";
 
   return createPortal(
     <div
@@ -174,7 +183,11 @@ export function FeedbackModal({ open, onClose, source }: FeedbackModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className={`${quietFormSurface} relative w-full max-w-[22rem] p-4 motion-safe:animate-[feedback-dialog-in_0.32s_var(--ease-out-quint)_both] sm:p-5`}
+        className={`${
+          v4Look
+            ? "rounded-[24px] border border-[color:var(--v4-sage-line)] bg-[color:var(--v4-ground)] text-[color:var(--v4-ink)] shadow-[0_24px_48px_rgb(30_23_19_/_0.16)]"
+            : quietFormSurface
+        } relative w-full max-w-[22rem] p-4 motion-safe:animate-[feedback-dialog-in_0.32s_var(--ease-out-quint)_both] sm:p-5`}
       >
         <button
           type="button"
@@ -275,7 +288,11 @@ export function FeedbackModal({ open, onClose, source }: FeedbackModalProps) {
                 disabled={submitting || checkingAuth}
                 aria-busy={submitting}
                 aria-label={submitting ? "Sending message" : "Send message"}
-                className={`${formActionPrimary} !min-h-9 !px-3.5 !py-1.5 !text-[13px] !font-semibold disabled:opacity-80`}
+                className={
+                  v4Look
+                    ? "inline-flex min-h-11 items-center rounded-[14px] bg-[color:var(--v4-action)] px-4 text-[15px] font-semibold text-white disabled:opacity-80"
+                    : `${formActionPrimary} !min-h-9 !px-3.5 !py-1.5 !text-[13px] !font-semibold disabled:opacity-80`
+                }
               >
                 {submitting ? (
                   <Spinner
