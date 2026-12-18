@@ -92,6 +92,33 @@ export function V4HandDrawnArrow({ className = "" }: ShapeProps) {
   );
 }
 
+/** Line drawing of a shelf. It does not move. The peach circle behind it does. */
+export function V4ShelfDrawing({ className = "" }: ShapeProps) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 260 200"
+      fill="none"
+      className={`text-[color:var(--v4-ink)] ${className}`}
+    >
+      <g
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M30 170 V 50 H 70 V 170" />
+        <path d="M78 170 V 30 H 112 V 170" />
+        <path d="M120 170 L 150 60 L 182 70 L 152 178" />
+        <path d="M190 170 V 80 H 226 V 170" />
+        <path d="M14 172 H 246" />
+        <path d="M40 70 H 60" />
+        <path d="M86 50 H 104" />
+      </g>
+    </svg>
+  );
+}
+
 export function V4SquiggleUnderline({ className = "" }: ShapeProps) {
   return (
     <svg

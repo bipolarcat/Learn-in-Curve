@@ -105,6 +105,13 @@ Plans, courses, Mock Me and the free mocks (LIC-258) use this frame when
 feature lines, buy buttons, quiz scoring and the email gate stay the existing
 ones. The free-mock FAQ keeps today's questions and answers, in three cards.
 
+Library index and articles (LIC-259) use this frame when `v4_site` is on.
+The index is a search box, category pills and a card grid (peach, forest,
+sage tiles). An article is a peach header, a 720px reading column at 18px,
+and a sticky free-mock card. Blockquotes already in a guide render as the
+ink-border tip card. Flag off leaves `/library` on the cream Shelf. Titles,
+meta, schema and canonical stay as they are.
+
 ## 1. The look in one paragraph
 
 Calm, warm, editorial. A cream page with a faint dot grid, dark ink text, Fraunces

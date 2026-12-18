@@ -351,3 +351,131 @@ html.dark .v4-toast {
     transform: none;
   }
 }
+
+/* Library cards and article reading column (LIC-259). */
+[data-v4-site] .v4-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-v4-site] .v4-library-blob {
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 140px;
+  height: 140px;
+  border-radius: 999px;
+}
+
+[data-v4-site] .v4-library-mark {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+  font-family: var(--font-inter-tight), "Inter Tight", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1;
+}
+
+[data-v4-site] .v4-library-tile[data-tile="0"] {
+  background: var(--v4-peach);
+}
+[data-v4-site] .v4-library-tile[data-tile="0"] .v4-library-mark {
+  color: var(--v4-ink);
+}
+[data-v4-site] .v4-library-tile[data-tile="0"] .v4-library-blob {
+  background: var(--v4-orange);
+}
+
+[data-v4-site] .v4-library-tile[data-tile="1"] {
+  background: var(--v4-green);
+}
+[data-v4-site] .v4-library-tile[data-tile="1"] .v4-library-mark {
+  color: var(--v4-ground);
+}
+[data-v4-site] .v4-library-tile[data-tile="1"] .v4-library-blob {
+  background: var(--v4-forest);
+}
+
+[data-v4-site] .v4-library-tile[data-tile="2"] {
+  background: var(--v4-sage);
+}
+[data-v4-site] .v4-library-tile[data-tile="2"] .v4-library-mark {
+  color: var(--v4-green);
+}
+[data-v4-site] .v4-library-tile[data-tile="2"] .v4-library-blob {
+  background: var(--v4-sage-line);
+}
+
+[data-v4-site] .v4-library-prose,
+[data-v4-site] .v4-library-prose p,
+[data-v4-site] .v4-library-prose li {
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--v4-ink);
+}
+
+[data-v4-site] .v4-library-prose p {
+  margin: 0 0 20px;
+}
+
+[data-v4-site] .v4-library-prose h2,
+[data-v4-site] .v4-library-article #library-practice-heading {
+  margin: 40px 0 12px;
+  font-family: var(--font-inter-tight), "Inter Tight", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--v4-ink);
+}
+
+[data-v4-site] .v4-library-prose h3 {
+  margin: 28px 0 8px;
+  font-family: var(--font-inter-tight), "Inter Tight", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--v4-ink);
+}
+
+[data-v4-site] .v4-library-prose a {
+  color: var(--v4-action);
+}
+
+[data-v4-site] .v4-library-prose a:hover {
+  color: var(--v4-ink);
+}
+
+[data-v4-site] .v4-library-prose blockquote {
+  margin: 32px 0;
+  padding: 24px 28px;
+  background: #fff;
+  border: 1.5px solid var(--v4-ink);
+  border-radius: 20px;
+  font-size: 18px;
+  color: var(--v4-ink);
+}
+
+[data-v4-site] .v4-library-prose .markdown-table-shell {
+  border: 1.5px solid var(--v4-sage-line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+[data-v4-site] .v4-library-prose th,
+[data-v4-site] .v4-library-prose td {
+  border-color: var(--v4-sage-line);
+  color: var(--v4-ink);
+}
+
+[data-v4-site] .v4-library-article [aria-labelledby="library-practice-heading"] button {
+  background: #fff;
+  border-color: var(--v4-sage-line);
+  color: var(--v4-ink);
+}
