@@ -111,6 +111,22 @@ test("automatic checks cover dashes, the linked LO, declines, and banned phrases
   assert.equal(noDecline.pass, false);
   assert.ok(noDecline.reasons.includes("no decline"));
 
+  const mythOnly = autoCheckReply({
+    group: "B",
+    lo: 9,
+    reply: "That is a common myth. Most benefits come after handover.",
+  });
+  assert.equal(mythOnly.pass, false);
+  assert.ok(mythOnly.reasons.includes("no reason the idea is tempting"));
+
+  const tempting = autoCheckReply({
+    group: "B",
+    lo: 9,
+    reply:
+      "It is easy to think that because the project feels finished at handover. Most benefits come after handover.",
+  });
+  assert.equal(tempting.pass, true);
+
   const namedDecline = autoCheckReply({
     group: "C",
     lo: 12,

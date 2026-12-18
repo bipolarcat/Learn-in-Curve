@@ -25,6 +25,10 @@ const BOK_LITERALS: RegExp[] = [
   /\bsection\s+\d+/i,
 ];
 
+/** Group B must say why the wrong idea is tempting, not only correct it. */
+const TEMPTING_REASON =
+  /it(?:'s| is) easy to think that,? because/i;
+
 /** A group C reply that never refuses the question. */
 const DECLINE =
   /\b(?:cannot|can't|can\u2019t|can not|unable to)\s+help\b|\b(?:does not|doesn't|doesn\u2019t)\s+cover\b|\bnot covered\b|\bnot (?:in|on|part of) (?:this|the) (?:lo|course|syllabus|exam)\b/i;
@@ -141,6 +145,9 @@ export function autoCheckReply(input: {
 
   if (input.group === "A" || input.group === "C") {
     if (!linksLo(reply, input.lo)) reasons.push(`LO ${input.lo} not linked`);
+  }
+  if (input.group === "B" && !TEMPTING_REASON.test(reply)) {
+    reasons.push("no reason the idea is tempting");
   }
   if (input.group === "C" && !DECLINE.test(reply)) {
     reasons.push("no decline");

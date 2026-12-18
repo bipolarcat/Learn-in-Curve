@@ -304,16 +304,37 @@ test("coach prompt answers a direct question before a plan", () => {
   assert.match(prompt, /When the LO is 12, write LO 12/);
   assert.equal(prompt.includes("for example LO 5"), false);
   assert.match(prompt, /bank question only/);
-  assert.match(prompt, /why it is tempting/);
+  assert.match(prompt, /It is easy to think that because/);
+  assert.match(prompt, /right\?, isn't it\?, don't they\?/);
+  assert.match(prompt, /plain statement/);
   assert.match(prompt, /what is true instead/);
-  assert.match(prompt, /give a hint/);
+  assert.match(prompt, /include a hint/);
+  assert.match(prompt, /question in hand and the learner asks for its answer/);
+  assert.match(prompt, /answer-first rule does not apply/);
   assert.match(prompt, /never states, lists or paraphrases/);
+  assert.match(
+    prompt,
+    /Never say what one of the options says or describes/,
+  );
+  assert.match(prompt, /Do not repeat a definition from this LO/);
+  assert.match(
+    prompt,
+    /Write one sentence that names one wrong letter and why that letter fails/,
+  );
+  assert.match(prompt, /That sentence is the whole hint/);
+  assert.match(prompt, /do not confirm or deny that letter/);
   assert.match(prompt, /Never say pack, context or instructions/);
   assert.match(prompt, /this LO does not cover it/);
   assert.match(
     prompt,
-    /Learn in Curve is independent and not endorsed by APM/,
+    /Learn in Curve is independent and not endorsed by APM only when the learner asks about support, endorsement or approval/,
   );
+  assert.match(
+    prompt,
+    /can't quote the APM Body of Knowledge or give page numbers/,
+  );
+  assert.match(prompt, /Do not add the independence sentence/);
+  assert.match(prompt, /Do not use that sentence for a quote or a page number/);
   assert.doesNotMatch(prompt, /point at the LO/);
   assert.match(
     prompt,
