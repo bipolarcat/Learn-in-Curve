@@ -121,7 +121,11 @@ use the same frame when `v4_site` is on. Flag off leaves those pages on the
 cream system. Sign-in still uses the email code, the 60-second resend, and
 the existing handlers. Legal wording stays the markdown files. The Sly page
 shows one real free-mock question under the existing 3-free-questions chat
-(`SlyTutorWindow` in `#chat`). "Ask 3 questions free" links to that chat.
+(`SlyTutorWindow` in `#chat`). Signed out, "Ask 3 questions free" links to
+that chat. Signed in (LIC-270), the main button and the chat button both say
+"Open Sly" and go to `/dashboard/sly`. The window says "You're signed in."
+and "Sly is waiting in your dashboard." The old homepage passes no signed-in
+copy, so its window stays as it is.
 The pill nav and green footer hide on `/auth` so the split sign-in can fill
 the screen.
 

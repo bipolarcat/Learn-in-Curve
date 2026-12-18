@@ -8,6 +8,10 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { parseLegalDocument } from "../src/lib/v4/legal-doc.ts";
 import { slyDemoCard } from "../src/lib/v4/sly-demo-card.ts";
+import {
+  slyPagePrimaryButton,
+  V4_SLY_SIGNED_IN_WINDOW,
+} from "../src/lib/v4/sly-page-cta.ts";
 
 const root = new URL("..", import.meta.url);
 
@@ -55,10 +59,12 @@ test("new v4 pages have no price, no Sly Solo, and no em dash", () => {
     assert.doesNotMatch(source, /Sly Solo/);
   }
   const sly = read("src/components/v4-site/V4Sly.tsx");
-  assert.match(sly, /Ask 3 questions free/);
-  assert.match(sly, /href="#chat"/);
+  assert.match(sly, /slyPagePrimaryButton\(isSignedIn\)/);
+  assert.match(sly, /href=\{primary\.href\}/);
+  assert.match(sly, /\{primary\.label\}/);
   assert.match(sly, /SlyTutorWindow/);
   assert.match(sly, /isSignedIn/);
+  assert.match(sly, /signedInCopy=\{isSignedIn \? V4_SLY_SIGNED_IN_WINDOW : undefined\}/);
   assert.doesNotMatch(sly, /\/#sly/);
   assert.match(sly, /slyDemoCard/);
   const page = read("src/app/(site)/sly/page.tsx");
@@ -66,6 +72,30 @@ test("new v4 pages have no price, no Sly Solo, and no em dash", () => {
   const auth = read("src/components/AuthEmailMethods.tsx");
   assert.match(auth, /autoFocus=\{index === 0\}/);
   assert.match(auth, /placeholder="123456"\s+autoFocus/);
+});
+
+test("v4 /sly button is Open Sly when signed in and the guest chat when signed out", () => {
+  const guest = slyPagePrimaryButton(false);
+  const signedIn = slyPagePrimaryButton(true);
+  assert.deepEqual(guest, { href: "#chat", label: "Ask 3 questions free" });
+  assert.deepEqual(signedIn, { href: "/dashboard/sly", label: "Open Sly" });
+  assert.equal(V4_SLY_SIGNED_IN_WINDOW.title, "You're signed in.");
+  assert.equal(V4_SLY_SIGNED_IN_WINDOW.body, "Sly is waiting in your dashboard.");
+  assert.equal(V4_SLY_SIGNED_IN_WINDOW.href, signedIn.href);
+  assert.equal(V4_SLY_SIGNED_IN_WINDOW.button, signedIn.label);
+  assert.equal(V4_SLY_SIGNED_IN_WINDOW.title.includes("Launching soon"), false);
+
+  const cta = read("src/lib/v4/sly-page-cta.ts");
+  assert.equal(cta.includes("\u2014"), false);
+  assert.equal(cta.includes("\u2013"), false);
+
+  const tutor = read("src/components/SlyTutorWindow.tsx");
+  assert.match(tutor, /signedInCopy\?: SlyTutorSignedInCopy/);
+  assert.match(tutor, /Launching soon!/);
+  assert.match(tutor, /Open your course to keep studying\./);
+  assert.match(tutor, /Open your course/);
+  const home = read("src/components/SlyShowcase.tsx");
+  assert.equal(home.includes("signedInCopy"), false);
 });
 
 test("flag off still renders the existing pages", () => {
