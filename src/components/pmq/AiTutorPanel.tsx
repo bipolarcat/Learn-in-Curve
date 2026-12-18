@@ -851,7 +851,7 @@ export function AiTutorPanel({
             >
               {msg.role === "assistant" && showAssistantFace ? (
                 <span className="inline-flex items-center gap-2 rounded-full bg-cream/95 py-0.5 pl-0.5 pr-2.5 ring-1 ring-ink/10">
-                  <SlyFace size={22} bordered />
+                  <SlyFace size={22} bordered foxLogo={v4App} />
                   <span className="text-[12px] font-semibold text-ink">
                     Sly
                   </span>
@@ -1243,7 +1243,7 @@ export function AiTutorPanel({
           className={`fixed right-3 flex h-14 w-14 items-center justify-center rounded-2xl text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 focus-visible:ring-offset-cream md:hidden ${mobileLauncherBottom} ${mobileLauncherZ} ${slyLauncherSurface} ${slyLauncherMotion} ${launcherPulse}`}
           aria-label={launcherAriaLabel}
         >
-          <SlyFace size={36} bordered />
+          <SlyFace size={36} bordered foxLogo={v4App} />
         </button>
       ) : null}
 
@@ -1254,7 +1254,7 @@ export function AiTutorPanel({
           className={`fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-2.5 rounded-2xl px-3 py-4 text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2 focus-visible:ring-offset-cream md:flex ${slyLauncherSurface} ${slyLauncherMotion} ${launcherPulse}`}
           aria-label={launcherAriaLabel}
         >
-          <SlyFace size={40} bordered />
+          <SlyFace size={40} bordered foxLogo={v4App} />
           <span className="max-h-[9.5rem] font-body text-[11px] font-semibold leading-snug tracking-[-0.01em] text-paper/90 [writing-mode:vertical-rl] rotate-180">
             {launcherLabel}
           </span>
@@ -1281,7 +1281,7 @@ export function AiTutorPanel({
             data-sly-dock={pageDocked ? String(SLY_DOCK_WIDTH_PX) : undefined}
           >
             <SlyPanelHeader v4Chat={v4Chat}>
-              {v4Chat ? null : <SlyFace size={28} />}
+              {v4Chat ? null : <SlyFace size={28} foxLogo={v4App} />}
               <div className="min-w-0 flex-1">
                 <h2
                   className={`truncate text-sm font-semibold leading-tight ${
@@ -1378,9 +1378,11 @@ export function AiTutorPanel({
 function SlyFace({
   size,
   bordered = false,
+  foxLogo = false,
 }: {
   size: number;
   bordered?: boolean;
+  foxLogo?: boolean;
 }) {
   return (
     <span
@@ -1391,7 +1393,7 @@ function SlyFace({
       aria-hidden
     >
       <Image
-        src="/mascot/fox-face.svg"
+        src={foxLogo ? "/brand/logo/fox-logo-png.png" : "/mascot/fox-face.svg"}
         alt=""
         width={size}
         height={size}

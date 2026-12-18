@@ -19,13 +19,12 @@ test("signed out keeps Sign in and Start free", () => {
   });
 });
 
-test("signed in swaps both actions to the dashboard", () => {
+test("signed in shows one Dashboard button", () => {
   const links = v4SiteAccountLinks(true);
   assert.deepEqual(links, {
-    text: { href: "/dashboard", label: "Dashboard" },
-    button: { href: "/dashboard", label: "Continue learning" },
+    text: null,
+    button: { href: "/dashboard", label: "Dashboard" },
   });
-  assert.equal(links.text.href, links.button.href);
 });
 
 test("layouts pass the server session into the v4 nav and footer", () => {
@@ -41,7 +40,9 @@ test("layouts pass the server session into the v4 nav and footer", () => {
     assert.match(source, /getCurrentUser/);
   }
   assert.match(nav, /v4SiteAccountLinks\(signedIn\)/);
-  assert.match(footer, /v4SiteAccountLinks\(signedIn\)/);
+  assert.match(nav, /fox-logo-png|Logo/);
+  assert.doesNotMatch(footer, /Ready when you are/);
+  assert.doesNotMatch(nav, /Continue learning/);
   assert.doesNotMatch(nav, /£\d/);
   assert.doesNotMatch(footer, /£\d/);
   for (const source of [nav, footer, account]) {

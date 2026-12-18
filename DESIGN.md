@@ -84,12 +84,14 @@ Scoped to `[data-v4-site]` in `src/styles/v4-tokens.css`. Colours reuse the v4
 set. Forest `#0F3A27` is the footer slab. The pill nav is `#FFFDF8` with a
 `#E5DED3` hairline. Type: Inter Tight 800 for display, Inter for body, Fraunces
 italic for the one accent phrase. Loaded with `next/font` on the root layout.
-Components live in `src/components/v4-site/`. Signed in, the pill shows
-Dashboard and Continue learning (both to `/dashboard`) and the footer button
-says Continue learning. Signed out stays Sign in and Start free. The session
-is the one the server layout already loaded. The footer includes every internal
-link from the current footer, with the same Library labels: How hard is the
-APM PMQ?, APM PMQ pass mark, APM PMQ exam format, and APM PMQ vs PFQ.
+Components live in `src/components/v4-site/`. Phone nav is one sticky row,
+64px, edge to edge: fox logo, Learn in Curve, one button, and a menu. Desktop
+stays one row. Signed in, the one button is Dashboard. Signed out stays Sign in
+in the menu and Start free as the button. The session is the one the server
+layout already loaded. The footer is full width and compact, with no CTA
+headline. It includes every internal link from the current footer, with the
+same Library labels: How hard is the APM PMQ?, APM PMQ pass mark, APM PMQ exam
+format, and APM PMQ vs PFQ. The fox logo is `/brand/logo/fox-logo-png.png`.
 
 Motion is `transform` and opacity only. Cards, questions and text do not move.
 `prefers-reduced-motion` turns every animation off. A drawn stroke stays drawn.

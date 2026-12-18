@@ -2,6 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/Logo";
 import {
   V4_NAV_ICON_SIZE,
   V4_NAV_ICON_STROKE,
@@ -83,21 +84,19 @@ function V4NavLinkFace({
             }`
       }
     >
-      {isSlyTab ? (
+      {isSlyTab || item.id === "sly" ? (
         <span
-          className={`-mt-5 flex h-14 w-14 items-center justify-center rounded-full border-4 border-[color:var(--v4-ground)] shadow-[var(--v4-shadow-soft)] ${
-            active
-              ? "bg-[color:var(--v4-green)] text-[color:var(--v4-ground)]"
-              : "bg-[color:var(--v4-sage)] text-[color:var(--v4-ink)]"
-          }`}
+          className={
+            isSlyTab
+              ? `-mt-5 flex h-14 w-14 items-center justify-center rounded-full border-4 border-[color:var(--v4-ground)] shadow-[var(--v4-shadow-soft)] ${
+                  active
+                    ? "bg-[color:var(--v4-green)]"
+                    : "bg-[color:var(--v4-sage)]"
+                }`
+              : "flex size-5 items-center justify-center"
+          }
         >
-          <Icon
-            width={V4_NAV_ICON_SIZE}
-            height={V4_NAV_ICON_SIZE}
-            strokeWidth={active ? V4_NAV_ICON_STROKE_ACTIVE : V4_NAV_ICON_STROKE}
-            fill={active ? "currentColor" : "none"}
-            aria-hidden
-          />
+          <Logo size={isSlyTab ? 32 : 20} alt="" />
         </span>
       ) : (
         <Icon

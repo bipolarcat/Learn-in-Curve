@@ -77,7 +77,7 @@ export function SlyUsageMeter({
             aria-hidden
           >
             <Image
-              src="/mascot/fox-face.svg"
+              src={light ? "/brand/logo/fox-logo-png.png" : "/mascot/fox-face.svg"}
               alt=""
               width={24}
               height={24}
@@ -179,7 +179,7 @@ export function SlyUsageMeter({
 
       <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-2">
         <div className="flex min-w-0 items-center gap-2.5">
-          <SlyAvatar />
+          <SlyAvatar foxLogo={light} />
           <div className="min-w-0">
             <p className="text-[13px] font-bold text-ink">Sly</p>
             <p className="mt-0.5 text-[11px] text-ink/50">
@@ -223,14 +223,14 @@ export function SlyUsageMeter({
   );
 }
 
-function SlyAvatar() {
+function SlyAvatar({ foxLogo = false }: { foxLogo?: boolean }) {
   return (
     <span
       className="relative inline-flex h-8 w-8 shrink-0 overflow-hidden rounded-full bg-sand ring-1 ring-ink/15"
       aria-hidden
     >
       <Image
-        src="/mascot/fox-face.svg"
+        src={foxLogo ? "/brand/logo/fox-logo-png.png" : "/mascot/fox-face.svg"}
         alt=""
         width={32}
         height={32}

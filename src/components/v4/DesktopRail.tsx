@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { PanelLeft } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { AvatarImage } from "@/components/AvatarImage";
 import { CourseSwitcher } from "@/components/v4/CourseSwitcher";
 import { V4_NAV_ITEMS } from "@/components/v4/nav-items";
@@ -42,10 +43,11 @@ export function DesktopRail({
           className={`font-[family-name:var(--v4-font-wordmark)] font-semibold italic tracking-tight text-[color:var(--v4-ink)] ${v4Press} ${v4Focus} rounded-[var(--v4-radius-button)] ${
             collapsed
               ? "flex size-11 items-center justify-center text-lg"
-              : "min-w-0 truncate px-2 text-xl"
+              : "flex min-w-0 items-center gap-2 truncate px-2 text-xl"
           }`}
         >
-          {collapsed ? "L" : "Learn in Curve"}
+          <Logo size={28} alt="" />
+          {collapsed ? null : <span className="truncate">Learn in Curve</span>}
         </Link>
         <button
           type="button"

@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/Logo";
 import { v4SiteLinks } from "@/components/v4-site/links";
-import { v4SiteAccountLinks } from "@/lib/v4/site-account";
-import { V4ForestSquare, V4InkStar, V4PeachCircle } from "@/components/v4-site/shapes";
 import { APM_DISCLAIMER } from "@/lib/legal-copy";
 import { PFQ_LEARN_HREF } from "@/lib/pfq/constants";
 import { PMQ_SLUG } from "@/lib/pmq/constants";
@@ -94,50 +93,30 @@ function showApmDisclaimer(pathname: string | null): boolean {
 }
 
 /**
- * Green slab footer (LIC-256, LIC-263). Hidden on auth so sign-in still fits.
- * Shapes move. Text does not. The APM line stays on the same course pages
- * as the current footer. `signedIn` comes from the server layout: Start free,
- * or Continue learning to the dashboard.
+ * Full-width compact footer (LIC-277). Hidden on auth. The APM line stays
+ * on the same course pages as the current footer. Legal links stay.
  */
 export function V4SiteFooter({ signedIn }: { signedIn: boolean }) {
+  void signedIn;
   const pathname = usePathname();
-  const account = v4SiteAccountLinks(signedIn);
   if (pathname?.startsWith("/auth")) return null;
 
   const year = new Date().getFullYear();
 
   return (
-    <div data-v4-site className="bg-[color:var(--v4-ground)] px-3 pb-3 font-v4-body sm:px-6 sm:pb-6">
-      <footer className="relative overflow-hidden rounded-[56px] bg-[color:var(--v4-forest)] px-6 pb-9 pt-[72px] text-[color:var(--v4-site-link)] min-[1100px]:px-[72px]">
-        <V4PeachCircle className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 min-[1100px]:-right-[60px] min-[1100px]:-top-[70px] min-[1100px]:h-[280px] min-[1100px]:w-[280px]" />
-        <V4ForestSquare className="pointer-events-none absolute right-6 top-24 h-12 w-12 min-[1100px]:right-[220px] min-[1100px]:top-[150px] min-[1100px]:h-[90px] min-[1100px]:w-[90px]" />
-        <V4InkStar
-          tone="paper"
-          className="pointer-events-none absolute right-16 top-4 w-8 min-[1100px]:right-[190px] min-[1100px]:top-10 min-[1100px]:w-11"
-        />
-
-        <div className="relative flex flex-wrap items-end justify-between gap-7 border-b border-[color:var(--v4-site-rule)] pb-12">
-          <h2 className="m-0 min-w-0 leading-none text-[color:var(--v4-ground)]">
-            <span className="block font-v4-display text-[clamp(34px,4vw,54px)] font-extrabold tracking-[-0.04em]">
-              Ready when you are.
-            </span>
-            <span className="mt-1 block font-v4-wordmark text-[clamp(40px,4.8vw,64px)] font-semibold italic tracking-[-0.03em] text-[color:var(--v4-peach)]">
-              start recalling.
-            </span>
-          </h2>
-          <Link
-            href={account.button.href}
-            className="v4-site-tap inline-flex min-h-11 shrink-0 items-center rounded-[14px] bg-[color:var(--v4-ground)] px-7 py-[18px] text-[17px] font-semibold text-[color:var(--v4-ink)] no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--v4-peach)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--v4-forest)]"
-          >
-            {account.button.label}
-          </Link>
-        </div>
-
-        <div className="relative flex flex-wrap items-start justify-between gap-12 pt-11">
-          <div className="flex max-w-[340px] flex-1 basis-[260px] flex-col gap-[18px]">
-            <span className="font-v4-wordmark text-[26px] font-semibold text-[color:var(--v4-ground)]">
-              Learn in Curve
-            </span>
+    <div data-v4-site className="bg-[color:var(--v4-forest)] font-v4-body">
+      <footer className="w-full bg-[color:var(--v4-forest)] px-4 py-8 text-[color:var(--v4-site-link)] sm:px-6">
+        <div className="relative mx-auto flex max-w-[1200px] flex-wrap items-start justify-between gap-8">
+          <div className="flex max-w-[340px] flex-col gap-4">
+            <Link
+              href={v4SiteLinks.home}
+              className="inline-flex min-h-11 items-center gap-2 text-[color:var(--v4-ground)] no-underline"
+            >
+              <Logo size={32} alt="" />
+              <span className="font-v4-wordmark text-[22px] font-semibold">
+                Learn in Curve
+              </span>
+            </Link>
             <div className="flex gap-3">
               <a
                 href={v4SiteLinks.instagram}
@@ -159,9 +138,9 @@ export function V4SiteFooter({ signedIn }: { signedIn: boolean }) {
               </a>
             </div>
           </div>
-          <div className="flex flex-wrap gap-x-14 gap-y-8">
+          <div className="grid w-full grid-cols-2 gap-x-6 gap-y-6 sm:flex sm:w-auto sm:flex-wrap sm:gap-x-14 sm:gap-y-8">
             {columns.map((column) => (
-              <div key={column.label} className="flex min-w-[8.5rem] flex-col gap-3">
+              <div key={column.label} className="flex min-w-0 flex-col gap-2 sm:min-w-[8.5rem] sm:gap-3">
                 <span className={columnLabel}>{column.label}</span>
                 {column.links.map((link) => (
                   <Link key={link.href + link.label} href={link.href} className={columnLink}>
@@ -173,7 +152,7 @@ export function V4SiteFooter({ signedIn }: { signedIn: boolean }) {
           </div>
         </div>
 
-        <p className="relative mb-0 mt-12 text-[13px] text-[color:var(--v4-site-quiet)]">
+        <p className="relative mb-0 mt-8 text-[13px] text-[color:var(--v4-site-quiet)]">
           © {year} Learn in Curve
         </p>
         {showApmDisclaimer(pathname) ? (

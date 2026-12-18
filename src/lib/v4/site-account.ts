@@ -9,17 +9,17 @@ export type V4SiteAccountLink = {
 };
 
 /**
- * Pill nav text link and the dark button, plus the footer button.
- * Signed out stays Sign in and Start free. Signed in swaps both to the dashboard.
+ * Public nav actions. Signed out: Sign in and Start free.
+ * Signed in: one button, Dashboard. No duplicate text link.
  */
 export function v4SiteAccountLinks(signedIn: boolean): {
-  text: V4SiteAccountLink;
+  text: V4SiteAccountLink | null;
   button: V4SiteAccountLink;
 } {
   if (signedIn) {
     return {
-      text: { href: V4_SITE_DASHBOARD_HREF, label: "Dashboard" },
-      button: { href: V4_SITE_DASHBOARD_HREF, label: "Continue learning" },
+      text: null,
+      button: { href: V4_SITE_DASHBOARD_HREF, label: "Dashboard" },
     };
   }
   return {

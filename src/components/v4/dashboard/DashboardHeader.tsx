@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AvatarImage } from "@/components/AvatarImage";
+import { Logo } from "@/components/Logo";
 import { DashboardInboxBell } from "@/components/DashboardInboxBell";
 import { CourseSwitcher } from "@/components/v4/CourseSwitcher";
 import type { OwnedCourseOption } from "@/lib/v4/active-course";
@@ -30,6 +31,15 @@ export function DashboardHeader({
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0 flex-1">
+        <Link
+          href="/"
+          className={`mb-2 inline-flex min-h-11 items-center gap-2 text-[color:var(--v4-ink)] no-underline md:hidden ${v4Press} ${v4Focus}`}
+        >
+          <Logo size={28} alt="" />
+          <span className="font-[family-name:var(--v4-font-wordmark)] text-lg font-semibold">
+            Learn in Curve
+          </span>
+        </Link>
         <p className="text-xs font-semibold text-[color:var(--v4-ink-secondary)]">
           {todayLabel()}
         </p>
