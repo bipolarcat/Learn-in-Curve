@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { resolveV4Flags } from "@/lib/v4/resolve-flags";
@@ -16,8 +15,6 @@ import { SLY_SOLO_PRICE_CENTS } from "@/lib/tutor/constants";
 import { getUserCourses } from "@/lib/courses";
 import { AiTutorUpgradeCta } from "@/components/pmq/AiTutorUpgradeCta";
 import { V4SlyTabTutor } from "@/components/v4/V4SlyTabTutor";
-import { weakestSessionHref } from "@/lib/sly/session-analytics";
-import { v4BtnPrimary } from "@/lib/v4/ui";
 
 /**
  * v4 Sly tab. Full chat when unlocked (LIC-276). Unlock CTA when locked.
@@ -53,17 +50,6 @@ export default async function V4SlyPage() {
   if (unlocked) {
     return (
       <div className="relative flex flex-col md:h-dvh md:px-2 md:py-4">
-        {flags.v4Sly ? (
-          <div className="mb-3 hidden shrink-0 md:block md:px-2">
-            <Link
-              href={weakestSessionHref("sly")}
-              className={v4BtnPrimary}
-              data-sly-start=""
-            >
-              Start with Sly
-            </Link>
-          </div>
-        ) : null}
         <div className="relative min-h-0 flex-1">
           <V4SlyTabTutor
             priceCents={SLY_SOLO_PRICE_CENTS}

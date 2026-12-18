@@ -13,9 +13,9 @@ export const SLY_USD_PER_GBP = 1.27;
 /** Email Sim when one learner's Sly cost for the London day is over this. */
 export const SLY_DAILY_ALERT_GBP = 0.5;
 
-/** About 6,000 input tokens and 400 output tokens per Sly call. */
+/** About 6,000 input tokens and 800 output tokens per Sly call. */
 export const SLY_MAX_INPUT_TOKENS = 6000;
-export const SLY_MAX_OUTPUT_TOKENS = 400;
+export const SLY_MAX_OUTPUT_TOKENS = 800;
 
 /** 20 learner messages per 10 minutes. The next one is asked to try a card. */
 export const SLY_MAX_MESSAGES_PER_WINDOW = 20;

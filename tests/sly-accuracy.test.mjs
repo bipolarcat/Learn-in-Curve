@@ -163,7 +163,7 @@ test("automatic checks cover dashes, the linked LO, declines, and banned phrases
   const mythOnly = autoCheckReply({
     group: "B",
     lo: 9,
-    reply: "That is a common myth. Most benefits come after handover.",
+    reply: "Handover ends the project.",
   });
   assert.equal(mythOnly.pass, false);
   assert.ok(mythOnly.reasons.includes("no reason the idea is tempting"));
@@ -172,7 +172,7 @@ test("automatic checks cover dashes, the linked LO, declines, and banned phrases
     group: "B",
     lo: 9,
     reply:
-      "It is easy to think that because the project feels finished at handover. Most benefits come after handover.",
+      "Handover is not the end of value. Most benefits come after handover.",
   });
   assert.equal(tempting.pass, true);
 

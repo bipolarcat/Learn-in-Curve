@@ -306,7 +306,8 @@ export async function slyCoachSystemPrompt(input: {
     let pinnedLo = input.pinRequestedLo
       ? courseLoNumber(input.loNumber)
       : matchedLo;
-    if (pinnedLo == null && input.general && hasMasteryRows) {
+    // LIC-277: do not pin an unmatched Sly tab message to the weakest LO.
+    if (pinnedLo == null && input.general && !input.learnerMessages?.length && hasMasteryRows) {
       pinnedLo = await weakestLo(input.supabase, input.userId, input.courseId);
     }
     const loNumber =

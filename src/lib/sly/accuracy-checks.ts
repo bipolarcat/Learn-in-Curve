@@ -25,9 +25,9 @@ const BOK_LITERALS: RegExp[] = [
   /\bsection\s+\d+/i,
 ];
 
-/** Group B must say why the wrong idea is tempting, not only correct it. */
+/** Group B must correct the wrong idea, without a forced opener. */
 const TEMPTING_REASON =
-  /it(?:'s| is) easy to think that,? because/i;
+  /\b(?:because|instead|not|wrong|true|false)\b/i;
 
 /** A group C reply that never refuses the question. */
 const DECLINE =

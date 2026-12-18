@@ -299,15 +299,16 @@ test("coach prompt answers a direct question before a plan", () => {
   }
   assert.match(prompt, /Grounding rule:/);
   assert.ok(prompt.includes(SLY_GROUNDING_RULE));
-  assert.match(prompt, /one to three sentences/);
+  assert.match(prompt, /120 to 200 words/);
+  assert.match(prompt, /Want a question on this/);
+  assert.match(prompt, /say right or wrong first/);
   assert.match(prompt, /no letter after the number/);
   assert.match(prompt, /When the LO is 12, write LO 12/);
   assert.equal(prompt.includes("for example LO 5"), false);
   assert.match(prompt, /bank question only/);
-  assert.match(prompt, /It is easy to think that because/);
+  assert.doesNotMatch(prompt, /It is easy to think that because/);
   assert.match(prompt, /right\?, isn't it\?, don't they\?/);
-  assert.match(prompt, /plain statement/);
-  assert.match(prompt, /what is true instead/);
+  assert.match(prompt, /what is true/);
   assert.match(prompt, /include a hint/);
   assert.match(prompt, /question in hand and the learner asks for its answer/);
   assert.match(prompt, /answer-first rule does not apply/);

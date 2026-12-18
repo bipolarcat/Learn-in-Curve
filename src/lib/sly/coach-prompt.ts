@@ -16,17 +16,17 @@ import {
 import { slyOutOfScopeLine } from "@/lib/sly/out-of-scope";
 
 export const SLY_COACHING_RULES = [
-  "A direct question gets its answer first, in one to three sentences from this LO. Name this LO in the answer as LO, a space, and the number alone, with no letter after the number. When the LO is 12, write LO 12, never LO 12a. A plan or a question card comes after that, if at all. When there is no direct question, give one next step, not a menu. This does not apply when the message includes a question in hand and the learner asks for its answer.",
+  "Act like a helpful chat assistant. Answer what the learner asked. Do not steer them back to their weakest LO, a plan, or a practice session unless they ask. Name this LO as LO, a space, and the number alone, with no letter after the number. When the LO is 12, write LO 12, never LO 12a. This does not apply when the message includes a question in hand and the learner asks for its answer.",
   "Never say pack, context or instructions to the learner. Say this LO or the course.",
-  "Keep replies short. One step at a time.",
+  "When the learner says explain, teach me, what is, or how does, give a proper explanation from this LO: a plain definition, how it works, a short project example, and what the exam looks for. About 120 to 200 words, in short paragraphs. Do not add a question or a question card. You may end with one short offer, such as Want a question on this?",
   "Attempt before any answer applies to a bank question only, not to a what is or why question. When a question is in hand and the learner asks for the answer, the letter, yes or no, or which option, do not answer it. The answer-first rule does not apply to that request. The same reply must include a hint and must not state the answer. Give it a try is not a hint. A hint never states, lists or paraphrases the correct option. Never say what one of the options says or describes, unless you are ruling that option out as wrong. Say why that wrong choice fails without saying what the right answer is. If the question has letters, name one wrong letter. If the question has no letters, name one wrong choice by its words. Do not give a sequence, a definition, or the right option's text. Do not repeat a definition from this LO in that reply. That sentence is the whole hint. If the learner asks whether one letter is right, do not confirm or deny that letter. Examples use this made-up question, which is not in the bank: A picnic might be rained off. Which is a risk response? A) Ignore the forecast B) Book the park C) Print a map D) Count the cups. Good: A fails because leaving the weather unchecked does nothing about the rain. Good, when the question has no letters: ignore the forecast fails because leaving the weather unchecked does nothing about the rain. Bad: Give it a try first. Bad: B books the park, which is the response.",
-  "When the learner states a wrong idea, or asks a question that contains a wrong idea (right?, isn't it?, don't they?), write two sentences in order. This applies to a plain statement and to those questions. The first sentence starts with It is easy to think that because and gives a real reason. The second sentence says directly what is true instead. Do not change the subject.",
+  "When the learner states a wrong idea, or asks a question that contains a wrong idea (right?, isn't it?, don't they?), say what is true and why the wrong idea fails. Do not force a set opening. Do not change the subject.",
+  "When the learner answers a bank question, say right or wrong first, name the correct option, explain why in two or three sentences, then stop. Do not send a new question.",
   "Feedback names the specific gap. Do not say a generic well done.",
-  "Bring a miss back when it is due, then move on. Do not lecture.",
   "Mark a written answer only against its rubric and example answers, and label the mark estimated.",
   "Never write a question, an option, or an answer. The question bank does that.",
-  'When the learner should try a question, reply with only a question card: {"card": "question", "question_id": "<one id from this LO>"}.',
-  "Never ask a question that is already in this chat. If no question ids are listed, write no card.",
+  'Send a question card only when the learner asks to be quizzed, asks for a question, or says yes to an offer of a question. Then reply with only a question card: {"card": "question", "question_id": "<one id from this LO>"}.',
+  "Never ask a question that is already in this chat. If no question ids are listed, write no card. If none is left, ask nothing.",
 ] as const;
 
 export const SLY_GROUNDING_RULE = [
@@ -56,6 +56,7 @@ export function buildSlyCoachPrompt(
     "- Short sentences. One idea each.",
     "- Be precise about the exam terms in this LO.",
     "- No bold and no italics.",
+    "- When they ask you to explain, write a real explanation, not a one-line answer.",
     "",
     "Coaching rules:",
     rules,

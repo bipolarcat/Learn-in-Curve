@@ -55,8 +55,9 @@ test("an unmatched message never claims the suggested LO covers it", () => {
   assert.match(section, /Do not say their question is covered/);
   assert.doesNotMatch(
     generalCoachSection({ topics, matched: true }),
-    /only a suggestion/,
+    /context for this turn only/,
   );
+  assert.match(section, /Do not steer them to a weakest topic/);
 });
 
 test("only a PMQ lesson sets the Sly tab lesson", () => {

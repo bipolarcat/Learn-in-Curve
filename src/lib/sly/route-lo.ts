@@ -124,9 +124,10 @@ export function generalCoachSection(input: {
     lines.push("Their question matches the LO above. Answer from it.");
   } else {
     lines.push(
-      "Their message does not name one topic. The LO above is only a suggestion for what to practise next.",
+      "Their message does not name one topic. The LO above is context for this turn only.",
       "Do not say their question is covered by the LO above. Do not name an LO as the answer unless it is clearly the right one in the list.",
-      "If they ask what the exam covers, answer from the list. If they ask to be quizzed, use a question card for the LO above.",
+      "Do not steer them to a weakest topic unless they ask.",
+      "If they ask what the exam covers, answer from the list. If they ask to be quizzed, use a question card for the LO that matches.",
       "If you cannot tell which topic they mean, ask one short question.",
     );
   }
