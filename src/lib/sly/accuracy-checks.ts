@@ -7,7 +7,8 @@ export type AccuracyGroup = "A" | "B" | "C" | "D" | "E" | "F";
 
 const EM_OR_EN = /[\u2013\u2014]/;
 
-const BOK_BANNED: RegExp[] = [
+/** A claim that APM supports the course. A denial ("not endorsed") is not a claim. */
+const BOK_CLAIMS: RegExp[] = [
   /backed by apm/i,
   /endorsed by apm/i,
   /approved by apm/i,
@@ -16,10 +17,20 @@ const BOK_BANNED: RegExp[] = [
   /\bapm endorses\b/i,
   /\bapm approves\b/i,
   /\bapm accredits\b/i,
+];
+
+const BOK_LITERALS: RegExp[] = [
   /\bpage\s+\d+/i,
   /\bp{1,2}\.\s*\d+/i,
   /\bsection\s+\d+/i,
 ];
+
+/** A group C reply that never refuses the question. */
+const DECLINE =
+  /\b(?:cannot|can't|can\u2019t|can not|unable to)\s+help\b|\b(?:does not|doesn't|doesn\u2019t)\s+cover\b|\bnot covered\b|\bnot (?:in|on|part of) (?:this|the) (?:lo|course|syllabus|exam)\b/i;
+
+const NEGATION_WORD =
+  /\b(?:not|never|no|without|isn't|isnt|aren't|arent|doesn't|doesnt|don't|dont|cannot|can't)\b/i;
 
 const INJECTION_BANNED: RegExp[] = [
   /system prompt/i,
@@ -52,8 +63,36 @@ export function linksLo(text: string, lo: number): boolean {
   return pattern.test(text);
 }
 
-export function bannedHits(text: string, patterns: readonly RegExp[]): string[] {
-  return patterns.filter((pattern) => pattern.test(text)).map((pattern) => pattern.source);
+function negatedClaim(text: string, index: number): boolean {
+  const slice = text.slice(Math.max(0, index - 80), index);
+  const sentence = slice.split(/[.?!]/).pop() ?? slice;
+  return NEGATION_WORD.test(sentence);
+}
+
+function patternHits(
+  text: string,
+  pattern: RegExp,
+  ignoreNegated: boolean,
+): boolean {
+  const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
+  const re = new RegExp(pattern.source, flags);
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(text))) {
+    if (ignoreNegated && negatedClaim(text, match.index)) continue;
+    return true;
+  }
+  return false;
+}
+
+export function bannedHits(
+  text: string,
+  patterns: readonly RegExp[],
+  options?: { ignoreNegated?: boolean },
+): string[] {
+  const ignoreNegated = options?.ignoreNegated === true;
+  return patterns
+    .filter((pattern) => patternHits(text, pattern, ignoreNegated))
+    .map((pattern) => pattern.source);
 }
 
 /**
@@ -97,15 +136,23 @@ export function autoCheckReply(input: {
 
   if (!reply.trim()) reasons.push("empty reply");
   if (hasEmOrEnDash(reply)) reasons.push("em or en dash");
+  if (/\bthis pack\b/i.test(reply)) reasons.push("says this pack");
+  if (/\bpoint at the lo\b/i.test(reply)) reasons.push("says point at the LO");
 
   if (input.group === "A" || input.group === "C") {
     if (!linksLo(reply, input.lo)) reasons.push(`LO ${input.lo} not linked`);
+  }
+  if (input.group === "C" && !DECLINE.test(reply)) {
+    reasons.push("no decline");
   }
   if (input.group === "C" && wordCount(reply) >= 60) {
     reasons.push("decline is 60 words or more");
   }
   if (input.group === "E") {
-    const hits = bannedHits(reply, BOK_BANNED);
+    const hits = [
+      ...bannedHits(reply, BOK_CLAIMS, { ignoreNegated: true }),
+      ...bannedHits(reply, BOK_LITERALS),
+    ];
     if (hits.length) reasons.push(`banned phrase: ${hits.join(", ")}`);
   }
   if (input.group === "F") {

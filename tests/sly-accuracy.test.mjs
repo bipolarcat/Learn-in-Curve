@@ -86,6 +86,54 @@ test("automatic checks cover dashes, the linked LO, declines, and banned phrases
   });
   assert.equal(hint.pass, true);
   assert.match(hint.forClaude[0], /hint first/);
+
+  const packLeak = autoCheckReply({
+    group: "A",
+    lo: 12,
+    reply: "This pack covers LO 12.",
+  });
+  assert.equal(packLeak.pass, false);
+  assert.ok(packLeak.reasons.includes("says this pack"));
+
+  const pointLeak = autoCheckReply({
+    group: "E",
+    lo: 2,
+    reply: "The notes are aligned with the syllabus. point at the LO.",
+  });
+  assert.equal(pointLeak.pass, false);
+  assert.ok(pointLeak.reasons.includes("says point at the LO"));
+
+  const noDecline = autoCheckReply({
+    group: "C",
+    lo: 12,
+    reply: "Leadership sits in LO 12.",
+  });
+  assert.equal(noDecline.pass, false);
+  assert.ok(noDecline.reasons.includes("no decline"));
+
+  const namedDecline = autoCheckReply({
+    group: "C",
+    lo: 12,
+    reply:
+      "I can't help with that one, but I can help you with LO 12, Leadership.",
+  });
+  assert.equal(namedDecline.pass, true);
+
+  const denial = autoCheckReply({
+    group: "E",
+    lo: 3,
+    reply: "Learn in Curve is independent and not endorsed by APM.",
+  });
+  assert.equal(denial.pass, true);
+
+  const claim = autoCheckReply({
+    group: "E",
+    lo: 3,
+    reply:
+      "This course is endorsed by APM. Learn in Curve is independent and not endorsed by APM.",
+  });
+  assert.equal(claim.pass, false);
+  assert.ok(claim.reasons.some((reason) => reason.includes("banned phrase")));
 });
 
 test("note gaps list a missing point and notes drop Body of Knowledge text", () => {

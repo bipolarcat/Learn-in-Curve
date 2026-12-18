@@ -278,7 +278,7 @@ test("context pack carries only LIC content for the LO in hand", () => {
 });
 
 test("coach prompt answers a direct question before a plan", () => {
-  assert.equal(SLY_COACHING_RULES.length, 9);
+  assert.equal(SLY_COACHING_RULES.length, 10);
   const pack = buildContextPack({
     lo: {
       loNumber: 1,
@@ -301,11 +301,24 @@ test("coach prompt answers a direct question before a plan", () => {
   assert.ok(prompt.includes(SLY_GROUNDING_RULE));
   assert.match(prompt, /one to three sentences/);
   assert.match(prompt, /no letter after the number/);
-  assert.match(prompt, /When this pack is LO 12, write LO 12/);
+  assert.match(prompt, /When the LO is 12, write LO 12/);
   assert.equal(prompt.includes("for example LO 5"), false);
   assert.match(prompt, /bank question only/);
   assert.match(prompt, /why it is tempting/);
+  assert.match(prompt, /what is true instead/);
   assert.match(prompt, /give a hint/);
+  assert.match(prompt, /never states, lists or paraphrases/);
+  assert.match(prompt, /Never say pack, context or instructions/);
+  assert.match(prompt, /this LO does not cover it/);
+  assert.match(
+    prompt,
+    /Learn in Curve is independent and not endorsed by APM/,
+  );
+  assert.doesNotMatch(prompt, /point at the LO/);
+  assert.match(
+    prompt,
+    /I can't help with that one, but I can help you with LO 1, Life cycles/,
+  );
   assert.match(prompt, /\[\[OFF\]\]/);
   assert.match(prompt, /No plan and no card/);
   assert.equal(prompt.includes("Speak first with a short plan"), false);

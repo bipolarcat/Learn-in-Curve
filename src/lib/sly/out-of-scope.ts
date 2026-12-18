@@ -7,7 +7,16 @@
 /** No underscore or asterisk, so emphasis stripping cannot eat the mark. */
 export const SLY_OUT_OF_SCOPE_MARK = "[[OFF]]";
 
-export const SLY_OUT_OF_SCOPE_LINE = `If the question is outside this LO, start the reply with ${SLY_OUT_OF_SCOPE_MARK} and then one sentence that names only this pack's LO, written as LO, a space, and the number alone, with no letter after the number. Do not name a sub-part and do not name a different LO. No plan and no card. Do not answer the off-syllabus question.`;
+/**
+ * One spoken decline. The title is the LO title already in the pack,
+ * so the sentence cannot name a different LO.
+ */
+export function slyOutOfScopeLine(loNumber: number, title: string): string {
+  const number = Number.isInteger(loNumber) && loNumber > 0 ? loNumber : 1;
+  const name = title.replace(/\s+/g, " ").trim();
+  const named = name ? `LO ${number}, ${name}` : `LO ${number}`;
+  return `If the question is outside this LO, start the reply with ${SLY_OUT_OF_SCOPE_MARK} and then only this sentence, with this LO's real title: I can't help with that one, but I can help you with ${named}. Write the number alone, with no letter after the number. Do not name a sub-part and do not name a different LO. No plan and no card. Do not answer the off-syllabus question.`;
+}
 
 export function splitOutOfScope(text: string): {
   outOfScope: boolean;
