@@ -507,8 +507,10 @@ html.dark .v4-toast {
   color: var(--v4-ink);
 }
 
-/* Homepage only (LIC-257). Other public pages keep the cream dot grid. */
-.site-shell:has([data-v4-home]) {
+/* Every public page that renders the v4 nav (LIC-267). One #FAFAF7 ground
+   behind the pill and the page. Flag off has no [data-v4-site], so the
+   cream dot grid stays. The signed-in app does not use this attribute. */
+.site-shell:has([data-v4-site]) {
   background-color: #fafaf7;
   background-image: none;
 }

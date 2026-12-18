@@ -82,7 +82,9 @@ italic for the one accent phrase. Loaded with `next/font` on the root layout.
 Components live in `src/components/v4-site/`. Signed in, the pill shows
 Dashboard and Continue learning (both to `/dashboard`) and the footer button
 says Continue learning. Signed out stays Sign in and Start free. The session
-is the one the server layout already loaded.
+is the one the server layout already loaded. The footer includes every internal
+link from the current footer, with the same Library labels: How hard is the
+APM PMQ?, APM PMQ pass mark, APM PMQ exam format, and APM PMQ vs PFQ.
 
 Motion is `transform` and opacity only. Cards, questions and text do not move.
 `prefers-reduced-motion` turns every animation off. A drawn stroke stays drawn.
@@ -112,7 +114,7 @@ and a sticky free-mock card. Blockquotes already in a guide render as the
 ink-border tip card. Flag off leaves `/library` on the cream Shelf. Titles,
 meta, schema and canonical stay as they are.
 
-Homepage (LIC-257), only when `v4_site` is on: `.site-shell:has([data-v4-home])` drops the cream dot grid and sits on `#FAFAF7`. Answer states add `--v4-site-copy` `#4A3F37`, `--v4-site-wrong` `#B3261E`, `--v4-site-right-wash` `#DDEEE2`, `--v4-site-wrong-wash` `#FBE4DF`. The topic ribbon slides along its curve and stops under reduced motion. The question card and the activity text do not move.
+Public pages (LIC-267), only when `v4_site` is on: `.site-shell:has([data-v4-site])` drops the cream dot grid and sits on `#FAFAF7`, so the pill nav and the page share one ground. Homepage (LIC-257) answer states add `--v4-site-copy` `#4A3F37`, `--v4-site-wrong` `#B3261E`, `--v4-site-right-wash` `#DDEEE2`, `--v4-site-wrong-wash` `#FBE4DF`. The topic ribbon slides along its curve and stops under reduced motion. The question card and the activity text do not move. On phones, the courses and plans peach circle shrinks into the right corner so the headline stays off it.
 
 Sly, About, sign-in, sign-up, Terms, Privacy, Cookies and Contact (LIC-260)
 use the same frame when `v4_site` is on. Flag off leaves those pages on the
